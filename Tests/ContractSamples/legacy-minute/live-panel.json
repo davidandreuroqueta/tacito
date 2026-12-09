@@ -1,0 +1,22 @@
+{
+  "decisions": [
+    {
+      "text": "Acme renewal moves to January",
+      "minute": 12
+    }
+  ],
+  "tasks": [
+    {
+      "text": "Send the Globex sheet",
+      "minute": 5,
+      "owner": "Bob Chen"
+    }
+  ],
+  "questions": [
+    {
+      "text": "Who confirms the Acme volumes?",
+      "minute": 10
+    }
+  ],
+  "covered_until": 80.0
+}

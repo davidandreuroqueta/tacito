@@ -1,0 +1,32 @@
+{
+  "nombre": "Alice Martin",
+  "como_aparece": [
+    "Alice Martin"
+  ],
+  "total_reuniones": 1,
+  "ultima": "2026-12-02T10:00:00+01:00",
+  "primera": "2026-12-02T10:00:00+01:00",
+  "reuniones": [
+    {
+      "carpeta": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review",
+      "fecha": "2026-12-02T10:00:00+01:00",
+      "titulo": "Acme quarterly review"
+    }
+  ],
+  "tareas_abiertas": [
+    {
+      "texto": "Send Bob the Globex pricing sheet",
+      "responsable": "Sam Taylor",
+      "fecha": "2026-12-02",
+      "titulo": "Acme quarterly review",
+      "carpeta": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review"
+    },
+    {
+      "texto": "Confirm the Acme renewal date",
+      "responsable": "Alice Martin",
+      "fecha": "2026-12-02",
+      "titulo": "Acme quarterly review",
+      "carpeta": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review"
+    }
+  ]
+}

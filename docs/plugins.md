@@ -1,0 +1,168 @@
+# Tácito plugins
+
+A plugin connects Tácito to another tool (an issue tracker, a notes app, an internal API) through MCP servers or
+plain commands. Everything is disabled by default; you approve each plugin before it runs.
+
+Bundled in this repository: [`plugins/linear`](../plugins/linear/README.md) sends tasks to Linear, and
+[`plugins/examples`](../plugins/examples) holds two small examples to copy from (`brief-to-file`, `issue-keys`).
+
+## Format
+
+A plugin is a folder whose name matches `name`, following [Agent Plugins 1.0](https://agent-plugins.org/specification):
+
+```
+my-plugin/
+  plugin.json   # required: $schema, name, version, description, extensions
+  mcp.json      # optional: MCP servers ({"mcpServers": {...}}, type stdio or streamable-http)
+  ...           # your scripts and servers
+```
+
+Tácito reads its own part from `extensions["io.github.davidandreuroqueta.tacito"]`:
+
+```json
+{
+  "api": 1,
+  "scopes": ["meeting.meta", "tasks"],
+  "userConfig": {"API_KEY": {"type": "string", "title": "API key", "sensitive": true, "required": true}},
+  "headers": {"tracker": {"Authorization": "Bearer {{config.API_KEY}}"}},
+  "hooks": {
+    "task.send": [{"type": "mcp_tool", "label": "Tracker", "server": "tracker", "tool": "save_issue",
+                   "input": {"title": "{{task.text}}"}, "result": {"ref": "{{identifier}}", "url": "{{url}}"}}],
+    "brief.daily": [{"type": "command", "command": ["/usr/bin/env", "python3", "${PLUGIN_ROOT}/hook.py"]}]
+  }
+}
+```
+
+Only `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` are expanded in commands, arguments and `env`. Sensitive values live in
+the macOS Keychain and reach commands and stdio servers as environment variables, and HTTP servers through
+`headers`.
+
+Each `userConfig` field has a `type`: `string`, `number` or `boolean`, and a `default`, if any, of that type. A value
+set with `plugins config` is checked against it and stored with that type (`7` becomes the number 7, `false` the
+boolean false); a value that does not fit (`five` for a number, `yes` for a boolean) is rejected. Plugins receive
+`config` values with their declared type. Sensitive values are always one line of text.
+
+## Installing a plugin
+
+Pipeline commands run with the interpreter of the pipeline's own environment,
+`<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`
+cannot import `tacito`.
+
+1. Read its code. A plugin runs as your user (see Security model below).
+2. Copy its folder into `~/.config/tacito/plugins/<name>/` (the folder name must equal `name` in `plugin.json`; the
+   folder is `plugins.dir` in [configuration.md](configuration.md)).
+3. `<clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json` shows it as `disabled`, with its `hash`,
+   scopes, hooks and settings.
+4. Set what it needs: `echo value | <clone>/pipeline/.venv/bin/python -I -m tacito plugins config <name> <KEY>`
+   (sensitive values go to the Keychain, never to a file).
+5. Approve it: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins enable <name> --hash <hash from list>`.
+   Without `--hash` it does not enable and prints the approval to review.
+6. Try it: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins test <name> <event>`.
+
+In the app, Settings lists each plugin and shows the same approval before you enable it (here the bundled-style
+example `issue-keys`):
+
+<img src="images/plugin-approval.png" alt="Settings, Plugins section: the approval shown before enabling the issue-keys example" width="360">
+
+## Inline plugin
+
+For one small hook you do not want to package, put a plugin in `config.json` under `plugins.inline`:
+
+```json
+{
+  "plugins": {
+    "inline": {
+      "scopes": ["summary"],
+      "hooks": {
+        "brief.daily": [{"type": "command", "command": ["/usr/bin/env", "python3", "${PLUGIN_ROOT}/my-hook.py"]}]
+      }
+    }
+  }
+}
+```
+
+It accepts `scopes`, `hooks` and `mcpServers` (the same shape as `mcp.json`). It is named `config`, its folder
+(`${PLUGIN_ROOT}`) is the folder of `config.json`, and **it is always enabled with no approval step**: anyone who can
+edit your `config.json` can make Tácito run code, so treat that file like a shell profile. It has no `userConfig`,
+no `headers` and does not appear in `plugins list`. A mistake in it is recorded as the last error of `config`.
+
+## Events
+
+| event | when | data keys |
+| --- | --- | --- |
+| `live.segments` | during a recording, with each new batch of transcribed segments (10 s limit) | `segments`, or `match` and `segment` for hooks with a `match` regex |
+| `task.send` | when you send a task to the tool (the hook's `label` is the button) | `task` |
+| `meeting.processed` | after a meeting is transcribed and summarised | `summary`, `tasks`, `transcript`, `notes` |
+| `brief.daily` | with the daily brief | `text`, `meetings`, `open_tasks` |
+
+Every other event has a 120 s limit. Output is capped at 1 MB.
+
+A `live.segments` hook that fails gets the same batch again on the next call (up to three failures in a row, which
+silence the plugin for that meeting), so it should be idempotent too. The `segments` scope only covers live batches:
+`meeting.processed` gives the full text only through `transcript`.
+
+`meeting.processed` is delivered at least once: a crash between dispatch and stamping the meeting can dispatch it again, so hooks with side effects should be idempotent.
+
+## Envelope
+
+Each hook receives one JSON object (on stdin for `command` hooks; as template context for `mcp_tool` inputs):
+
+```json
+{"v": 1, "event": "brief.daily", "meeting": {"id": "..."} , "data": {...}, "config": {...}, "state_dir": "..."}
+```
+
+`data` only keeps the keys your scopes allow. With `meeting.meta`, `meeting` carries `id` (the meeting folder name,
+which holds its date and title), `title`, `start`, `date`, `app` and `participants`. Without it, `meeting` has only
+`id`, an opaque 32-character hex value that is stable for the same meeting and plugin (so an idempotent hook can key on
+it) but reveals neither the date nor the title, and differs between plugins. It is an HMAC keyed with 32 random bytes
+kept in `plugins.data/.meeting-id-key` (0600), so it cannot be matched against guessed folder names. The `meeting_title` of each open task in
+`brief.daily` is likewise only sent with `meeting.meta`.
+`config` holds your non-sensitive settings. `state_dir` is a private folder for the plugin (`${PLUGIN_DATA}`).
+
+A `command` hook prints a JSON object as its last stdout line; `{"ok": false, "error": "..."}` or a non-zero exit
+code is a failure. An `mcp_tool` hook's `input` is a template (`{{data.text}}`, `{{match}}`); `result` maps the
+tool's JSON answer to your output. A hook with `match` needs the `segments` scope; without it the manifest is
+rejected.
+
+## Cards
+
+An output may carry `"cards": [...]`, shown in the meeting panel. Each card:
+`{"id", "title", "subtitle", "fields": [{"label", "value"}], "url", "state": "ok" | "pending" | "error", "at_s"}`.
+`at_s` is the second of the meeting the card belongs to (by default, the start of the segment that triggered it); a
+card that still says `minute` is read as `at_s`. Tácito keeps at most 20 cards, trims long texts and drops URLs that
+are not `http(s)`.
+
+## Commands
+
+Run with the pipeline's interpreter, as in Installing a plugin above.
+
+```
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins enable <name> --hash <hash from list>
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins disable <name>
+echo value | <clone>/pipeline/.venv/bin/python -I -m tacito plugins config <name> <KEY>
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins test <name> <event> [--meeting FOLDER]
+<clone>/pipeline/.venv/bin/python -I -m tacito tasks send <meeting folder> --plugin <name> [--hook N] [--ids 1,2]
+```
+
+## Security model
+
+For what each scope sends to a plugin, and where a plugin may send it, see [privacy.md](privacy.md).
+
+- Plugins run as your user, with no sandbox. Install only plugins whose code you trust.
+- Approval is tied to a hash of every file in the plugin folder (path, execute bit and content; `__pycache__`, `*.pyc`,
+  `.DS_Store` and tool caches excluded). Any change, a hook script included, stops the plugin until you approve it
+  again. Programs outside the folder that the plugin launches are not covered.
+- Commands run without a shell, in the plugin folder, with a minimal environment plus your plugin's secrets. On
+  timeout the whole process group is killed, but a process the plugin starts in its own session escapes it.
+- A failing plugin never stops recording, transcription or the summary. Errors keep only the reason, never data.
+- Plugin output is never sent to a language model.
+- Tácito cannot see where a plugin sends the data it receives: a plugin that talks to the network sends what its
+  scopes allow wherever its code says.
+- What each scope gives the plugin:
+  - `meeting.meta`: title, start time, app and participants.
+  - `segments`: live transcript segments (speaker, times, text).
+  - `summary`: the summary sections, and the daily brief text.
+  - `tasks`: the meeting's tasks and your open tasks.
+  - `transcript`: the full transcript.
+  - `notes`: your notes for the meeting.

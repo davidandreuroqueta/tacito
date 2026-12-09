@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "personas": {
+    "Bob Chen": [
+      {
+        "huella": [
+          1.0,
+          0.2,
+          0.0,
+          0.1
+        ],
+        "reunion": "2026-12-02_1000_Acme-quarterly-review",
+        "voz": "Persona 1",
+        "segundos": 0.5
+      }
+    ],
+    "Alice Martin": [
+      {
+        "huella": [
+          0.0,
+          0.1,
+          1.0,
+          0.3
+        ],
+        "reunion": "2026-12-02_1000_Acme-quarterly-review",
+        "voz": "Persona 2",
+        "segundos": 0.7
+      }
+    ]
+  }
+}

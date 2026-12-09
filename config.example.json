@@ -1,0 +1,29 @@
+{
+  "meetings_dir": "~/Documents/Tacito",
+  "python": "__PYTHON__",
+
+  "prompt": "auto",
+  "system_audio": "app",
+  "use_meeting_microphone": true,
+  "detect_after_s": 5,
+  "end_after_s": 20,
+  "min_seconds": 30,
+  "max_hours": 4,
+  "use_calendar": true,
+  "calendar_margin_min": 10,
+  "ignored_calendars": ["birthdays", "holidays"],
+
+  "me": "Me",
+  "others": "Others",
+  "language": "en",
+  "engine": "whisper_cpp",
+  "extra_glossary": [],
+  "voices": {"enabled": true, "threshold": 0.6},
+  "summary": {"enabled": true, "model": "haiku", "structured": true},
+  "internal_domains": [],
+  "llm": {"provider": "claude-code", "models": {"default": null}},
+  "email": {"model": "haiku", "style": null, "my_email": null},
+  "live": {"background_transcription": true, "model": "haiku", "engine": null, "budget_s": 105, "llm_reserve_s": 40,
+           "names": []},
+  "audio": {"bitrate": "64k", "keep_wav": false}
+}

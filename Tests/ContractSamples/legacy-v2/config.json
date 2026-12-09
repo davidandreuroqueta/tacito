@@ -1,0 +1,50 @@
+{
+  "carpeta": "~/Recordings/meetings",
+  "python": "/path/to/pipeline/.venv/bin/python",
+  "aviso": "auto",
+  "audioSistema": "app",
+  "microDeLaReunion": true,
+  "segundosParaDetectar": 5,
+  "segundosParaTerminar": 20,
+  "segundosMinimos": 30,
+  "horasMaximas": 4,
+  "usarCalendario": true,
+  "margenCalendarioMin": 10,
+  "calendariosIgnorados": [
+    "cumpleaños",
+    "birthdays",
+    "festivos",
+    "holidays"
+  ],
+  "yo": "Yo",
+  "otros": "Otros",
+  "idioma": "es",
+  "motor": "whisper_cpp",
+  "glosario_extra": [],
+  "voces": {
+    "activo": true,
+    "umbral": 0.6
+  },
+  "resumen": {
+    "activo": true,
+    "modelo": "haiku",
+    "estructurado": true
+  },
+  "correo": {
+    "modelo": "haiku",
+    "estilo": null,
+    "mi_email": null
+  },
+  "vivo": {
+    "transcribir_en_segundo_plano": true,
+    "modelo": "haiku",
+    "motor": null,
+    "tope_s": 105,
+    "reserva_claude_s": 40,
+    "nombres": []
+  },
+  "audio": {
+    "bitrate": "64k",
+    "conservar_wav": false
+  }
+}

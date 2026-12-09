@@ -1,0 +1,57 @@
+[project]
+name = "tacito"
+version = "0.0.0"
+description = "Tácito pipeline: transcription, summaries, index and plugin host"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.3,<3"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "coverage>=7.10",
+    "mypy>=1.19",
+    "ruff>=0.15,<0.16",
+]
+
+[tool.ruff]
+extend = "../ruff.toml"
+
+[tool.ruff.lint]
+preview = true
+explicit-preview-rules = true
+extend-select = ["C901", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR1702", "TID252"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-positional-args = 3
+max-statements = 30
+max-nested-blocks = 3
+max-args = 5
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "parents"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["tacito", "../scripts", "../plugins"]
+exclude = ["/test_[^/]*\\.py$"]
+strict = true
+warn_unreachable = true
+
+[tool.coverage.run]
+source = ["tacito"]
+branch = true
+
+[tool.coverage.report]
+show_missing = false
+skip_covered = true
+fail_under = 90

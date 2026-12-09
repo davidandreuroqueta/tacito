@@ -1,0 +1,200 @@
+{
+  "ok": true,
+  "mode": "segments",
+  "since": 0.0,
+  "covered_until": 80.0,
+  "segments": [
+    {
+      "speaker": "me",
+      "start": 0.0,
+      "end": 2.0,
+      "text": "I will check the Acme numbers 0"
+    },
+    {
+      "speaker": "others",
+      "start": 0.0,
+      "end": 2.0,
+      "text": "Sam can you confirm the Globex volumes 0"
+    },
+    {
+      "speaker": "me",
+      "start": 5.0,
+      "end": 7.0,
+      "text": "I will check the Acme numbers 5"
+    },
+    {
+      "speaker": "others",
+      "start": 5.0,
+      "end": 7.0,
+      "text": "Sam can you confirm the Globex volumes 5"
+    },
+    {
+      "speaker": "me",
+      "start": 10.0,
+      "end": 12.0,
+      "text": "I will check the Acme numbers 10"
+    },
+    {
+      "speaker": "others",
+      "start": 10.0,
+      "end": 12.0,
+      "text": "Sam can you confirm the Globex volumes 10"
+    },
+    {
+      "speaker": "me",
+      "start": 15.0,
+      "end": 17.0,
+      "text": "I will check the Acme numbers 15"
+    },
+    {
+      "speaker": "others",
+      "start": 15.0,
+      "end": 17.0,
+      "text": "Sam can you confirm the Globex volumes 15"
+    },
+    {
+      "speaker": "me",
+      "start": 20.0,
+      "end": 22.0,
+      "text": "I will check the Acme numbers 20"
+    },
+    {
+      "speaker": "others",
+      "start": 20.0,
+      "end": 22.0,
+      "text": "Sam can you confirm the Globex volumes 20"
+    },
+    {
+      "speaker": "me",
+      "start": 25.0,
+      "end": 27.0,
+      "text": "I will check the Acme numbers 25"
+    },
+    {
+      "speaker": "others",
+      "start": 25.0,
+      "end": 27.0,
+      "text": "Sam can you confirm the Globex volumes 25"
+    },
+    {
+      "speaker": "me",
+      "start": 30.0,
+      "end": 32.0,
+      "text": "I will check the Acme numbers 30"
+    },
+    {
+      "speaker": "others",
+      "start": 30.0,
+      "end": 32.0,
+      "text": "Sam can you confirm the Globex volumes 30"
+    },
+    {
+      "speaker": "me",
+      "start": 35.0,
+      "end": 37.0,
+      "text": "I will check the Acme numbers 35"
+    },
+    {
+      "speaker": "others",
+      "start": 35.0,
+      "end": 37.0,
+      "text": "Sam can you confirm the Globex volumes 35"
+    },
+    {
+      "speaker": "me",
+      "start": 40.0,
+      "end": 42.0,
+      "text": "I will check the Acme numbers 40"
+    },
+    {
+      "speaker": "others",
+      "start": 40.0,
+      "end": 42.0,
+      "text": "Sam can you confirm the Globex volumes 40"
+    },
+    {
+      "speaker": "me",
+      "start": 45.0,
+      "end": 47.0,
+      "text": "I will check the Acme numbers 45"
+    },
+    {
+      "speaker": "others",
+      "start": 45.0,
+      "end": 47.0,
+      "text": "Sam can you confirm the Globex volumes 45"
+    },
+    {
+      "speaker": "me",
+      "start": 50.0,
+      "end": 52.0,
+      "text": "I will check the Acme numbers 50"
+    },
+    {
+      "speaker": "others",
+      "start": 50.0,
+      "end": 52.0,
+      "text": "Sam can you confirm the Globex volumes 50"
+    },
+    {
+      "speaker": "me",
+      "start": 55.0,
+      "end": 57.0,
+      "text": "I will check the Acme numbers 55"
+    },
+    {
+      "speaker": "others",
+      "start": 55.0,
+      "end": 57.0,
+      "text": "Sam can you confirm the Globex volumes 55"
+    },
+    {
+      "speaker": "me",
+      "start": 60.0,
+      "end": 62.0,
+      "text": "I will check the Acme numbers 60"
+    },
+    {
+      "speaker": "others",
+      "start": 60.0,
+      "end": 62.0,
+      "text": "Sam can you confirm the Globex volumes 60"
+    },
+    {
+      "speaker": "me",
+      "start": 65.0,
+      "end": 67.0,
+      "text": "I will check the Acme numbers 65"
+    },
+    {
+      "speaker": "others",
+      "start": 65.0,
+      "end": 67.0,
+      "text": "Sam can you confirm the Globex volumes 65"
+    },
+    {
+      "speaker": "me",
+      "start": 70.0,
+      "end": 72.0,
+      "text": "I will check the Acme numbers 70"
+    },
+    {
+      "speaker": "others",
+      "start": 70.0,
+      "end": 72.0,
+      "text": "Sam can you confirm the Globex volumes 70"
+    },
+    {
+      "speaker": "me",
+      "start": 75.0,
+      "end": 77.0,
+      "text": "I will check the Acme numbers 75"
+    },
+    {
+      "speaker": "others",
+      "start": 75.0,
+      "end": 77.0,
+      "text": "Sam can you confirm the Globex volumes 75"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-02",
+  "events": [
+    {
+      "end": "2026-12-02T10:30:00+01:00",
+      "participants": ["Alice Martin", "Bob Chen"],
+      "start": "2026-12-02T10:00:00+01:00",
+      "title": "Acme quarterly follow-up"
+    },
+    {
+      "end": "2026-12-02T16:00:00+01:00",
+      "participants": ["Sam Taylor"],
+      "start": "2026-12-02T15:00:00+01:00",
+      "title": "Globex kickoff"
+    }
+  ],
+  "generated_at": "2026-12-02T07:00:00+01:00"
+}

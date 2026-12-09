@@ -1,0 +1,17 @@
+[
+  {
+    "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review",
+    "date": "2026-12-02 10:00",
+    "title": "Acme quarterly review",
+    "app": "Teams",
+    "duration_min": 1,
+    "participants": [
+      "Alice Martin",
+      "Bob Chen",
+      "Sam Taylor"
+    ],
+    "state": "transcribed",
+    "project": "",
+    "snippet": "I propose we close the Acme «renewal» this week with the new volumes agreed…"
+  }
+]

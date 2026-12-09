@@ -1,0 +1,83 @@
+{
+  "language_names": {
+    "es": "Spanish",
+    "en": "English",
+    "ca": "Catalan",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "pt": "Portuguese"
+  },
+  "transcript": {
+    "meeting": "Meeting",
+    "date": "**Date:** {when} ({minutes} min) · **App:** {app}",
+    "project": "**Project:** {project}",
+    "participants": "**Participants:** {names}",
+    "voices": "**Voices:** {names}",
+    "transcription": "**Transcription:** {engine} · language {language}",
+    "warnings": "**Warnings:** {warnings}",
+    "summary_heading": "Summary",
+    "notes_heading": "Your notes",
+    "screenshots_heading": "Screenshots",
+    "transcript_heading": "Transcript",
+    "whisper_prompt": "Work meeting about finance and technology. Terms: {terms}."
+  },
+  "index": {
+    "heading": "Meetings",
+    "summary": "{count} meetings · updated {updated}",
+    "columns": "Date | Title | App | Project | Min | Participants | State"
+  },
+  "after": {
+    "default_section": "Summary",
+    "other_notes": "Other notes"
+  },
+  "brief": {
+    "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+    "with_whom": "**With whom:** {people}",
+    "people_more": "{names} and {count} more",
+    "no_invitees": "no invitees",
+    "no_previous": "There are no earlier meetings with these people in Tácito.",
+    "last_time": "**Last time:** {date}, {title}",
+    "open_tasks": "**Open tasks:**",
+    "no_ai_warning": "the model did not respond: brief without AI",
+    "day_greeting": "Good morning. Today, {date}: {meetings}",
+    "day_no_meetings": "no meetings",
+    "day_one_meeting": "1 meeting",
+    "day_meetings": "{count} meetings",
+    "day_last": "(last: {date})",
+    "day_open_tasks": "Open tasks ({count}):"
+  },
+  "warning": {
+    "echo_removed": "{count} echo phrases from the speaker removed from the microphone track",
+    "loop_removed": "repetition loop removed: \"{text}\"",
+    "silent_track": "track \"{track}\" is silent ({db} dB)",
+    "silent_track_system_audio": "track \"{track}\" is silent ({db} dB): is the system audio permission missing?",
+    "voices_failed": "could not separate the voices of \"{track}\" ({error})",
+    "recovered_track": "track \"{track}\" transcribed from {file} (rebuilt; the original is untouched)",
+    "recording_not_closed": "the app did not close the recording (was it quit, or did the Mac shut down?)"
+  },
+  "live": {
+    "nothing_yet": "- Nothing has been transcribed in this stretch yet."
+  },
+  "speaker": {
+    "placeholder": "Speaker {n}"
+  },
+  "patterns": {
+    "task_signal": "pending|left open|remains open|(still )?needs? to|has to|have to|follow[- ]?up|next steps?|action item|committed to|\\bwill (send|review|confirm|test|try|prepare|share|validate|close|check|follow up|schedule|draft)\\b",
+    "second_person": "\\b(you|your|yours|yourself)\\b",
+    "title_label": "^title:",
+    "committee_word": "\\bcommittee\\b",
+    "stopwords": "^(the|and|for|with|from|our|your|fwd)$",
+    "reply_prefixes": "^(re|fw|fwd):\\s*",
+    "speaker_placeholder": "^Speaker \\d+$",
+    "own_warning": "^(\\d+ echo phrases|repetition loop removed|track \"\\w+\" is silent|could not separate the voices|track \"\\w+\" transcribed from)",
+    "subject_label": "^subject:"
+  },
+  "summary": {
+    "notes_heading": "According to your notes",
+    "also_heading": "Also"
+  },
+  "email": {
+    "default_subject": "Follow-up: {title}"
+  }
+}

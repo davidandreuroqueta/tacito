@@ -1,0 +1,9 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv"]
+src = ["pipeline"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[format]

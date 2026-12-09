@@ -1,0 +1,23 @@
+{
+  "files": [
+    {
+      "path": "pipeline/tacito/cli_renames.py",
+      "why": "Spanish command and option names of the pre-release command line, accepted so older scripts and launch agents keep working"
+    },
+    {
+      "path": "pipeline/tacito/legacy_config.py",
+      "why": "Folder and defaults of the pre-release Spanish configuration, applied only when migrating it"
+    },
+    {
+      "path": "Sources/TacitoCore/LegacyConfig.swift",
+      "why": "Folder and defaults of the pre-release Spanish configuration, applied only when migrating it"
+    }
+  ],
+  "literals": [
+    {
+      "path": "Sources/TacitoCore/After.swift",
+      "literal": "Asunto:",
+      "why": "Subject label of an email the model drafts in Spanish"
+    }
+  ]
+}

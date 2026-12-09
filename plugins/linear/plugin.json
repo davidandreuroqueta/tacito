@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "linear",
+  "version": "0.1.0",
+  "description": "Send meeting tasks to Linear",
+  "license": "MIT",
+  "extensions": {
+    "io.github.davidandreuroqueta.tacito": {
+      "api": 1,
+      "scopes": ["meeting.meta", "tasks"],
+      "userConfig": {
+        "LINEAR_API_KEY": {"type": "string", "title": "Linear API key", "sensitive": true, "required": true},
+        "TEAM": {"type": "string", "title": "Team name or key for new issues", "required": true}
+      },
+      "headers": {
+        "linear": {"Authorization": "Bearer {{config.LINEAR_API_KEY}}"}
+      },
+      "hooks": {
+        "task.send": [
+          {
+            "type": "mcp_tool",
+            "label": "Linear",
+            "server": "linear",
+            "tool": "save_issue",
+            "input": {
+              "title": "{{task.text}}",
+              "team": "{{config.TEAM}}",
+              "dueDate": "{{task.due}}",
+              "description": "From the meeting \"{{meeting.title}}\" ({{meeting.date}})"
+            },
+            "result": {"ref": "{{identifier}}", "url": "{{url}}"}
+          }
+        ]
+      }
+    }
+  }
+}

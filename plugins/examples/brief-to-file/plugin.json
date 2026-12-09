@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "brief-to-file",
+  "version": "0.1.0",
+  "description": "Writes the daily brief to brief.txt in the plugin's data folder.",
+  "extensions": {
+    "io.github.davidandreuroqueta.tacito": {
+      "api": 1,
+      "scopes": ["summary"],
+      "hooks": {
+        "brief.daily": [
+          {"type": "command", "command": ["/usr/bin/env", "python3", "${PLUGIN_ROOT}/hook.py"]}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parrafos": [
+    {"t": 1.0, "texto": "# Acme renewal"},
+    {"t": 4.0, "texto": "Send Bob the Globex pricing sheet"}
+  ],
+  "version": 1
+}

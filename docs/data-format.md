@@ -1,0 +1,397 @@
+# Data format and CLI contract
+
+Reference of every contract between the app, the pipeline and the plugins: the command line, the files of a meeting,
+the JSON each command prints and the old on-disk format. One section per piece. Implementation: `pipeline/tacito/`
+and `Sources/TacitoCore/`; the key tables live in `pipeline/tacito/legacy_keys.json`, mirrored in
+`Sources/TacitoCore/LegacyKeys.swift`, and the shared samples in `Tests/ContractSamples/` are checked by both test
+suites. Settings are in [configuration.md](configuration.md), plugins in [plugins.md](plugins.md), what leaves your
+Mac in [privacy.md](privacy.md).
+
+## Command line
+
+Entry point: `<venv>/bin/python -I -m tacito <command>` (the interpreter of `pipeline/.venv`, the only one that can
+import `tacito` and the `mcp` SDK). Every command prints one JSON line on stdout (except `search`/`list`/`pending`
+without `--json`, `index`, `doctor` and `migrate` without `--json`, which print text); logs and warnings go to
+stderr. Failure: the `after`, `task` and `email` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
+`name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` for `import`) and exit 1; `process`
+prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, logs the same on stderr and exits 1, and
+bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
+up a retry); wrong usage: exit 2. An invalid `config.json`
+stops every command except `doctor` with `{"ok": false, "error": "invalid config: ..."}` and exit 2. `TACITO_CONFIG`
+points to another `config.json` and disables the automatic config migration.
+
+| Command | Usage | Result (stdout) |
+|---|---|---|
+| `process` | `process <folder> [--force]` | `{folder, state, title}` |
+| `pending` | `pending [--json]` | recorded meetings not yet transcribed |
+| `index` | `index` | rebuilds `index.sqlite` and `INDEX.md` |
+| `search` | `search <text> [--json] [-n N]` | rows `{folder, date, title, app, duration_min, participants, state, project, snippet}` |
+| `list` | `list [-n N] [--json]` | the same rows |
+| `import` | `import <audio> --title T --project P [--start ISO] [--participants "a,b"] [--process]` | last line `{folder, state, title}` |
+| `notes` | `notes <folder>` | after editing `notes.md`: rewrites `transcript.md` and reindexes |
+| `name-voices` | `name-voices <folder> '{"Speaker 2": "Dan"}'` | `{folder, state, voices}`; `""` removes a name; the voice joins the library (`voices.library`, changed under `flock` on `<library>.lock`) |
+| `doctor` | `doctor` | checks tools, models and config; transcribes nothing |
+| `live` | `live <folder> --transcribe`, `--mode summary\|minute\|five\|questions\|free [--question T]`, `--mode panel`, `--segments [--since SEC]`, `--cards` | see "Live" |
+| `after` | `after <folder>` | `{ok, folder, template, sections, tasks, untouched_goals}` |
+| `task` | `task <folder> <id> --done true\|false` | `{ok, task}` |
+| `email` | `email <folder>` | `{ok, subject, body, to}` and writes `email.md` |
+| `tasks` | `tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]` | see "`tasks send`" below |
+| `plugins` | `plugins list\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) |
+| `brief` | `brief event ...`, `brief day ...` | see "Brief" |
+| `mcp` | `mcp` | MCP server over stdio |
+| `migrate` | `migrate [--dry-run] [--json] [--backup-dir DIR]` | see "Upgrading from the pre-release Spanish format" |
+
+An old Spanish command or flag (`procesar`, `--forzar`, `brief dia --enviar`...) answers on stderr
+`unknown command 'procesar' (renamed to 'process')` with exit 2. Names and flags are never translated by the CLI: the
+app and the plugins must use the English ones. There is no language option on the command line: the language of the texts the
+pipeline writes is `language` in `config.json` (`en` or `es`; any other code falls back to English for the pipeline's
+own strings and is passed by code to the model).
+
+## Files of a meeting
+
+`<meetings_dir>/<YYYY-MM-DD_HHMM>_<Title>/` (`meetings_dir` defaults to `~/Documents/Tacito`).
+
+| File | Content |
+|---|---|
+| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, ... Written by the app and the pipeline; unknown keys are kept |
+| `me.wav/m4a`, `others.wav/m4a`, `room.wav/m4a`, `<track>.recovered.*` | audio tracks (`me`, `others`, or `room` for in-person) |
+| `screen.mp4`, `screenshots/` | screen video and captures |
+| `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
+`transcript.md` are written under it too (by `process`, `notes`, `summary` and `name-voices`, each re-reading
+`meta.json` inside the lock), and `brief event --folder` writes `brief.json` under it. The app takes the same lock (exclusive `flock(2)` on `<folder>/.meeting.lock`) for every read-modify-write of its own: closing a recording, turning a discarded recording into a note (`meta.json`) and saving edited goals (`brief.json`). It waits at most 10 s, off the main thread, and on timeout writes nothing and shows the error. Anyone else rewriting these files must hold the lock too |
+| `transcript.json` | list of `{start, end, speaker, text, voice}` (`speaker`: the configured `me`/`others`/`room` label) |
+| `transcript.md`, `summary.md`, `notes.md`, `email.md` | text for people. `email.md` is `Subject: <subject>`, a blank line, the body |
+| `notes.json` | `{paragraphs: [{text, ...}]}` with the instant of each paragraph |
+| `voices.json` | `{model, invitees, voices: [{id, track, label, name, source, similarity, seconds, sample, embedding}]}`; `track` is `me`/`others`/`room`, `source` is `known`/`calendar`; ids are opaque (`Speaker N`) |
+| `summary.json` | see "After" |
+| `brief.json` | the saved "Before" brief |
+| `live/` | `state.json`, `segments.jsonl`, `answers.jsonl`, `mentions.jsonl`, `panel.json`, `cards.json`, `plugins.json` (see "Live") |
+| `pipeline.log` | pipeline log (no secrets, prompts or transcript text; it can mention meeting titles and speaker names) |
+
+Name resolution (`storage.path` in Python, `MeetingFiles.url` in Swift): the current name if it exists; otherwise the
+legacy Spanish name if it exists; otherwise the current name (for writing). Inside `live/` the same rule applies to
+each file, and to the folder itself (`vivo/`). Writers always use the current names and the current keys. `tacito migrate`
+never renames a file of a meeting (it only rewrites keys inside JSON). The pipeline may delete files it
+derived itself: `voices.json` when a meeting is reprocessed without voices, and the `wav` once compressed to `m4a`.
+Nothing else renames or deletes a file of a meeting.
+
+The index lives in `<meetings_dir>/index.sqlite` (table `meetings`: `folder, date, title, app, duration_min,
+participants, state, project`; FTS5 table `texts`: `folder, title, participants, summary, text, notes`) plus
+`INDEX.md` (its notes link uses the resolved file name). `index` rebuilds it from scratch in one transaction (a
+failed rebuild leaves the previous index); the first `list` or `search` on an empty index builds it the same way;
+`process`, `notes` and `name-voices` update their own meeting. An old `indice.sqlite` is left alone.
+
+## Brief "Before", daily brief and MCP (`brief.py`, `mcp_server.py`)
+
+They only read the index (`mode=ro`) and the meeting folders. The only write is `brief.json` with `--folder`.
+All accept `--index FILE` (default: the one from `config.json`).
+
+### `brief event`
+
+```
+brief event --title T --start ISO [--end ISO] [--participants "a@example.com,Jane Doe"] [--folder F] [--index FILE]
+```
+
+- Validation: title up to 300 characters, ISO 8601 times (no zone = local time), up to 100 participants; `--folder`
+  must exist.
+- Previous meetings: earlier than `start`, with at least 2 invitees in common (1 if there is only one, not counting
+  the configured `me`) or a similar title (Jaccard >= 0.5 ignoring `RE:`/`FW:`). The 5 most recent. An email matches
+  a name when the words of its local part are in the name.
+- Open tasks: from `summary.json` > `tasks` of each previous meeting (`done == false`); else bullets of `summary.md`
+  that sound like follow-ups, or `- [ ]` items. At most 12.
+- With previous meetings it calls the model (`live.model`, no tools, 90 s); without them it calls nothing. If the model
+  fails: a brief without AI, `"ai": false` and `"warning"`.
+
+```json
+{"ok": true, "brief_md": "**With whom:** ...", "goals": ["..."], "ai": true,
+ "previous": [{"folder": "/.../2026-12-01_1716_Title", "date": "2026-12-01T17:16:35+01:00", "title": "..."}],
+ "open_tasks": [{"text": "...", "owner": null, "date": "2026-11-27", "title": "...", "folder": "/..."}],
+ "warning": "only when the model failed"}
+```
+
+`brief.json` has this same shape (`goals` entries may be a string or `{text, covered}`).
+
+### `brief day`
+
+```
+brief day [--send] [--date YYYY-MM-DD] [--agenda FILE] [--icalbuddy PATH]
+```
+
+- Agenda, in order: `--agenda FILE` if given, else `~/.config/tacito/today-agenda.json` if its `date` is the day (an app from before
+  the rename may still write `~/.config/reuniones/agenda-hoy.json`, which is read as a fallback); a file larger than
+  1 MB is ignored; `icalBuddy` (20 s); none (it is
+  sent anyway, with the tasks).
+- Open tasks: from meetings of the last 14 days.
+- `--send` dispatches the plugin event `brief.daily` with `data = {"text", "meetings": [{"title", "start", "end"}],
+  "open_tasks": [{"text", "owner", "date", "meeting_title"}]}` and `meeting: null`; each plugin receives only what its
+  scopes allow (`summary`: `text`; `meeting.meta`: `meetings`; `tasks`: `open_tasks`, with `meeting_title` only for
+  plugins that also have `meeting.meta`). Nothing is dispatched when there
+  are neither meetings nor tasks. A failing plugin does not break the brief. With no plugin listening, `sent` is
+  `false` and stderr says `brief.daily: no active plugin handles it`.
+- Output: `{"ok": true, "text", "agenda_source": "today-agenda.json|icalBuddy|none", "sent", "plugins": [{plugin, ok,
+  error}], "meetings": [{title, start, end}], "open_tasks": [...]}`.
+
+### `today-agenda.json` (written by the Swift app)
+
+```json
+{"date": "2026-12-02", "generated_at": "2026-12-02T07:55:00+01:00",
+ "events": [{"title": "Committee", "start": "2026-12-02T10:00:00+01:00", "end": "2026-12-02T10:30:00+01:00",
+             "participants": ["Jane Doe", "jane@example.com"]}]}
+```
+
+Rewritten at launch and when the calendar changes; at most 50 events and 1 MB; invalid events are ignored.
+
+### launchd
+
+`scripts/launchd/local.tacito.daily-brief.plist` runs `brief day --send` at 8:00 Monday to Friday, log in
+`~/Library/Logs/tacito-daily-brief.log`. Installed by `scripts/install-daily-brief.sh`. The label changed from
+`local.tacito.brief-dia`: an old installation must be unloaded by hand:
+`launchctl bootout gui/$(id -u)/local.tacito.brief-dia`.
+
+### MCP server (`python -m tacito mcp`)
+
+JSON-RPC 2.0 over stdio, one line per message, at most 1 MB; methods `initialize`, `ping`, `tools/list`, `tools/call`.
+Read only. Server name `tacito`.
+
+| Tool | Arguments | Returns |
+|---|---|---|
+| `search_meetings` | `query` (text up to 300), `limit` (1-50, default 10) | `{"meetings": [{folder, date, title, app, duration_min, participants, state, project, snippet}]}` |
+| `transcript` | `folder` (name or path; direct child of the meetings folder with `meta.json`) | `{folder, file: "transcript.md"\|"notes.md", text (up to 200000 chars), truncated}` |
+| `open_tasks` | `person` (optional) | `{"tasks": [{text, owner, date, title, folder}]}` (up to 100) |
+| `person` | `name` (name or email) | `{name, seen_as, total_meetings, first, last, meetings: [{folder, date, title}] (up to 20), open_tasks (up to 30)}` |
+
+An invalid argument gives `isError: true` with `{"error": "..."}`; an unknown tool, JSON-RPC error -32602. The tools
+were renamed from their Spanish names (`buscar_reuniones`, `transcripcion`, `tareas_abiertas`, `persona`): clients that registered the
+server under the old names must register it again and update any prompt that names them.
+
+```
+claude mcp add tacito -- <clone>/pipeline/.venv/bin/python -I -m tacito mcp
+```
+
+## After, email and sending tasks (`after.py`, `email_draft.py`)
+
+### Templates (`pipeline/tacito/templates/{client,internal,one-on-one,committee}.md`)
+
+Choice, in order: `meta.json.template` if it is one of the four; "committee" in the title (or `event.title`) ->
+`committee`; an attendee with an email outside `internal_domains` (config) -> `client`; 2 people -> `one-on-one`;
+otherwise `internal`. `internal_domains` is empty by default (then `client` is never chosen by domain).
+
+### `after <folder>` -> `summary.json`
+
+One model call (`summary.model`, 900 s) reading `transcript.json`, `notes.md`/`notes.json` and `brief.json`.
+Written atomically, serialised with `flock` on `<folder>/.summary.lock` (it was `.resumen.lock`; the two names never
+coexist in practice, nothing reads the old lock).
+
+```json
+{"template": "client",
+ "sections": [{"title": "Agreements", "points": [{"text": "...", "author": "notes", "at_s": 754},
+                                                  {"text": "...", "author": "ai", "at_s": null}]}],
+ "tasks": [{"id": 1, "text": "...", "owner": "Alex", "due": "2026-12-05", "at_s": 812, "done": false,
+            "links": {"linear": {"ref": "ACME-12", "url": "https://linear.app/..."}}}],
+ "untouched_goals": ["..."]}
+```
+
+- `author: "notes"`: the line of `notes.md` as written, with its `at_s` from `notes.json`; everything else is `ai`.
+  Notes the model does not use go to a final section.
+- `at_s`: seconds from the start of the meeting (integer) or `null`. It was called `minute` (and `minuto` before
+  that); readers accept both and `migrate` rewrites them as `at_s`. `due`: `YYYY-MM-DD` or `null`. No long dashes in any text.
+- `links`: one object per plugin that received the task, `{"<plugin>": {"ref", "url"}}` (`url` https only, or `null`).
+  Legacy `linear`/`linear_url` task keys are read as `links.linear` and rewritten as `links` on the next write.
+- Regenerating keeps `done` and `links` of tasks with the same text; vanished tasks that were done or linked stay at
+  the end. Ids are renumbered 1..n. Open tasks are `summary.json` > `tasks` with `done == false`; if it is missing
+  the readers try the old `tareas.json`, then `summary.md`.
+
+### `task <folder> <id> --done true|false`
+
+`{"ok": true, "task": {...}}`. Unknown id or no `summary.json`: `ok: false`.
+
+### `email <folder>`
+
+A draft of the follow-up email. The prompt (role `email`, 300 s) includes the style guide from `email.style` (file,
+folder or list; from a folder its `.md` files with `SKILL.md` first, each under a `### <path>` header, 40000
+characters in total); without `email.style` a neutral style. Data: title, meeting date and today's, attendees,
+sections and tasks. Long dashes are removed. It writes `email.md` (`Subject: <subject>`, blank line, body) and sends
+nothing.
+
+```json
+{"ok": true, "subject": "...", "body": "...", "to": ["jane@example.com", "alex@example.com"]}
+```
+
+`to`: attendee emails minus the recorder's (`email.my_email` or the name that starts with the configured `me`).
+
+### `tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]`
+
+Sends tasks of `summary.json` to the `task.send` hook (index `--hook`, 0 by default) of an enabled plugin. Without
+`--ids`, every task not done. Two sends of one meeting never overlap (`flock` on `<folder>/.tasks-send.lock`, held
+while the plugin runs). The `summary.json` lock is taken only to read the tasks and, after each task, to re-read the
+file and add its link, so `task --done` and `after` never wait for a plugin; a task that disappeared meanwhile is
+reported in `errors` (`sent, but the task is no longer in summary.json`).
+
+- A task with `links.<plugin>` is not sent again: it goes to `already`.
+- Envelope of each task: `{"id", "text", "owner", "due", "at_s"}`. `mcp_tool` hook: one call per task; the `result`
+  mapping must give a non-empty `ref`, otherwise the error is `result mapping gave no ref (response keys: a, b)`
+  (keys only). `command` hook: one run with all pending tasks in `data.tasks`, answering `{"ok": true, "results":
+  [{"id", "ref", "url"} | {"id", "error"}]}`.
+- `summary.json` is saved after each task sent, so repeating never duplicates; a failure does not mark the task.
+
+```json
+{"ok": true, "plugin": "linear", "sent": [{"id": 1, "ref": "ACME-12", "url": "https://linear.app/..."}],
+ "already": [2], "errors": []}
+```
+
+Any error entry, a plugin not enabled or without `task.send`: `ok: false` and exit 1.
+
+## Live (`live.py`, `live_panel.py`, `plugins/live.py`)
+
+```
+live <folder> --transcribe
+live <folder> --mode panel
+live <folder> --segments [--since SEC]
+live <folder> --cards
+live <folder> --mode summary|minute|five|questions|free [--question TEXT]
+```
+
+One JSON line; error `{"ok": false, "error": "..."}` and exit 1; SIGTERM: `{"ok": false, "error": "cancelled"}` and 143.
+Files in `live/`: `state.json` (`covered`, `updated_at`, `me`, `others`), `segments.jsonl` (`{speaker: "me"|"others", start,
+end, text}`), `answers.jsonl`, `mentions.jsonl` (`{at_s, text, reason: "name"|"question"}`), `panel.json`,
+`cards.json`, `plugins.json`; locks `.lock`, `.panel.lock`, `.plugins.lock`, `.cards.lock`.
+Every `at_s` is seconds from the start of the meeting: in an answer or a command result it is how far the audio
+reached; in a panel item, mention or card, where it was said. It was `minute` (and `minuto`); readers accept both. The
+mode called `minute` (`--mode minute`, "the last minute") is a different thing and keeps its name.
+
+### Engine (`live.engine`)
+
+`null` (default) = the engine of the final pipeline (`engine`). Any engine works, e.g. `"parakeet"` (no glossary, no
+punctuation, ~30 s phrases, so it is not the default).
+
+### `--transcribe`
+
+```json
+{"ok": true, "mode": "transcribe", "busy": false, "at_s": 341.3, "covered_until": 341.3, "transcribed": 341.3,
+ "seconds": 19.9, "new_mentions": [{"at_s": 319.09, "text": "Likewise, Sam.", "reason": "name"}]}
+```
+
+"You were mentioned": after catching up, every `others` segment containing a name from `live.names` (no accents or
+case, whole word) gives `reason: "name"`; one with "?" and a second-person word gives `reason: "question"`. Saved to
+`live/mentions.jsonl` without repeating `(at_s, text)`; `new_mentions` only has this call's.
+
+### `--mode panel`
+
+Incremental passive panel in `live/panel.json`; only the previous panel plus the new segments go to the model
+(`live.model`). With no new segments the model is not called and the saved panel returns with `"new": false`. If the
+model fails: `ok: false` and the saved panel does not change. Serialised with `flock` on `live/.panel.lock`.
+
+```json
+{"ok": true, "mode": "panel",
+ "decisions": [{"text": "...", "at_s": 57}],
+ "tasks": [{"text": "...", "owner": "Dan", "at_s": 27}],
+ "questions": [{"text": "...", "at_s": 260}],
+ "covered_until": 341.3, "new": true, "at_s": 341.3, "new_mentions": [], "seconds": 13.2}
+```
+
+Up to 20 items per list, texts up to 300 characters without long dashes.
+
+### `--segments [--since SEC]`
+
+Read only: segments of `segments.jsonl` with `start >= since`, in order.
+
+```json
+{"ok": true, "mode": "segments", "since": 300.0, "covered_until": 341.3,
+ "segments": [{"speaker": "others", "start": 302.79, "end": 306.7, "text": "..."}]}
+```
+
+### `--cards`
+
+Cards from plugins with `live.segments` hooks. It does not transcribe nor take the `live/` lock or the heavy-process
+semaphore.
+
+```json
+{"ok": true, "mode": "cards",
+ "cards": [{"plugin": "issue-keys", "event": "live.segments", "id": "ACME-12", "title": "ACME-12",
+            "subtitle": "Mentioned by Bob Chen", "fields": [{"label": "Status", "value": "In progress"}],
+            "url": "https://tracker.example/ACME-12", "state": "ok", "at_s": 12.0}]}
+```
+
+- Batch: segments whose key `"<start>|<speaker>"` is not in `live/plugins.json` > `dispatched`, as `{speaker, start,
+  end, text}` in `data.segments` (only if the plugin has the `segments` scope). Without a batch or without plugins with
+  `live.segments`, it returns the saved cards.
+- Hook without `match`: one run with the batch. Hook with `match`: one call per new match (at most 20 per batch), all in
+  one MCP session, with `match` and `segment` in the template. A hook with `match` requires the `segments` scope.
+  `seen` keeps at most the 1000 most recent matches per hook.
+- Budget: 45 s per call for all hooks (10 s each). A hook that no longer fits gets its batch on the next call. On
+  timeout the hook's MCP server gets SIGTERM, then SIGKILL. Three failed runs in a row silence the plugin for that
+  meeting; a success resets the counter. Failures go to the plugin's last error and never fail `--cards`.
+- A failing hook keeps its batch: segments stay in `deferred` and its matches do not go to `seen`.
+- Cards are sanitised (at most 20 per answer; `url` http/https only; texts up to 300 characters; `state` `ok`,
+  `pending`, `error`; `at_s` in seconds, by default the `start` of the originating segment; a plugin card that says
+  `minute` is read as `at_s`). They are stored in `live/cards.json` replacing the same `plugin` + `id`, sorted by
+  `at_s`, at most 200. A `cards.json` written before the rename keeps `minute` until it is rewritten or `migrate`
+  runs; readers (`legacy.upgrade("live_cards", ...)`, `LegacyKeys.upgrade(.liveCards, ...)`) take it as `at_s`. Never
+  enter a model prompt.
+- State in `live/plugins.json`: `{"dispatched": [...], "seen": {"<plugin>#<hook>": [...]}, "failures": {"<plugin>": n},
+  "deferred": {"<plugin>#<hook>": [...]}}`. Two concurrent `--cards`: the second runs no hooks (`flock` on
+  `live/.plugins.lock`) and returns what is saved. The `plugins.json` of old meetings is not converted.
+
+## Plugin files and output (`pipeline/tacito/plugins/`)
+
+The plugin format, events, scopes, approval and security model are in [plugins.md](plugins.md). What matters as a
+file contract:
+
+- Every `plugins` subcommand prints one JSON line on stdout and the rest on stderr. Exit 0 if `ok`, 1 on failure, 2
+  on wrong usage. `plugins list --json` gives `{"ok": true, "sdk": true, "plugins": [...], "invalid": [...]}`; each
+  plugin has `name`, `version`, `description`, `status` (`disabled`, `enabled`, `needs_approval`), `hash`, `scopes`,
+  `servers`, `hooks`, `user_config` and `last_error`.
+- A plugin's state (enabled, non-sensitive config, last error) is `plugins.state`; its data folder is
+  `plugins.data/<name>/`; both are set in [configuration.md](configuration.md).
+- `hash` (what `plugins enable --hash` approves) is a SHA-256 over every file of the plugin folder: for each file,
+  sorted by relative path, the path, the owner execute bit and the SHA-256 of its content (a symlink counts as its
+  target text). `__pycache__`, `*.pyc`, `.DS_Store` and the `.mypy_cache`, `.pytest_cache` and `.ruff_cache` folders
+  are left out. Any other change to the folder, a script a hook runs included, sets the plugin to `needs_approval`.
+- Without the `meeting.meta` scope, `meeting.id` is `HMAC-SHA256(key, "<plugin>\0<folder name>")` cut to 32 hex
+  characters. The key is 32 random bytes created once in `plugins.data/.meeting-id-key` (mode 0600) and kept across
+  runs, so the id is stable per meeting and plugin but cannot be matched against guessed folder names. Deleting the
+  key changes every id.
+- `meeting.processed` is dispatched once per meeting: `process` stamps `plugins_processed` (an ISO date) in
+  `meta.json` afterwards, and `process --force` clears it. Delivery is at least once, so hooks with side effects must
+  be idempotent.
+- Cards from `output.cards` are sanitised and stored in `live/cards.json` with `event: "meeting.processed"` (see
+  "Live"). A plugin failure goes to `last_error` and never changes the meeting. Plugin output never enters a model
+  prompt.
+- Inside the envelope the names are English: `title`, `start`, `participants`, `text`, `owner`, `due`, `at_s`,
+  `done`, and transcript segments are `{speaker, start, end, text}` with `speaker` `me` or `others`.
+
+## Upgrading from the pre-release Spanish format
+
+Meetings recorded by the Spanish-key version (`meta.json` `version` 2) keep working without migration: readers resolve
+legacy file names and rename legacy keys on read (`legacy.upgrade(kind, doc)` / `LegacyKeys.upgrade`); a command that
+writes to such a meeting (mark a task, name a voice, regenerate the summary, send tasks) reads the old keys, writes the
+new keys into the same file and loses no unknown key nor the old `linear` links. Keys that are data (a person called
+"voz" in the voice library, a plugin called `tareas` in `links`, a section titled "estado") are never renamed.
+
+`python -m tacito migrate [--dry-run] [--json] [--backup-dir DIR]` rewrites, in place, the JSON of the meetings in
+`meetings_dir` with the current keys (`meta.json`, `transcript.json`, `voices.json`, `notes.json`, `summary.json`/
+`tareas.json`, `brief.json`, and the JSON/JSONL of `live/`):
+
+- It **never renames, moves or deletes** a file or folder. The legacy names (`resumen.json`, `notas.json`, `voces.json`,
+  `vivo/`, `yo.wav`, `capturas/`, `resumen.md`...) stay and readers resolve them forever. A file only changes its
+  content, with the same indentation.
+- Before writing anything it copies every file it will touch to `--backup-dir` (default: a dated folder under
+  `~/Library/Application Support/Tacito/backups`; it must not exist yet and must be outside the meetings folder),
+  writes a `manifest.json` with SHA-256 hashes and reads each copy back. If the verification fails nothing is written.
+- `meta.json` goes last and carries `version: 3`, so a meeting interrupted half way is read correctly and the next run
+  finishes it without duplicating or losing files. Folders recorded in the last 2 minutes (audio still being written),
+  symlinks and folders that are not Tácito's are skipped and listed under `skipped`.
+- Meetings already at `version` 3 are scanned too: the seconds field `minute` (summary points and tasks, live answers,
+  mentions, panel items and `live/cards.json`) is rewritten as `at_s`, so a second run finds nothing to do.
+- A file where a legacy key and its new twin hold different values is not rewritten (`conflict`).
+- Each file is compared with its backed-up original and rewritten under the meeting's `.meeting.lock`, so it never
+  overwrites a change the app or the pipeline made meanwhile (that stops the run with `the file changed after the
+  backup`).
+- On error it does not raise: `ok: false`, `error`, and `failed: {file, error}`.
+- After rewriting it rebuilds the index (`indexed`: number of meetings). The old `indice.sqlite` and `INDICE.md` are left
+  and reported under `leftovers` so they can be deleted by hand.
+- Run it with the app closed. `--dry-run` prints what would change and writes nothing.
+
+Result with `--json`: `{ok, dry_run, meetings, migrated, already, skipped: [{folder, reason}], files, backup, indexed,
+actions: [{meeting, path}] (dry run), warning?, failed?, error?, leftovers?}`; without `--json` the dry run prints
+one `rewrite <path>` line per file.

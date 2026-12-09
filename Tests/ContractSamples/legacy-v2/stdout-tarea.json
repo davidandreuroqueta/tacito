@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "tarea": {
+    "id": 1,
+    "texto": "Send Bob the Globex pricing sheet",
+    "responsable": "Sam Taylor",
+    "fecha": "2026-12-05",
+    "minuto": 40,
+    "hecha": true,
+    "links": {}
+  }
+}

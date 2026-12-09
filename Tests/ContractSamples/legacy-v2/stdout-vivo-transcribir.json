@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "modo": "transcribir",
+  "ocupado": false,
+  "minuto": 80.0,
+  "cubre_hasta": 80.0,
+  "transcrito": 80.0,
+  "segundos": 0.4,
+  "menciones_nuevas": [
+    {
+      "minuto": 0.0,
+      "texto": "Sam can you confirm the Globex volumes 0",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 5.0,
+      "texto": "Sam can you confirm the Globex volumes 5",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 10.0,
+      "texto": "Sam can you confirm the Globex volumes 10",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 15.0,
+      "texto": "Sam can you confirm the Globex volumes 15",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 20.0,
+      "texto": "Sam can you confirm the Globex volumes 20",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 25.0,
+      "texto": "Sam can you confirm the Globex volumes 25",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 30.0,
+      "texto": "Sam can you confirm the Globex volumes 30",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 35.0,
+      "texto": "Sam can you confirm the Globex volumes 35",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 40.0,
+      "texto": "Sam can you confirm the Globex volumes 40",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 45.0,
+      "texto": "Sam can you confirm the Globex volumes 45",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 50.0,
+      "texto": "Sam can you confirm the Globex volumes 50",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 55.0,
+      "texto": "Sam can you confirm the Globex volumes 55",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 60.0,
+      "texto": "Sam can you confirm the Globex volumes 60",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 65.0,
+      "texto": "Sam can you confirm the Globex volumes 65",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 70.0,
+      "texto": "Sam can you confirm the Globex volumes 70",
+      "motivo": "nombre"
+    },
+    {
+      "minuto": 75.0,
+      "texto": "Sam can you confirm the Globex volumes 75",
+      "motivo": "nombre"
+    }
+  ]
+}

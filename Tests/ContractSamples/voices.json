@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "model": "pyannote/speaker-diarization-community-1",
+  "invitees": [
+    "Alice Martin",
+    "Bob Chen"
+  ],
+  "voices": [
+    {
+      "id": "Speaker 1",
+      "track": "others",
+      "label": "SPEAKER_00",
+      "name": null,
+      "source": null,
+      "similarity": null,
+      "seconds": 0.5,
+      "sample": [
+        0.7,
+        0.95
+      ],
+      "embedding": [
+        1.0,
+        0.2,
+        0.0,
+        0.1
+      ]
+    },
+    {
+      "id": "Speaker 2",
+      "track": "others",
+      "label": "SPEAKER_01",
+      "name": null,
+      "source": null,
+      "similarity": null,
+      "seconds": 0.7,
+      "sample": [
+        1.25,
+        1.6
+      ],
+      "embedding": [
+        0.0,
+        0.1,
+        1.0,
+        0.3
+      ]
+    }
+  ]
+}

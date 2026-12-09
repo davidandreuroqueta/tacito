@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "keys": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--script", "${PLUGIN_ROOT}/server.py"]
+    }
+  }
+}

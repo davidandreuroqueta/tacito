@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "issue-keys",
+  "version": "0.1.0",
+  "description": "Shows a card when someone mentions an issue key such as ACME-12 during a meeting.",
+  "extensions": {
+    "io.github.davidandreuroqueta.tacito": {
+      "api": 1,
+      "scopes": ["segments"],
+      "hooks": {
+        "live.segments": [
+          {
+            "type": "mcp_tool",
+            "server": "keys",
+            "tool": "card_for_key",
+            "match": "\\b[A-Z][A-Z0-9]{1,9}-\\d{1,6}\\b",
+            "input": {"key": "{{match}}", "speaker": "{{segment.speaker}}"}
+          }
+        ]
+      }
+    }
+  }
+}

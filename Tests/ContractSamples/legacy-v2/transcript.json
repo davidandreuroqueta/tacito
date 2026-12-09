@@ -1,0 +1,22 @@
+[
+  {
+    "a": 0.1,
+    "b": 1.0,
+    "quien": "Sam Taylor",
+    "texto": "I propose we close the Acme renewal this week with the new volumes"
+  },
+  {
+    "a": 0.4,
+    "b": 0.9,
+    "quien": "Persona 1",
+    "texto": "agreed, Globex also needs the pricing sheet before the committee",
+    "voz": "Persona 1"
+  },
+  {
+    "a": 1.0,
+    "b": 1.5,
+    "quien": "Persona 2",
+    "texto": "then Bob sends it and Alice confirms the renewal date with Acme",
+    "voz": "Persona 2"
+  }
+]

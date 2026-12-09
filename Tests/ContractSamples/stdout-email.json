@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "subject": "Acme quarterly review follow-up",
+  "body": "Hi Alice,\n\nBob will send the Globex pricing sheet.\nBest",
+  "to": [
+    "alice.martin@acme.example",
+    "bob.chen@globex.example"
+  ]
+}

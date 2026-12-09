@@ -1,0 +1,56 @@
+{
+  "plantilla": "cliente",
+  "secciones": [
+    {
+      "titulo": "Estado",
+      "puntos": [
+        {
+          "texto": "Send Bob the Globex pricing sheet",
+          "autor": "notas",
+          "minuto": 4
+        },
+        {
+          "texto": "The Acme renewal is on track, pricing is the open point",
+          "autor": "ia",
+          "minuto": 12
+        },
+        {
+          "texto": "Globex wants the new volume tiers",
+          "autor": "ia",
+          "minuto": 30
+        }
+      ]
+    },
+    {
+      "titulo": "Otras notas",
+      "puntos": [
+        {
+          "texto": "Acme renewal",
+          "autor": "notas",
+          "minuto": 1
+        }
+      ]
+    }
+  ],
+  "tareas": [
+    {
+      "id": 1,
+      "texto": "Send Bob the Globex pricing sheet",
+      "responsable": "Sam Taylor",
+      "fecha": "2026-12-05",
+      "minuto": 40,
+      "hecha": false,
+      "links": {}
+    },
+    {
+      "id": 2,
+      "texto": "Confirm the Acme renewal date",
+      "responsable": "Alice Martin",
+      "fecha": null,
+      "minuto": 15,
+      "hecha": false,
+      "links": {}
+    }
+  ],
+  "objetivos_sin_tocar": []
+}

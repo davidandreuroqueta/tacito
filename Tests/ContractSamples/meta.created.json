@@ -1,0 +1,63 @@
+{
+  "app": "Teams",
+  "duration_s": 60,
+  "end": "2026-12-02T10:01:00+01:00",
+  "event": {
+    "attendees": [
+      {
+        "email": "alice.martin@acme.example",
+        "name": "Alice Martin"
+      },
+      {
+        "email": "bob.chen@globex.example",
+        "name": "Bob Chen"
+      },
+      {
+        "email": "sam.taylor@acme.example",
+        "name": "Sam Taylor"
+      }
+    ],
+    "calendar": "Work",
+    "end": "2026-12-02T10:30:00+01:00",
+    "id": "8F2C1D4E-0001",
+    "organizer": "Alice Martin",
+    "participants": [
+      "Alice Martin",
+      "Bob Chen",
+      "Sam Taylor"
+    ],
+    "start": "2026-12-02T10:00:00+01:00",
+    "title": "Acme quarterly review",
+    "url": "https://teams.microsoft.com/l/meetup-join/example"
+  },
+  "incidents": [],
+  "inserted_silence_s": {
+    "me": 0.0,
+    "others": 0.2
+  },
+  "kind": "meeting",
+  "meeting_audio": [
+    "Microsoft Teams"
+  ],
+  "microphone": [
+    "MacBook Pro Microphone"
+  ],
+  "notes": true,
+  "participants": [
+    "Alice Martin",
+    "Bob Chen",
+    "Sam Taylor"
+  ],
+  "screen": {
+    "file": "screen.mp4",
+    "frames": 12,
+    "mb": 3,
+    "offset_s": 0.4,
+    "source": "Display 1"
+  },
+  "start": "2026-12-02T10:00:00+01:00",
+  "state": "recorded",
+  "title": "Acme quarterly review",
+  "title_source": "calendar",
+  "version": 3
+}

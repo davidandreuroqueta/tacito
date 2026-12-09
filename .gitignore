@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+*.wav
+__pycache__/
+*.pyc
+.DS_Store
+Tacito.app/
+pipeline/.venv/
+.coverage

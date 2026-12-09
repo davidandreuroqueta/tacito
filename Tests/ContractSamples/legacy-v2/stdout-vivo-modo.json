@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "modo": "resumen",
+  "pregunta": null,
+  "respuesta": "- You are reviewing the Acme renewal\n- Bob sends the Globex sheet",
+  "minuto": 80.0,
+  "hora": "21:31",
+  "cubre_hasta": 80.0,
+  "segundos": 0.0
+}

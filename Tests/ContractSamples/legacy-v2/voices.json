@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "modelo": "pyannote/speaker-diarization-community-1",
+  "convocados": [
+    "Alice Martin",
+    "Bob Chen"
+  ],
+  "voces": [
+    {
+      "id": "Persona 1",
+      "pista": "otros",
+      "etiqueta": "SPEAKER_00",
+      "nombre": null,
+      "origen": null,
+      "similitud": null,
+      "segundos": 0.5,
+      "muestra": [
+        0.7,
+        0.95
+      ],
+      "huella": [
+        1.0,
+        0.2,
+        0.0,
+        0.1
+      ]
+    },
+    {
+      "id": "Persona 2",
+      "pista": "otros",
+      "etiqueta": "SPEAKER_01",
+      "nombre": null,
+      "origen": null,
+      "similitud": null,
+      "segundos": 0.7,
+      "muestra": [
+        1.25,
+        1.6
+      ],
+      "huella": [
+        0.0,
+        0.1,
+        1.0,
+        0.3
+      ]
+    }
+  ]
+}

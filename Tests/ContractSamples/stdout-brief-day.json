@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "text": "Good morning. Today, 2 Dec: 2 meetings\n• 10:00 Acme quarterly follow-up\n• 15:00 Globex kickoff\n\nOpen tasks (2):\n• Send Bob the Globex pricing sheet (2 Dec)\n• Confirm the Acme renewal date (2 Dec)",
+  "agenda_source": "today-agenda.json",
+  "sent": false,
+  "plugins": [],
+  "meetings": [
+    {
+      "title": "Acme quarterly follow-up",
+      "start": "2026-12-02T10:00:00+01:00",
+      "end": "2026-12-02T10:30:00+01:00"
+    },
+    {
+      "title": "Globex kickoff",
+      "start": "2026-12-02T15:00:00+01:00",
+      "end": "2026-12-02T16:00:00+01:00"
+    }
+  ],
+  "open_tasks": [
+    {
+      "text": "Send Bob the Globex pricing sheet",
+      "owner": "Sam Taylor",
+      "date": "2026-12-02",
+      "title": "Acme quarterly review",
+      "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review"
+    },
+    {
+      "text": "Confirm the Acme renewal date",
+      "owner": "Alice Martin",
+      "date": "2026-12-02",
+      "title": "Acme quarterly review",
+      "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review"
+    }
+  ]
+}

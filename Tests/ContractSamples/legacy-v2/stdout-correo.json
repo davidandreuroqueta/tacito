@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "asunto": "Acme quarterly review follow-up",
+  "cuerpo": "Hi Alice,\n\nBob will send the Globex pricing sheet.\nBest",
+  "para": [
+    "alice.martin@acme.example",
+    "bob.chen@globex.example"
+  ]
+}

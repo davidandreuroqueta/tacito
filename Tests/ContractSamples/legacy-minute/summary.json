@@ -1,0 +1,56 @@
+{
+  "template": "client",
+  "sections": [
+    {
+      "title": "Estado",
+      "points": [
+        {
+          "text": "Send Bob the Globex pricing sheet",
+          "author": "notes",
+          "minute": 4
+        },
+        {
+          "text": "The Acme renewal is on track, pricing is the open point",
+          "author": "ai",
+          "minute": 12
+        },
+        {
+          "text": "Globex wants the new volume tiers",
+          "author": "ai",
+          "minute": 30
+        }
+      ]
+    },
+    {
+      "title": "Other notes",
+      "points": [
+        {
+          "text": "Acme renewal",
+          "author": "notes",
+          "minute": 1
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "text": "Send Bob the Globex pricing sheet",
+      "owner": "Sam Taylor",
+      "due": "2026-12-05",
+      "minute": 40,
+      "done": false,
+      "links": {}
+    },
+    {
+      "id": 2,
+      "text": "Confirm the Acme renewal date",
+      "owner": "Alice Martin",
+      "due": null,
+      "minute": 15,
+      "done": false,
+      "links": {}
+    }
+  ],
+  "untouched_goals": []
+}

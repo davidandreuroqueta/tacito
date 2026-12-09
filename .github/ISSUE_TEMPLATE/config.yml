@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/davidandreuroqueta/tacito/discussions/categories/q-a
+    about: Ask how to use or configure Tácito.
+  - name: Idea or plugin
+    url: https://github.com/davidandreuroqueta/tacito/discussions/categories/ideas
+    about: Share ideas and plugin proposals before they become feature requests.
+  - name: Security vulnerability
+    url: https://github.com/davidandreuroqueta/tacito/security/advisories/new
+    about: Report it privately. Do not open a public issue.

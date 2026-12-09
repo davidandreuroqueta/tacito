@@ -1,0 +1,98 @@
+import AppKit
+import TacitoCore
+import TacitoSystem
+
+extension PanelController {
+    func markTask(_ id: Int, _ done: Bool) {
+        guard let folder, let commands,
+            let index = model.meetingSummary?.tasks.firstIndex(where: { $0.id == id })
+        else { return }
+        model.meetingSummary?.tasks[index].done = done
+        model.busyActions.insert("task-\(id)")
+        commands.decoded(TaskResponse.self, "task", After.taskArguments(folder: folder.path, id: id, done: done)) {
+            [weak self] result in
+            guard let self, self.folder == folder else { return }
+            self.model.busyActions.remove("task-\(id)")
+            switch result {
+            case .success(let response):
+                if let updated = self.model.meetingSummary?.tasks.firstIndex(where: { $0.id == id }) {
+                    self.model.meetingSummary?.tasks[updated] = response.task
+                }
+            case .failure(let failure):
+                self.reloadSummary(folder)
+                self.model.afterError = L10n.text("I could not mark the task: %@", failure.message)
+            }
+        }
+    }
+
+    func sendTasks(_ action: TaskSendAction, _ ids: [Int]) {
+        guard let folder, let commands, !ids.isEmpty else { return }
+        let key = ids.count == 1 ? "\(action.key)-\(ids[0])" : action.key
+        model.busyActions.insert(key)
+        model.afterError = nil
+        let arguments = Plugins.taskSendArguments(folder: folder.path, action: action, ids: ids)
+        commands.decoded(
+            TaskSendResponse.self, "tasks send", arguments, timeout: Plugins.sendTimeout(count: ids.count)
+        ) { [weak self] result in
+            guard let self, self.folder == folder else { return }
+            self.model.busyActions.remove(key)
+            self.reloadSummary(folder)
+            if case .failure(let failure) = result { self.model.afterError = "\(action.label): \(failure.message)" }
+        }
+    }
+
+    func reloadSummary(_ meetingFolder: URL) {
+        model.meetingSummary = (try? Data(contentsOf: MeetingFiles.url(After.fileName, in: meetingFolder)))
+            .flatMap(After.read)
+    }
+
+    func writeEmail() {
+        guard let folder, let commands, !model.busyActions.contains("email") else { return }
+        model.busyActions.insert("email")
+        model.afterError = nil
+        commands.decoded(EmailDraft.self, "email", After.emailArguments(folder: folder.path)) { [weak self] result in
+            guard let self, self.folder == folder else { return }
+            self.model.busyActions.remove("email")
+            switch result {
+            case .success(let draft): self.model.email = draft
+            case .failure(let failure):
+                self.model.afterError = L10n.text("I could not write the draft: %@", failure.message)
+            }
+        }
+    }
+
+    private func saveEmail() {
+        guard let folder, let draft = model.email else { return }
+        do {
+            try Data(After.emailText(draft).utf8).write(
+                to: MeetingFiles.url(After.emailFileName, in: folder), options: .atomic)
+        } catch { Log.write("email: could not save email.md: \(PhraseArgument.english(of: error))") }
+    }
+
+    func copyEmail() {
+        guard let draft = model.email else { return }
+        saveEmail()
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(draft.body, forType: .string)
+        model.copied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.model.copied = false }
+    }
+
+    func openOutlook() {
+        guard let draft = model.email, let url = Mailto.url(to: draft.to, subject: draft.subject, body: draft.body)
+        else { return }
+        saveEmail()
+        guard let outlook = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.Outlook") else {
+            NSWorkspace.shared.open(url)
+            return
+        }
+        NSWorkspace.shared.open([url], withApplicationAt: outlook, configuration: NSWorkspace.OpenConfiguration()) {
+            [weak self] _, error in
+            guard let error else { return }
+            let reason = error.localizedDescription
+            DispatchQueue.main.async { [weak self] in
+                self?.model.afterError = L10n.text("I could not open Outlook: %@", reason)
+            }
+        }
+    }
+}

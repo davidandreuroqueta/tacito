@@ -1,0 +1,22 @@
+{
+  "decisiones": [
+    {
+      "texto": "Acme renewal moves to January",
+      "minuto": 12
+    }
+  ],
+  "tareas": [
+    {
+      "texto": "Send the Globex sheet",
+      "minuto": 5,
+      "responsable": "Bob Chen"
+    }
+  ],
+  "preguntas": [
+    {
+      "texto": "Who confirms the Acme volumes?",
+      "minuto": 10
+    }
+  ],
+  "cubre_hasta": 80.0
+}

@@ -1,0 +1,77 @@
+{
+  "app": "Teams",
+  "audio": [
+    "yo.m4a",
+    "otros.m4a"
+  ],
+  "audio_reunion": [
+    "Microsoft Teams"
+  ],
+  "avisos": [],
+  "duracion_s": 60,
+  "estado": "transcrita",
+  "evento": {
+    "asistentes": [
+      {
+        "email": "alice.martin@acme.example",
+        "nombre": "Alice Martin"
+      },
+      {
+        "email": "bob.chen@globex.example",
+        "nombre": "Bob Chen"
+      },
+      {
+        "email": "sam.taylor@acme.example",
+        "nombre": "Sam Taylor"
+      }
+    ],
+    "calendario": "Work",
+    "fin": "2026-12-02T10:30:00+01:00",
+    "id": "8F2C1D4E-0001",
+    "inicio": "2026-12-02T10:00:00+01:00",
+    "organizador": "Alice Martin",
+    "participantes": [
+      "Alice Martin",
+      "Bob Chen",
+      "Sam Taylor"
+    ],
+    "titulo": "Acme quarterly review",
+    "url": "https://teams.microsoft.com/l/meetup-join/example"
+  },
+  "fin": "2026-12-02T10:01:00+01:00",
+  "incidencias": [],
+  "inicio": "2026-12-02T10:00:00+01:00",
+  "micro": [
+    "MacBook Pro Microphone"
+  ],
+  "motor": "falso",
+  "notas": true,
+  "palabras": 35,
+  "pantalla": {
+    "desfase_s": 0.4,
+    "fichero": "pantalla.mp4",
+    "fotogramas": 12,
+    "fuente": "Display 1",
+    "mb": 3
+  },
+  "participantes": [
+    "Alice Martin",
+    "Bob Chen",
+    "Sam Taylor"
+  ],
+  "plugins_processed": "2026-12-03T21:31:42+01:00",
+  "silencio_insertado_s": {
+    "otros": 0.2,
+    "yo": 0.0
+  },
+  "tipo": "reunion",
+  "titulo": "Acme quarterly review",
+  "titulo_origen": "calendario",
+  "transcrita": "2026-12-03T21:31:41",
+  "turnos": 3,
+  "version": 2,
+  "voces": [
+    "Persona 1",
+    "Persona 2"
+  ]
+}

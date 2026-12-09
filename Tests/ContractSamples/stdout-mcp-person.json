@@ -1,0 +1,32 @@
+{
+  "name": "Alice Martin",
+  "seen_as": [
+    "Alice Martin"
+  ],
+  "total_meetings": 1,
+  "last": "2026-12-02T10:00:00+01:00",
+  "first": "2026-12-02T10:00:00+01:00",
+  "meetings": [
+    {
+      "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review",
+      "date": "2026-12-02T10:00:00+01:00",
+      "title": "Acme quarterly review"
+    }
+  ],
+  "open_tasks": [
+    {
+      "text": "Send Bob the Globex pricing sheet",
+      "owner": "Sam Taylor",
+      "date": "2026-12-02",
+      "title": "Acme quarterly review",
+      "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review"
+    },
+    {
+      "text": "Confirm the Acme renewal date",
+      "owner": "Alice Martin",
+      "date": "2026-12-02",
+      "title": "Acme quarterly review",
+      "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review"
+    }
+  ]
+}

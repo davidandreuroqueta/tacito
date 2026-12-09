@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "carpeta": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review",
+  "plantilla": "cliente",
+  "secciones": 2,
+  "tareas": 2,
+  "objetivos_sin_tocar": 0
+}

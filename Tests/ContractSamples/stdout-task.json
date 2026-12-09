@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "task": {
+    "id": 1,
+    "text": "Send Bob the Globex pricing sheet",
+    "owner": "Sam Taylor",
+    "due": "2026-12-05",
+    "at_s": 40,
+    "done": true,
+    "links": {}
+  }
+}

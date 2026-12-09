@@ -1,0 +1,200 @@
+{
+  "ok": true,
+  "modo": "tramos",
+  "desde": 0.0,
+  "cubre_hasta": 80.0,
+  "tramos": [
+    {
+      "quien": "Otros",
+      "t0": 0.0,
+      "t1": 2.0,
+      "texto": "Sam can you confirm the Globex volumes 0"
+    },
+    {
+      "quien": "Yo",
+      "t0": 0.0,
+      "t1": 2.0,
+      "texto": "I will check the Acme numbers 0"
+    },
+    {
+      "quien": "Otros",
+      "t0": 5.0,
+      "t1": 7.0,
+      "texto": "Sam can you confirm the Globex volumes 5"
+    },
+    {
+      "quien": "Yo",
+      "t0": 5.0,
+      "t1": 7.0,
+      "texto": "I will check the Acme numbers 5"
+    },
+    {
+      "quien": "Otros",
+      "t0": 10.0,
+      "t1": 12.0,
+      "texto": "Sam can you confirm the Globex volumes 10"
+    },
+    {
+      "quien": "Yo",
+      "t0": 10.0,
+      "t1": 12.0,
+      "texto": "I will check the Acme numbers 10"
+    },
+    {
+      "quien": "Otros",
+      "t0": 15.0,
+      "t1": 17.0,
+      "texto": "Sam can you confirm the Globex volumes 15"
+    },
+    {
+      "quien": "Yo",
+      "t0": 15.0,
+      "t1": 17.0,
+      "texto": "I will check the Acme numbers 15"
+    },
+    {
+      "quien": "Otros",
+      "t0": 20.0,
+      "t1": 22.0,
+      "texto": "Sam can you confirm the Globex volumes 20"
+    },
+    {
+      "quien": "Yo",
+      "t0": 20.0,
+      "t1": 22.0,
+      "texto": "I will check the Acme numbers 20"
+    },
+    {
+      "quien": "Otros",
+      "t0": 25.0,
+      "t1": 27.0,
+      "texto": "Sam can you confirm the Globex volumes 25"
+    },
+    {
+      "quien": "Yo",
+      "t0": 25.0,
+      "t1": 27.0,
+      "texto": "I will check the Acme numbers 25"
+    },
+    {
+      "quien": "Otros",
+      "t0": 30.0,
+      "t1": 32.0,
+      "texto": "Sam can you confirm the Globex volumes 30"
+    },
+    {
+      "quien": "Yo",
+      "t0": 30.0,
+      "t1": 32.0,
+      "texto": "I will check the Acme numbers 30"
+    },
+    {
+      "quien": "Otros",
+      "t0": 35.0,
+      "t1": 37.0,
+      "texto": "Sam can you confirm the Globex volumes 35"
+    },
+    {
+      "quien": "Yo",
+      "t0": 35.0,
+      "t1": 37.0,
+      "texto": "I will check the Acme numbers 35"
+    },
+    {
+      "quien": "Otros",
+      "t0": 40.0,
+      "t1": 42.0,
+      "texto": "Sam can you confirm the Globex volumes 40"
+    },
+    {
+      "quien": "Yo",
+      "t0": 40.0,
+      "t1": 42.0,
+      "texto": "I will check the Acme numbers 40"
+    },
+    {
+      "quien": "Otros",
+      "t0": 45.0,
+      "t1": 47.0,
+      "texto": "Sam can you confirm the Globex volumes 45"
+    },
+    {
+      "quien": "Yo",
+      "t0": 45.0,
+      "t1": 47.0,
+      "texto": "I will check the Acme numbers 45"
+    },
+    {
+      "quien": "Otros",
+      "t0": 50.0,
+      "t1": 52.0,
+      "texto": "Sam can you confirm the Globex volumes 50"
+    },
+    {
+      "quien": "Yo",
+      "t0": 50.0,
+      "t1": 52.0,
+      "texto": "I will check the Acme numbers 50"
+    },
+    {
+      "quien": "Otros",
+      "t0": 55.0,
+      "t1": 57.0,
+      "texto": "Sam can you confirm the Globex volumes 55"
+    },
+    {
+      "quien": "Yo",
+      "t0": 55.0,
+      "t1": 57.0,
+      "texto": "I will check the Acme numbers 55"
+    },
+    {
+      "quien": "Otros",
+      "t0": 60.0,
+      "t1": 62.0,
+      "texto": "Sam can you confirm the Globex volumes 60"
+    },
+    {
+      "quien": "Yo",
+      "t0": 60.0,
+      "t1": 62.0,
+      "texto": "I will check the Acme numbers 60"
+    },
+    {
+      "quien": "Otros",
+      "t0": 65.0,
+      "t1": 67.0,
+      "texto": "Sam can you confirm the Globex volumes 65"
+    },
+    {
+      "quien": "Yo",
+      "t0": 65.0,
+      "t1": 67.0,
+      "texto": "I will check the Acme numbers 65"
+    },
+    {
+      "quien": "Otros",
+      "t0": 70.0,
+      "t1": 72.0,
+      "texto": "Sam can you confirm the Globex volumes 70"
+    },
+    {
+      "quien": "Yo",
+      "t0": 70.0,
+      "t1": 72.0,
+      "texto": "I will check the Acme numbers 70"
+    },
+    {
+      "quien": "Otros",
+      "t0": 75.0,
+      "t1": 77.0,
+      "texto": "Sam can you confirm the Globex volumes 75"
+    },
+    {
+      "quien": "Yo",
+      "t0": 75.0,
+      "t1": 77.0,
+      "texto": "I will check the Acme numbers 75"
+    }
+  ]
+}

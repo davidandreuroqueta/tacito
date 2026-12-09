@@ -1,0 +1,17 @@
+[
+  {
+    "carpeta": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review",
+    "fecha": "2026-12-02 10:00",
+    "titulo": "Acme quarterly review",
+    "app": "Teams",
+    "duracion_min": 1,
+    "participantes": [
+      "Alice Martin",
+      "Bob Chen",
+      "Sam Taylor"
+    ],
+    "estado": "transcrita",
+    "proyecto": "",
+    "fragmento": null
+  }
+]

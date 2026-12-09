@@ -1,0 +1,74 @@
+{
+  "transcript": {
+    "meeting": "Reunión",
+    "date": "**Fecha:** {when} ({minutes} min) · **App:** {app}",
+    "project": "**Proyecto:** {project}",
+    "participants": "**Participantes:** {names}",
+    "voices": "**Voces:** {names}",
+    "transcription": "**Transcripción:** {engine} · idioma {language}",
+    "warnings": "**Avisos:** {warnings}",
+    "summary_heading": "Resumen",
+    "notes_heading": "Tus notas",
+    "screenshots_heading": "Capturas de pantalla",
+    "transcript_heading": "Transcripción",
+    "whisper_prompt": "Reunión de trabajo en español sobre finanzas y tecnología. Términos: {terms}."
+  },
+  "index": {
+    "heading": "Reuniones",
+    "summary": "{count} reuniones · actualizado {updated}",
+    "columns": "Fecha | Título | App | Proyecto | Min | Participantes | Estado"
+  },
+  "after": {
+    "default_section": "Resumen",
+    "other_notes": "Otras notas"
+  },
+  "brief": {
+    "months": "ene feb mar abr may jun jul ago sep oct nov dic",
+    "with_whom": "**Con quién:** {people}",
+    "people_more": "{names} y {count} más",
+    "no_invitees": "sin convocados",
+    "no_previous": "No hay reuniones anteriores con esta gente en Tácito.",
+    "last_time": "**La última vez:** {date}, {title}",
+    "open_tasks": "**Tareas abiertas:**",
+    "no_ai_warning": "el modelo no respondió: brief sin IA",
+    "day_greeting": "Buenos días. Hoy, {date}: {meetings}",
+    "day_no_meetings": "sin reuniones",
+    "day_one_meeting": "1 reunión",
+    "day_meetings": "{count} reuniones",
+    "day_last": "(última: {date})",
+    "day_open_tasks": "Tareas abiertas ({count}):"
+  },
+  "warning": {
+    "echo_removed": "{count} frases de eco del altavoz quitadas de la pista del micro",
+    "loop_removed": "bucle de repetición quitado: «{text}»",
+    "silent_track": "pista «{track}» en silencio ({db} dB)",
+    "silent_track_system_audio": "pista «{track}» en silencio ({db} dB): ¿falta el permiso de audio del sistema?",
+    "voices_failed": "no pude separar las voces de «{track}» ({error})",
+    "recovered_track": "pista «{track}» transcrita desde {file} (reconstruida; el original no se toca)",
+    "recording_not_closed": "la app no cerró la grabación (¿se cerró o se apagó el Mac?)"
+  },
+  "live": {
+    "nothing_yet": "- Aún no hay nada transcrito en este tramo."
+  },
+  "speaker": {
+    "placeholder": "Persona {n}"
+  },
+  "patterns": {
+    "task_signal": "pendiente|qued[oó] (abierto|en)|queda abierto|habr[aá] que|tienen? que|se comprometi|pr[oó]ximo paso|\\b(enviar|revisar|confirmar|probar|preparar|mandar|validar|cerrar|pasar|dar)án?\\b",
+    "second_person": "\\b(tu|usted|te|ti|contigo)\\b",
+    "title_label": "^título:",
+    "committee_word": "\\bcomite\\b",
+    "stopwords": "^(con|del|los|las|para|por|una|the|and|fwd)$",
+    "reply_prefixes": "^(re|fw|rv|fwd|aw):\\s*",
+    "speaker_placeholder": "^Persona \\d+$",
+    "own_warning": "^(\\d+ frases de eco|bucle de repetición quitado|pista «\\w+» en silencio|no pude separar las voces|pista «\\w+» transcrita desde)",
+    "subject_label": "^asunto:"
+  },
+  "summary": {
+    "notes_heading": "Según tus notas",
+    "also_heading": "Además"
+  },
+  "email": {
+    "default_subject": "Seguimiento: {title}"
+  }
+}
