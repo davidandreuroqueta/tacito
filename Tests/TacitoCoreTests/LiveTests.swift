@@ -3,6 +3,9 @@ import XCTest
 @testable import TacitoCore
 
 final class LiveTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     func testArguments() {
         XCTAssertEqual(
             Live.arguments(folder: "/c", mode: .summary, question: "x"), ["live", "/c", "--mode", "summary"])

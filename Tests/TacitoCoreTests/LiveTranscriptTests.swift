@@ -67,6 +67,9 @@ final class SegmentsTests: XCTestCase {
 }
 
 final class TranscriptSearchTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     let segments = [
         Segment(speaker: "others", start: 2148, end: 2160, text: "Lo que no tenemos cerrado es el alojamiento."),
         Segment(

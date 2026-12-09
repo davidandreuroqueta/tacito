@@ -3,6 +3,9 @@ import XCTest
 @testable import TacitoCore
 
 final class PeopleTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     func testSamePersonByNameAndEmail() {
         XCTAssertTrue(People.isSame("ana.perez@example.com", "Pérez Ana"))
         XCTAssertTrue(People.isSame("Ana Pérez", "Pérez Ana (Dirección de Producto)"))

@@ -3,6 +3,9 @@ import XCTest
 @testable import TacitoCore
 
 final class VoicesTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     let json = """
         {"version": 1, "modelo": "pyannote", "convocados": ["Dan Novak"], "voces": [
          {"id": "Persona 1", "pista": "otros", "etiqueta": "SPEAKER_00", "nombre": "Dan Novak", "origen": "calendario",

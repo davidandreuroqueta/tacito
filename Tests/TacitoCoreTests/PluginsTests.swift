@@ -5,6 +5,9 @@ import XCTest
 func oneLine(_ text: String) -> String { text.replacingOccurrences(of: "\n", with: " ") }
 
 final class PluginsTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     func testConfigValueNeverClearsAndKeepsSecretWhitespace() {
         XCTAssertNil(Plugins.configValue("", sensitive: true))
         XCTAssertNil(Plugins.configValue("", sensitive: false))

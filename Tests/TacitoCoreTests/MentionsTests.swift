@@ -3,6 +3,9 @@ import XCTest
 @testable import TacitoCore
 
 final class MentionsTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     let origin = Date(timeIntervalSince1970: 2_000_000)
 
     func testMentionsFromTranscribe() throws {

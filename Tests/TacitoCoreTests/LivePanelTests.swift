@@ -3,6 +3,9 @@ import XCTest
 @testable import TacitoCore
 
 final class LivePanelTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     static let panelOutput =
         #"{"ok": true, "mode": "panel", "decisions": [{"text": "Mismo diseño en todos", "at_s": 57}], "tasks": [{"text": "Enviar la lista de pantallas", "owner": "Enrique", "at_s": 27}, {"text": "Revisar el legal", "owner": null, "at_s": null}], "questions": [{"text": "¿Quién paga el alojamiento?", "at_s": 260}], "covered_until": 341.3, "new": true, "at_s": 341.3, "new_mentions": [{"at_s": 319.09, "text": "Igualmente, Sam.", "reason": "name"}], "seconds": 13.2}"#
 

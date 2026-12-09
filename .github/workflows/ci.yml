@@ -80,6 +80,11 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
           echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
       - run: gitleaks git --redact --no-banner .
+      - name: Install ffmpeg for the audio tests
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install ffmpeg
       - run: uv sync --project pipeline --locked
       - run: uv run --project pipeline ruff check pipeline plugins scripts
       - run: uv run --project pipeline ruff format --check pipeline plugins scripts
