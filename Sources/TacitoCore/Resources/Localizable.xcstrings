@@ -6930,6 +6930,66 @@
           }
         }
       }
+    },
+    "I started a fresh conversation so the context does not keep growing.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He empezado una conversación nueva para que el contexto no siga creciendo."
+          }
+        }
+      }
+    },
+    "Follow-up questions reuse the same session and only send what is new.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las repreguntas reutilizan la misma sesión y solo envían lo nuevo."
+          }
+        }
+      }
+    },
+    "Same conversation · %lld questions · %@ characters of context": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Same conversation · %lld question · %@ characters of context"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Same conversation · %lld questions · %@ characters of context"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Misma conversación · %lld pregunta · %@ caracteres de contexto"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Misma conversación · %lld preguntas · %@ caracteres de contexto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -49,6 +49,8 @@ final class AssistantModel: ObservableObject {
     @Published var input = ""
     @Published var thinking = false
     @Published var scoped = true
+    @Published var session = Assistant.newSession()
+    @Published var sessionInfo: AskSession?
 
     var onSend: (String) -> Void = { _ in }
     var onOpenSource: (AskSource) -> Void = { _ in }

@@ -114,6 +114,8 @@ final class Workspace {
             self.conversation += 1
             assistant.messages = []
             assistant.input = ""
+            assistant.session = Assistant.newSession()
+            assistant.sessionInfo = nil
             assistant.thinking = false
         }
     }
@@ -127,13 +129,16 @@ final class Workspace {
         let current = conversation
         Log.write("assistant: asking" + (folder == nil ? " about all meetings" : " about one meeting"))
         context.commands.decoded(
-            AskResponse.self, "ask", Assistant.arguments(question: question, folder: folder, history: history),
+            AskResponse.self, "ask",
+            Assistant.arguments(question: question, folder: folder, history: history, session: assistant.session),
             queue: .ask, timeout: Assistant.budget
         ) { [weak self] result in
             guard let self, self.conversation == current else { return }
             assistant.thinking = false
             switch result {
-            case .success(let response): self.append(.assistant, response.answer, response.sources)
+            case .success(let response):
+                self.append(.assistant, response.answer, response.sources)
+                assistant.sessionInfo = response.session
             case .failure(let failure):
                 self.append(.failure, L10n.text("I could not answer: %@", failure.message))
             }
