@@ -20,7 +20,11 @@ struct Sidebar: View {
             .padding(.horizontal, 10)
             Spacer(minLength: 12)
             RecordingCard(model: model).padding(.horizontal, 12).padding(.bottom, 10)
-            VStack(spacing: 2) { item(.settings) }.padding(.horizontal, 10)
+            VStack(spacing: 2) {
+                ConnectRow(model: model)
+                item(.settings)
+            }
+            .padding(.horizontal, 10)
             Rectangle().fill(Color.hairline).frame(height: 1).padding(.top, 8)
             user.padding(.horizontal, 18).padding(.vertical, 12)
         }

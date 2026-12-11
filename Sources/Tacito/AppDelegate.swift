@@ -114,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Date().timeIntervalSince(upcomingRefreshed) >= 60 {
             upcomingRefreshed = Date()
             workspace.refreshUpcoming()
+            workspace.refreshConnections()
         }
         statusItem.paint()
     }

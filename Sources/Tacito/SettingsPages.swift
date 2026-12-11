@@ -8,6 +8,7 @@ struct GeneralSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             SettingsHeading(title: SettingsPage.general.title)
+            ConnectAIHeader(model: main)
             SettingsGroup(title: L10n.text("You")) {
                 SettingsRow(
                     title: L10n.text("Your name"), subtitle: L10n.text("How your voice is labelled in transcripts")

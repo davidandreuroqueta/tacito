@@ -1,7 +1,7 @@
 import TacitoCore
 
 enum MainSection: String, CaseIterable {
-    case home, meetings, people, dictionary, settings
+    case home, meetings, people, dictionary, settings, connect
 
     var title: String {
         switch self {
@@ -10,6 +10,7 @@ enum MainSection: String, CaseIterable {
         case .people: return L10n.text("People")
         case .dictionary: return L10n.text("Dictionary")
         case .settings: return L10n.text("Settings")
+        case .connect: return L10n.text("Connect your AI")
         }
     }
 
@@ -20,6 +21,7 @@ enum MainSection: String, CaseIterable {
         case .people: return "person.2"
         case .dictionary: return "character.book.closed"
         case .settings: return "gearshape"
+        case .connect: return "point.3.connected.trianglepath.dotted"
         }
     }
 

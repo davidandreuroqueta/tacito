@@ -75,7 +75,6 @@ struct SettingsView: View {
             } else {
                 PluginGallery(main: main, model: model)
             }
-        case .connect: ConnectSettings(main: main)
         case .permissions: PermissionsSettings(main: main)
         }
     }

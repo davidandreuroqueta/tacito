@@ -26,6 +26,7 @@ final class MainModel: ObservableObject {
     }
     var remembersAssistant = false
     @Published var searchRequest = 0
+    @Published var connections: ConnectionsResponse?
     @Published var upcoming: [DayEvent] = []
     @Published var userName = ""
     @Published var searchQuery = ""
@@ -61,6 +62,7 @@ final class MainModel: ObservableObject {
     var copyRecordingNotice: () -> Void = {}
     var refreshUpcoming: () -> Void = {}
     var leaveMeeting: () -> Void = {}
+    var refreshConnections: () -> Void = {}
     var setLoginItem: (Bool) -> Void = { _ in }
     var quit: () -> Void = {}
     var dismissError: () -> Void = {}

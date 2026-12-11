@@ -64,6 +64,8 @@ struct MainView: View {
             }
         case .dictionary:
             DictionaryView(model: model.dictionary)
+        case .connect:
+            ConnectPage(model: model)
         case .settings:
             SettingsView(main: model, model: model.settings)
         }

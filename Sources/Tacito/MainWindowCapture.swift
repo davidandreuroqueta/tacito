@@ -4,7 +4,7 @@ import TacitoCore
 
 @MainActor
 enum MainWindowCapture {
-    static let total = 13
+    static let total = 14
 
     static func run(in destination: URL) -> [String] {
         let today = Before.iso(Date(), timeZone: .current).prefix(10)
@@ -78,6 +78,7 @@ enum MainWindowCapture {
             ("19-main-settings", prepareSettings),
             ("25-settings-connect-ai", { model in model.pythonPath = "/Users/you/tacito/pipeline/.venv/bin/python" }),
             ("24-settings-plugin-approval", { SettingsCapture.prepare($0, page: .plugins, opened: "issue-keys") }),
+            ("33-connect-ai", SettingsCapture.connect),
             ("31-settings-ai", { SettingsCapture.prepare($0, page: .ai, opened: nil) }),
             ("32-settings-plugins", { SettingsCapture.prepare($0, page: .plugins, opened: nil) }),
         ]
