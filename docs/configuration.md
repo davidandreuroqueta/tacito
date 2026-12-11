@@ -20,6 +20,9 @@ Tácito does not know are kept and not checked.
 - Run `<clone>/pipeline/.venv/bin/python -I -m tacito doctor` after editing (`<clone>` is the folder of your clone; the
   system `python3` cannot import `tacito`): it checks the engine, the model provider, the voices model and the
   plugins, and transcribes nothing.
+- The app's Settings window writes through `<clone>/pipeline/.venv/bin/python -I -m tacito settings set <key>
+  <json-value>`, which changes only that key (see "`settings`" in [data-format.md](data-format.md)); API keys go to the
+  Keychain with `settings secret`, never to this file.
 - Paths accept `~`. Keys are `snake_case`.
 
 Types below: string, number, boolean, list, object; `null` means "not set".

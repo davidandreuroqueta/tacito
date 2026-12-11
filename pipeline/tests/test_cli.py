@@ -106,8 +106,11 @@ class DispatchTests(support.IsolatedCase):
             "brief",
             "ask",
             "glossary",
+            "settings",
             "mcp",
             "migrate",
+            "usage",
+            "models",
         }
         self.assertEqual(set(cli.COMMANDS), documented)
         for name in documented:

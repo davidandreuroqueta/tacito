@@ -23,6 +23,7 @@ struct AssistantPanel: View {
                             AssistantBubble(message: message, open: model.onOpenSource).id(message.id)
                         }
                         if model.thinking { thinking.id(-1) }
+                        if let info = model.sessionInfo, !model.thinking { SessionNote(info: info) }
                     }
                     .padding(16)
                 }

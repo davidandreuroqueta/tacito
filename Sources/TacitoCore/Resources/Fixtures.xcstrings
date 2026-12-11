@@ -350,6 +350,56 @@
           }
         }
       }
+    },
+    "A card when someone says an issue key": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarjeta cuando alguien dice una clave de issue"
+          }
+        }
+      }
+    },
+    "Creates one Apple Notes note per meeting with its summary, tasks and your notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una nota de Apple Notes por reunión con su resumen, tareas y tus notas"
+          }
+        }
+      }
+    },
+    "Listens to what is said while you record and shows a card with the issue when someone mentions a key such as ACME-12.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escucha lo que se dice mientras grabas y muestra una tarjeta con la issue cuando alguien menciona una clave como ACME-12."
+          }
+        }
+      }
+    },
+    "One note per meeting, with the summary and the tasks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una nota por reunión, con el resumen y las tareas"
+          }
+        }
+      }
+    },
+    "Turns meeting tasks into Linear issues": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convierte las tareas de la reunión en issues de Linear"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -7,6 +7,12 @@
   "extensions": {
     "io.github.davidandreuroqueta.tacito": {
       "api": 1,
+      "displayName": "Linear",
+      "summary": "Sends the tasks of a meeting to Linear as issues",
+      "category": "tasks",
+      "author": "Tácito",
+      "symbol": "checklist",
+      "tint": "#5E6AD2",
       "scopes": ["meeting.meta", "tasks"],
       "userConfig": {
         "LINEAR_API_KEY": {"type": "string", "title": "Linear API key", "sensitive": true, "required": true},

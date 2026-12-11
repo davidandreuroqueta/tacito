@@ -155,6 +155,28 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(history.last, ["question": "q5", "answer": "a5"])
     }
 
+    func testASessionReplacesTheHistory() throws {
+        let messages = [
+            ChatMessage(id: 1, role: .user, text: "q"), ChatMessage(id: 2, role: .assistant, text: "a"),
+        ]
+        XCTAssertEqual(
+            Assistant.arguments(question: "Next", folder: "/m/a", history: messages, session: "abc12345-x"),
+            ["ask", "--folder", "/m/a", "--session", "abc12345-x", "--", "Next"])
+        XCTAssertEqual(Assistant.endSession("abc12345"), ["ask", "--end-session", "abc12345"])
+        let session = Assistant.newSession()
+        XCTAssertEqual(session.count, 36)
+        XCTAssertEqual(session, session.lowercased())
+        XCTAssertNotEqual(session, Assistant.newSession())
+        let response = try PipelineCommand.parse(
+            AskResponse.self,
+            output:
+                #"{"ok": true, "answer": "x", "sources": [], "session": {"id": "s", "turns": 2, "context_chars": 41000, "new_meetings": 0, "reset": false}}"#,
+            code: 0
+        ).get()
+        XCTAssertEqual(
+            response.session, AskSession(id: "s", turns: 2, contextChars: 41000, newMeetings: 0, reset: false))
+    }
+
     func testFailuresDropTheirQuestionFromTheHistory() {
         let messages = [
             ChatMessage(id: 1, role: .user, text: "broken"),

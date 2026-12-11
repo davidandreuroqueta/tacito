@@ -79,6 +79,18 @@ class ConfigField:
 
 
 @dataclass(frozen=True)
+class Display:
+    display_name: str | None = None
+    summary: str | None = None
+    category: str | None = None
+    author: str | None = None
+    homepage: str | None = None
+    icon: str | None = None
+    symbol: str | None = None
+    tint: str | None = None
+
+
+@dataclass(frozen=True)
 class Plugin:
     name: str
     version: str
@@ -89,6 +101,7 @@ class Plugin:
     servers: dict[str, Server]
     hooks: tuple[Hook, ...]
     manifest_hash: str
+    display: Display = Display()
 
     def hooks_for(self, event: str) -> list[Hook]:
         return [h for h in self.hooks if h.event == event]

@@ -25,4 +25,12 @@ extension AppDelegate {
         notebook.controller.commands = context.commands
         notebook.controller.me = context.config.me
     }
+
+    func connectSettings() {
+        settings.pluginsChanged = { [weak self] in self?.plugins.refresh() }
+        settings.configChanged = { [weak self] in
+            self?.context.reloadConfig()
+            self?.repaint()
+        }
+    }
 }

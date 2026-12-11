@@ -8,7 +8,9 @@ from collections.abc import Callable
 from tacito import cli_meetings, config, config_migration, doctor, live
 from tacito.cli_after import AFTER_COMMANDS, main_after
 from tacito.cli_args import UsageError
+from tacito.cli_llm import LLM_COMMANDS
 from tacito.cli_renames import renamed_hint
+from tacito.cli_settings import SETTINGS_COMMANDS
 
 USAGE = """\
 Tácito pipeline: from the tracks of a meeting to transcript, archive and a searchable index.
@@ -42,16 +44,21 @@ when each recording ends.
   python -m tacito email <folder>         draft of the follow-up email (email.md); sends nothing
   python -m tacito tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]
                                       tasks to a plugin (task.send) without duplicates
-  python -m tacito plugins list [--json] | enable <name> [--hash H] | disable <name>
+  python -m tacito plugins list [--json] | catalog [--json] | install <name> | uninstall <name>
+  python -m tacito plugins enable <name> [--hash H] | disable <name>
   python -m tacito plugins config <name> <KEY> [--unset]   (value: one line on stdin)
   python -m tacito plugins test <name> <event> [--meeting <folder>]   tries an enabled plugin with a sample envelope
   python -m tacito brief event --title T --start ISO [--end ISO] [--participants "a,b"] [--folder F] [--index FILE]
   python -m tacito brief day [--send] [--date YYYY-MM-DD]
-  python -m tacito ask <question> [--folder F] [--history JSON]
+  python -m tacito ask <question> [--folder F] [--history JSON] [--session ID] | ask --end-session ID
                                       answers a question about the meetings (or one meeting); one JSON line
                                       {ok, answer, sources}; history: JSON list of {question, answer}
   python -m tacito glossary list | add <term> | remove <term>
                                       the user's dictionary (extra_glossary in config.json); {ok, terms, base}
+  python -m tacito settings get | set <key> <json-value> | secret <provider> [--unset] | test-llm
+                                      what the app's Settings shows and changes; {ok, settings}
+  python -m tacito usage [--days N]       model calls, tokens and cost by role and provider (usage.jsonl)
+  python -m tacito models [--provider P] [--base-url URL]   models a provider offers; {ok, models, suggested, error}
   python -m tacito mcp                    MCP server over stdio
   python -m tacito migrate [--dry-run] [--json] [--backup-dir DIR]
                                       rewrites the JSON of meetings recorded before version 3 with today's keys, after
@@ -139,6 +146,8 @@ COMMANDS: dict[str, Command] = {
     "glossary": run_glossary,
     "mcp": run_mcp,
     "migrate": run_migrate,
+    **LLM_COMMANDS,
+    **SETTINGS_COMMANDS,
     **{name: _after_command(name) for name in AFTER_COMMANDS},
 }
 

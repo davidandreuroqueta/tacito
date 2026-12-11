@@ -12,13 +12,41 @@ public struct AskSource: Decodable, Equatable, Hashable, Sendable {
     }
 }
 
+public struct AskSession: Decodable, Equatable, Sendable {
+    public var id: String
+    public var turns: Int
+    public var contextChars: Int
+    public var newMeetings: Int
+    public var reset: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id, turns, reset
+        case contextChars = "context_chars"
+        case newMeetings = "new_meetings"
+    }
+
+    public init(id: String, turns: Int, contextChars: Int, newMeetings: Int, reset: Bool) {
+        self.id = id
+        self.turns = turns
+        self.contextChars = contextChars
+        self.newMeetings = newMeetings
+        self.reset = reset
+    }
+}
+
+public struct SessionEnded: Decodable, Equatable, Sendable {
+    public var ended: Bool
+}
+
 public struct AskResponse: Decodable, Equatable, Sendable {
     public var answer: String
     public var sources: [AskSource]
+    public var session: AskSession?
 
-    public init(answer: String, sources: [AskSource]) {
+    public init(answer: String, sources: [AskSource], session: AskSession? = nil) {
         self.answer = answer
         self.sources = sources
+        self.session = session
     }
 }
 
@@ -52,9 +80,14 @@ public enum Assistant {
     public static let historyTurns = 4
     public static let maxQuestion = 2000
 
-    public static func arguments(question: String, folder: String?, history: [ChatMessage]) -> [String] {
+    public static func arguments(
+        question: String, folder: String?, history: [ChatMessage], session: String? = nil
+    ) -> [String] {
         var arguments = ["ask"]
         if let folder { arguments += ["--folder", folder] }
+        if let session {
+            return arguments + ["--session", session, "--", capped(question)]
+        }
         let turns = pairs(history).suffix(historyTurns)
         if !turns.isEmpty,
             let data = try? JSONSerialization.data(
@@ -63,8 +96,18 @@ public enum Assistant {
         {
             arguments += ["--history", json]
         }
-        return arguments + ["--", String(String.UnicodeScalarView(question.unicodeScalars.prefix(maxQuestion)))]
+        return arguments + ["--", capped(question)]
     }
+
+    static func capped(_ question: String) -> String {
+        String(String.UnicodeScalarView(question.unicodeScalars.prefix(maxQuestion)))
+    }
+
+    public static func newSession() -> String {
+        UUID().uuidString.lowercased()
+    }
+
+    public static func endSession(_ id: String) -> [String] { ["ask", "--end-session", id] }
 
     public static func pairs(_ messages: [ChatMessage]) -> [(question: String, answer: String)] {
         var result: [(question: String, answer: String)] = []

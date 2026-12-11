@@ -43,6 +43,7 @@ struct MainView: View {
         .animation(.easeOut(duration: 0.2), value: model.assistantOpen)
         .frame(minWidth: 980, minHeight: 620)
         .background(Color.sidebar)
+        .ignoresSafeArea()
         .environment(\.colorScheme, .light)
         .onChange(of: model.searchRequest) { _, _ in searchFocused = true }
     }
@@ -64,7 +65,7 @@ struct MainView: View {
         case .dictionary:
             DictionaryView(model: model.dictionary)
         case .settings:
-            SettingsForm(model: model).frame(maxWidth: 760).frame(maxWidth: .infinity)
+            SettingsView(main: model, model: model.settings)
         }
     }
 }

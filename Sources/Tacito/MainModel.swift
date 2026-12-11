@@ -46,6 +46,7 @@ final class MainModel: ObservableObject {
     let meeting = MeetingDetailModel()
     let assistant = AssistantModel()
     let dictionary = DictionaryModel()
+    let settings = SettingsModel()
 
     init(people: PeopleModel) { self.people = people }
 
@@ -75,5 +76,10 @@ final class MainModel: ObservableObject {
     var setPluginConfig: (String, String, String?) -> Void = { _, _, _ in }
 
     var recording: Bool { state == .recording }
+
+    func openPermissions() {
+        section = .settings
+        settings.page = .permissions
+    }
     var missingPermission: Bool { permissions.contains { $0.state == .denied || $0.state == .undecided || $0.warning } }
 }

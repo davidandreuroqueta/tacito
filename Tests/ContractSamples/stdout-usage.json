@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "since": "2026-11-11T21:01:45+01:00",
+  "calls": 1,
+  "by_role": {
+    "ask": {
+      "calls": 1,
+      "input_tokens": 310,
+      "output_tokens": 42,
+      "cost_usd": 0.0012,
+      "seconds": 2.5
+    }
+  },
+  "by_provider": {
+    "claude-code": {
+      "calls": 1,
+      "input_tokens": 310,
+      "output_tokens": 42,
+      "cost_usd": 0.0012,
+      "seconds": 2.5
+    }
+  },
+  "total": {
+    "calls": 1,
+    "input_tokens": 310,
+    "output_tokens": 42,
+    "cost_usd": 0.0012,
+    "seconds": 2.5
+  }
+}

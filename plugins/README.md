@@ -6,13 +6,22 @@
 - [`examples/`](examples): small plugins to copy from. `brief-to-file` writes the daily brief to a file;
   `issue-keys` shows a card in the live panel when someone mentions an issue key such as ACME-12.
 
-To install one, copy its folder into `~/.config/tacito/plugins/`, then review and approve it with the
-pipeline's interpreter (`<clone>` is the folder of your clone; the system `python3` cannot import `tacito`):
+The simplest way to install one is from the app: Settings, Plugins shows these plugins with their summary and README;
+install one, review what it can see and enable it.
+
+From the command line, with the pipeline's interpreter (`<clone>` is the folder of your clone; the system `python3`
+cannot import `tacito`):
 
 ```
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins catalog --json
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins install <name>
 <clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json
 <clone>/pipeline/.venv/bin/python -I -m tacito plugins enable <name> --hash <hash from list>
 ```
+
+`install` copies the folder into `~/.config/tacito/plugins/` (copying it by hand works too) and leaves it disabled
+until you approve it. Each plugin's `plugin.json` carries its gallery name, summary, symbol and tint (see "Display
+fields" in [docs/plugins.md](../docs/plugins.md)).
 
 Nothing runs until you approve it, and a plugin runs as your user with no sandbox. The format, events, scopes and
 security model are in [docs/plugins.md](../docs/plugins.md).

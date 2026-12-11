@@ -831,16 +831,6 @@
         }
       }
     },
-    "Changed: review and approve again": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ha cambiado: revisa y vuelve a aprobar"
-          }
-        }
-      }
-    },
     "Choose among the meeting's invitees": {
       "localizations": {
         "es": {
@@ -1137,16 +1127,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiempo del evento"
-          }
-        }
-      }
-    },
-    "Events: ": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eventos: "
           }
         }
       }
@@ -1557,16 +1537,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interna"
-          }
-        }
-      }
-    },
-    "Invalid plugin: %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plugin no válido: %@"
           }
         }
       }
@@ -2181,16 +2151,6 @@
         }
       }
     },
-    "No plugins in ~/.config/tacito/plugins": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay plugins en ~/.config/tacito/plugins"
-          }
-        }
-      }
-    },
     "No results": {
       "localizations": {
         "es": {
@@ -2217,16 +2177,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin vídeo de la pantalla (%@). Grabo solo audio."
-          }
-        }
-      }
-    },
-    "No servers or events": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin servidores ni eventos"
           }
         }
       }
@@ -2731,16 +2681,6 @@
         }
       }
     },
-    "Receives: ": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recibe: "
-          }
-        }
-      }
-    },
     "Recent meetings": {
       "localizations": {
         "es": {
@@ -2917,16 +2857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grabando: %@"
-          }
-        }
-      }
-    },
-    "Recordings": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grabaciones"
           }
         }
       }
@@ -3157,16 +3087,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "sep"
-          }
-        }
-      }
-    },
-    "Servers: ": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Servidores: "
           }
         }
       }
@@ -5607,6 +5527,1486 @@
           "stringUnit": {
             "state": "translated",
             "value": "No encuentro el audio de esta reunión en su carpeta."
+          }
+        }
+      }
+    },
+    "%@ tokens": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tokens"
+          }
+        }
+      }
+    },
+    "A different model per job": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un modelo distinto para cada tarea"
+          }
+        }
+      }
+    },
+    "A folder with a plugin.json in ~/.config/tacito/plugins: an MCP server or a command, and the events it listens to.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carpeta con un plugin.json en ~/.config/tacito/plugins: un servidor MCP o un comando, y los eventos que escucha."
+          }
+        }
+      }
+    },
+    "A plugin runs as your user, without a sandbox. Install only what you trust.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un plugin se ejecuta con tu usuario y sin aislamiento. Instala solo lo que te fíes."
+          }
+        }
+      }
+    },
+    "A short guide, or the path of a file with one": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una guía corta, o la ruta de un fichero con ella"
+          }
+        }
+      }
+    },
+    "API key": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave de API"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo"
+          }
+        }
+      }
+    },
+    "Active, with an error": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo, con un error"
+          }
+        }
+      }
+    },
+    "Anthropic API": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API de Anthropic"
+          }
+        }
+      }
+    },
+    "Any server that speaks the OpenAI chat format.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cualquier servidor que hable el formato de chat de OpenAI."
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicación"
+          }
+        }
+      }
+    },
+    "Artificial intelligence": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inteligencia artificial"
+          }
+        }
+      }
+    },
+    "Before a calendar meeting, from earlier ones": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de una reunión del calendario, a partir de las anteriores"
+          }
+        }
+      }
+    },
+    "Brief before a meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brief antes de una reunión"
+          }
+        }
+      }
+    },
+    "Changed: approve again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha cambiado: apruébalo otra vez"
+          }
+        }
+      }
+    },
+    "Claude Code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code"
+          }
+        }
+      }
+    },
+    "Claude Code found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code encontrado"
+          }
+        }
+      }
+    },
+    "Claude Code not found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encuentro Claude Code"
+          }
+        }
+      }
+    },
+    "Cloud · pay per use": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nube · pago por uso"
+          }
+        }
+      }
+    },
+    "Cloud: the audio is sent to ElevenLabs and needs an API key": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la nube: el audio se envía a ElevenLabs y necesita una clave de API"
+          }
+        }
+      }
+    },
+    "Configuration": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración"
+          }
+        }
+      }
+    },
+    "Connect your AI": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta tu IA"
+          }
+        }
+      }
+    },
+    "Connection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión"
+          }
+        }
+      }
+    },
+    "Counted on this Mac, from what each provider reports. Prompts and answers are not stored.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cuenta en este Mac con lo que informa cada proveedor. No se guardan ni las preguntas ni las respuestas."
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        }
+      }
+    },
+    "Engine": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motor"
+          }
+        }
+      }
+    },
+    "Every few seconds while you record": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pocos segundos mientras grabas"
+          }
+        }
+      }
+    },
+    "Free and private: models running on this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis y privado: modelos que corren en este Mac."
+          }
+        }
+      }
+    },
+    "Free and private: the model loaded in LM Studio.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis y privado: el modelo cargado en LM Studio."
+          }
+        }
+      }
+    },
+    "From Tácito": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Tácito"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "Guide": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guía"
+          }
+        }
+      }
+    },
+    "How it works": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo funciona"
+          }
+        }
+      }
+    },
+    "How your voice is labelled in transcripts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo aparece tu voz en las transcripciones"
+          }
+        }
+      }
+    },
+    "I could not list them: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido listarlos: %@"
+          }
+        }
+      }
+    },
+    "I could not read the bundled plugins: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido leer los plugins incluidos: %@"
+          }
+        }
+      }
+    },
+    "I could not read the settings: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido leer los ajustes: %@"
+          }
+        }
+      }
+    },
+    "I could not save it: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido guardarlo: %@"
+          }
+        }
+      }
+    },
+    "Install": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar"
+          }
+        }
+      }
+    },
+    "Install Claude Code and sign in; Tácito looks for the claude command.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala Claude Code e inicia sesión; Tácito busca el comando claude."
+          }
+        }
+      }
+    },
+    "Installed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalados"
+          }
+        }
+      }
+    },
+    "Installed, off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado, desactivado"
+          }
+        }
+      }
+    },
+    "Invalid plugin %@: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin no válido %@: %@"
+          }
+        }
+      }
+    },
+    "It does not work: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No funciona: %@"
+          }
+        }
+      }
+    },
+    "It works · answered in %@ s": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona · ha respondido en %@ s"
+          }
+        }
+      }
+    },
+    "LM Studio": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LM Studio"
+          }
+        }
+      }
+    },
+    "Language of summaries": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de los resúmenes"
+          }
+        }
+      }
+    },
+    "Left out of the recipients of the drafts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se excluye de los destinatarios de los borradores"
+          }
+        }
+      }
+    },
+    "Let Claude, ChatGPT, Codex, Cursor or Gemini search your meetings through a local, read-only MCP server.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que Claude, ChatGPT, Codex, Cursor o Gemini busquen en tus reuniones con un servidor MCP local y de solo lectura."
+          }
+        }
+      }
+    },
+    "Live panel and Ask Tácito": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel en directo y Pregunta a Tácito"
+          }
+        }
+      }
+    },
+    "Local and very fast; it does not use the Dictionary": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local y muy rápido; no usa el Diccionario"
+          }
+        }
+      }
+    },
+    "Local, on the Apple GPU": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local, en la GPU de Apple"
+          }
+        }
+      }
+    },
+    "Local. Recommended: accurate and uses your Dictionary": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local. Recomendado: preciso y usa tu Diccionario"
+          }
+        }
+      }
+    },
+    "Look for models": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar modelos"
+          }
+        }
+      }
+    },
+    "Looking for models…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando modelos…"
+          }
+        }
+      }
+    },
+    "Make your own": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea el tuyo"
+          }
+        }
+      }
+    },
+    "Meetings folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpeta de reuniones"
+          }
+        }
+      }
+    },
+    "Model for everything": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo para todo"
+          }
+        }
+      }
+    },
+    "Models": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos"
+          }
+        }
+      }
+    },
+    "Models that this provider offers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos que ofrece este proveedor"
+          }
+        }
+      }
+    },
+    "Names and terms the transcription must spell correctly": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombres y términos que la transcripción debe escribir bien"
+          }
+        }
+      }
+    },
+    "Needed. It is kept in the macOS Keychain, never in a file": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesaria. Se guarda en el Llavero de macOS, nunca en un fichero"
+          }
+        }
+      }
+    },
+    "No calls yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay llamadas"
+          }
+        }
+      }
+    },
+    "Not installed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin instalar"
+          }
+        }
+      }
+    },
+    "Now: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora: %@"
+          }
+        }
+      }
+    },
+    "Off: the meeting is transcribed and indexed, but nothing is sent to a model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo desactivas, la reunión se transcribe e indexa, pero no se envía nada a un modelo"
+          }
+        }
+      }
+    },
+    "Ollama": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama"
+          }
+        }
+      }
+    },
+    "On this Mac · free": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac · gratis"
+          }
+        }
+      }
+    },
+    "Once per meeting, from the transcript and your notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez por reunión, con la transcripción y tus notas"
+          }
+        }
+      }
+    },
+    "Once per meeting, with the whole transcript": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez por reunión, con toda la transcripción"
+          }
+        }
+      }
+    },
+    "One key for many providers and models.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola clave para muchos proveedores y modelos."
+          }
+        }
+      }
+    },
+    "Only text is sent: the transcript, your notes and your question. Never the audio.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se envía texto: la transcripción, tus notas y tu pregunta. Nunca el audio."
+          }
+        }
+      }
+    },
+    "Only when you ask for a draft": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cuando pides un borrador"
+          }
+        }
+      }
+    },
+    "Only when you ask, during or after a meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cuando preguntas, durante la reunión o después"
+          }
+        }
+      }
+    },
+    "Open the folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la carpeta"
+          }
+        }
+      }
+    },
+    "OpenAI API": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API de OpenAI"
+          }
+        }
+      }
+    },
+    "OpenRouter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter"
+          }
+        }
+      }
+    },
+    "Optional for local servers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional en servidores locales"
+          }
+        }
+      }
+    },
+    "Other compatible server": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro servidor compatible"
+          }
+        }
+      }
+    },
+    "Paste the key": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega la clave"
+          }
+        }
+      }
+    },
+    "Pay per use with your Anthropic key. Prompt caching lowers follow-ups.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pago por uso con tu clave de Anthropic. La caché de prompts abarata las repreguntas."
+          }
+        }
+      }
+    },
+    "Pay per use with your OpenAI key.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pago por uso con tu clave de OpenAI."
+          }
+        }
+      }
+    },
+    "Plugins extend Tácito: they send tasks, write notes or show cards while you record. Nothing runs until you approve it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los plugins amplían Tácito: mandan tareas, escriben notas o muestran tarjetas mientras grabas. Nada se ejecuta hasta que lo apruebas."
+          }
+        }
+      }
+    },
+    "Recording": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabación"
+          }
+        }
+      }
+    },
+    "Review and turn on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar y activar"
+          }
+        }
+      }
+    },
+    "Saved in the macOS Keychain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardada en el Llavero de macOS"
+          }
+        }
+      }
+    },
+    "Sections and tasks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secciones y tareas"
+          }
+        }
+      }
+    },
+    "Sections, tasks and email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secciones, tareas y correo"
+          }
+        }
+      }
+    },
+    "Sends a tiny message to the model and measures the answer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía un mensaje mínimo al modelo y mide la respuesta"
+          }
+        }
+      }
+    },
+    "Separates who speaks with pyannote, on this Mac": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separa quién habla con pyannote, en este Mac"
+          }
+        }
+      }
+    },
+    "Server address": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección del servidor"
+          }
+        }
+      }
+    },
+    "Short sentences, no greetings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frases cortas, sin saludos"
+          }
+        }
+      }
+    },
+    "So no meeting goes unnoticed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que no se escape ninguna reunión"
+          }
+        }
+      }
+    },
+    "Speakers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hablantes"
+          }
+        }
+      }
+    },
+    "Summaries, tasks, briefs and answers are written in it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los resúmenes, tareas, briefs y respuestas se escriben en él"
+          }
+        }
+      }
+    },
+    "Summary after every meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen después de cada reunión"
+          }
+        }
+      }
+    },
+    "Tell voices apart": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distinguir voces"
+          }
+        }
+      }
+    },
+    "The Overview tab; one more call per meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pestaña Resumen; una llamada más por reunión"
+          }
+        }
+      }
+    },
+    "The base URL of the API": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La URL base de la API"
+          }
+        }
+      }
+    },
+    "The engine is used for the next meetings you record.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El motor se usa en las próximas reuniones que grabes."
+          }
+        }
+      }
+    },
+    "The full transcript": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción completa"
+          }
+        }
+      }
+    },
+    "The meeting summary": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen de la reunión"
+          }
+        }
+      }
+    },
+    "The plugin could not be changed: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido cambiar el plugin: %@"
+          }
+        }
+      }
+    },
+    "The tasks of the meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tareas de la reunión"
+          }
+        }
+      }
+    },
+    "They appear here as Tácito uses the model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparecerán aquí a medida que Tácito use el modelo"
+          }
+        }
+      }
+    },
+    "Title, date and participants of the meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título, fecha y participantes de la reunión"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "Transcription": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcripción"
+          }
+        }
+      }
+    },
+    "Transcription runs on this Mac unless you choose ElevenLabs.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción se hace en este Mac, salvo que elijas ElevenLabs."
+          }
+        }
+      }
+    },
+    "Try": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar"
+          }
+        }
+      }
+    },
+    "Try the connection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar la conexión"
+          }
+        }
+      }
+    },
+    "Turn off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar"
+          }
+        }
+      }
+    },
+    "Tácito never records unless you press Record.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tácito nunca graba si no pulsas Grabar."
+          }
+        }
+      }
+    },
+    "Tácito uses a language model for summaries, tasks, the follow-up email, the live panel and Ask Tácito. Recording, transcribing and searching never use it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tácito usa un modelo de lenguaje para los resúmenes, las tareas, el correo de seguimiento, el panel en directo y Pregunta a Tácito. Grabar, transcribir y buscar nunca lo usan."
+          }
+        }
+      }
+    },
+    "Uninstall": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar"
+          }
+        }
+      }
+    },
+    "Usage in the last 30 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumo de los últimos 30 días"
+          }
+        }
+      }
+    },
+    "Website": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web"
+          }
+        }
+      }
+    },
+    "What is being said, while you record": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que se está diciendo, mientras grabas"
+          }
+        }
+      }
+    },
+    "What it can see": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué puede ver"
+          }
+        }
+      }
+    },
+    "What macOS lets Tácito use. Everything stays on this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que macOS deja usar a Tácito. Todo se queda en este Mac."
+          }
+        }
+      }
+    },
+    "When Tácito calls the model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuándo llama Tácito al modelo"
+          }
+        }
+      }
+    },
+    "When a meeting has been processed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando una reunión se ha procesado"
+          }
+        }
+      }
+    },
+    "When it acts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuándo actúa"
+          }
+        }
+      }
+    },
+    "When you send tasks from the Overview tab": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando envías tareas desde la pestaña Resumen"
+          }
+        }
+      }
+    },
+    "Where it runs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde se ejecuta"
+          }
+        }
+      }
+    },
+    "With Claude Code it counts against your subscription limits; the cost is what the same calls would cost on the API.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Claude Code cuenta para los límites de tu suscripción; el coste es lo que costarían esas mismas llamadas en la API."
+          }
+        }
+      }
+    },
+    "With Claude Code, use haiku for the cheapest and fastest answers, sonnet or opus for better ones.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Claude Code, haiku da las respuestas más baratas y rápidas; sonnet u opus, las mejores."
+          }
+        }
+      }
+    },
+    "With the daily brief": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el brief diario"
+          }
+        }
+      }
+    },
+    "Writing style": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo de redacción"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
+          }
+        }
+      }
+    },
+    "Your Claude subscription, through the claude command. No key is stored.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción de Claude, con el comando claude. No se guarda ninguna clave."
+          }
+        }
+      }
+    },
+    "Your email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu correo"
+          }
+        }
+      }
+    },
+    "Your name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu nombre"
+          }
+        }
+      }
+    },
+    "Your subscription": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción"
+          }
+        }
+      }
+    },
+    "https://…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://…"
+          }
+        }
+      }
+    },
+    "you@company.com": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu@empresa.com"
+          }
+        }
+      }
+    },
+    "%lld calls": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld call"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld calls"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld llamada"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld llamadas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "I started a fresh conversation so the context does not keep growing.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He empezado una conversación nueva para que el contexto no siga creciendo."
+          }
+        }
+      }
+    },
+    "Follow-up questions reuse the same session and only send what is new.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las repreguntas reutilizan la misma sesión y solo envían lo nuevo."
+          }
+        }
+      }
+    },
+    "Same conversation · %lld questions · %@ characters of context": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Same conversation · %lld question · %@ characters of context"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Same conversation · %lld questions · %@ characters of context"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Misma conversación · %lld pregunta · %@ caracteres de contexto"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Misma conversación · %lld preguntas · %@ caracteres de contexto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "English": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inglés"
+          }
+        }
+      }
+    },
+    "Spanish": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Español"
           }
         }
       }

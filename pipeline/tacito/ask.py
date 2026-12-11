@@ -6,12 +6,12 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime
 
-from tacito import ask_context, config, index, json_line, llm, mcp_server, strings, text
+from tacito import ask_chat, ask_context, ask_session, config, index, json_line, llm, mcp_server, strings, text
 from tacito.ask_context import Source
 from tacito.cli_args import CommandParser, glue_values
 from tacito.json_types import JsonObject
 
-USAGE = "ask <question> [--folder F] [--history JSON]"
+USAGE = "ask <question> [--folder F] [--history JSON] [--session ID] | ask --end-session ID"
 MAX_QUESTION = 2_000
 MAX_MEETINGS = 6
 RECENT = 3
@@ -39,6 +39,7 @@ class Request:
     question: str
     folder: str | None
     history: list[JsonObject]
+    session: str | None = None
 
 
 def _history(raw: str | None) -> list[JsonObject]:
@@ -56,16 +57,26 @@ def _history(raw: str | None) -> list[JsonObject]:
     return [{"question": t["question"], "answer": t["answer"]} for t in turns[-MAX_HISTORY:]]
 
 
-def parse(args: list[str]) -> Request:
+@dataclass(frozen=True)
+class EndSession:
+    session: str
+
+
+def parse(args: list[str]) -> Request | EndSession:
     parser = CommandParser(USAGE)
     parser.add_argument("question", nargs="*")
     parser.add_argument("--folder")
     parser.add_argument("--history")
-    parsed = parser.parse_args(glue_values(args, ("--folder", "--history")))
+    parser.add_argument("--session")
+    parser.add_argument("--end-session")
+    parsed = parser.parse_args(glue_values(args, ("--folder", "--history", "--session", "--end-session")))
     question = " ".join(parsed.question).strip()
+    if parsed.end_session is not None and not question:
+        return EndSession(ask_session.check_id(parsed.end_session))
     if not question or len(question) > MAX_QUESTION:
         raise ValueError(f"usage: {USAGE} (the question must have 1 to {MAX_QUESTION} characters)")
-    return Request(question, parsed.folder, _history(parsed.history))
+    session = ask_session.check_id(parsed.session) if parsed.session is not None else None
+    return Request(question, parsed.folder, _history(parsed.history), session)
 
 
 def search_words(question: str) -> list[str]:
@@ -91,13 +102,17 @@ def _merged(*groups: list[JsonObject]) -> list[Source]:
     return list(seen.values())
 
 
-def find_meetings(question: str) -> list[Source]:
+def _known(folders: list[str]) -> list[Source]:
+    return [ask_context.source_from_meta(f) for f in folders[-MAX_MEETINGS:] if os.path.isdir(f)]
+
+
+def find_meetings(question: str, known: list[str] | None = None) -> list[Source]:
     words = search_words(question)
     found = index.search(" OR ".join(f'"{w}"*' for w in words), MAX_MEETINGS) if words else []
     if about_recent(question):
         recent = index.list_recent(RECENT if found else MAX_MEETINGS)
         return _merged(recent, found)[: max(MAX_MEETINGS, len(recent))]
-    return _merged(found) or _merged(index.list_recent(MAX_MEETINGS))
+    return _merged(found) or _known(known or []) or _merged(index.list_recent(MAX_MEETINGS))
 
 
 def scoped_meeting(folder: str) -> Source:
@@ -127,12 +142,26 @@ def system_prompt(today: datetime) -> str:
 
 def answer(request: Request, today: datetime | None = None) -> JsonObject:
     scoped = request.folder is not None
-    sources = [scoped_meeting(request.folder)] if request.folder is not None else find_meetings(request.question)
+    known = ask_session.sent_folders(request.session) if request.session is not None else []
+    sources = [scoped_meeting(request.folder)] if request.folder is not None else find_meetings(request.question, known)
     folders = {s.folder for s in sources} if scoped else None
     tasks = ask_context.open_task_lines(config.index_path(), folders)
+    system = system_prompt(today or datetime.now())
+    found = [s.as_json() for s in sources]
+    if request.session is not None:
+        turn = ask_chat.Turn(request.session, request.question, sources, tasks, system, TIMEOUT_S)
+        try:
+            reply, session = ask_chat.answer(turn)
+        except llm.LLMError as e:
+            raise llm.LLMError(f"The model failed: {e}") from None
+        return {"ok": True, "answer": text.strip_dashes(reply), "sources": found, "session": session}
     context = ask_context.context_text(sources, tasks)
-    reply = llm.ask("live", system_prompt(today or datetime.now()), model_input(request, context), timeout=TIMEOUT_S)
-    return {"ok": True, "answer": text.strip_dashes(reply), "sources": [s.as_json() for s in sources]}
+    reply = llm.ask("ask", system, model_input(request, context), timeout=TIMEOUT_S)
+    return {"ok": True, "answer": text.strip_dashes(reply), "sources": found}
+
+
+def end_session(request: EndSession) -> JsonObject:
+    return {"ok": True, "session": request.session, "ended": ask_session.end(request.session)}
 
 
 def main(args: list[str]) -> int:
@@ -141,5 +170,10 @@ def main(args: list[str]) -> int:
     except ValueError as e:
         print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
         return 2
-    result = json_line.answer(lambda: answer(request), sys.stdout)
+    if isinstance(request, EndSession):
+        ended = request
+        result = json_line.answer(lambda: end_session(ended), sys.stdout)
+    else:
+        asked = request
+        result = json_line.answer(lambda: answer(asked), sys.stdout)
     return 0 if result is not None else 1

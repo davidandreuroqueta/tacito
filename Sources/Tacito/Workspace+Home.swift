@@ -4,6 +4,12 @@ import TacitoCore
 import TacitoSystem
 
 extension Workspace {
+    func endSession(_ id: String) {
+        context.commands.decoded(
+            SessionEnded.self, "ask --end-session", Assistant.endSession(id), queue: .ask, timeout: 20
+        ) { _ in }
+    }
+
     func refreshUpcoming() {
         let config = context.config
         guard config.useCalendar, context.calendar.allowed else {

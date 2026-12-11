@@ -104,7 +104,7 @@ class Answer(AskCase):
         self.assertEqual(set(result["sources"][0]), {"folder", "title", "date"})
         self.assertIn("Validación QA Globex", [s["title"] for s in result["sources"]])
         role, system, body, kwargs = self.sent()
-        self.assertEqual((role, kwargs), ("live", {"timeout": ask.TIMEOUT_S}))
+        self.assertEqual((role, kwargs), ("ask", {"timeout": ask.TIMEOUT_S}))
         self.assertIn("Spanish", system)
         self.assertIn("Today is", system)
         self.assertIn("### Validación QA Globex · 2026-11-20 10:00 · Ana Pérez", body)
