@@ -35,7 +35,7 @@ struct AssistantPanel: View {
             }
             composer.padding(12)
         }
-        .background(Color.sidebar)
+        .background(Color.white)
     }
 
     private var header: some View {
