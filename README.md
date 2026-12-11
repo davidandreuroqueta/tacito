@@ -26,6 +26,8 @@ summaries, and you choose which model (or run one locally).
 - Opens in a full-screen workspace: Home with your upcoming and latest meetings, every meeting with My notes, Overview and Transcript tabs (speaker labels, play from any turn), and ⌘K search.
 - Answers questions about your meetings in the Ask Tácito panel ("What did we agree in my last 1:1?", "Which tasks are still open?"), about one meeting or all of them, citing the meetings it used.
 - Keeps a Dictionary of names, products and acronyms that the transcription must spell correctly.
+- Lets you choose where the AI runs from Settings: your Claude subscription through Claude Code, the Anthropic, OpenAI or OpenRouter APIs, or a local model with Ollama or LM Studio, with a model per job, a connection test and the usage of the last 30 days. A conversation with Ask Tácito is one session, so follow-ups only send what is new.
+- Has a plugin gallery: the plugins bundled with Tácito install in one click and show what they can see and when they act, next to your own.
 - Copies a short recording notice to paste in the meeting chat.
 - Searches every meeting and person with a local index (SQLite).
 - Extends with plugins that speak MCP, such as the bundled Linear plugin that creates issues from tasks.
@@ -34,6 +36,8 @@ summaries, and you choose which model (or run one locally).
 <img src="docs/images/notes-panel.png" alt="Notes panel with timestamps in the margin while recording" width="300">
 <img src="docs/images/live-panel.png" alt="Live panel with decisions, tasks, questions and quick prompts" width="300">
 <img src="docs/images/after-summary.png" alt="After-meeting summary built from the notes and the transcript" width="300">
+<img src="docs/images/settings-ai.png" alt="AI settings: where the model runs, connection, models and usage" width="460">
+<img src="docs/images/plugins.png" alt="Plugin gallery with bundled and custom plugins" width="460">
 
 ## Privacy
 

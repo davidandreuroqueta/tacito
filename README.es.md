@@ -28,6 +28,8 @@ La documentación de referencia (`docs/`) está en inglés.
 - Se abre en un espacio de trabajo a pantalla completa: Inicio con tus próximas y últimas reuniones, cada reunión con las pestañas Mis notas, Resumen y Transcripción (con hablantes y reproducción desde cualquier intervención) y búsqueda con ⌘K.
 - Responde preguntas sobre tus reuniones en el panel Pregunta a Tácito ("¿Qué acordamos en mi última 1:1?", "¿Qué tareas siguen abiertas?"), sobre una reunión o sobre todas, citando las reuniones que ha usado.
 - Guarda un Diccionario de nombres, productos y siglas que la transcripción debe escribir bien.
+- Te deja elegir en Ajustes dónde se ejecuta la IA: tu suscripción de Claude con Claude Code, las API de Anthropic, OpenAI u OpenRouter, o un modelo local con Ollama o LM Studio, con un modelo por tarea, una prueba de conexión y el consumo de los últimos 30 días. Una conversación con Pregunta a Tácito es una sola sesión, así que las repreguntas solo envían lo nuevo.
+- Tiene una galería de plugins: los que vienen con Tácito se instalan con un clic y explican qué pueden ver y cuándo actúan, junto a los tuyos.
 - Copia un aviso de grabación corto para pegarlo en el chat de la reunión.
 - Busca en todas las reuniones y personas con un índice local (SQLite).
 - Se amplía con plugins que hablan MCP, como el plugin de Linear incluido, que crea incidencias a partir de las tareas.
@@ -36,6 +38,8 @@ La documentación de referencia (`docs/`) está en inglés.
 <img src="docs/images/notes-panel.png" alt="Panel de notas con marcas de tiempo en el margen durante la grabación" width="300">
 <img src="docs/images/live-panel.png" alt="Panel en directo con decisiones, tareas, preguntas y accesos rápidos" width="300">
 <img src="docs/images/after-summary.png" alt="Resumen posterior a la reunión hecho con las notas y la transcripción" width="300">
+<img src="docs/images/settings-ai.png" alt="Ajustes de IA: dónde se ejecuta el modelo, conexión, modelos y consumo" width="460">
+<img src="docs/images/plugins.png" alt="Galería de plugins con los incluidos y los personalizados" width="460">
 
 ## Privacidad
 
