@@ -9,7 +9,6 @@ struct MainView: View {
         HStack(spacing: 0) {
             Sidebar(model: model)
                 .frame(width: 232)
-            Rectangle().fill(Color.hairline).frame(width: 1)
             VStack(spacing: 0) {
                 TopBar(model: model, searchFocused: $searchFocused)
                 Rectangle().fill(Color.hairline).frame(height: 1)
@@ -31,11 +30,19 @@ struct MainView: View {
                     }
                 }
             }
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.workspace, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Brand.Radius.workspace, style: .continuous)
+                    .strokeBorder(Color.hairline)
+            )
+            .shadow(color: Color.black.opacity(0.04), radius: 6, y: 1)
+            .padding(.vertical, 10).padding(.trailing, 10)
         }
         .animation(.easeOut(duration: 0.18), value: model.error)
         .animation(.easeOut(duration: 0.2), value: model.assistantOpen)
         .frame(minWidth: 980, minHeight: 620)
-        .background(Color.white)
+        .background(Color.sidebar)
         .environment(\.colorScheme, .light)
         .onChange(of: model.searchRequest) { _, _ in searchFocused = true }
     }

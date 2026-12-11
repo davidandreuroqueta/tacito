@@ -24,6 +24,7 @@ enum Brand {
 
     enum Radius {
         static let panel: CGFloat = 22, card: CGFloat = 18, button: CGFloat = 14, tab: CGFloat = 10
+        static let workspace: CGFloat = 12
     }
 }
 
