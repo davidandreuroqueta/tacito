@@ -18,6 +18,7 @@ struct MainWindowBinding {
         model.newNote = { [weak delegate] in delegate?.newNote() }
         model.openNotes = { [weak delegate] in delegate?.showNotes() }
         model.quit = { [weak delegate] in delegate?.quit() }
+        model.dismissError = { [weak delegate] in delegate?.context.dismissError() }
     }
 
     private func bindMeetings(_ model: MainModel) {
