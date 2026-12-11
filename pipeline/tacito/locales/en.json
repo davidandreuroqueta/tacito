@@ -71,7 +71,9 @@
     "reply_prefixes": "^(re|fw|fwd):\\s*",
     "speaker_placeholder": "^Speaker \\d+$",
     "own_warning": "^(\\d+ echo phrases|repetition loop removed|track \"\\w+\" is silent|could not separate the voices|track \"\\w+\" transcribed from)",
-    "subject_label": "^subject:"
+    "subject_label": "^subject:",
+    "question_words": "^(what|which|who|whom|whose|when|where|why|how|did|does|do|was|were|are|is|has|have|had|can|could|would|should|will|about|that|this|these|those|they|them|their|there|then|than|any|all|some|still|tell|give|list|show|meeting|meetings|call|calls|said|say|agree|agreed|decide|decided|last|latest|recent|yesterday|today|week|month|open|items|item|into|over|been|being|you|your|mine|my|me|we|us|our|not|yet|also|just|more|most|per|task|tasks|pending|action)$",
+    "recent_signal": "\\b(last|latest|recent|recently|yesterday|today|tonight|this (morning|afternoon|week|month)|past (few )?(days|weeks)|so far)\\b"
   },
   "summary": {
     "notes_heading": "According to your notes",

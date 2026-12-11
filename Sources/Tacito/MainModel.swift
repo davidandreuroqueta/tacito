@@ -15,7 +15,15 @@ final class MainModel: ObservableObject {
     @Published var withScreen = false
     @Published var openNotesOnRecord = true
     @Published var hasNotes = false
-    @Published var section: MainSection = .meetings
+    @Published var section: MainSection = .home {
+        didSet { if section != oldValue, section != .meetings { opened = nil } }
+    }
+    @Published var opened: String?
+    @Published var assistantOpen = Preferences.assistantOpen {
+        didSet { Preferences.assistantOpen = assistantOpen }
+    }
+    @Published var upcoming: [DayEvent] = []
+    @Published var userName = ""
     @Published var searchQuery = ""
     @Published var results: [SearchResult]?
     @Published var searching = false
@@ -31,6 +39,9 @@ final class MainModel: ObservableObject {
     @Published var recordingsFolder = ""
     @Published var pythonPath = ""
     let people: PeopleModel
+    let meeting = MeetingDetailModel()
+    let assistant = AssistantModel()
+    let dictionary = DictionaryModel()
 
     init(people: PeopleModel) { self.people = people }
 
@@ -41,6 +52,9 @@ final class MainModel: ObservableObject {
     var openFolder: () -> Void = {}
     var openMeeting: (SearchResult) -> Void = { _ in }
     var openVoices: (SearchResult) -> Void = { _ in }
+    var openFolderPath: (String) -> Void = { _ in }
+    var copyRecordingNotice: () -> Void = {}
+    var refreshUpcoming: () -> Void = {}
     var setLoginItem: (Bool) -> Void = { _ in }
     var quit: () -> Void = {}
     var dismissError: () -> Void = {}

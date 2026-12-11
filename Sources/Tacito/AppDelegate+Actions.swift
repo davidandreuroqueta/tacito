@@ -25,7 +25,8 @@ extension AppDelegate {
     @objc func showSearch() { searchWindow.show() }
     @objc func openRecentMeeting(_ item: NSMenuItem) {
         guard let folder = item.representedObject as? String else { return }
-        notes.openMeeting(folder)
+        workspace.open(folder)
+        showWindow(reason: .menu)
     }
     @objc func openMeetingsFolder() { context.openFolder() }
     @objc func transcribePending() { context.pipeline.retryPending() }

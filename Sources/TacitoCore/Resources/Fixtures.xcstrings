@@ -330,6 +330,26 @@
           }
         }
       }
+    },
+    "- Send Alice the final feature list before Friday.\n- Confirm with finance who pays for hosting.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "- Enviar a Alice la lista final de funciones antes del viernes.\n- Confirmar con finanzas quién paga el alojamiento."
+          }
+        }
+      }
+    },
+    "What did I promise to do?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué me comprometí a hacer?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

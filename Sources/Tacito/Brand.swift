@@ -13,6 +13,14 @@ enum Brand {
     static let soft = NSColor(hex: 0xFFF0F2)
     static let pulseTo = NSColor(hex: 0xE8961E)
     static let error = NSColor(hex: 0xDC2626)
+    static let sidebar = NSColor(hex: 0xF7F7F8)
+    static let hairline = NSColor(hex: 0xECECEF)
+    static let chip = NSColor(hex: 0xF3F3F5)
+    static let selection = NSColor(hex: 0xEBEBEE)
+    static let speakers: [NSColor] = [
+        NSColor(hex: 0xFF2D55), NSColor(hex: 0x7C9A3E), NSColor(hex: 0x8E8CB8), NSColor(hex: 0xE0A84E),
+        NSColor(hex: 0x4F9BD9), NSColor(hex: 0xC07AB8),
+    ]
 
     enum Radius {
         static let panel: CGFloat = 22, card: CGFloat = 18, button: CGFloat = 14, tab: CGFloat = 10
@@ -37,6 +45,11 @@ extension Color {
     static let pinkText = Color(nsColor: Brand.pinkText)
     static let soft = Color(nsColor: Brand.soft)
     static let brandError = Color(nsColor: Brand.error)
+    static let sidebar = Color(nsColor: Brand.sidebar)
+    static let hairline = Color(nsColor: Brand.hairline)
+    static let chip = Color(nsColor: Brand.chip)
+    static let selection = Color(nsColor: Brand.selection)
+    static func speaker(_ index: Int) -> Color { Color(nsColor: Brand.speakers[index % Brand.speakers.count]) }
 }
 
 extension Font {

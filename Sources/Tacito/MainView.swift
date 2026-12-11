@@ -3,73 +3,96 @@ import TacitoCore
 
 struct MainView: View {
     @ObservedObject var model: MainModel
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
-            MainHeader(model: model)
-                .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 12)
-            tabs.padding(.horizontal, 18)
-            if !model.error.isEmpty {
-                NoticeBanner(text: model.error) { model.dismissError() }
-                    .padding(.horizontal, 18).padding(.top, 10)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+        HStack(spacing: 0) {
+            Sidebar(model: model)
+                .frame(width: 232)
+            Rectangle().fill(Color.hairline).frame(width: 1)
+            VStack(spacing: 0) {
+                TopBar(model: model, searchFocused: $searchFocused)
+                Rectangle().fill(Color.hairline).frame(height: 1)
+                HStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        if !model.error.isEmpty {
+                            NoticeBanner(text: model.error) { model.dismissError() }
+                                .padding(.horizontal, 28).padding(.top, 14)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
+                        content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    }
+                    .background(Color.white)
+                    if model.assistantOpen {
+                        Rectangle().fill(Color.hairline).frame(width: 1)
+                        AssistantPanel(model: model.assistant, main: model)
+                            .frame(width: 380)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
             }
-            content.frame(maxHeight: .infinity, alignment: .top)
-            HStack {
-                Text(
-                    model.section == .people
-                        ? L10n.text("Voices and profiles stay on this Mac") : L10n.text("Also in the menu bar icon")
-                )
-                .font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                if model.section == .meetings { Button(L10n.text("Open folder")) { model.openFolder() } }
-                Button(L10n.text("Quit Tácito")) { model.quit() }
-            }
-            .padding(.horizontal, 20).padding(.bottom, 16).padding(.top, 8)
         }
         .animation(.easeOut(duration: 0.18), value: model.error)
-        .frame(width: 480, height: 660)
-        .background(Color.background)
+        .animation(.easeOut(duration: 0.2), value: model.assistantOpen)
+        .frame(minWidth: 980, minHeight: 620)
+        .background(Color.white)
         .environment(\.colorScheme, .light)
+        .background(shortcuts)
     }
 
-    private var tabs: some View {
-        HStack(spacing: 2) {
-            ForEach(MainSection.allCases, id: \.self) { section in
-                let selected = section == model.section
-                Button {
-                    model.section = section
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(section.title).font(.text(13, selected ? .semibold : .medium))
-                        if section == .settings && !selected && model.missingPermission {
-                            Circle().fill(Color.pink).frame(width: 6, height: 6)
-                        }
-                    }
-                    .foregroundStyle(selected ? Color.white : Color.secondary)
-                    .frame(maxWidth: .infinity).frame(height: 28)
-                    .background(
-                        RoundedRectangle(cornerRadius: Brand.Radius.tab, style: .continuous).fill(
-                            selected ? Color.ink : Color.clear)
-                    )
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
+    private var shortcuts: some View {
+        Group {
+            Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command)
+            Button("") { model.assistantOpen.toggle() }.keyboardShortcut("j", modifiers: .command)
+            ForEach(Array(MainSection.allCases.enumerated()), id: \.offset) { index, section in
+                Button("") { model.section = section }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
             }
         }
-        .padding(3)
-        .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Color.ink.opacity(0.065)))
+        .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
     }
 
     @ViewBuilder private var content: some View {
         switch model.section {
+        case .home:
+            HomeView(model: model)
         case .meetings:
-            ScrollView { MeetingsList(model: model).padding(.horizontal, 18).padding(.vertical, 14) }
+            if model.opened != nil {
+                MeetingDetailView(model: model.meeting, main: model)
+            } else {
+                MeetingsPage(model: model)
+            }
         case .people:
-            ScrollView { PeopleView(model: model.people).padding(.horizontal, 18).padding(.vertical, 14) }
+            Page(title: MainSection.people.title, subtitle: L10n.text("Voices and profiles stay on this Mac")) {
+                PeopleView(model: model.people)
+            }
+        case .dictionary:
+            DictionaryView(model: model.dictionary)
         case .settings:
-            SettingsForm(model: model)
+            SettingsForm(model: model).frame(maxWidth: 760).frame(maxWidth: .infinity)
+        }
+    }
+}
+
+struct Page<Content: View>: View {
+    let title: String
+    var subtitle: String?
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title).font(.system(size: 26, weight: .medium)).foregroundStyle(Color.ink)
+                    if let subtitle {
+                        Text(subtitle).font(.text(13.5)).foregroundStyle(Color.secondary)
+                    }
+                }
+                content()
+            }
+            .frame(maxWidth: 820, alignment: .leading)
+            .padding(.horizontal, 40).padding(.top, 34).padding(.bottom, 40)
+            .frame(maxWidth: .infinity)
         }
     }
 }

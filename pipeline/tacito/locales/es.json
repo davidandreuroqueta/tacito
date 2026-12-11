@@ -62,7 +62,9 @@
     "reply_prefixes": "^(re|fw|rv|fwd|aw):\\s*",
     "speaker_placeholder": "^Persona \\d+$",
     "own_warning": "^(\\d+ frases de eco|bucle de repetición quitado|pista «\\w+» en silencio|no pude separar las voces|pista «\\w+» transcrita desde)",
-    "subject_label": "^asunto:"
+    "subject_label": "^asunto:",
+    "question_words": "^(que|cual|cuales|quien|quienes|cuando|donde|como|por|porque|para|con|sin|sobre|entre|desde|hasta|del|los|las|una|uno|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|eso|esto|hay|han|has|hemos|habia|fue|fueron|era|son|esta|estan|estaba|sigue|siguen|siguiendo|todavia|aun|ademas|tambien|todo|todos|todas|algo|alguna|algun|mis|tus|sus|nos|les|dime|dame|lista|muestrame|reunion|reuniones|llamada|llamadas|dijo|dijeron|acordamos|acordaron|acordado|decidimos|decidieron|decidido|ultimo|ultima|ultimos|ultimas|reciente|recientes|ayer|hoy|semana|mes|abierta|abiertas|abierto|abiertos|quedaron|quedo|tenido|tuve|tuvimos|tengo|tenemos|the|and|tarea|tareas|pendiente|pendientes)$",
+    "recent_signal": "\\b(ultim[oa]s?|reciente(s|mente)?|ayer|anteayer|hoy|esta (manana|tarde|semana)|este mes|estos dias|hasta ahora)\\b"
   },
   "summary": {
     "notes_heading": "Según tus notas",

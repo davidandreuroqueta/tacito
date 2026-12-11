@@ -64,7 +64,7 @@ final class AppContext {
     }
 
     func refreshRecent() {
-        commands.list(30) { [weak self] listed in
+        commands.list(150) { [weak self] listed in
             guard let self else { return }
             switch listed {
             case .success(let meetings): self.recent = meetings

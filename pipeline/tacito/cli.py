@@ -47,6 +47,11 @@ when each recording ends.
   python -m tacito plugins test <name> <event> [--meeting <folder>]   tries an enabled plugin with a sample envelope
   python -m tacito brief event --title T --start ISO [--end ISO] [--participants "a,b"] [--folder F] [--index FILE]
   python -m tacito brief day [--send] [--date YYYY-MM-DD]
+  python -m tacito ask <question> [--folder F] [--history JSON]
+                                      answers a question about the meetings (or one meeting); one JSON line
+                                      {ok, answer, sources}; history: JSON list of {question, answer}
+  python -m tacito glossary list | add <term> | remove <term>
+                                      the user's dictionary (extra_glossary in config.json); {ok, terms, base}
   python -m tacito mcp                    MCP server over stdio
   python -m tacito migrate [--dry-run] [--json] [--backup-dir DIR]
                                       rewrites the JSON of meetings recorded before version 3 with today's keys, after
@@ -88,6 +93,18 @@ def run_brief(args: list[str]) -> int:
     return brief.main(args)
 
 
+def run_ask(args: list[str]) -> int:
+    from tacito import ask
+
+    return ask.main(args)
+
+
+def run_glossary(args: list[str]) -> int:
+    from tacito import glossary
+
+    return glossary.main(args)
+
+
 def run_mcp(args: list[str]) -> int:
     from tacito import mcp_server
 
@@ -118,6 +135,8 @@ COMMANDS: dict[str, Command] = {
     "plugins": run_plugins,
     "tasks": run_tasks,
     "brief": run_brief,
+    "ask": run_ask,
+    "glossary": run_glossary,
     "mcp": run_mcp,
     "migrate": run_migrate,
     **{name: _after_command(name) for name in AFTER_COMMANDS},
