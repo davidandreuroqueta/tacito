@@ -78,7 +78,11 @@ def transcript_text(folder: str) -> str:
 def _clip(content: str, limit: int) -> str:
     if limit <= 0:
         return ""
-    return content if len(content) <= limit else content[:limit].rstrip() + "\n[... truncated]"
+    if len(content) <= limit:
+        return content
+    head = limit * 2 // 5
+    tail = limit - head
+    return content[:head].rstrip() + "\n[... truncated ...]\n" + content[-tail:].lstrip()
 
 
 def meeting_block(source: Source, budget: int) -> str:

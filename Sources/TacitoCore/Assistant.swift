@@ -53,7 +53,7 @@ public enum Assistant {
     public static let maxQuestion = 2000
 
     public static func arguments(question: String, folder: String?, history: [ChatMessage]) -> [String] {
-        var arguments = ["ask", String(question.prefix(maxQuestion))]
+        var arguments = ["ask"]
         if let folder { arguments += ["--folder", folder] }
         let turns = pairs(history).suffix(historyTurns)
         if !turns.isEmpty,
@@ -63,7 +63,7 @@ public enum Assistant {
         {
             arguments += ["--history", json]
         }
-        return arguments
+        return arguments + ["--", String(String.UnicodeScalarView(question.unicodeScalars.prefix(maxQuestion)))]
     }
 
     public static func pairs(_ messages: [ChatMessage]) -> [(question: String, answer: String)] {

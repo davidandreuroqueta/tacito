@@ -198,12 +198,21 @@ class Context(TemporaryIndex):
         with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as f:
             f.write("call the bank ![shot](screenshots/1.png)")
         with open(os.path.join(folder, "transcript.json"), "w", encoding="utf-8") as f:
-            json.dump([{"start": 0, "end": 1, "speaker": "Sam", "text": "word " * 2000}], f)
+            json.dump(
+                [{"start": 0, "end": 1, "speaker": "Sam", "text": "opening " + "word " * 2000 + "final agreement"}], f
+            )
         index.index_one(folder)
         block = ask_context.meeting_block(ask_context.source_from_meta(folder), 1000)
         self.assertIn("USER NOTES:\ncall the bank", block)
-        self.assertIn("[... truncated]", block)
+        self.assertIn("[... truncated ...]", block)
+        self.assertIn("Sam: opening", block)
+        self.assertIn("final agreement", block)
         self.assertLess(len(block), 1100)
+
+    def test_a_question_after_the_separator_may_start_with_a_dash(self):
+        request = ask.parse(["--folder", "x", "--", "--help"])
+        self.assertEqual(request.question, "--help")
+        self.assertEqual(request.folder, "x")
 
     def test_empty_meeting_and_no_meetings(self):
         folder = self.add_meeting(Past("2026-12-01_0900_Sync", "", [], ""))

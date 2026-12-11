@@ -3,50 +3,96 @@ import Foundation
 public struct Turn: Equatable, Sendable, Identifiable {
     public var speaker: String
     public var start: Double
+    public var end: Double
     public var text: String
     public var isMe: Bool
-    public var id: Double { start }
+    public var track: String?
+    public var index = 0
+    public var id: Int { index }
 
-    public init(speaker: String, start: Double, text: String, isMe: Bool) {
+    public init(speaker: String, start: Double, end: Double, text: String, isMe: Bool, track: String? = nil) {
         self.speaker = speaker
         self.start = start
+        self.end = end
         self.text = text
         self.isMe = isMe
+        self.track = track
     }
+}
+
+public struct AudioCue: Equatable, Sendable {
+    public var file: String
+    public var start: Double
+    public var seconds: Double
 }
 
 public enum MeetingTranscript {
     public static let fileName = "transcript.json"
     public static let paletteSize = 6
+    public static let lead = 0.3
+    public static let tail = 0.6
 
-    private struct Line: Decodable {
-        let start: Double
-        let speaker: String
-        let text: String
-        let voice: String?
+    public static func lines(_ data: Data, me: String) -> [Turn] {
+        let upgraded = LegacyKeys.upgrade(.transcript, data)
+        guard let rows = (try? JSONSerialization.jsonObject(with: upgraded)) as? [Any] else { return [] }
+        return rows.compactMap { row in
+            guard let line = row as? [String: Any], let start = number(line["start"]),
+                let text = line["text"] as? String
+            else { return nil }
+            let voice = line["voice"] as? String
+            let name = ((line["speaker"] as? String) ?? "").trimmingCharacters(in: .whitespaces)
+            return Turn(
+                speaker: name.isEmpty ? (voice ?? "") : name, start: start,
+                end: max(number(line["end"]) ?? start, start),
+                text: text.trimmingCharacters(in: .whitespacesAndNewlines), isMe: name == me,
+                track: line["track"] as? String)
+        }
     }
 
-    public static func read(_ data: Data, me: String) -> [Turn] {
-        guard let lines = try? JSONDecoder().decode([Line].self, from: data) else { return [] }
-        return turns(
-            lines.map { line in
-                let name = line.speaker.trimmingCharacters(in: .whitespaces)
-                return Turn(
-                    speaker: name.isEmpty ? (line.voice ?? "") : name, start: line.start,
-                    text: line.text.trimmingCharacters(in: .whitespacesAndNewlines), isMe: name == me)
-            })
+    private static func number(_ value: Any?) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        return number.doubleValue
     }
+
+    public static func read(_ data: Data, me: String) -> [Turn] { turns(lines(data, me: me)) }
 
     public static func turns(_ lines: [Turn]) -> [Turn] {
         var merged: [Turn] = []
         for line in lines where !line.text.isEmpty {
-            if let last = merged.last, last.speaker == line.speaker {
+            if let last = merged.last, last.speaker == line.speaker, last.track == line.track {
                 merged[merged.count - 1].text = last.text + " " + line.text
+                merged[merged.count - 1].end = max(last.end, line.end)
             } else {
-                merged.append(line)
+                var turn = line
+                turn.index = merged.count
+                merged.append(turn)
             }
         }
         return merged
+    }
+
+    public static func track(of turn: Turn, files: [String]) -> String? {
+        var order: [String] = []
+        if let track = turn.track { order.append(track) }
+        order += turn.isMe ? ["me", "room", "others"] : ["others", "room", "me"]
+        for track in order {
+            if let file = Voices.audio(track: track, files: files) { return file }
+        }
+        return nil
+    }
+
+    public static func cue(for turn: Turn, files: [String]) -> AudioCue? {
+        guard let file = track(of: turn, files: files) else { return nil }
+        let start = max(0, turn.start - lead)
+        return AudioCue(file: file, start: start, seconds: max(turn.end + tail - start, 1))
+    }
+
+    public static func line(at seconds: Double, in lines: [Turn]) -> Turn? {
+        let spoken = lines.filter { !$0.text.isEmpty }
+        if let inside = spoken.filter({ $0.start <= seconds && seconds <= $0.end }).max(by: { $0.start < $1.start }) {
+            return inside
+        }
+        return spoken.min { abs($0.start - seconds) < abs($1.start - seconds) }
     }
 
     public static func speakers(_ turns: [Turn]) -> [String] {

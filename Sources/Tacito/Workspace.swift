@@ -5,8 +5,8 @@ import TacitoSystem
 
 @MainActor
 final class Workspace {
-    private let context: AppContext
-    private let main: MainModel
+    let context: AppContext
+    let main: MainModel
     private lazy var summary = PanelController(model: main.meeting.panel)
     private var nextMessage = 0
     private var conversation = 0
@@ -94,11 +94,11 @@ final class Workspace {
         }
         detail.onPlay = { [weak self] turn in
             guard let self else { return }
-            let key = "turn-\(turn.start)"
+            let key = "turn-\(turn.index)"
             if self.detail.panel.playing == key {
-                self.detail.panel.onStopPlayback()
+                self.summary.stopPlayback()
             } else {
-                self.detail.panel.onPlayAt(turn.start, key)
+                self.summary.play(turn, key)
             }
         }
         detail.panel.onOpenFolder = detail.onOpenFolder
@@ -113,6 +113,7 @@ final class Workspace {
             guard let self else { return }
             self.conversation += 1
             assistant.messages = []
+            assistant.input = ""
             assistant.thinking = false
         }
     }
@@ -170,30 +171,5 @@ final class Workspace {
         }
     }
 
-    func refreshUpcoming() {
-        let config = context.config
-        guard config.useCalendar, context.calendar.allowed else {
-            if !main.upcoming.isEmpty { main.upcoming = [] }
-            return
-        }
-        let now = Date()
-        let calendar = Calendar.current
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        let events =
-            (context.calendar.dayEvents(now, ignored: config.ignoredCalendars)
-            + context.calendar.dayEvents(tomorrow, ignored: config.ignoredCalendars))
-            .filter { $0.end > now }
-            .sorted { $0.start < $1.start }
-        let upcoming = Array(events.prefix(8))
-        if upcoming != main.upcoming { main.upcoming = upcoming }
-    }
-
-    func copyRecordingNotice() {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(
-            L10n.text(
-                "Heads-up: I am recording this meeting with Tácito to take notes. The recording and the transcript stay on my Mac."
-            ), forType: .string)
-        Log.write("recording notice copied")
-    }
+    func stopPlayback() { summary.stopPlayback() }
 }

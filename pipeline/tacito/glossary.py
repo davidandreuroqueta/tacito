@@ -93,7 +93,11 @@ def remove(term: str) -> Change:
 
 def listing(terms: list[str] | None = None) -> JsonObject:
     cfg = config.current()
-    return {"ok": True, "terms": cfg.get(KEY, []) if terms is None else terms, "base": cfg["glossary"]}
+    return {
+        "ok": True,
+        "terms": deduped(cfg.get(KEY, []) if terms is None else terms),
+        "base": deduped(cfg["glossary"]),
+    }
 
 
 def parse(args: list[str]) -> tuple[str, str | None]:

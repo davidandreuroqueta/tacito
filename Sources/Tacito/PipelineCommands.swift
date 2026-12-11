@@ -10,7 +10,7 @@ final class PipelineCommands {
     private let briefQueue = DispatchQueue(label: "tacito.commands.brief", qos: .utility)
     private let afterQueue = DispatchQueue(label: "tacito.commands.after", qos: .userInitiated)
     private let readQueue = DispatchQueue(label: "tacito.commands.read", qos: .userInitiated)
-    private let askQueue = DispatchQueue(label: "tacito.commands.ask", qos: .userInitiated)
+    private let askQueue = DispatchQueue(label: "tacito.commands.ask", qos: .userInitiated, attributes: .concurrent)
     private let writeQueue = DispatchQueue(label: "tacito.commands.write", qos: .utility)
 
     init(invocation: @escaping () -> PipelineInvocation) { self.invocation = invocation }

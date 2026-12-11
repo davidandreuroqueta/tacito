@@ -34,6 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var feedback = ProcessingFeedback(context: context) { [unowned self] in self.notes.notesChanged($0) }
     private var notesHotkey: GlobalHotkey?
     private var loginLaunch = false
+    private var seenRecentVersion = 0
+    private var upcomingRefreshed = Date.distantPast
     private static let shownKey = "mainWindowShown"
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -103,9 +105,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func repaint() {
-        let recent = main.model.recent
         MainModelUpdater(context: context, recording: recording, permissions: permissions).update(main.model)
-        if recent != main.model.recent { workspace.reloadOpened() }
+        if context.recentVersion != seenRecentVersion {
+            seenRecentVersion = context.recentVersion
+            workspace.reloadOpened()
+        }
+        if Date().timeIntervalSince(upcomingRefreshed) >= 60 {
+            upcomingRefreshed = Date()
+            workspace.refreshUpcoming()
+        }
         statusItem.paint()
     }
 

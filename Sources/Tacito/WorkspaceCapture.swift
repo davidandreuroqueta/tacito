@@ -21,7 +21,8 @@ enum WorkspaceCapture {
             Samples.segments.enumerated().map { index, segment in
                 Turn(
                     speaker: segment.isMe ? "Sam Taylor" : names[index % names.count], start: segment.start,
-                    text: segment.text, isMe: segment.isMe)
+                    end: segment.end, text: segment.text, isMe: segment.isMe,
+                    track: segment.isMe ? "me" : "others")
             })
         guard chat else { return }
         model.assistant.messages = [

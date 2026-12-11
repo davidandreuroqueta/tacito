@@ -3,6 +3,7 @@ import TacitoCore
 
 struct HomeView: View {
     @ObservedObject var model: MainModel
+    @State private var minute = Date()
 
     var body: some View {
         ScrollView {
@@ -12,7 +13,7 @@ struct HomeView: View {
                     Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalizedFirst)
                         .font(.text(14)).foregroundStyle(Color.secondary)
                 }
-                suggestions
+                SuggestionChips(assistant: model.assistant) { model.assistantOpen = true }
                 upcoming
                 latest
             }
@@ -21,44 +22,20 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .onAppear { model.refreshUpcoming() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                minute = Date()
+            }
+        }
     }
 
     private var greeting: String {
         let name = model.userName.split(separator: " ").first.map(String.init) ?? ""
-        switch Greeting.moment(hour: Calendar.current.component(.hour, from: Date())) {
+        switch Greeting.moment(hour: Calendar.current.component(.hour, from: minute)) {
         case .morning: return name.isEmpty ? L10n.text("Good morning") : L10n.text("Good morning, %@", name)
         case .afternoon: return name.isEmpty ? L10n.text("Good afternoon") : L10n.text("Good afternoon, %@", name)
         case .evening: return name.isEmpty ? L10n.text("Good evening") : L10n.text("Good evening, %@", name)
-        }
-    }
-
-    private var suggestions: some View {
-        let questions = [
-            L10n.text("What did we agree in my last meeting?"),
-            L10n.text("Which tasks are still open?"),
-            L10n.text("What happened this week?"),
-        ]
-        return HStack(spacing: 8) {
-            ForEach(questions, id: \.self) { question in
-                Button {
-                    model.assistantOpen = true
-                    model.assistant.scoped = false
-                    model.assistant.input = question
-                    model.assistant.submit()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "sparkle").font(.system(size: 11))
-                        Text(question).font(.text(12.5)).lineLimit(1)
-                    }
-                    .foregroundStyle(Color.ink)
-                    .padding(.horizontal, 12).frame(height: 32)
-                    .background(Capsule().fill(Color.white))
-                    .overlay(Capsule().strokeBorder(Color.hairline))
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(model.assistant.thinking)
-            }
         }
     }
 
@@ -77,14 +54,14 @@ struct HomeView: View {
     }
 
     private func eventRow(_ event: DayEvent) -> some View {
-        let now = Date()
+        let now = max(minute, Date())
         let live = event.start <= now && event.end > now
-        let today = Calendar.current.isDateInToday(event.start)
+        let tomorrow = Calendar.current.isDateInTomorrow(event.start)
         return HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(event.start.formatted(date: .omitted, time: .shortened))
                     .font(.text(13, .medium)).monospacedDigit().foregroundStyle(Color.ink)
-                Text(today ? L10n.text("Today") : L10n.text("Tomorrow")).font(.text(11.5)).foregroundStyle(
+                Text(tomorrow ? L10n.text("Tomorrow") : L10n.text("Today")).font(.text(11.5)).foregroundStyle(
                     Color.secondary)
             }
             .frame(width: 70, alignment: .leading)
@@ -130,4 +107,38 @@ struct HomeView: View {
 
 extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
+struct SuggestionChips: View {
+    @ObservedObject var assistant: AssistantModel
+    let reveal: () -> Void
+
+    var body: some View {
+        let questions = [
+            L10n.text("What did we agree in my last meeting?"),
+            L10n.text("Which tasks are still open?"),
+            L10n.text("What happened this week?"),
+        ]
+        HStack(spacing: 8) {
+            ForEach(questions, id: \.self) { question in
+                Button {
+                    reveal()
+                    assistant.input = question
+                    assistant.submit()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sparkle").font(.system(size: 11))
+                        Text(question).font(.text(12.5)).lineLimit(1)
+                    }
+                    .foregroundStyle(Color.ink)
+                    .padding(.horizontal, 12).frame(height: 32)
+                    .background(Capsule().fill(Color.white))
+                    .overlay(Capsule().strokeBorder(Color.hairline))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(assistant.thinking)
+            }
+        }
+    }
 }

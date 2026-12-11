@@ -5600,6 +5600,16 @@
           }
         }
       }
+    },
+    "I cannot find the audio of this meeting in its folder.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encuentro el audio de esta reunión en su carpeta."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

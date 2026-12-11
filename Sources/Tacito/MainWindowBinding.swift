@@ -30,6 +30,7 @@ struct MainWindowBinding {
         model.openMeeting = { [weak delegate] meeting in delegate?.workspace.open(meeting.folder) }
         model.copyRecordingNotice = { [weak delegate] in delegate?.workspace.copyRecordingNotice() }
         model.refreshUpcoming = { [weak delegate] in delegate?.workspace.refreshUpcoming() }
+        model.leaveMeeting = { [weak delegate] in delegate?.workspace.stopPlayback() }
         delegate.workspace.editNotes = { [weak delegate] folder in delegate?.notes.edit(folder) }
         delegate.workspace.openVoices = { [weak delegate] folder, title in delegate?.openVoices(folder, title: title) }
         model.openVoices = { [weak delegate] meeting in

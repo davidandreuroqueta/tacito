@@ -33,16 +33,26 @@ final class MainWindow: NSObject, NSWindowDelegate {
         }
         guard let window else { return }
         window.makeKeyAndOrderFront(nil)
-        if Preferences.mainFullScreen, !window.styleMask.contains(.fullScreen) { window.toggleFullScreen(nil) }
+        if Preferences.mainFullScreen, !transitioning, !window.styleMask.contains(.fullScreen) {
+            window.toggleFullScreen(nil)
+        }
     }
 
-    func windowDidEnterFullScreen(_ notification: Notification) { Preferences.mainFullScreen = true }
+    func windowWillClose(_ notification: Notification) { model.leaveMeeting() }
+    func windowWillEnterFullScreen(_ notification: Notification) { transitioning = true }
+    func windowWillExitFullScreen(_ notification: Notification) { transitioning = true }
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        transitioning = false
+        Preferences.mainFullScreen = true
+    }
     func windowDidExitFullScreen(_ notification: Notification) {
+        transitioning = false
         guard window?.isVisible == true, !closing else { return }
         Preferences.mainFullScreen = false
     }
 
     private var closing = false
+    private var transitioning = false
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         closing = true
         DispatchQueue.main.async { [weak self] in self?.closing = false }

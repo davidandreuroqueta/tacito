@@ -21,6 +21,14 @@ struct TranscriptTabView: View {
                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.chip))
                 .frame(maxWidth: 820).padding(.horizontal, 40).padding(.top, 16).padding(.bottom, 4)
             }
+            if let error = panel.afterError {
+                HStack(spacing: 7) {
+                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11))
+                    Text(error).font(.text(12.5)).fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Color.brandError)
+                .frame(maxWidth: 820, alignment: .leading).padding(.horizontal, 40).padding(.top, 8)
+            }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
                     ForEach(turns) { turn in row(turn) }
@@ -39,7 +47,7 @@ struct TranscriptTabView: View {
     }
 
     private func row(_ turn: Turn) -> some View {
-        let playing = panel.playing == "turn-\(turn.start)"
+        let playing = panel.playing == "turn-\(turn.index)"
         return VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
                 Circle().fill(Color.speaker(MeetingTranscript.colorIndex(of: turn.speaker, isMe: turn.isMe)))

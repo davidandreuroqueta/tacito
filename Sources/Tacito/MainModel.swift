@@ -18,7 +18,9 @@ final class MainModel: ObservableObject {
     @Published var section: MainSection = .home {
         didSet { if section != oldValue, section != .meetings { opened = nil } }
     }
-    @Published var opened: String?
+    @Published var opened: String? {
+        didSet { if opened != oldValue { leaveMeeting() } }
+    }
     @Published var assistantOpen = true {
         didSet { if remembersAssistant { Preferences.assistantOpen = assistantOpen } }
     }
@@ -57,6 +59,7 @@ final class MainModel: ObservableObject {
     var openFolderPath: (String) -> Void = { _ in }
     var copyRecordingNotice: () -> Void = {}
     var refreshUpcoming: () -> Void = {}
+    var leaveMeeting: () -> Void = {}
     var setLoginItem: (Bool) -> Void = { _ in }
     var quit: () -> Void = {}
     var dismissError: () -> Void = {}

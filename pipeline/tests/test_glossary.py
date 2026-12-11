@@ -49,6 +49,10 @@ class Listing(GlossaryCase):
         self.write_config({"glossary": ["Tácito"], "extra_glossary": ["Globex", "Entra ID"]})
         self.assertEqual(run_glossary("list"), (0, {"ok": True, "terms": ["Globex", "Entra ID"], "base": ["Tácito"]}))
 
+    def test_list_hides_repeats_of_a_hand_edited_config(self):
+        self.write_config({"glossary": ["MCP", "mcp"], "extra_glossary": ["Globex", "globex", "OKR"]})
+        self.assertEqual(run_glossary("list"), (0, {"ok": True, "terms": ["Globex", "OKR"], "base": ["MCP"]}))
+
 
 class Adding(GlossaryCase):
     def test_add_creates_the_config_with_only_the_user_terms(self):
