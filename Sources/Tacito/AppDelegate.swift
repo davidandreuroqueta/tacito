@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private(set) lazy var main = MainWindow(model: MainModel(people: people.model))
     private(set) lazy var workspace = Workspace(context: context, main: main.model)
+    private(set) lazy var settings = SettingsController(commands: context.commands, model: main.model.settings)
     private(set) lazy var plugins = PluginsCoordinator(
         commands: context.commands, main: main.model, notebook: context.notebook)
     private lazy var statusItem = StatusItemPainter(context: context)
@@ -121,7 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Log.write("main window: \(reason.rawValue)")
         UserDefaults.standard.set(true, forKey: AppDelegate.shownKey)
         repaint()
-        if reason == .missingPermissions { main.model.section = .settings }
+        if reason == .missingPermissions { main.model.openPermissions() }
         NSApp.setActivationPolicy(.regular)
         main.show()
         workspace.refreshUpcoming()
@@ -157,6 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         connectPrompts()
         connectNotebook()
         plugins.refresh()
+        connectSettings()
         NotificationCenter.default.addObserver(
             forName: .EKEventStoreChanged, object: context.calendar.eventStore, queue: .main
         ) { [weak self] _ in

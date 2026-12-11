@@ -4,7 +4,7 @@ import TacitoCore
 
 @MainActor
 enum MainWindowCapture {
-    static let total = 11
+    static let total = 13
 
     static func run(in destination: URL) -> [String] {
         let today = Before.iso(Date(), timeZone: .current).prefix(10)
@@ -15,12 +15,8 @@ enum MainWindowCapture {
             model.userName = "Sam Taylor"
             model.assistantOpen = false
             prepare(model)
-            let approval = name.hasPrefix("24-")
             let connect = name.hasPrefix("25-")
-            let size =
-                connect
-                ? NSSize(width: 540, height: 560)
-                : (approval ? NSSize(width: 480, height: 620) : NSSize(width: 1440, height: 900))
+            let size = connect ? NSSize(width: 540, height: 560) : NSSize(width: 1440, height: 900)
             let window = NSWindow(
                 contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered,
                 defer: false)
@@ -29,24 +25,12 @@ enum MainWindowCapture {
                 window.contentView = NSHostingView(
                     rootView: ConnectAISheet(clients: AIClients.all(python: model.pythonPath), done: {}))
             } else {
-                window.contentView =
-                    approval
-                    ? NSHostingView(rootView: PluginsOnly(model: model))
-                    : NSHostingView(rootView: MainView(model: model))
+                window.contentView = NSHostingView(rootView: MainView(model: model))
             }
             let png = destination.appendingPathComponent(name + ".png")
             if PanelCapture.paint(window, in: png) { produced.append(png.path) }
         }
         return produced
-    }
-
-    private struct PluginsOnly: View {
-        @ObservedObject var model: MainModel
-        var body: some View {
-            Form { PluginsSection(model: model) }
-                .formStyle(.grouped).scrollContentBackground(.hidden)
-                .background(Color.background).environment(\.colorScheme, .light)
-        }
     }
 
     static func meeting(
@@ -93,14 +77,9 @@ enum MainWindowCapture {
             ("18-main-profile", prepareProfile),
             ("19-main-settings", prepareSettings),
             ("25-settings-connect-ai", { model in model.pythonPath = "/Users/you/tacito/pipeline/.venv/bin/python" }),
-            (
-                "24-settings-plugin-approval",
-                { model in
-                    model.section = .settings
-                    model.plugins = plugins()
-                    model.reviewing = "issue-keys"
-                }
-            ),
+            ("24-settings-plugin-approval", { SettingsCapture.prepare($0, page: .plugins, opened: "issue-keys") }),
+            ("31-settings-ai", { SettingsCapture.prepare($0, page: .ai, opened: nil) }),
+            ("32-settings-plugins", { SettingsCapture.prepare($0, page: .plugins, opened: nil) }),
         ]
     }
 
@@ -153,8 +132,9 @@ enum MainWindowCapture {
         ]
     }
 
-    private static func prepareSettings(_ model: MainModel) {
+    static func prepareSettings(_ model: MainModel) {
         model.section = .settings
+        model.settings.snapshot = SettingsCapture.snapshot()
         model.recordingsFolder = "/Users/you/Documents/Tacito"
         model.pythonPath = "/Users/you/tacito/pipeline/.venv/bin/python"
         model.plugins = plugins()
@@ -171,7 +151,7 @@ enum MainWindowCapture {
         ]
     }
 
-    private static func plugins() -> [PluginInfo] {
+    static func plugins() -> [PluginInfo] {
         let json = #"""
             [{"name": "linear", "version": "0.1.0", "description": "\#(L10n.fixture("Send meeting tasks to Linear"))", "status": "enabled", "hash": "h1",
               "scopes": ["meeting.meta", "tasks"],
