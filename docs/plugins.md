@@ -3,7 +3,8 @@
 A plugin connects Tácito to another tool (an issue tracker, a notes app, an internal API) through MCP servers or
 plain commands. Everything is disabled by default; you approve each plugin before it runs.
 
-Bundled in this repository: [`plugins/linear`](../plugins/linear/README.md) sends tasks to Linear, and
+Bundled in this repository: [`plugins/apple-notes`](../plugins/apple-notes/README.md) creates one Apple Notes note
+per meeting, [`plugins/linear`](../plugins/linear/README.md) sends tasks to Linear, and
 [`plugins/examples`](../plugins/examples) holds two small examples to copy from (`brief-to-file`, `issue-keys`).
 
 ## Format

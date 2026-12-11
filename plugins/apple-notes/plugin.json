@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "apple-notes",
+  "version": "0.1.0",
+  "description": "Creates one Apple Notes note per meeting with its summary, tasks and your notes",
+  "license": "MIT",
+  "extensions": {
+    "io.github.davidandreuroqueta.tacito": {
+      "api": 1,
+      "scopes": ["meeting.meta", "summary", "tasks", "notes"],
+      "userConfig": {
+        "FOLDER": {"type": "string", "title": "Notes folder for meeting notes", "default": "Tacito"},
+        "TASKS_HEADING": {"type": "string", "title": "Heading of the task list", "default": "Tasks"},
+        "NOTES_HEADING": {"type": "string", "title": "Heading of your notes", "default": "Notes"}
+      },
+      "hooks": {
+        "meeting.processed": [
+          {"type": "command", "command": ["/usr/bin/env", "python3", "${PLUGIN_ROOT}/notes_hook.py"]}
+        ]
+      }
+    }
+  }
+}
