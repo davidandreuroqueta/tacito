@@ -125,7 +125,23 @@ class ClaudeCodeTests(LLMBase):
         self.assertEqual(llm.complete("summary", "S", "U", timeout=5), "ok")
         with open(args) as f:
             got = f.read().split("\n")[:-1]
-        self.assertEqual(got, ["-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config", "--system-prompt", "S"])
+        self.assertEqual(
+            got,
+            [
+                "-p",
+                "--model",
+                "sonnet",
+                "--tools",
+                "",
+                "--strict-mcp-config",
+                "--setting-sources",
+                "project",
+                "--settings",
+                '{"disableAllHooks": true}',
+                "--system-prompt",
+                "S",
+            ],
+        )
         with open(stdin) as f:
             self.assertEqual(f.read(), "U")
 

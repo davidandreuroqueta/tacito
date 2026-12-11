@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return self.context.calendar.dayEvents(ignored: config.ignoredCalendars).flatMap(\.participants)
     }
     private(set) lazy var main = MainWindow(model: MainModel(people: people.model))
+    private(set) lazy var workspace = Workspace(context: context, main: main.model)
     private(set) lazy var plugins = PluginsCoordinator(
         commands: context.commands, main: main.model, notebook: context.notebook)
     private lazy var statusItem = StatusItemPainter(context: context)
@@ -33,6 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var feedback = ProcessingFeedback(context: context) { [unowned self] in self.notes.notesChanged($0) }
     private var notesHotkey: GlobalHotkey?
     private var loginLaunch = false
+    private var seenRecentVersion = 0
+    private var upcomingRefreshed = Date.distantPast
     private static let shownKey = "mainWindowShown"
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -103,6 +106,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func repaint() {
         MainModelUpdater(context: context, recording: recording, permissions: permissions).update(main.model)
+        if context.recentVersion != seenRecentVersion {
+            seenRecentVersion = context.recentVersion
+            workspace.reloadOpened()
+        }
+        if Date().timeIntervalSince(upcomingRefreshed) >= 60 {
+            upcomingRefreshed = Date()
+            workspace.refreshUpcoming()
+        }
         statusItem.paint()
     }
 
@@ -113,6 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if reason == .missingPermissions { main.model.section = .settings }
         NSApp.setActivationPolicy(.regular)
         main.show()
+        workspace.refreshUpcoming()
         NSApp.activate(ignoringOtherApps: true)
         permissions.refresh()
     }
@@ -148,7 +160,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NotificationCenter.default.addObserver(
             forName: .EKEventStoreChanged, object: context.calendar.eventStore, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.agenda.write(force: true) }
+            MainActor.assumeIsolated {
+                self?.agenda.write(force: true)
+                self?.workspace.refreshUpcoming()
+            }
         }
         notesHotkey = GlobalHotkey(key: kVK_ANSI_N, modifiers: cmdKey | optionKey) { [weak self] in
             self?.notes.toggle()

@@ -4,7 +4,7 @@ import TacitoCore
 
 @MainActor
 enum MainWindowCapture {
-    static let total = 6
+    static let total = 11
 
     static func run(in destination: URL) -> [String] {
         let today = Before.iso(Date(), timeZone: .current).prefix(10)
@@ -12,10 +12,15 @@ enum MainWindowCapture {
         for (name, prepare) in scenarios(String(today)) {
             let people = PeopleModel()
             let model = MainModel(people: people)
+            model.userName = "Sam Taylor"
+            model.assistantOpen = false
             prepare(model)
             let approval = name.hasPrefix("24-")
             let connect = name.hasPrefix("25-")
-            let size = connect ? NSSize(width: 540, height: 560) : NSSize(width: 480, height: approval ? 620 : 660)
+            let size =
+                connect
+                ? NSSize(width: 540, height: 560)
+                : (approval ? NSSize(width: 480, height: 620) : NSSize(width: 1440, height: 900))
             let window = NSWindow(
                 contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered,
                 defer: false)
@@ -44,7 +49,7 @@ enum MainWindowCapture {
         }
     }
 
-    private static func meeting(
+    static func meeting(
         _ folder: String, _ title: String, _ date: String, _ minutes: Int?, _ people: Int
     ) -> SearchResult {
         SearchResult(
@@ -69,14 +74,15 @@ enum MainWindowCapture {
             (
                 "16-main-meetings",
                 { model in
-                    model.recent = [
-                        meeting("a", L10n.fixture("Acme product committee"), "\(today) 10:00", 58, 4),
-                        meeting("b", L10n.fixture("Acme Data daily"), "\(today) 09:00", 14, 6),
-                        meeting("c", L10n.fixture("Globex: usage report"), "2026-11-27 12:00", 47, 3),
-                        meeting("d", L10n.fixture("1:1 with Dan"), "2026-11-26 16:00", 31, 2),
-                    ]
+                    model.section = .meetings
+                    model.recent = WorkspaceCapture.recent(today)
                 }
             ),
+            ("26-main-home", { model in WorkspaceCapture.home(model, today) }),
+            ("27-meeting-overview", { model in WorkspaceCapture.meeting(model, tab: .summary, chat: true) }),
+            ("28-meeting-transcript", { model in WorkspaceCapture.meeting(model, tab: .transcript, chat: false) }),
+            ("29-meeting-notes", { model in WorkspaceCapture.meeting(model, tab: .notes, chat: false) }),
+            ("30-main-dictionary", WorkspaceCapture.dictionary),
             (
                 "17-main-people",
                 { model in

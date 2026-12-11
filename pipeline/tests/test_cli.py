@@ -104,6 +104,8 @@ class DispatchTests(support.IsolatedCase):
             "tasks",
             "plugins",
             "brief",
+            "ask",
+            "glossary",
             "mcp",
             "migrate",
         }

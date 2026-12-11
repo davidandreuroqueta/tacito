@@ -105,6 +105,14 @@ final class ContractSamplesTests: XCTestCase {
         XCTAssertEqual(email.to, ["alice.martin@acme.example", "bob.chen@globex.example"])
     }
 
+    func testAskAndGlossaryDecode() throws {
+        let ask = try PipelineCommand.parse(AskResponse.self, output: line("stdout-ask"), code: 0).get()
+        XCTAssertFalse(ask.answer.isEmpty)
+        XCTAssertEqual(ask.sources.map(\.title), ["Acme quarterly review"])
+        let glossary = try PipelineCommand.parse(GlossaryResponse.self, output: line("stdout-glossary"), code: 0).get()
+        XCTAssertEqual(glossary, GlossaryResponse(terms: ["Globex"], base: []))
+    }
+
     func testLiveCommandsDecode() throws {
         let parsed = PipelineCommand.parse(LiveAnswer.self, output: try line("stdout-live-mode"), code: 0)
         guard case .success(let answer) = parsed else {

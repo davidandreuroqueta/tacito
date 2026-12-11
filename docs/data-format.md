@@ -12,7 +12,7 @@ Mac in [privacy.md](privacy.md).
 Entry point: `<venv>/bin/python -I -m tacito <command>` (the interpreter of `pipeline/.venv`, the only one that can
 import `tacito` and the `mcp` SDK). Every command prints one JSON line on stdout (except `search`/`list`/`pending`
 without `--json`, `index`, `doctor` and `migrate` without `--json`, which print text); logs and warnings go to
-stderr. Failure: the `after`, `task` and `email` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
+stderr. Failure: the `after`, `task`, `email`, `ask` and `glossary` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
 `name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` for `import`) and exit 1; `process`
 prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, logs the same on stderr and exits 1, and
 bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
@@ -38,6 +38,8 @@ points to another `config.json` and disables the automatic config migration.
 | `tasks` | `tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]` | see "`tasks send`" below |
 | `plugins` | `plugins list\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) |
 | `brief` | `brief event ...`, `brief day ...` | see "Brief" |
+| `ask` | `ask <question> [--folder F] [--history JSON]` | `{ok, answer, sources}`; see "`ask`" |
+| `glossary` | `glossary list\|add <term>\|remove <term>` | `{ok, terms, base}`; see "`glossary`" |
 | `mcp` | `mcp` | MCP server over stdio |
 | `migrate` | `migrate [--dry-run] [--json] [--backup-dir DIR]` | see "Upgrading from the pre-release Spanish format" |
 
@@ -46,6 +48,54 @@ An old Spanish command or flag (`procesar`, `--forzar`, `brief dia --enviar`...)
 app and the plugins must use the English ones. There is no language option on the command line: the language of the texts the
 pipeline writes is `language` in `config.json` (`en` or `es`; any other code falls back to English for the pipeline's
 own strings and is passed by code to the model).
+
+### `ask`
+
+`ask <question> [--folder F] [--history JSON]` answers a question about the meetings ("what did we agree in the last
+one-on-one?", "which tasks of Ana are still open?") with the model of the `live` role (150 s). Read-only: it writes
+nothing but the index the first time, like `search`.
+
+- Without `--folder` it picks up to 6 meetings from the index: a full-text search that ORs the content words of the
+  question (words of 3 or more letters that are not `patterns.stopwords` or `patterns.question_words` of any locale),
+  or the latest meetings if nothing matches. When the question is about time (`patterns.recent_signal`: "last",
+  "yesterday", "this week", "último", "ayer"...) the 3 latest meetings always come first (the 6 latest when
+  nothing matches).
+- `--folder F` (a name or path of a direct child of the meetings folder with `meta.json`) answers about that meeting
+  only.
+- The model gets, per meeting, title, date, participants, the summary (`summary.json` sections and tasks, else
+  `summary.md`), `notes.md` and the transcript (`transcript.json`, else `transcript.md`), cut to share 60000
+  characters among the meetings; then the open tasks (as the MCP `open_tasks`: all of them, or those of the meeting
+  with `--folder`), today's date and the question. It answers in `language`, cites meetings by title and date and
+  says so when the meetings do not hold the answer. Long dashes are removed.
+- `--history` is a JSON list of earlier turns `[{"question": "...", "answer": "..."}]`; the last 4 go to the model
+  so follow-up questions work.
+
+```json
+{"ok": true, "answer": "- ...", "sources": [{"folder": "/.../2026-11-25_1000_Weekly", "title": "Weekly", "date": "2026-11-25 10:00"}]}
+```
+
+`sources`: the meetings given to the model, the `--folder` one when there is one, in the form `search` prints. An
+empty question (or longer than 2000 characters), an unknown flag or a `--history` that is not that list: `{"ok":
+false, "error"}` and exit 2. Unknown folder or a model failure: `{"ok": false, "error"}` and exit 1.
+
+### `glossary`
+
+`glossary list | add <term> | remove <term>`: the user's dictionary, the terms the transcription engine must spell
+right (see `glossary` and `extra_glossary` in [configuration.md](configuration.md)).
+
+```json
+{"ok": true, "terms": ["Globex", "Entra ID"], "base": ["Tácito"]}
+```
+
+`terms` is `extra_glossary`, the only key `add` and `remove` change; `base` is `glossary`, read-only here. The words
+after `add`/`remove` are joined with one space and trimmed. A term must have 1 to 80 characters and no line breaks
+or other control characters, otherwise `{"ok": false, "error"}` and exit 2. `add` ignores a term already there in
+any case; `remove` removes it in any case; both keep the order and leave at most one spelling of each term. More than
+500 terms: exit 1. A change rewrites `config.json` atomically under `flock` on `<config>.lock`, keeps the previous
+file as `config.json.bak`, keeps every other key and writes the old key `glosario_extra` as `extra_glossary`.
+If nothing changes, nothing is written. Without `config.json`, `add` creates it with only `extra_glossary` (the rest
+keeps its defaults), unless the pre-release config (`~/.config/reuniones/config.json`) is still there unmigrated:
+then it refuses with exit 1, because the new file would hide it.
 
 ## Files of a meeting
 
@@ -59,7 +109,7 @@ own strings and is passed by code to the model).
 | `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
 `transcript.md` are written under it too (by `process`, `notes`, `summary` and `name-voices`, each re-reading
 `meta.json` inside the lock), and `brief event --folder` writes `brief.json` under it. The app takes the same lock (exclusive `flock(2)` on `<folder>/.meeting.lock`) for every read-modify-write of its own: closing a recording, turning a discarded recording into a note (`meta.json`) and saving edited goals (`brief.json`). It waits at most 10 s, off the main thread, and on timeout writes nothing and shows the error. Anyone else rewriting these files must hold the lock too |
-| `transcript.json` | list of `{start, end, speaker, text, voice}` (`speaker`: the configured `me`/`others`/`room` label) |
+| `transcript.json` | list of `{start, end, speaker, text, track, voice}` (`speaker`: the configured `me`/`others`/`room` label or a voice name; `track`: `me`, `others` or `room`, the audio file the times refer to, so the app plays the right one; meetings transcribed before it have no `track`, and the app then infers it from `speaker`) |
 | `transcript.md`, `summary.md`, `notes.md`, `email.md` | text for people. `email.md` is `Subject: <subject>`, a blank line, the body |
 | `notes.json` | `{paragraphs: [{text, ...}]}` with the instant of each paragraph |
 | `voices.json` | `{model, invitees, voices: [{id, track, label, name, source, similarity, seconds, sample, embedding}]}`; `track` is `me`/`others`/`room`, `source` is `known`/`calendar`; ids are opaque (`Speaker N`) |

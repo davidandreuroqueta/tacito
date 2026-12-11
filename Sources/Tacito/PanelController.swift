@@ -141,6 +141,14 @@ final class PanelController {
         stopPlayback()
         guard let folder else { return }
         let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        let lines =
+            (try? Data(contentsOf: MeetingFiles.url(MeetingTranscript.fileName, in: folder))).map {
+                MeetingTranscript.lines($0, me: me)
+            } ?? []
+        if let line = MeetingTranscript.line(at: atSeconds, in: lines) {
+            play(line, key)
+            return
+        }
         guard let name = After.audio(files: files) else {
             model.afterError = L10n.text("I cannot find the others' audio (others.m4a) in the folder.")
             return
@@ -150,6 +158,23 @@ final class PanelController {
             model.playing = key
         } catch {
             model.afterError = L10n.text("I cannot play %@: %@", name, error.localizedDescription)
+        }
+    }
+
+    func play(_ turn: Turn, _ key: String) {
+        stopPlayback()
+        guard let folder else { return }
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        guard let cue = MeetingTranscript.cue(for: turn, files: files) else {
+            model.afterError = L10n.text("I cannot find the audio of this meeting in its folder.")
+            return
+        }
+        do {
+            try player.play(folder.appendingPathComponent(cue.file), from: cue.start, seconds: cue.seconds)
+            model.playing = key
+            model.afterError = nil
+        } catch {
+            model.afterError = L10n.text("I cannot play %@: %@", cue.file, error.localizedDescription)
         }
     }
 

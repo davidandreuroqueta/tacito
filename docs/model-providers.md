@@ -20,7 +20,10 @@ receives is listed in [privacy.md](privacy.md); all settings are in [configurati
 
 Runs the `claude` command of [Claude Code](https://claude.com/claude-code) in an empty temporary folder with no tools
 and no MCP servers (`claude -p --model <model> --tools "" --strict-mcp-config`), so it uses your own Claude Code
-login. Tácito looks for the binary on your `PATH`, then in `~/.local/bin`, `~/.claude/local`, `/opt/homebrew/bin`
+login. It also skips your user settings and every hook (`--setting-sources project --settings
+'{"disableAllHooks": true}'`), so an output style, a plugin or your own instructions never leak into a summary or an
+answer. If your Claude Code login depends on your user settings (an `apiKeyHelper`, or `env` with a proxy or
+Bedrock/Vertex), use the `anthropic` or `openai-compatible` provider instead. Tácito looks for the binary on your `PATH`, then in `~/.local/bin`, `~/.claude/local`, `/opt/homebrew/bin`
 and `/usr/local/bin`. No key is stored in Tácito.
 
 ```json

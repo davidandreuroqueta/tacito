@@ -18,6 +18,7 @@ final class AppContext {
     var lastError = ""
     var lastIncident = ""
     var recent: [SearchResult] = []
+    private(set) var recentVersion = 0
     var countdown: Double?
     var onChange: () -> Void = {}
 
@@ -64,10 +65,12 @@ final class AppContext {
     }
 
     func refreshRecent() {
-        commands.list(30) { [weak self] listed in
+        commands.list(150) { [weak self] listed in
             guard let self else { return }
             switch listed {
-            case .success(let meetings): self.recent = meetings
+            case .success(let meetings):
+                self.recent = meetings
+                self.recentVersion += 1
             case .failure(let failure):
                 self.lastError = L10n.text("I could not read the meetings: %@", failure.message)
             }

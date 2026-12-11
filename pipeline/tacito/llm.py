@@ -85,8 +85,11 @@ def model_for(role: str) -> str:
     raise LLMError(f"unknown llm.provider: {provider}")
 
 
+ISOLATION_FLAGS = ("--setting-sources", "project", "--settings", '{"disableAllHooks": true}')
+
+
 def _run_claude(binary: str, request: Request) -> subprocess.CompletedProcess[str]:
-    argv = [binary, "-p", "--model", request.model, "--tools", "", "--strict-mcp-config"]
+    argv = [binary, "-p", "--model", request.model, "--tools", "", "--strict-mcp-config", *ISOLATION_FLAGS]
     try:
         with tempfile.TemporaryDirectory() as empty:
             return subprocess.run(

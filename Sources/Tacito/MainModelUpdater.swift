@@ -30,6 +30,7 @@ struct MainModelUpdater {
         set(model, \.showLiveTranscript, Preferences.showLiveTranscript)
         set(model, \.recordingsFolder, context.config.expandedMeetingsDir)
         set(model, \.pythonPath, context.config.python)
+        set(model, \.userName, context.config.me)
     }
 
     private func set<Value: Equatable>(

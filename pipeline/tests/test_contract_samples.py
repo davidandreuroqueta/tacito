@@ -352,6 +352,11 @@ class StdoutSamples(ContractCase):
         check(self, "stdout-task", self.cli_json("task", d, "1", "--done", "true"))
         check(self, "stdout-email", self.cli_json("email", d))
 
+    def test_ask_and_glossary(self):
+        d = self.processed_meeting()
+        check(self, "stdout-ask", self.cli_json("ask", "What did we agree with Acme?", "--folder", d))
+        check(self, "stdout-glossary", self.cli_json("glossary", "add", "Globex"))
+
     def test_live_commands(self):
         d = self.live_meeting()
         check(self, "stdout-live-transcribe", self.cli_json("live", d, "--transcribe"))

@@ -9,7 +9,7 @@ A menu-bar app for macOS that records your meetings, transcribes them on your Ma
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-lightgrey)
 
-<img src="docs/images/main-window.png" alt="Tácito main window: meeting list with search" width="360">
+<img src="docs/images/main-window.png" alt="Tácito window: sidebar, a meeting with its overview, and the Ask Tácito assistant" width="720">
 
 Tácito notices when a meeting starts, asks before it records, and keeps everything in plain files in a folder you
 own. Transcription runs on your Mac. The only thing that has to leave it is the text you send to a language model for
@@ -23,6 +23,10 @@ summaries, and you choose which model (or run one locally).
 - Lets you type timestamped notes and paste screenshots while the meeting runs.
 - Shows a live panel with decisions, tasks and questions, and answers "where are we?" from the transcript so far.
 - Writes a summary, tasks and a follow-up email draft after the meeting, from your notes and the transcript.
+- Opens in a full-screen workspace: Home with your upcoming and latest meetings, every meeting with My notes, Overview and Transcript tabs (speaker labels, play from any turn), and ⌘K search.
+- Answers questions about your meetings in the Ask Tácito panel ("What did we agree in my last 1:1?", "Which tasks are still open?"), about one meeting or all of them, citing the meetings it used.
+- Keeps a Dictionary of names, products and acronyms that the transcription must spell correctly.
+- Copies a short recording notice to paste in the meeting chat.
 - Searches every meeting and person with a local index (SQLite).
 - Extends with plugins that speak MCP, such as the bundled Linear plugin that creates issues from tasks.
 - Serves your meetings to other tools as a read-only MCP server (`python -m tacito mcp`).
@@ -41,7 +45,7 @@ there is no telemetry, no analytics and no update check. What can leave your Mac
 | Recording, notes, screenshots, search | Nothing |
 | Transcription with `whisper_cpp`, `mlx_whisper` or `parakeet` | Nothing (first runs download models and packages) |
 | Transcription with `elevenlabs` | The audio, only if you set that engine on purpose |
-| Summary, live answers, email draft | Text only, to the model provider you pick (Claude Code, Anthropic API or an OpenAI-compatible server; with Ollama on your Mac nothing leaves) |
+| Summary, live answers, Ask Tácito, email draft | Text only, to the model provider you pick (Claude Code, Anthropic API or an OpenAI-compatible server; with Ollama on your Mac nothing leaves) |
 | Plugins | The data of the scopes you approved; plugins run as your user with no sandbox |
 
 Tell the people in your meetings that you are recording. The full, row-by-row account is in

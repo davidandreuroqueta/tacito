@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "answer": "- You are reviewing the Acme renewal\n- Bob sends the Globex sheet",
+  "sources": [
+    {
+      "folder": "/path/to/meetings/2026-12-02_1000_Acme-quarterly-review",
+      "title": "Acme quarterly review",
+      "date": "2026-12-02 10:00"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ opt-in.
 | Transcription with `whisper_cpp`, `mlx_whisper` or `parakeet` | Nothing while transcribing. The first run of `mlx_whisper` and `parakeet` downloads the model, and `uv` downloads the engine package (see Downloads) | Hugging Face, PyPI |
 | Transcription with `elevenlabs` | **The audio**: each track is converted to a 48 kbps AAC file and uploaded | `api.elevenlabs.io`, only if you set `"engine": "elevenlabs"` |
 | Voices (pyannote) | Nothing while processing. The model is downloaded once, beforehand (see Downloads) | Hugging Face, once |
-| Summary, live answers, after-meeting sections, email draft, brief | **Text**: see "What the model receives" | The provider you choose (next three rows) |
+| Summary, live answers, Ask Tácito, after-meeting sections, email draft, brief | **Text**: see "What the model receives" | The provider you choose (next three rows) |
 | Provider `claude-code` | The text, through the `claude` command and your Claude Code account | Anthropic, under the terms of that account |
 | Provider `anthropic` | The text, with your API key | `api.anthropic.com` (or `llm.anthropic.base_url`) |
 | Provider `openai-compatible` | The text, with your key if you set one | The address in `llm.openai_compatible.base_url`. With Ollama or LM Studio on your Mac (`localhost`), **nothing leaves the Mac** |
@@ -62,6 +62,7 @@ plugin.
 | `after` | The same, plus the goals of the brief before the meeting and the chosen template |
 | `email` | The meeting title and date, attendees' names, the summary sections and the tasks, plus your email style guide if you set `email.style` |
 | `live` | The meeting title, your notes, the transcript so far (all of it or the last minutes, depending on the question) and your question |
+| `live` (Ask Tácito, `ask`) | Your question, the last answers of the same chat, and for up to six meetings found in the local index (or only the meeting you have open): title, date, participants, summary, notes and part of the transcript, plus the open tasks; at most about 60,000 characters |
 | `brief` | The event title, time and invitees, the first part of the summary of earlier meetings with the same people or title, and open tasks |
 
 That text goes to the provider you chose, and nowhere else. See [model-providers.md](model-providers.md) to choose or

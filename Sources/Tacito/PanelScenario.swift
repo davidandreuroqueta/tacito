@@ -128,7 +128,7 @@ extension PanelScenario {
     }
 }
 
-private enum Samples {
+enum Samples {
     static let summaryAnswer = L10n.fixture(
         #"{"ok":true,"mode":"summary","question":null,"answer":"Decisions:\n- The first release has 12 features; the export feature is dropped.\n- The pilot starts on January 12 with 20 Globex testers.\nTasks:\n- Sam: send Alice the final feature list before Friday.\n- Bob: review the legal text of the terms of use.\nOpen questions:\n- Who bears the hosting fee?","at_s":2412,"time":"10:40","covered_until":2405,"seconds":14.2}"#
     )

@@ -9,7 +9,7 @@ Una app de barra de menús para macOS que graba tus reuniones, las transcribe en
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-lightgrey)
 
-<img src="docs/images/main-window.png" alt="Ventana principal de Tácito: lista de reuniones con búsqueda" width="360">
+<img src="docs/images/main-window.png" alt="Ventana de Tácito: barra lateral, una reunión con su resumen y el asistente Pregunta a Tácito" width="720">
 
 Tácito detecta cuándo empieza una reunión, pregunta antes de grabar y guarda todo en ficheros normales dentro de una
 carpeta tuya. La transcripción se hace en tu Mac. Lo único que tiene que salir de ella es el texto que envías a un
@@ -25,6 +25,10 @@ La documentación de referencia (`docs/`) está en inglés.
 - Te deja escribir notas con marcas de tiempo y pegar capturas de pantalla mientras dura la reunión.
 - Muestra un panel en directo con decisiones, tareas y preguntas, y responde a "¿dónde estamos?" con lo transcrito hasta ese momento.
 - Escribe un resumen, tareas y un borrador de correo de seguimiento al terminar, a partir de tus notas y la transcripción.
+- Se abre en un espacio de trabajo a pantalla completa: Inicio con tus próximas y últimas reuniones, cada reunión con las pestañas Mis notas, Resumen y Transcripción (con hablantes y reproducción desde cualquier intervención) y búsqueda con ⌘K.
+- Responde preguntas sobre tus reuniones en el panel Pregunta a Tácito ("¿Qué acordamos en mi última 1:1?", "¿Qué tareas siguen abiertas?"), sobre una reunión o sobre todas, citando las reuniones que ha usado.
+- Guarda un Diccionario de nombres, productos y siglas que la transcripción debe escribir bien.
+- Copia un aviso de grabación corto para pegarlo en el chat de la reunión.
 - Busca en todas las reuniones y personas con un índice local (SQLite).
 - Se amplía con plugins que hablan MCP, como el plugin de Linear incluido, que crea incidencias a partir de las tareas.
 - Ofrece tus reuniones a otras herramientas como servidor MCP de solo lectura (`python -m tacito mcp`).
@@ -44,7 +48,7 @@ opciones que elijas:
 | Grabación, notas, capturas, búsqueda | Nada |
 | Transcripción con `whisper_cpp`, `mlx_whisper` o `parakeet` | Nada (las primeras ejecuciones descargan modelos y paquetes) |
 | Transcripción con `elevenlabs` | El audio, solo si activas ese motor a propósito |
-| Resumen, respuestas en directo, borrador de correo | Solo texto, al proveedor de modelo que elijas (Claude Code, API de Anthropic o un servidor compatible con OpenAI; con Ollama en tu Mac no sale nada) |
+| Resumen, respuestas en directo, Pregunta a Tácito, borrador de correo | Solo texto, al proveedor de modelo que elijas (Claude Code, API de Anthropic o un servidor compatible con OpenAI; con Ollama en tu Mac no sale nada) |
 | Plugins | Los datos de los ámbitos que apruebes; los plugins se ejecutan como tu usuario y sin aislamiento |
 
 Avisa a las personas de tus reuniones de que estás grabando. La explicación completa, fila por fila, está en

@@ -371,46 +371,6 @@
         }
       }
     },
-    "%lld results": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld result"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld results"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld resultado"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld resultados"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld s": {
       "localizations": {
         "es": {
@@ -637,16 +597,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ya está en notas"
-          }
-        }
-      }
-    },
-    "Also in the menu bar icon": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "También en el icono de la barra de menús"
           }
         }
       }
@@ -1131,16 +1081,6 @@
         }
       }
     },
-    "Earlier": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anteriores"
-          }
-        }
-      }
-    },
     "Edit": {
       "localizations": {
         "es": {
@@ -1567,16 +1507,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no conozco su voz"
-          }
-        }
-      }
-    },
-    "I will ask you when a meeting starts": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Te preguntaré al empezar una reunión"
           }
         }
       }
@@ -2131,16 +2061,6 @@
         }
       }
     },
-    "New note without recording (⌥⌘N)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota nueva sin grabar (⌥⌘N)"
-          }
-        }
-      }
-    },
     "Next": {
       "localizations": {
         "es": {
@@ -2377,16 +2297,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notas de esta reunión"
-          }
-        }
-      }
-    },
-    "Notes for this meeting (⌥⌘N)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notas de esta reunión (⌥⌘N)"
           }
         }
       }
@@ -3171,16 +3081,6 @@
         }
       }
     },
-    "Search meetings: person, topic, phrase…": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar en reuniones: persona, tema, frase…"
-          }
-        }
-      }
-    },
     "Search meetings…": {
       "localizations": {
         "es": {
@@ -3317,16 +3217,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar las notas"
-          }
-        }
-      }
-    },
-    "Show the open notes (⌥⌘N)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar las notas abiertas (⌥⌘N)"
           }
         }
       }
@@ -3727,16 +3617,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transcribiendo"
-          }
-        }
-      }
-    },
-    "Transcribing (%lld more in the queue)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transcribiendo (%lld más en cola)"
           }
         }
       }
@@ -4937,6 +4817,796 @@
           "stringUnit": {
             "state": "translated",
             "value": "✓ suena"
+          }
+        }
+      }
+    },
+    "%lld participants": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld participant"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld participants"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld participante"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld participantes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld turns": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld turn"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld turns"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld intervención"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld intervenciones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre: %@"
+          }
+        }
+      }
+    },
+    "About: all meetings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre: todas las reuniones"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
+        }
+      }
+    },
+    "Add a word or a name, e.g. IBKR": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una palabra o un nombre, p. ej. IBKR"
+          }
+        }
+      }
+    },
+    "All meetings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las reuniones"
+          }
+        }
+      }
+    },
+    "Ask Tácito": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a Tácito"
+          }
+        }
+      }
+    },
+    "Ask Tácito (⌘J)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a Tácito (⌘J)"
+          }
+        }
+      }
+    },
+    "Ask about your meetings…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta sobre tus reuniones…"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar"
+          }
+        }
+      }
+    },
+    "Copies a short notice to paste in the meeting chat": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia un aviso corto para pegarlo en el chat de la reunión"
+          }
+        }
+      }
+    },
+    "Copy recording notice": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar aviso de grabación"
+          }
+        }
+      }
+    },
+    "Dictionary": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diccionario"
+          }
+        }
+      }
+    },
+    "Draft a short follow-up email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redacta un correo de seguimiento corto"
+          }
+        }
+      }
+    },
+    "Edit notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar notas"
+          }
+        }
+      }
+    },
+    "From the configuration": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la configuración"
+          }
+        }
+      }
+    },
+    "Good afternoon": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenas tardes"
+          }
+        }
+      }
+    },
+    "Good afternoon, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenas tardes, %@"
+          }
+        }
+      }
+    },
+    "Good evening": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenas noches"
+          }
+        }
+      }
+    },
+    "Good evening, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenas noches, %@"
+          }
+        }
+      }
+    },
+    "Good morning": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenos días"
+          }
+        }
+      }
+    },
+    "Good morning, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buenos días, %@"
+          }
+        }
+      }
+    },
+    "Heads-up: I am recording this meeting with Tácito to take notes. The recording and the transcript stay on my Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso: estoy grabando esta reunión con Tácito para tomar notas. La grabación y la transcripción se quedan en mi Mac."
+          }
+        }
+      }
+    },
+    "Hide (⌘J)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar (⌘J)"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        }
+      }
+    },
+    "I answer from your meetings: transcripts, notes, summaries and open tasks. Everything is read on this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondo a partir de tus reuniones: transcripciones, notas, resúmenes y tareas abiertas. Todo se lee en este Mac."
+          }
+        }
+      }
+    },
+    "I could not update the dictionary: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido actualizar el diccionario: %@"
+          }
+        }
+      }
+    },
+    "I will write it when the meeting is transcribed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo escribiré cuando la reunión esté transcrita."
+          }
+        }
+      }
+    },
+    "It appears here when the meeting is transcribed, on this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparece aquí cuando la reunión se transcribe, en este Mac."
+          }
+        }
+      }
+    },
+    "Latest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimas"
+          }
+        }
+      }
+    },
+    "Listen from here": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchar desde aquí"
+          }
+        }
+      }
+    },
+    "Meeting detected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reunión detectada"
+          }
+        }
+      }
+    },
+    "My notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis notas"
+          }
+        }
+      }
+    },
+    "Names, products, acronyms and jargon that the transcription must spell correctly.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombres, productos, siglas y jerga que la transcripción debe escribir bien."
+          }
+        }
+      }
+    },
+    "New chat": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva conversación"
+          }
+        }
+      }
+    },
+    "No notes for this meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay notas de esta reunión"
+          }
+        }
+      }
+    },
+    "No results for “%@”": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin resultados para «%@»"
+          }
+        }
+      }
+    },
+    "No summary yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay resumen"
+          }
+        }
+      }
+    },
+    "No words yet. Add the ones the transcription gets wrong.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay palabras. Añade las que la transcripción escribe mal."
+          }
+        }
+      }
+    },
+    "Nothing else in your calendar today or tomorrow.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay nada más en tu calendario hoy ni mañana."
+          }
+        }
+      }
+    },
+    "Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora"
+          }
+        }
+      }
+    },
+    "Overview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
+        }
+      }
+    },
+    "Ready when you need me…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí estoy cuando me necesites…"
+          }
+        }
+      }
+    },
+    "Record": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabar"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar %@"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        }
+      }
+    },
+    "Search meetings, people, phrases…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca reuniones, personas, frases…"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
+        }
+      }
+    },
+    "Switch between this meeting and all meetings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia entre esta reunión y todas las reuniones"
+          }
+        }
+      }
+    },
+    "The summary is made after the transcript. Ask Tácito on the right in the meantime.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen se hace después de la transcripción. Mientras tanto, pregunta a Tácito a la derecha."
+          }
+        }
+      }
+    },
+    "The words help whisper on the next meetings you transcribe. Engines without a glossary ignore them.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las palabras ayudan a whisper en las próximas reuniones que transcribas. Los motores sin glosario las ignoran."
+          }
+        }
+      }
+    },
+    "Tomorrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mañana"
+          }
+        }
+      }
+    },
+    "Upcoming": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas"
+          }
+        }
+      }
+    },
+    "What did I promise to do?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué me comprometí a hacer?"
+          }
+        }
+      }
+    },
+    "What did we agree in my last meeting?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué acordamos en mi última reunión?"
+          }
+        }
+      }
+    },
+    "What did we decide?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué decidimos?"
+          }
+        }
+      }
+    },
+    "What happened this week?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué ha pasado esta semana?"
+          }
+        }
+      }
+    },
+    "Which tasks are still open?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tareas siguen abiertas?"
+          }
+        }
+      }
+    },
+    "Write notes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir notas"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer"
+          }
+        }
+      }
+    },
+    "Your notes go in ink; the AI never changes them.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus notas van en tinta; la IA nunca las cambia."
+          }
+        }
+      }
+    },
+    "Your words": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus palabras"
+          }
+        }
+      }
+    },
+    "⌘K": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘K"
+          }
+        }
+      }
+    },
+    "%lld results": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld result"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld results"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld resultado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld resultados"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Full screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla completa"
+          }
+        }
+      }
+    },
+    "Show or hide Ask Tácito": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar u ocultar Pregunta a Tácito"
+          }
+        }
+      }
+    },
+    "View": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver"
+          }
+        }
+      }
+    },
+    "I cannot find the audio of this meeting in its folder.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encuentro el audio de esta reunión en su carpeta."
           }
         }
       }

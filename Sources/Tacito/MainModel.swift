@@ -15,7 +15,19 @@ final class MainModel: ObservableObject {
     @Published var withScreen = false
     @Published var openNotesOnRecord = true
     @Published var hasNotes = false
-    @Published var section: MainSection = .meetings
+    @Published var section: MainSection = .home {
+        didSet { if section != oldValue, section != .meetings { opened = nil } }
+    }
+    @Published var opened: String? {
+        didSet { if opened != oldValue { leaveMeeting() } }
+    }
+    @Published var assistantOpen = true {
+        didSet { if remembersAssistant { Preferences.assistantOpen = assistantOpen } }
+    }
+    var remembersAssistant = false
+    @Published var searchRequest = 0
+    @Published var upcoming: [DayEvent] = []
+    @Published var userName = ""
     @Published var searchQuery = ""
     @Published var results: [SearchResult]?
     @Published var searching = false
@@ -31,6 +43,9 @@ final class MainModel: ObservableObject {
     @Published var recordingsFolder = ""
     @Published var pythonPath = ""
     let people: PeopleModel
+    let meeting = MeetingDetailModel()
+    let assistant = AssistantModel()
+    let dictionary = DictionaryModel()
 
     init(people: PeopleModel) { self.people = people }
 
@@ -41,6 +56,10 @@ final class MainModel: ObservableObject {
     var openFolder: () -> Void = {}
     var openMeeting: (SearchResult) -> Void = { _ in }
     var openVoices: (SearchResult) -> Void = { _ in }
+    var openFolderPath: (String) -> Void = { _ in }
+    var copyRecordingNotice: () -> Void = {}
+    var refreshUpcoming: () -> Void = {}
+    var leaveMeeting: () -> Void = {}
     var setLoginItem: (Bool) -> Void = { _ in }
     var quit: () -> Void = {}
     var dismissError: () -> Void = {}
