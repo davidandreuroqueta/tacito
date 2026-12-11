@@ -38,12 +38,50 @@ Only `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` are expanded in commands, arguments a
 the macOS Keychain and reach commands and stdio servers as environment variables, and HTTP servers through
 `headers`.
 
+### Display fields
+
+Optional keys in the same Tácito extension, shown by the plugin gallery of the app. An invalid one makes the manifest
+invalid, like any other field:
+
+| Key | Value | Default in the gallery |
+|---|---|---|
+| `displayName` | text, at most 40 characters | `name` |
+| `summary` | one line, at most 140 characters | `description` |
+| `category` | text, at most 30 characters (`notes`, `tasks`, `brief`, `live`...) | none |
+| `author` | text, at most 60 characters | none |
+| `homepage` | an `https` URL | none |
+| `icon` | relative path to a `.png` inside the plugin folder, at most 512 KB, no `..` | `symbol` |
+| `symbol` | an SF Symbols name, `[a-z0-9.]`, at most 60 characters (`checklist`) | a generic symbol |
+| `tint` | a color as `#RRGGBB` | the accent color |
+
+A `README.md` in the plugin folder is shown as its page in the gallery: say what it does, how it works, what its scopes
+let it see and how to configure it. Use `symbol` and `tint` rather than another product's logo.
+
 Each `userConfig` field has a `type`: `string`, `number` or `boolean`, and a `default`, if any, of that type. A value
 set with `plugins config` is checked against it and stored with that type (`7` becomes the number 7, `false` the
 boolean false); a value that does not fit (`five` for a number, `yes` for a boolean) is rejected. Plugins receive
 `config` values with their declared type. Sensitive values are always one line of text.
 
 ## Installing a plugin
+
+### Bundled plugins
+
+The plugins in the repository's `plugins/` folder (and `plugins/examples/`) are the bundled ones. In the app, Settings,
+Plugins shows them with their icon, summary and README, and installs them with one click; by hand:
+
+```
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins catalog --json
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins install <name>
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins uninstall <name>
+```
+
+`install` copies the folder into `plugins.dir`; the copy is still disabled and goes through the same approval below.
+`uninstall` removes that copy (only the link, if you linked the folder), disables it and keeps its data folder.
+
+### Custom plugins
+
+Any other folder in `plugins.dir` is a custom plugin: the app lists it apart, with the same approval, and you remove it
+by deleting its folder (`uninstall` refuses it).
 
 Pipeline commands run with the interpreter of the pipeline's own environment,
 `<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`
@@ -139,6 +177,9 @@ Run with the pipeline's interpreter, as in Installing a plugin above.
 
 ```
 <clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins catalog --json
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins install <name>
+<clone>/pipeline/.venv/bin/python -I -m tacito plugins uninstall <name>
 <clone>/pipeline/.venv/bin/python -I -m tacito plugins enable <name> --hash <hash from list>
 <clone>/pipeline/.venv/bin/python -I -m tacito plugins disable <name>
 echo value | <clone>/pipeline/.venv/bin/python -I -m tacito plugins config <name> <KEY>

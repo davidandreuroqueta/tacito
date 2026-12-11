@@ -7,5 +7,12 @@
       "title": "Acme quarterly review",
       "date": "2026-12-02 10:00"
     }
-  ]
+  ],
+  "session": {
+    "id": "sample-chat-1",
+    "turns": 1,
+    "context_chars": 1496,
+    "new_meetings": 1,
+    "reset": false
+  }
 }

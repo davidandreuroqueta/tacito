@@ -12,7 +12,7 @@ Mac in [privacy.md](privacy.md).
 Entry point: `<venv>/bin/python -I -m tacito <command>` (the interpreter of `pipeline/.venv`, the only one that can
 import `tacito` and the `mcp` SDK). Every command prints one JSON line on stdout (except `search`/`list`/`pending`
 without `--json`, `index`, `doctor` and `migrate` without `--json`, which print text); logs and warnings go to
-stderr. Failure: the `after`, `task`, `email`, `ask` and `glossary` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
+stderr. Failure: the `after`, `task`, `email`, `ask`, `glossary`, `usage` and `models` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
 `name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` for `import`) and exit 1; `process`
 prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, logs the same on stderr and exits 1, and
 bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
@@ -36,10 +36,13 @@ points to another `config.json` and disables the automatic config migration.
 | `task` | `task <folder> <id> --done true\|false` | `{ok, task}` |
 | `email` | `email <folder>` | `{ok, subject, body, to}` and writes `email.md` |
 | `tasks` | `tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]` | see "`tasks send`" below |
-| `plugins` | `plugins list\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) |
+| `plugins` | `plugins list\|catalog\|install\|uninstall\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) and "Plugin files and output" |
 | `brief` | `brief event ...`, `brief day ...` | see "Brief" |
-| `ask` | `ask <question> [--folder F] [--history JSON]` | `{ok, answer, sources}`; see "`ask`" |
+| `ask` | `ask <question> [--folder F] [--history JSON] [--session ID]`, `ask --end-session ID` | `{ok, answer, sources}` (and `session` with `--session`); see "`ask`" |
 | `glossary` | `glossary list\|add <term>\|remove <term>` | `{ok, terms, base}`; see "`glossary`" |
+| `settings` | `settings get\|set <key> <json-value>\|secret <provider> [--unset]\|test-llm` | `{ok, settings}`; see "`settings`" |
+| `usage` | `usage [--days N]` | `{ok, since, calls, by_role, by_provider, total}`; see "`usage`" |
+| `models` | `models [--provider P] [--base-url URL]` | `{ok, provider, models, suggested, error}`; see "`models`" |
 | `mcp` | `mcp` | MCP server over stdio |
 | `migrate` | `migrate [--dry-run] [--json] [--backup-dir DIR]` | see "Upgrading from the pre-release Spanish format" |
 
@@ -51,9 +54,10 @@ own strings and is passed by code to the model).
 
 ### `ask`
 
-`ask <question> [--folder F] [--history JSON]` answers a question about the meetings ("what did we agree in the last
-one-on-one?", "which tasks of Ana are still open?") with the model of the `live` role (150 s). Read-only: it writes
-nothing but the index the first time, like `search`.
+`ask <question> [--folder F] [--history JSON] [--session ID]` answers a question about the meetings ("what did we
+agree in the last one-on-one?", "which tasks of Ana are still open?") with the `ask` role, which uses the model of the
+`live` role (150 s). It writes nothing in the meetings folder but the index the first time, like `search`; with
+`--session` it keeps the chat in a session file (see "Chat sessions").
 
 - Without `--folder` it picks up to 6 meetings from the index: a full-text search that ORs the content words of the
   question (words of 3 or more letters that are not `patterns.stopwords` or `patterns.question_words` of any locale),
@@ -68,7 +72,8 @@ nothing but the index the first time, like `search`.
   with `--folder`), today's date and the question. It answers in `language`, cites meetings by title and date and
   says so when the meetings do not hold the answer. Long dashes are removed.
 - `--history` is a JSON list of earlier turns `[{"question": "...", "answer": "..."}]`; the last 4 go to the model
-  so follow-up questions work.
+  so follow-up questions work. Each call without `--session` resends the whole context. With `--session`,
+  `--history` is ignored.
 
 ```json
 {"ok": true, "answer": "- ...", "sources": [{"folder": "/.../2026-11-25_1000_Weekly", "title": "Weekly", "date": "2026-11-25 10:00"}]}
@@ -77,6 +82,101 @@ nothing but the index the first time, like `search`.
 `sources`: the meetings given to the model, the `--folder` one when there is one, in the form `search` prints. An
 empty question (or longer than 2000 characters), an unknown flag or a `--history` that is not that list: `{"ok":
 false, "error"}` and exit 2. Unknown folder or a model failure: `{"ok": false, "error"}` and exit 1.
+
+#### Chat sessions
+
+`--session ID` (8 to 64 letters, digits or dashes, chosen by the app, one per chat) keeps one conversation with the
+model instead of resending everything on every question:
+
+- The first question sends the meetings, the open tasks and the question, as above.
+- A follow-up sends only the meetings of this question that the session has not sent yet (under `MORE MEETINGS:`)
+  and the question. When every meeting was already sent, it sends only the question. When the search finds nothing
+  for a follow-up, it falls back to the meetings this session already sent (not to the latest meetings), so "and
+  who said that?" adds nothing.
+- `claude-code`: the first turn runs `claude -p --session-id <uuid>`, later turns `claude -p --resume <uuid>` with
+  only the new message, both in the fixed empty folder `~/Library/Caches/Tacito/claude-workdir` (Claude Code finds a
+  session by its folder). If Claude Code no longer has the session, the turn starts a fresh one.
+- `anthropic`: the session file keeps the messages and resends them with two prompt-cache breakpoints
+  (`cache_control: {"type": "ephemeral"}` on the first message, which holds the meetings, and on the newest one), so
+  follow-ups read the meetings from the cache.
+- `openai-compatible`: the session file keeps the messages and resends them every turn.
+- The session starts over by itself (and says so with `reset: true`) when the next message would take the chat past
+  150000 characters (system prompt, questions, meetings and answers), after 20 turns, or when the provider or the
+  model changed. The fresh session sends the meetings of the current question again.
+
+```json
+{"ok": true, "answer": "- ...", "sources": [...],
+ "session": {"id": "chat-2f9c1d7a", "turns": 2, "context_chars": 41210, "new_meetings": 0, "reset": false}}
+```
+
+`turns`: questions answered in this session, this one included. `context_chars`: size of the chat so far.
+`new_meetings`: meetings sent with this question. `reset`: this question started a new session.
+
+`ask --end-session ID` deletes the session file: `{"ok": true, "session": "ID", "ended": true}` (`false` when there
+was none). It does not delete Claude Code's own copy of the chat (see [privacy.md](privacy.md)).
+
+Session file `~/Library/Caches/Tacito/chats/<ID>.json` (mode 0600, written by the pipeline only):
+
+```json
+{"id": "chat-2f9c1d7a", "provider": "claude-code", "model": "haiku", "folders": ["/.../2026-11-25_1000_Weekly"],
+ "turns": 2, "context_chars": 41210, "claude_session": "<uuid>", "claude_cost_usd": 0.0123,
+ "messages": []}
+```
+
+`messages` (`[{"role": "user"|"assistant", "content": "..."}]`) is empty for `claude-code`, which keeps the chat
+itself. A file that cannot be read starts a new session.
+
+### `usage`
+
+`usage [--days N]` (default 30, 1 to 3650) sums the model calls of the last N days from the usage log:
+
+```json
+{"ok": true, "since": "2026-11-11T09:00:00+01:00", "calls": 12,
+ "by_role": {"ask": {"calls": 5, "input_tokens": 52000, "output_tokens": 900, "cost_usd": 0.061, "seconds": 31.4}},
+ "by_provider": {"claude-code": {"calls": 12, "...": "..."}},
+ "total": {"calls": 12, "input_tokens": 88000, "output_tokens": 4100, "cost_usd": 0.093, "seconds": 120.5}}
+```
+
+Each bucket sums the known values; `input_tokens`, `output_tokens` and `cost_usd` are `null` when no call of the
+bucket reported them.
+
+Usage log `~/Library/Application Support/Tacito/usage.jsonl`: one line per model call of every role (`summary`,
+`after`, `email`, `live`, `brief`, `ask`), failed calls included, written under `flock` on `usage.jsonl.lock`. Past
+2 MB it is cut to its last 5000 lines. It never holds prompts or answers:
+
+```json
+{"at": "2026-12-11T10:02:03+01:00", "role": "ask", "provider": "claude-code", "model": "haiku", "seconds": 2.481,
+ "input_chars": 41200, "output_chars": 310, "input_tokens": 10450, "output_tokens": 95, "cache_read_tokens": 9800,
+ "cost_usd": 0.0031, "ok": true}
+```
+
+- `input_tokens`: all input tokens of the call, cache reads and writes included; `cache_read_tokens` is the part read
+  from the prompt cache.
+- `claude-code` runs with `--output-format json`: tokens come from its `usage` and the cost from `total_cost_usd`
+  (for a resumed session, the difference with the previous turn, since Claude Code reports the session total). On a
+  subscription the cost is what the same tokens would cost on the API, not a charge. Output that is not that JSON is
+  taken as the answer, with unknown usage.
+- `anthropic`: tokens from the response `usage`; `cost_usd` is `null`.
+- `openai-compatible`: `prompt_tokens`, `completion_tokens` and `prompt_tokens_details.cached_tokens` when the server
+  sends them, and `usage.cost` when it does (OpenRouter); otherwise `null`.
+
+### `models`
+
+`models [--provider P] [--base-url URL]` lists the models a provider offers, so the app can offer them before you
+save a provider. Both flags default to the current config; `--base-url` must start with `http://` or `https://`.
+
+- `claude-code`: the aliases `haiku`, `sonnet` and `opus`, without network.
+- `anthropic`: `GET <base_url>/v1/models` with the configured key.
+- `openai-compatible`: `GET <base_url>/models`, with the key when one is configured.
+
+```json
+{"ok": true, "provider": "openai-compatible", "models": ["llama3.1", "qwen3"], "suggested": "llama3.1", "error": null}
+```
+
+`suggested`: `llm.models.default` when it is in the list (for the configured provider), else `haiku` or
+`claude-haiku-5-5` when listed, else the first model. A server that cannot be reached, a missing key or an odd answer
+still prints `ok: true`, with `models: []` and the reason in `error`. An unknown provider or a bad flag: `{"ok": false,
+"error"}` and exit 2.
 
 ### `glossary`
 
@@ -96,6 +196,66 @@ file as `config.json.bak`, keeps every other key and writes the old key `glosari
 If nothing changes, nothing is written. Without `config.json`, `add` creates it with only `extra_glossary` (the rest
 keeps its defaults), unless the pre-release config (`~/.config/reuniones/config.json`) is still there unmigrated:
 then it refuses with exit 1, because the new file would hide it.
+
+### `settings`
+
+What the app's Settings window shows and changes. Every form prints one JSON line on stdout; a failure is
+`{"ok": false, "error": "..."}` with exit 2 for wrong usage or an invalid value and exit 1 at run time.
+
+`settings get` prints `{"ok": true, "settings": S}` (sample: `Tests/ContractSamples/stdout-settings.json`):
+
+```json
+{"me": "Sam Taylor", "language": "en", "engine": "whisper_cpp",
+ "engines": ["whisper_cpp", "mlx_whisper", "parakeet", "elevenlabs"],
+ "voices_enabled": true, "summary_enabled": true, "summary_structured": true,
+ "email_style": null, "my_email": null,
+ "llm": {"provider": "claude-code", "providers": ["claude-code", "anthropic", "openai-compatible"],
+         "models": {"default": null, "summary": null, "after": null, "email": null, "live": null, "brief": null},
+         "effective": {"summary": "haiku", "after": "haiku", "email": "haiku", "live": "haiku", "brief": "haiku"},
+         "anthropic": {"base_url": "https://api.anthropic.com", "key_set": false},
+         "openai_compatible": {"base_url": "http://localhost:11434/v1", "key_set": false, "key_required": false},
+         "claude_code": {"found": true, "path": "/usr/local/bin/claude"}}}
+```
+
+- `effective` is the model each role really uses (its own model, else `default`, else the provider's default), or
+  `null` when none can be chosen (`openai-compatible` without `llm.models.default`).
+- `key_set` says whether the provider's key is in the environment or the Keychain (see `secrets` in
+  [configuration.md](configuration.md)); the value is never read out. `key_required` is `false` when
+  `llm.openai_compatible.api_key_secret` is `null`.
+- `email_style` is `email.style`; a list of style guides is shown one per line.
+- `claude_code` is where the `claude` binary was found, if anywhere.
+
+`settings set <key> <json-value>` writes one key and prints the fresh `get`. The value is JSON (`'"es"'`, `true`,
+`null`). Accepted keys:
+
+| Key | Value |
+|---|---|
+| `me` | non-empty text, one line, at most 80 characters (trimmed) |
+| `language` | `"en"` or `"es"` |
+| `engine` | one of `engines` |
+| `voices.enabled`, `summary.enabled`, `summary.structured` | `true` or `false` |
+| `email.style` | text of at most 2000 characters, or `null` |
+| `email.my_email` | an email address of at most 200 characters, or `null` |
+| `llm.provider` | one of `providers` |
+| `llm.models.default`, `.summary`, `.after`, `.email`, `.live`, `.brief` | a model name of 1 to 100 characters without spaces or control characters, or `null` |
+| `llm.anthropic.base_url`, `llm.openai_compatible.base_url` | an `http` or `https` URL of at most 300 characters |
+
+Any other key or value: exit 2 and nothing is written. The write is the one `glossary` does: atomic, under `flock` on
+`<config>.lock`, with the previous file kept as `config.json.bak`, every other key kept, old pre-release key names
+written with their new names, and the same refusal when the unmigrated pre-release config is still there. A config
+that has an old and a new name for the same key with different values is left alone (exit 1). If the value is already
+there, nothing is written.
+
+`settings secret <anthropic|openai-compatible> [--unset]` reads the key as one line on stdin and stores it in the
+Keychain under `<secrets.keychain_service_prefix><name>`, where `<name>` is `llm.anthropic.api_key_secret` or
+`llm.openai_compatible.api_key_secret`. For `openai-compatible` with no secret name, it first sets
+`llm.openai_compatible.api_key_secret` to `"OPENAI_API_KEY"` in `config.json`. `--unset` deletes the Keychain entry and
+leaves `config.json` alone. An empty line is exit 2. It prints the fresh `get`; the key is never printed, logged or
+put in an error.
+
+`settings test-llm` makes one real, minimal call through the configured provider (role `summary`, 60 s) and prints
+`{"ok": true, "working": true, "detail": "haiku: OK", "seconds": 1.42}`. A failing model is still exit 0, with
+`working: false` and the error in `detail`.
 
 ## Files of a meeting
 
@@ -390,7 +550,23 @@ file contract:
 - Every `plugins` subcommand prints one JSON line on stdout and the rest on stderr. Exit 0 if `ok`, 1 on failure, 2
   on wrong usage. `plugins list --json` gives `{"ok": true, "sdk": true, "plugins": [...], "invalid": [...]}`; each
   plugin has `name`, `version`, `description`, `status` (`disabled`, `enabled`, `needs_approval`), `hash`, `scopes`,
-  `servers`, `hooks`, `user_config` and `last_error`.
+  `servers`, `hooks`, `user_config` and `last_error`, plus the display fields: `display_name` (else `name`), `summary`
+  (else `description`), `category`, `author`, `homepage`, `icon` (absolute path of the PNG or `null`), `symbol`,
+  `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when a plugin
+  of that name ships in the repository's `plugins/`, else `custom`) and `dir` (its folder). Sample:
+  `Tests/ContractSamples/stdout-plugins-list.json`.
+- `plugins catalog --json` lists the plugins shipped in the repository: `{"ok": true, "dir": "<repo>/plugins",
+  "plugins": [...], "invalid": [...]}`, from the folders with a `plugin.json` right under `<repo>/plugins/` or one
+  level deeper (`plugins/examples/*`), where `<repo>` is two levels above the installed `tacito` package. Each item
+  has `name`, `version`, `description`, the display fields above but `source` and `dir`, `scopes`, `events` (the
+  events its hooks listen to) and `installed` (a folder of that name exists in `plugins.dir`). Sample:
+  `Tests/ContractSamples/stdout-plugins-catalog.json`.
+- `plugins install <name>` copies a bundled plugin into `plugins.dir` (created if missing) and prints
+  `{"ok": true, "name": ..., "status": "disabled"}`; it never carries an earlier approval, so it still has to be
+  enabled with `--hash`. A name already in `plugins.dir` or not in the catalog is exit 1.
+- `plugins uninstall <name>` only takes bundled names: it removes `plugins.dir/<name>` (only the link, if it is a
+  symlink), disables it and keeps its data folder; it prints `{"ok": true, "name": ..., "status": "disabled"}`. A
+  custom plugin is exit 1: remove its folder by hand.
 - A plugin's state (enabled, non-sensitive config, last error) is `plugins.state`; its data folder is
   `plugins.data/<name>/`; both are set in [configuration.md](configuration.md).
 - `hash` (what `plugins enable --hash` approves) is a SHA-256 over every file of the plugin folder: for each file,

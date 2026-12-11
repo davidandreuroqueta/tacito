@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "sdk": true,
+  "plugins": [
+    {
+      "name": "linear",
+      "version": "0.1.0",
+      "description": "Send meeting tasks to Linear",
+      "display_name": "Linear",
+      "summary": "Sends the tasks of a meeting to Linear as issues",
+      "category": "tasks",
+      "author": "Tácito",
+      "homepage": null,
+      "icon": null,
+      "symbol": "checklist",
+      "tint": "#5E6AD2",
+      "readme": "# Linear plugin\n\nSends a meeting's tasks to Linear as issues, one `save_issue` call per task, through Linear's hosted MCP server\n(`https://mcp.linear.app/mcp`).\n\n## What it can see\n\nThe `meeting.meta` and `tasks` scopes: the meeting title, date, app and participants, and the tasks you choose to\nsend. Not the summary, your notes or the transcript. It only runs when you send tasks (`task.send`), never on its own.\n\n## Setup\n\nThe simplest way is Settings, Plugins in the app: install Linear, set the API key and team, then enable it. By hand:\n\nPipeline commands run with the interpreter of the pipeline's own environment,\n`<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`\ncannot import `tacito`.\n\n1. Create a personal API key in Linear (Settings, Security & access, Personal API keys).\n2. Copy this folder into `~/.config/tacito/plugins/` (`plugins.dir`; see [docs/plugins.md](../../docs/plugins.md)).\n3. `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config linear LINEAR_API_KEY` (value on stdin; it goes\n   to the Keychain).\n4. `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config linear TEAM` with the team name or key\n   for new issues.\n5. Review and enable: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json`, then\n   `<clone>/pipeline/.venv/bin/python -I -m tacito plugins enable linear --hash <hash>`.\n6. Send: `<clone>/pipeline/.venv/bin/python -I -m tacito tasks send <meeting folder> --plugin linear [--ids 1,2]`.\n   Tasks already sent are skipped.\n\n## What it sends\n\nPer task: title, team, due date and a description with the meeting title and date. Nothing else leaves your Mac.\nTácito stores the returned `identifier` and `url` in `summary.json` under `links.linear`.\n\n## Known limitations\n\n- The plugin maps the `identifier` and `url` of Linear's `save_issue` answer to the task reference and its link. If\n  the service answers with other keys, the send reports `result mapping gave no ref (response keys: ...)` and records\n  nothing. Adjust `result` in `plugin.json` (its hash changes, so approve it again).\n- When the mapping fails the issue has still been created in Linear: only the link back is missing. Try the plugin\n  with a single task first (`--ids 1`). Sending that task again after a failed mapping creates a duplicate issue.\n",
+      "source": "bundled",
+      "dir": "/path/to/plugins/linear",
+      "status": "disabled",
+      "hash": "220b3cd922df7f1fbe208a6d0a0e286065513a1623765303c46f46fa286f9484",
+      "scopes": [
+        "meeting.meta",
+        "tasks"
+      ],
+      "servers": [
+        {
+          "name": "linear",
+          "kind": "http",
+          "url": "https://mcp.linear.app/mcp",
+          "command": null
+        }
+      ],
+      "hooks": [
+        {
+          "event": "task.send",
+          "index": 0,
+          "kind": "mcp_tool",
+          "label": "Linear",
+          "server": "linear",
+          "tool": "save_issue",
+          "command": null
+        }
+      ],
+      "user_config": [
+        {
+          "key": "LINEAR_API_KEY",
+          "type": "string",
+          "title": "Linear API key",
+          "description": "",
+          "sensitive": true,
+          "required": true,
+          "value": null,
+          "set": false
+        },
+        {
+          "key": "TEAM",
+          "type": "string",
+          "title": "Team name or key for new issues",
+          "description": "",
+          "sensitive": false,
+          "required": true,
+          "value": null,
+          "set": false
+        }
+      ],
+      "last_error": null
+    }
+  ],
+  "invalid": []
+}

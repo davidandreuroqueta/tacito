@@ -1,0 +1,221 @@
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+import support
+from test_plugins_cli import CliCase
+from test_plugins_manifest import write_plugin
+from test_plugins_state import Run
+
+from tacito.plugins import display, gallery, manifest, state
+
+BUNDLED = {"apple-notes", "linear", "brief-to-file", "issue-keys"}
+PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
+
+
+class GalleryCase(CliCase):
+    def setUp(self):
+        super().setUp()
+        keychain = mock.patch("subprocess.run", Run(code=44))
+        keychain.start()
+        self.addCleanup(keychain.stop)
+
+
+class Catalog(GalleryCase):
+    def test_bundled_plugins_with_their_display_metadata(self):
+        code, out, _ = self.cli("catalog", "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(out["dir"], gallery.bundled_dir())
+        self.assertEqual(out["invalid"], [])
+        items = {p["name"]: p for p in out["plugins"]}
+        self.assertEqual(set(items), BUNDLED)
+        notes = items["apple-notes"]
+        self.assertEqual(
+            (notes["display_name"], notes["symbol"], notes["tint"], notes["category"], notes["author"]),
+            ("Apple Notes", "note.text", "#F5B700", "notes", "Tácito"),
+        )
+        self.assertEqual(notes["events"], ["meeting.processed"])
+        self.assertEqual(items["linear"]["events"], ["task.send"])
+        self.assertFalse(notes["installed"])
+        for item in items.values():
+            with self.subTest(plugin=item["name"]):
+                self.assertTrue(item["summary"])
+                self.assertTrue(item["readme"].startswith("# "))
+                self.assertIsNone(item["icon"])
+
+    def test_nested_folders_and_invalid_manifests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_plugin(tmp, "top", {"api": 1, "displayName": "Top", "summary": "First"})
+            write_plugin(os.path.join(tmp, "examples"), "nested")
+            write_plugin(tmp, "broken", {"api": 1, "tint": "red"})
+            os.makedirs(os.path.join(tmp, "empty"))
+            with mock.patch.object(gallery, "bundled_dir", return_value=tmp):
+                out = gallery.catalog()
+        names = [p["name"] for p in out["plugins"]]
+        self.assertEqual(names, ["nested", "top"])
+        nested = out["plugins"][0]
+        self.assertEqual((nested["display_name"], nested["summary"], nested["readme"]), ("nested", "demo", None))
+        self.assertEqual(
+            out["invalid"], [{"dir": os.path.join(tmp, "broken"), "error": "tint must be a color as #RRGGBB"}]
+        )
+
+    def test_a_missing_bundled_folder_is_an_empty_catalog(self):
+        with mock.patch.object(gallery, "bundled_dir", return_value=os.path.join(self.base, "none")):
+            self.assertEqual(gallery.catalog()["plugins"], [])
+
+
+class Installing(GalleryCase):
+    def test_install_copies_the_folder_unapproved(self):
+        code, out, _ = self.cli("install", "issue-keys")
+        self.assertEqual((code, out), (0, {"ok": True, "name": "issue-keys", "status": "disabled"}))
+        target = os.path.join(self.dir, "issue-keys")
+        self.assertTrue(os.path.isfile(os.path.join(target, "plugin.json")))
+        self.assertFalse(os.path.exists(os.path.join(target, "__pycache__")))
+        self.assertEqual([e for e in os.listdir(self.dir) if e.startswith(".")], [])
+        items = {p["name"]: p for p in self.cli("catalog")[1]["plugins"]}
+        self.assertTrue(items["issue-keys"]["installed"])
+
+    def test_install_never_carries_an_old_approval(self):
+        bundled = manifest.load_plugin(os.path.join(gallery.bundled_dir(), "linear"))
+        os.makedirs(self.dir)
+        state.enable(bundled, bundled.manifest_hash)
+        self.assertEqual(self.cli("install", "linear")[1]["status"], "disabled")
+
+    def test_install_refuses_an_installed_or_unknown_plugin(self):
+        self.cli("install", "linear")
+        code, out, _ = self.cli("install", "linear")
+        self.assertEqual((code, out["error"]), (1, "linear is already installed"))
+        code, out, _ = self.cli("install", "nope")
+        self.assertEqual((code, out["error"]), (1, "nope is not a bundled plugin"))
+        self.assertEqual(self.cli("install")[0], 2)
+
+
+class Uninstalling(GalleryCase):
+    def test_uninstall_removes_the_folder_disables_it_and_keeps_its_data(self):
+        self.cli("install", "apple-notes")
+        p = manifest.load_plugin(os.path.join(self.dir, "apple-notes"))
+        state.enable(p, p.manifest_hash)
+        data = os.path.join(self.data, "apple-notes")
+        os.makedirs(data)
+        code, out, _ = self.cli("uninstall", "apple-notes")
+        self.assertEqual((code, out), (0, {"ok": True, "name": "apple-notes", "status": "disabled"}))
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "apple-notes")))
+        self.assertTrue(os.path.isdir(data))
+        self.assertEqual(state.status(p), state.Status.DISABLED)
+
+    def test_a_symlinked_plugin_loses_only_the_link(self):
+        os.makedirs(self.dir)
+        source = os.path.join(gallery.bundled_dir(), "linear")
+        os.symlink(source, os.path.join(self.dir, "linear"))
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertFalse(os.path.lexists(os.path.join(self.dir, "linear")))
+        self.assertTrue(os.path.isfile(os.path.join(source, "plugin.json")))
+
+    def test_custom_plugins_are_not_uninstalled(self):
+        write_plugin(self.dir, "tracker", {"api": 1})
+        code, out, _ = self.cli("uninstall", "tracker")
+        self.assertEqual(code, 1)
+        self.assertIn("custom plugins are removed by deleting their folder", out["error"])
+        self.assertTrue(os.path.isdir(os.path.join(self.dir, "tracker")))
+
+
+class Listing(GalleryCase):
+    def test_list_marks_bundled_and_custom_plugins(self):
+        self.cli("install", "linear")
+        write_plugin(self.dir, "tracker", {"api": 1, "displayName": "Tracker", "symbol": "tray", "tint": "#112233"})
+        plugins = {p["name"]: p for p in self.cli("list", "--json")[1]["plugins"]}
+        self.assertEqual(
+            (plugins["linear"]["source"], plugins["linear"]["display_name"], plugins["linear"]["dir"]),
+            ("bundled", "Linear", os.path.join(self.dir, "linear")),
+        )
+        tracker = plugins["tracker"]
+        self.assertEqual(
+            (tracker["source"], tracker["display_name"], tracker["summary"], tracker["tint"], tracker["readme"]),
+            ("custom", "Tracker", "demo", "#112233", None),
+        )
+
+
+class DisplayFields(support.IsolatedCase):
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = os.path.realpath(tmp.name)
+
+    def load(self, ext, files=None):
+        root = write_plugin(self.base, "demo", {"api": 1, **ext})
+        for name, content in (files or {}).items():
+            path = os.path.join(root, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(content)
+        return manifest.load_plugin(root)
+
+    def test_every_field(self):
+        p = self.load(
+            {
+                "displayName": "Demo",
+                "summary": "Does one thing",
+                "category": "tasks",
+                "author": "Acme",
+                "homepage": "https://acme.example/demo",
+                "icon": "assets/icon.png",
+                "symbol": "checklist",
+                "tint": "#5E6AD2",
+            },
+            {"assets/icon.png": PNG, "README.md": b"# Demo\n"},
+        )
+        fields = display.fields(p)
+        self.assertEqual(fields["icon"], os.path.join(os.path.realpath(p.root), "assets", "icon.png"))
+        self.assertEqual(
+            (fields["display_name"], fields["homepage"], fields["readme"]),
+            ("Demo", "https://acme.example/demo", "# Demo\n"),
+        )
+
+    def test_a_long_readme_is_cut(self):
+        p = self.load({}, {"README.md": b"x" * (display.MAX_README_CHARS + 10)})
+        self.assertEqual(len(display.fields(p)["readme"]), display.MAX_README_CHARS)
+
+    def test_invalid_fields(self):
+        outside = os.path.join(self.base, "outside.png")
+        with open(outside, "wb") as f:
+            f.write(PNG)
+        cases = [
+            ({"displayName": "x" * 41}, {}),
+            ({"summary": ""}, {}),
+            ({"category": 3}, {}),
+            ({"author": "two\nlines"}, {}),
+            ({"homepage": "http://acme.example"}, {}),
+            ({"homepage": "https://"}, {}),
+            ({"symbol": "Bad Symbol"}, {}),
+            ({"tint": "#12345"}, {}),
+            ({"icon": "/etc/icon.png"}, {}),
+            ({"icon": "../outside.png"}, {}),
+            ({"icon": "icon.jpg"}, {"icon.jpg": PNG}),
+            ({"icon": "missing.png"}, {}),
+            ({"icon": "big.png"}, {"big.png": b"\0" * (display.MAX_ICON_BYTES + 1)}),
+            ({"icon": 5}, {}),
+        ]
+        for ext, files in cases:
+            with self.subTest(ext=ext), self.assertRaises(manifest.PluginError):
+                self.load(ext, files)
+
+    def test_an_icon_linked_outside_the_folder_is_rejected(self):
+        outside = os.path.join(self.base, "outside.png")
+        with open(outside, "wb") as f:
+            f.write(PNG)
+        root = write_plugin(self.base, "demo", {"api": 1, "icon": "icon.png"})
+        os.symlink(outside, os.path.join(root, "icon.png"))
+        with self.assertRaises(manifest.PluginError):
+            manifest.load_plugin(root)
+
+    def test_bundled_manifests_parse(self):
+        for path in gallery.bundled_folders():
+            with self.subTest(path=path):
+                self.assertEqual(manifest.load_plugin(path).display.author, "Tácito")
+        self.assertEqual(gallery.bundled_names(), frozenset(BUNDLED))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import json
-import os
-import shutil
 import sys
 import unicodedata
 from collections.abc import Callable
 
-from tacito import config, files, json_line, legacy
+from tacito import config, config_write, json_line, legacy
 from tacito.cli_args import UsageError
 from tacito.json_types import JsonObject
 
@@ -45,35 +43,22 @@ def _terms_in(doc: JsonObject) -> list[str]:
     return value
 
 
-def _refuse_hidden_legacy_config(path: str) -> None:
-    legacy_config = os.path.join(os.path.expanduser(config.LEGACY_CONFIG_DIR), "config.json")
-    if not os.environ.get("TACITO_CONFIG") and os.path.isfile(legacy_config):
-        raise ValueError(f"{path} does not exist yet and the old config would stop being read: open the app first")
-
-
-def _write(path: str, doc: JsonObject, terms: list[str]) -> None:
-    for old in LEGACY_KEYS:
-        doc.pop(old, None)
-    doc[KEY] = terms
-    if os.path.exists(path):
-        shutil.copy2(path, path + ".bak")
-    files.write_text_atomic(path, files.json_text(doc, indent=2) + "\n")
-
-
 def edit(change: Change) -> list[str]:
-    path = config.config_path()
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with files.file_lock(path + ".lock"):
-        exists = os.path.exists(path)
-        if not exists:
-            _refuse_hidden_legacy_config(path)
-        doc = config.read_object(path) if exists else {}
+    result: list[str] = []
+
+    def apply(doc: JsonObject) -> bool:
         before = _terms_in(doc)
         after = deduped(change(list(before)))
-        if after != before:
-            _write(path, doc, after)
-    config.reset()
-    return after
+        result.extend(after)
+        if after == before:
+            return False
+        for old in LEGACY_KEYS:
+            doc.pop(old, None)
+        doc[KEY] = after
+        return True
+
+    config_write.edit(apply)
+    return result
 
 
 def add(term: str) -> Change:

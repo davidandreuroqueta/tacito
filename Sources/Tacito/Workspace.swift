@@ -114,6 +114,7 @@ final class Workspace {
             self.conversation += 1
             assistant.messages = []
             assistant.input = ""
+            self.endSession(assistant.session)
             assistant.session = Assistant.newSession()
             assistant.sessionInfo = nil
             assistant.thinking = false

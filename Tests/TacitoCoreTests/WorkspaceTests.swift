@@ -162,6 +162,7 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(
             Assistant.arguments(question: "Next", folder: "/m/a", history: messages, session: "abc12345-x"),
             ["ask", "--folder", "/m/a", "--session", "abc12345-x", "--", "Next"])
+        XCTAssertEqual(Assistant.endSession("abc12345"), ["ask", "--end-session", "abc12345"])
         let session = Assistant.newSession()
         XCTAssertEqual(session.count, 36)
         XCTAssertEqual(session, session.lowercased())

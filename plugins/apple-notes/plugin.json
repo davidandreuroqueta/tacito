@@ -7,6 +7,12 @@
   "extensions": {
     "io.github.davidandreuroqueta.tacito": {
       "api": 1,
+      "displayName": "Apple Notes",
+      "summary": "One note per meeting with its summary, tasks and your notes",
+      "category": "notes",
+      "author": "Tácito",
+      "symbol": "note.text",
+      "tint": "#F5B700",
       "scopes": ["meeting.meta", "summary", "tasks", "notes"],
       "userConfig": {
         "FOLDER": {"type": "string", "title": "Notes folder for meeting notes", "default": "Tacito"},

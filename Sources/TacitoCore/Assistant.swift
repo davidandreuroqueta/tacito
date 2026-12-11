@@ -34,6 +34,10 @@ public struct AskSession: Decodable, Equatable, Sendable {
     }
 }
 
+public struct SessionEnded: Decodable, Equatable, Sendable {
+    public var ended: Bool
+}
+
 public struct AskResponse: Decodable, Equatable, Sendable {
     public var answer: String
     public var sources: [AskSource]
@@ -102,6 +106,8 @@ public enum Assistant {
     public static func newSession() -> String {
         UUID().uuidString.lowercased()
     }
+
+    public static func endSession(_ id: String) -> [String] { ["ask", "--end-session", id] }
 
     public static func pairs(_ messages: [ChatMessage]) -> [(question: String, answer: String)] {
         var result: [(question: String, answer: String)] = []

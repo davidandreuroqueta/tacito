@@ -13,7 +13,14 @@ extra software.
 
 The transcript is never sent: the plugin does not ask for the `transcript` scope.
 
+## What it can see
+
+The `meeting.meta`, `summary`, `tasks` and `notes` scopes: the meeting title, date, app and participants, the summary,
+the tasks and your notes. Not the transcript and not the audio.
+
 ## Setup
+
+The simplest way is Settings, Plugins in the app: install Apple Notes, review what it can see and enable it. By hand:
 
 Pipeline commands run with the interpreter of the pipeline's own environment,
 `<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`

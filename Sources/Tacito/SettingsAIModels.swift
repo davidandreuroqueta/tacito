@@ -9,6 +9,7 @@ enum RoleText {
         case "email": return L10n.text("Follow-up email")
         case "live": return L10n.text("Live panel and Ask Tácito")
         case "brief": return L10n.text("Brief before a meeting")
+        case "ask": return L10n.text("Ask Tácito")
         default: return role
         }
     }

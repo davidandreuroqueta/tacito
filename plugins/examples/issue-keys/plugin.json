@@ -6,6 +6,12 @@
   "extensions": {
     "io.github.davidandreuroqueta.tacito": {
       "api": 1,
+      "displayName": "Issue keys",
+      "summary": "Shows a live card when someone says an issue key such as ACME-12",
+      "category": "live",
+      "author": "Tácito",
+      "symbol": "number",
+      "tint": "#0A84FF",
       "scopes": ["segments"],
       "hooks": {
         "live.segments": [

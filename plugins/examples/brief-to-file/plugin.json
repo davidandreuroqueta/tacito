@@ -6,6 +6,12 @@
   "extensions": {
     "io.github.davidandreuroqueta.tacito": {
       "api": 1,
+      "displayName": "Brief to file",
+      "summary": "Writes the daily brief to a text file you can read or sync",
+      "category": "brief",
+      "author": "Tácito",
+      "symbol": "doc.text",
+      "tint": "#8E8E93",
       "scopes": ["summary"],
       "hooks": {
         "brief.daily": [

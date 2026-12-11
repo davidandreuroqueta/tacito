@@ -1,6 +1,6 @@
 # Model providers
 
-Tácito calls a language model for five jobs, called roles:
+Tácito calls a language model for six jobs, called roles:
 
 | Role | What it writes |
 |---|---|
@@ -9,6 +9,7 @@ Tácito calls a language model for five jobs, called roles:
 | `email` | the follow-up email draft (`email.md`) |
 | `live` | answers and the passive panel while a meeting is recorded |
 | `brief` | the brief before a meeting (`brief event`) |
+| `ask` | the answers of Ask Tácito (`ask`); it uses the model of `live` |
 
 You choose where those calls go with `llm.provider`. Recording, transcription, voices and search need no model; set
 `summary.enabled` to `false` to skip the summary step. What each provider
@@ -19,8 +20,9 @@ receives is listed in [privacy.md](privacy.md); all settings are in [configurati
 ### `claude-code` (default)
 
 Runs the `claude` command of [Claude Code](https://claude.com/claude-code) in an empty temporary folder with no tools
-and no MCP servers (`claude -p --model <model> --tools "" --strict-mcp-config`), so it uses your own Claude Code
-login. It also skips your user settings and every hook (`--setting-sources project --settings
+and no MCP servers (`claude -p --model <model> --tools "" --strict-mcp-config --output-format json`), so it uses
+your own Claude Code login. A one-off call adds `--no-session-persistence`, so Claude Code keeps no copy of it; a chat
+of Ask Tácito is the exception (see "Chat sessions"). It also skips your user settings and every hook (`--setting-sources project --settings
 '{"disableAllHooks": true}'`), so an output style, a plugin or your own instructions never leak into a summary or an
 answer. If your Claude Code login depends on your user settings (an `apiKeyHelper`, or `env` with a proxy or
 Bedrock/Vertex), use the `anthropic` or `openai-compatible` provider instead. Tácito looks for the binary on your `PATH`, then in `~/.local/bin`, `~/.claude/local`, `/opt/homebrew/bin`
@@ -56,6 +58,29 @@ Studio, vLLM and others. It needs a model name; there is no default.
 ```
 
 `llm.openai_compatible.api_key_secret` is optional: leave it `null` for servers that need no key.
+
+## What each provider costs and where it runs
+
+| Provider | Where the model runs | What you pay |
+|---|---|---|
+| `claude-code` | Anthropic, through your Claude Code login | Your Claude subscription (Pro, Max, Team) counts the calls against its usage limits; there is no bill per call. With an API key login, Anthropic bills the tokens |
+| `anthropic` | Anthropic | Every call is billed per token to the API key. Prompt caching makes follow-up questions of a chat cheaper |
+| `openai-compatible`, remote (OpenAI, OpenRouter) | The provider's servers | Every call is billed per token, and a chat resends the whole conversation on every question |
+| `openai-compatible`, local (Ollama, LM Studio) | Your Mac | Nothing but electricity; no text leaves the Mac |
+
+`python -m tacito usage` shows what the calls used (see "Usage log").
+
+Base URLs for `llm.openai_compatible.base_url`:
+
+| Service | `base_url` | Key |
+|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | needed |
+| OpenRouter | `https://openrouter.ai/api/v1` | needed |
+| Ollama | `http://localhost:11434/v1` | none |
+| LM Studio | `http://localhost:1234/v1` | none |
+
+`python -m tacito models --provider openai-compatible --base-url <url>` lists the models a server offers before you
+save it (see `models` in [data-format.md](data-format.md)).
 
 ## Fully local: Ollama and LM Studio
 
@@ -97,6 +122,32 @@ Example: a cheap model for everything and a stronger one for the summary:
 ```
 
 The older per-feature models are Claude Code aliases, so they are ignored by the HTTP providers.
+
+## Chat sessions
+
+Ask Tácito keeps one session per chat (`ask --session ID`): the meetings are sent once, and a follow-up question
+sends only the question and any meeting the chat has not seen yet.
+
+- `claude-code` resumes the same Claude Code session (`--session-id` on the first question, `--resume` after), run in
+  the fixed folder `~/Library/Caches/Tacito/claude-workdir`.
+- `anthropic` resends the conversation with prompt-cache breakpoints, so the meetings are read from the cache.
+- `openai-compatible` resends the conversation: free on a local server, billed every turn on a remote one.
+
+A chat never grows without limit: past 150000 characters or 20 questions, or when you change the provider or the
+model, the next question starts a fresh session with the meetings it needs, and the answer says so (`reset: true`).
+`ask --end-session ID` deletes the session file. Details in [data-format.md](data-format.md).
+
+## Usage log
+
+Every model call, of every role and provider, adds one line to `~/Library/Application Support/Tacito/usage.jsonl`:
+when, role, provider, model, seconds, characters in and out, tokens (in, out, read from the cache), cost in USD when
+the provider reports it, and whether it worked. Never the prompt or the answer. The file is cut to its last 5000
+lines. `python -m tacito usage [--days N]` sums it by role and provider.
+
+- `claude-code` reports tokens and `total_cost_usd`. On a subscription that cost is what the tokens would cost on the
+  API, a measure of use, not a charge.
+- `anthropic` reports tokens; the cost is left empty.
+- `openai-compatible` reports tokens when the server sends them; OpenRouter also sends the cost.
 
 ## Secrets
 

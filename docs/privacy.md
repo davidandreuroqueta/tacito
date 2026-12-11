@@ -62,7 +62,7 @@ plugin.
 | `after` | The same, plus the goals of the brief before the meeting and the chosen template |
 | `email` | The meeting title and date, attendees' names, the summary sections and the tasks, plus your email style guide if you set `email.style` |
 | `live` | The meeting title, your notes, the transcript so far (all of it or the last minutes, depending on the question) and your question |
-| `live` (Ask Tácito, `ask`) | Your question, the last answers of the same chat, and for up to six meetings found in the local index (or only the meeting you have open): title, date, participants, summary, notes and part of the transcript, plus the open tasks; at most about 60,000 characters |
+| `ask` (Ask Tácito) | Your question, and for up to six meetings found in the local index (or only the meeting you have open): title, date, participants, summary, notes and part of the transcript, plus the open tasks; at most about 60,000 characters of meetings per question. In a chat session the meetings already sent are not sent again; without one, the last answers of the chat go along |
 | `brief` | The event title, time and invitees, the first part of the summary of earlier meetings with the same people or title, and open tasks |
 
 That text goes to the provider you chose, and nowhere else. See [model-providers.md](model-providers.md) to choose or
@@ -122,9 +122,20 @@ API keys are read from environment variables or the macOS Keychain, never from `
 name of a secret. Logs (`pipeline.log` in each meeting folder) contain no secrets and no prompts or transcript text, but they can mention meeting titles and speaker names.
 Details in [configuration.md](configuration.md).
 
+## Usage log and chat sessions
+
+- `~/Library/Application Support/Tacito/usage.jsonl` records each model call: time, role, provider, model, duration,
+  character and token counts, and cost. It holds no prompt, no answer and no meeting text.
+- A chat of Ask Tácito keeps a session file in `~/Library/Caches/Tacito/chats/` (only your user can read it). With
+  the `anthropic` and `openai-compatible` providers it holds the chat's messages, meeting text included; with
+  `claude-code` it holds only counters and the Claude Code session id, and Claude Code itself keeps the chat in its
+  own history (under `~/.claude/projects/`, in the entry of `~/Library/Caches/Tacito/claude-workdir`). The app ends
+  a chat with `ask --end-session`, which deletes the session file; Claude Code's copy stays until you delete it there.
+  One-off calls (summary, email, live answers, brief) keep no Claude Code history.
+
 ## Everything that stays local
 
 Your recordings, transcripts, notes, summaries, the search index, the voice library, your configuration and the
-approval state of your plugins all live in your own folders (`meetings_dir`, `~/.config/tacito`,
-`~/Library/Application Support/Tacito`). Delete a meeting by deleting its folder and running `python -m tacito
+approval state of your plugins, the usage log and the chat sessions all live in your own folders (`meetings_dir`,
+`~/.config/tacito`, `~/Library/Application Support/Tacito`, `~/Library/Caches/Tacito`). Delete a meeting by deleting its folder and running `python -m tacito
 index`.

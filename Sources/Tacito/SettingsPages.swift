@@ -25,8 +25,8 @@ struct GeneralSettings: View {
                         selection: Binding(
                             get: { model.snapshot?.language ?? "en" }, set: { model.onSet("language", $0) })
                     ) {
-                        Text(verbatim: "English").tag("en")
-                        Text(verbatim: "Español").tag("es")
+                        Text(L10n.text("English")).tag("en")
+                        Text(L10n.text("Spanish")).tag("es")
                     }
                     .labelsHidden().pickerStyle(.segmented).frame(width: 180)
                 }
