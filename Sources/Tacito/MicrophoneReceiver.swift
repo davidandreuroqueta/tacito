@@ -1,25 +1,33 @@
 import AVFoundation
 import Foundation
+import TacitoSystem
 
 final class MicrophoneReceiver: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     private let track: WAVTrack
+    private var reportedUnreadableFormat = false
     init(track: WAVTrack) { self.track = track }
 
     func captureOutput(
         _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection
     ) {
-        guard let description = CMSampleBufferGetFormatDescription(sampleBuffer) else { return }
-        let format = AVAudioFormat(cmAudioFormatDescription: description)
-        let frames = CMSampleBufferGetNumSamples(sampleBuffer)
-        guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames))
-        else { return }
-        buffer.frameLength = AVAudioFrameCount(frames)
-        guard
-            CMSampleBufferCopyPCMDataIntoAudioBufferList(
-                sampleBuffer, at: 0, frameCount: Int32(frames), into: buffer.mutableAudioBufferList) == noErr
-        else { return }
+        guard let buffer = SampleBufferPCM.buffer(from: sampleBuffer) else {
+            reportUnreadableFormat(sampleBuffer)
+            return
+        }
         let stamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-        let start = stamp.isValid ? CMTimeGetSeconds(stamp) : Clock.now - Double(frames) / format.sampleRate
+        let start =
+            stamp.isValid
+            ? CMTimeGetSeconds(stamp) : Clock.now - Double(buffer.frameLength) / buffer.format.sampleRate
         track.receive(buffer, at: start)
+    }
+
+    private func reportUnreadableFormat(_ sampleBuffer: CMSampleBuffer) {
+        guard !reportedUnreadableFormat else { return }
+        reportedUnreadableFormat = true
+        let description = CMSampleBufferGetFormatDescription(sampleBuffer)
+        let stream = description.flatMap { CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee }
+        Log.write(
+            "mic: skipping blocks in a format the app cannot read (\(stream?.mChannelsPerFrame ?? 0) channels, \(stream?.mSampleRate ?? 0) Hz)"
+        )
     }
 }
