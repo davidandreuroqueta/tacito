@@ -58,6 +58,11 @@ final class AppContext {
         onChange()
     }
 
+    func dismissError() {
+        lastError = ""
+        onChange()
+    }
+
     func refreshRecent() {
         commands.list(30) { [weak self] listed in
             guard let self else { return }

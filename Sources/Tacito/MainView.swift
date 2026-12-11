@@ -10,10 +10,9 @@ struct MainView: View {
                 .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 12)
             tabs.padding(.horizontal, 18)
             if !model.error.isEmpty {
-                Label(model.error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange).font(.callout).lineLimit(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20).padding(.top, 10)
+                NoticeBanner(text: model.error) { model.dismissError() }
+                    .padding(.horizontal, 18).padding(.top, 10)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
             content.frame(maxHeight: .infinity, alignment: .top)
             HStack {
@@ -28,6 +27,7 @@ struct MainView: View {
             }
             .padding(.horizontal, 20).padding(.bottom, 16).padding(.top, 8)
         }
+        .animation(.easeOut(duration: 0.18), value: model.error)
         .frame(width: 480, height: 660)
         .background(Color.background)
         .environment(\.colorScheme, .light)

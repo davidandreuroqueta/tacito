@@ -43,6 +43,7 @@ final class MainModel: ObservableObject {
     var openVoices: (SearchResult) -> Void = { _ in }
     var setLoginItem: (Bool) -> Void = { _ in }
     var quit: () -> Void = {}
+    var dismissError: () -> Void = {}
     var newNote: () -> Void = {}
     var openNotes: () -> Void = {}
     var setScreen: (Bool) -> Void = { _ in }
