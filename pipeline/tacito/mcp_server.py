@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import BinaryIO, TextIO
 
-from tacito import brief, config, index, json_line, storage
+from tacito import brief, config, index, json_line, mcp_activity, storage
 from tacito import mcp_protocol as protocol
 from tacito.json_types import JsonObject
 from tacito.mcp_protocol import InvalidParams, UnknownMethod
@@ -187,7 +187,8 @@ def result_of(sources: Sources, method: object, params: JsonObject) -> JsonObjec
 
 
 def serve(sources: Sources, stdin: BinaryIO, stdout: TextIO) -> None:
-    protocol.serve(stdin, stdout, lambda method, params: result_of(sources, method, params))
+    recorder = mcp_activity.Recorder(ACTIONS)
+    protocol.serve(stdin, stdout, recorder.wrap(lambda method, params: result_of(sources, method, params)))
 
 
 def main() -> int:

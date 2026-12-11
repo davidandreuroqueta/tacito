@@ -44,6 +44,7 @@ points to another `config.json` and disables the automatic config migration.
 | `usage` | `usage [--days N]` | `{ok, since, calls, by_role, by_provider, total}`; see "`usage`" |
 | `models` | `models [--provider P] [--base-url URL]` | `{ok, provider, models, suggested, error}`; see "`models`" |
 | `mcp` | `mcp` | MCP server over stdio |
+| `connections` | `connections` | `{ok, clients, unknown}`; AI tools with the MCP server configured or connected; see "`connections`" |
 | `migrate` | `migrate [--dry-run] [--json] [--backup-dir DIR]` | see "Upgrading from the pre-release Spanish format" |
 
 An old Spanish command or flag (`procesar`, `--forzar`, `brief dia --enviar`...) answers on stderr
@@ -377,6 +378,56 @@ server under the old names must register it again and update any prompt that nam
 ```
 claude mcp add tacito -- <clone>/pipeline/.venv/bin/python -I -m tacito mcp
 ```
+
+Activity log `~/Library/Application Support/Tacito/mcp-activity.json`, written by the server on `initialize` (one
+session) and on each `tools/call` of a known tool (one call), atomically under `flock` on `mcp-activity.json.lock`:
+
+```
+{"clients": {"claude-code": {"name": "claude-code", "version": "2.1.0", "first_seen": "2026-12-01T09:00:00+01:00",
+             "last_seen": "2026-12-02T09:00:00+01:00", "sessions": 3, "calls": 12,
+             "tools": {"search_meetings": 9, "transcript": 3}}}}
+```
+
+Keyed by `clientInfo.name` from `initialize` (cut to 100 characters; `unknown` when missing or not text); `version`
+is `clientInfo.version` or `null`. Times are ISO 8601 with offset. At most 50 clients: the one with the oldest
+`last_seen` is dropped. No arguments and no results are written. A write that fails (or a lock held for more than
+2 s) skips that record and prints one line on stderr per server run; the server keeps answering.
+
+### `connections`
+
+`connections` tells which AI tools have the MCP server configured and which have connected to it. Read only: it
+opens each tool's config file only to look for a server named `tacito` (or one whose command line contains
+`-m tacito mcp`) and never prints its contents; a missing or invalid file counts as not configured.
+
+```
+{"ok": true,
+ "clients": [{"id": "claude-code", "configured": true, "config_path": "/Users/me/.claude.json", "connected": true,
+              "name": "claude-code", "version": "2.1.0", "first_seen": "2026-12-01T09:00:00+01:00",
+              "last_seen": "2026-12-02T09:00:00+01:00", "sessions": 3, "calls": 12}, ...],
+ "unknown": [{"name": "my-agent", "version": null, "first_seen": "...", "last_seen": "...", "sessions": 1, "calls": 0}]}
+```
+
+`clients` always has these ids in this order (the app's `AIClients`), each with the config it reads:
+
+| `id` | Config read | Servers key |
+|---|---|---|
+| `claude-code` | `$CLAUDE_CONFIG_DIR/.claude.json`, `~/.claude.json`, `~/.claude*/.claude.json` | `mcpServers`, `projects.*.mcpServers` |
+| `claude-desktop` | `~/Library/Application Support/Claude/claude_desktop_config.json` | `mcpServers` |
+| `codex` | `~/.codex/config.toml` | `[mcp_servers.*]` |
+| `cursor` | `~/.cursor/mcp.json` | `mcpServers` |
+| `vscode` | `~/Library/Application Support/Code/User/mcp.json`, then `settings.json` | `servers`; `mcp.servers` |
+| `gemini` | `~/.gemini/settings.json` | `mcpServers` |
+| `devin` | none known: `configured` is `null` | |
+| `opencode` | `~/.config/opencode/opencode.json` | `mcp` |
+
+`config_path`: the first file where the entry was found, else `null`. `connected`: the activity log has a client
+whose name maps to that id, matched case-insensitively by substring in this order: `claude-ai`, `claude desktop`,
+`claude-desktop` -> `claude-desktop`; `claude-code`, `claude code` -> `claude-code`; `cursor` (Cursor sends
+`cursor-vscode`) -> `cursor`; `visual studio code`, `vscode`, `vs code` -> `vscode`; `codex` (`codex-mcp-client`)
+-> `codex`; `gemini` (`gemini-cli-mcp-client`) -> `gemini`; `devin` -> `devin`; `opencode` -> `opencode`. Several
+names of one id are merged: sessions and calls add up, `first_seen` is the earliest, and `name`, `version` and
+`last_seen` come from the latest. Without activity: `connected: false`, `null` texts and zero counts. Names that map
+to no id go to `unknown`, newest first.
 
 ## After, email and sending tasks (`after.py`, `email_draft.py`)
 

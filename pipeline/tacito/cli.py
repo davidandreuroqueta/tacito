@@ -8,6 +8,7 @@ from collections.abc import Callable
 from tacito import cli_meetings, config, config_migration, doctor, live
 from tacito.cli_after import AFTER_COMMANDS, main_after
 from tacito.cli_args import UsageError
+from tacito.cli_connections import CONNECTIONS_COMMANDS
 from tacito.cli_llm import LLM_COMMANDS
 from tacito.cli_renames import renamed_hint
 from tacito.cli_settings import SETTINGS_COMMANDS
@@ -60,6 +61,7 @@ when each recording ends.
   python -m tacito usage [--days N]       model calls, tokens and cost by role and provider (usage.jsonl)
   python -m tacito models [--provider P] [--base-url URL]   models a provider offers; {ok, models, suggested, error}
   python -m tacito mcp                    MCP server over stdio
+  python -m tacito connections            AI tools with the MCP server configured or connected; {ok, clients, unknown}
   python -m tacito migrate [--dry-run] [--json] [--backup-dir DIR]
                                       rewrites the JSON of meetings recorded before version 3 with today's keys, after
                                       a verified backup outside the meetings folder; renames and deletes nothing
@@ -148,6 +150,7 @@ COMMANDS: dict[str, Command] = {
     "migrate": run_migrate,
     **LLM_COMMANDS,
     **SETTINGS_COMMANDS,
+    **CONNECTIONS_COMMANDS,
     **{name: _after_command(name) for name in AFTER_COMMANDS},
 }
 

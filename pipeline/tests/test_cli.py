@@ -111,6 +111,7 @@ class DispatchTests(support.IsolatedCase):
             "migrate",
             "usage",
             "models",
+            "connections",
         }
         self.assertEqual(set(cli.COMMANDS), documented)
         for name in documented:

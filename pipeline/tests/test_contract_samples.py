@@ -11,8 +11,23 @@ from unittest import mock
 
 import support
 from live_case import wav_recording
+from test_connections import FakeHomeCase
 
-from tacito import ask_session, audio, brief, cli, config, engines, live, llm, llm_usage, mcp_server, storage, voices
+from tacito import (
+    ask_session,
+    audio,
+    brief,
+    cli,
+    config,
+    engines,
+    live,
+    llm,
+    llm_usage,
+    mcp_activity,
+    mcp_server,
+    storage,
+    voices,
+)
 
 UPDATE = os.environ.get("TACITO_UPDATE_SAMPLES") == "1"
 
@@ -453,6 +468,25 @@ class SettingsAndPluginSamples(support.IsolatedCase):
         self.check("stdout-plugins-catalog", self.cli_json("plugins", "catalog", "--json"))
         self.cli_json("plugins", "install", "linear")
         self.check("stdout-plugins-list", self.cli_json("plugins", "list", "--json"))
+
+
+class ConnectionsSample(FakeHomeCase):
+    def test_connections(self):
+        self.put(".claude.json", {"mcpServers": {"tacito": {}}})
+        with mock.patch.object(mcp_activity, "_now", return_value="2026-12-02T09:00:00+01:00"):
+            mcp_activity.record("claude-code", "2.1.0")
+            mcp_activity.record("claude-code", "2.1.0", "search_meetings")
+            mcp_activity.record("my-agent", None)
+        doc = self.result()
+        if UPDATE:
+            text = json.dumps(doc, ensure_ascii=False, indent=2).replace(self.home, "/Users/me")
+            with open(support.SAMPLES_DIR / "stdout-connections.json", "w", encoding="utf-8") as f:
+                f.write(text + "\n")
+            return
+        self.assertEqual(support.key_paths(doc), support.key_paths(support.sample("stdout-connections")))
+        self.assertEqual(
+            [c["id"] for c in doc["clients"]], [c["id"] for c in support.sample("stdout-connections")["clients"]]
+        )
 
 
 class CardSamples(support.IsolatedCase):

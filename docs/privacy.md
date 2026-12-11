@@ -106,6 +106,13 @@ search your meetings and return transcripts, open tasks and a person's history t
 client is a chat assistant, what the tool returns goes to that assistant's model: that is your choice of client, not
 something Tácito does.
 
+The server keeps an activity log in `~/Library/Application Support/Tacito/mcp-activity.json` so the app can show
+which AI tools have connected and when: for each client, the name and version it announces, the first and last time
+it connected, how many sessions and tool calls it made, and how many times it called each tool by name. It never
+stores what was asked (no queries, names or folders) nor what was returned. The `connections` command reads the
+config files of other AI tools (Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI, opencode) only to
+look for the `tacito` entry; it does not change them and does not copy or print their contents.
+
 ## Downloads
 
 Tácito itself contacts no server except the ones above. Setting things up does download:
@@ -136,6 +143,6 @@ Details in [configuration.md](configuration.md).
 ## Everything that stays local
 
 Your recordings, transcripts, notes, summaries, the search index, the voice library, your configuration and the
-approval state of your plugins, the usage log and the chat sessions all live in your own folders (`meetings_dir`,
+approval state of your plugins, the usage log, the MCP activity log and the chat sessions all live in your own folders (`meetings_dir`,
 `~/.config/tacito`, `~/Library/Application Support/Tacito`, `~/Library/Caches/Tacito`). Delete a meeting by deleting its folder and running `python -m tacito
 index`.
