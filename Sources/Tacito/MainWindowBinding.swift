@@ -6,6 +6,8 @@ struct MainWindowBinding {
     let delegate: AppDelegate
 
     func bind(_ model: MainModel) {
+        model.assistantOpen = Preferences.assistantOpen
+        model.remembersAssistant = true
         bindRecording(model)
         bindMeetings(model)
         bindPlugins(model)

@@ -19,9 +19,11 @@ final class MainModel: ObservableObject {
         didSet { if section != oldValue, section != .meetings { opened = nil } }
     }
     @Published var opened: String?
-    @Published var assistantOpen = Preferences.assistantOpen {
-        didSet { Preferences.assistantOpen = assistantOpen }
+    @Published var assistantOpen = true {
+        didSet { if remembersAssistant { Preferences.assistantOpen = assistantOpen } }
     }
+    var remembersAssistant = false
+    @Published var searchRequest = 0
     @Published var upcoming: [DayEvent] = []
     @Published var userName = ""
     @Published var searchQuery = ""

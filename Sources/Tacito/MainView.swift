@@ -37,19 +37,7 @@ struct MainView: View {
         .frame(minWidth: 980, minHeight: 620)
         .background(Color.white)
         .environment(\.colorScheme, .light)
-        .background(shortcuts)
-    }
-
-    private var shortcuts: some View {
-        Group {
-            Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command)
-            Button("") { model.assistantOpen.toggle() }.keyboardShortcut("j", modifiers: .command)
-            ForEach(Array(MainSection.allCases.enumerated()), id: \.offset) { index, section in
-                Button("") { model.section = section }
-                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
-            }
-        }
-        .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
+        .onChange(of: model.searchRequest) { _, _ in searchFocused = true }
     }
 
     @ViewBuilder private var content: some View {

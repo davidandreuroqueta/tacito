@@ -5,6 +5,19 @@ import TacitoSystem
 
 extension AppDelegate {
     @objc func showMainWindow() { showWindow(reason: .menu) }
+    @objc func focusSearch() {
+        showWindow(reason: .menu)
+        main.model.searchRequest += 1
+    }
+    @objc func toggleAssistant() {
+        showWindow(reason: .menu)
+        main.model.assistantOpen.toggle()
+    }
+    @objc func showSection(_ item: NSMenuItem) {
+        guard MainSection.allCases.indices.contains(item.tag) else { return }
+        showWindow(reason: .menu)
+        main.model.section = MainSection.allCases[item.tag]
+    }
     @objc func recordDetectedMeeting() { recording.record(app: context.machine.app) }
     @objc func recordInTheOtherMode() {
         recording.record(app: context.machine.app, withScreen: !Preferences.withScreen)
