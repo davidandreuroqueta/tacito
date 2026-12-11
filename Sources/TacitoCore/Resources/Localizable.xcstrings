@@ -6011,16 +6011,6 @@
         }
       }
     },
-    "Let Claude, ChatGPT, Codex, Cursor or Gemini search your meetings through a local, read-only MCP server.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deja que Claude, ChatGPT, Codex, Cursor o Gemini busquen en tus reuniones con un servidor MCP local y de solo lectura."
-          }
-        }
-      }
-    },
     "Live panel and Ask Tácito": {
       "localizations": {
         "es": {
@@ -7007,6 +6997,316 @@
           "stringUnit": {
             "state": "translated",
             "value": "Español"
+          }
+        }
+      }
+    },
+    "%@ used your meetings %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ consultó tus reuniones %@"
+          }
+        }
+      }
+    },
+    "%lld questions · last %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntas: %lld · última %@"
+          }
+        }
+      }
+    },
+    "%lld sessions · %lld questions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones: %lld · preguntas: %lld"
+          }
+        }
+      }
+    },
+    "%lld sessions · %lld questions to Tácito": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones: %lld · preguntas a Tácito: %lld"
+          }
+        }
+      }
+    },
+    "As in any chat: if Claude reads a transcript, Anthropic receives it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como en cualquier chat: si Claude lee una transcripción, Anthropic la recibe."
+          }
+        }
+      }
+    },
+    "Ask your AI things like": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregúntale a tu IA cosas como"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        }
+      }
+    },
+    "Connected · last used %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectada · último uso %@"
+          }
+        }
+      }
+    },
+    "How to": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se hace"
+          }
+        }
+      }
+    },
+    "I cannot tell if it is set up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sé si está configurada"
+          }
+        }
+      }
+    },
+    "It runs on this Mac": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ejecuta en este Mac"
+          }
+        }
+      }
+    },
+    "No AI has used your meetings yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna IA ha consultado aún tus reuniones"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conectar"
+          }
+        }
+      }
+    },
+    "Other apps that connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otras apps que se han conectado"
+          }
+        }
+      }
+    },
+    "Prepare me for my 1:1 with Dan: what did we talk about last time?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepárame la 1:1 con Dan: ¿de qué hablamos la última vez?"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        }
+      }
+    },
+    "Read only: it can never change, delete or record anything.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo lectura: nunca puede cambiar, borrar ni grabar nada."
+          }
+        }
+      }
+    },
+    "Read the transcript or the notes of a meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer la transcripción o las notas de una reunión"
+          }
+        }
+      }
+    },
+    "Search meetings by person, topic or phrase": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar reuniones por persona, tema o frase"
+          }
+        }
+      }
+    },
+    "See a person's meetings and pending tasks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver las reuniones y las tareas pendientes de una persona"
+          }
+        }
+      }
+    },
+    "See the open tasks, of everyone or of one person": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver las tareas abiertas, de todos o de una persona"
+          }
+        }
+      }
+    },
+    "Set up, not used yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurada, aún sin usar"
+          }
+        }
+      }
+    },
+    "Tácito is also an MCP server on this Mac. Connect Claude, Codex, Cursor, Gemini and others, and ask them about your meetings from wherever you work.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tácito también es un servidor MCP en este Mac. Conecta Claude, Codex, Cursor, Gemini y otras, y pregúntales por tus reuniones desde donde trabajes."
+          }
+        }
+      }
+    },
+    "Tácito keeps a local note of which app connected, when and how many questions it asked, never what it asked.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tácito apunta en local qué app se conectó, cuándo y cuántas preguntas hizo, nunca qué preguntó."
+          }
+        }
+      }
+    },
+    "What did I agree with Acme last week?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué acordé con Acme la semana pasada?"
+          }
+        }
+      }
+    },
+    "What your AI can do with Tácito": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué puede hacer tu IA con Tácito"
+          }
+        }
+      }
+    },
+    "What your AI reads goes to its provider": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que lee tu IA llega a su proveedor"
+          }
+        }
+      }
+    },
+    "Which tasks does Alice still owe me?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tareas me debe todavía Alice?"
+          }
+        }
+      }
+    },
+    "Write the status update for my team from this week's meetings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe el resumen para mi equipo con las reuniones de esta semana."
+          }
+        }
+      }
+    },
+    "Your AI starts Tácito as a local process; there is no server on the internet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu IA arranca Tácito como un proceso local; no hay ningún servidor en internet."
+          }
+        }
+      }
+    },
+    "Your AI tools": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus herramientas de IA"
           }
         }
       }

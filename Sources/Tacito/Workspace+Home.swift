@@ -4,6 +4,14 @@ import TacitoCore
 import TacitoSystem
 
 extension Workspace {
+    func refreshConnections() {
+        context.commands.decoded(
+            ConnectionsResponse.self, "connections", Connections.arguments, queue: .read, timeout: 20
+        ) { [main] result in
+            if case .success(let response) = result, response != main.connections { main.connections = response }
+        }
+    }
+
     func endSession(_ id: String) {
         context.commands.decoded(
             SessionEnded.self, "ask --end-session", Assistant.endSession(id), queue: .ask, timeout: 20

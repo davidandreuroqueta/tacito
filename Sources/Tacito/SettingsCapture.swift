@@ -13,6 +13,28 @@ enum SettingsCapture {
         if opened != nil { model.reviewing = opened }
     }
 
+    static func connect(_ model: MainModel) {
+        model.section = .connect
+        model.pythonPath = "/Users/you/tacito/pipeline/.venv/bin/python"
+        let seen = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-240))
+        let yesterday = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-90_000))
+        model.connections = ConnectionsResponse(
+            clients: [
+                AIConnection(
+                    id: "claude-code", configured: true, connected: true, name: "claude-code", lastSeen: seen,
+                    sessions: 14, calls: 52),
+                AIConnection(id: "claude-desktop", configured: true, connected: false),
+                AIConnection(
+                    id: "codex", configured: true, connected: true, name: "codex-mcp-client", lastSeen: yesterday,
+                    sessions: 3, calls: 9),
+                AIConnection(id: "cursor", configured: false, connected: false),
+                AIConnection(id: "vscode", configured: false, connected: false),
+                AIConnection(id: "gemini", configured: false, connected: false),
+                AIConnection(id: "devin", configured: nil, connected: false),
+                AIConnection(id: "opencode", configured: false, connected: false),
+            ], unknown: [])
+    }
+
     static func snapshot() -> AppSettings? {
         let json = #"""
             {"me": "Sam Taylor", "language": "en", "engine": "whisper_cpp",

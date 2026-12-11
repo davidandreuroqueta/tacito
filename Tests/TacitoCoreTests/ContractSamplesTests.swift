@@ -105,6 +105,17 @@ final class ContractSamplesTests: XCTestCase {
         XCTAssertEqual(email.to, ["alice.martin@acme.example", "bob.chen@globex.example"])
     }
 
+    func testConnectionsDecode() throws {
+        let connections = try PipelineCommand.parse(
+            ConnectionsResponse.self, output: line("stdout-connections"), code: 0
+        ).get()
+        XCTAssertEqual(
+            connections.clients.map(\.id),
+            ["claude-code", "claude-desktop", "codex", "cursor", "vscode", "gemini", "devin", "opencode"])
+        let known = Set(AIClients.all(python: "/x").map(\.id))
+        XCTAssertTrue(connections.clients.allSatisfy { known.contains($0.id) })
+    }
+
     func testSettingsAndPluginGalleryDecode() throws {
         let settings = try PipelineCommand.parse(SettingsResponse.self, output: line("stdout-settings"), code: 0).get()
         XCTAssertFalse(settings.settings.engines.isEmpty)

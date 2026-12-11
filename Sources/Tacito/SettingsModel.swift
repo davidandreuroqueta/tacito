@@ -2,7 +2,7 @@ import Foundation
 import TacitoCore
 
 enum SettingsPage: String, CaseIterable {
-    case general, recording, transcription, ai, plugins, connect, permissions
+    case general, recording, transcription, ai, plugins, permissions
 
     var title: String {
         switch self {
@@ -11,7 +11,6 @@ enum SettingsPage: String, CaseIterable {
         case .transcription: return L10n.text("Transcription")
         case .ai: return L10n.text("Artificial intelligence")
         case .plugins: return L10n.text("Plugins")
-        case .connect: return L10n.text("Connect your AI")
         case .permissions: return L10n.text("Permissions")
         }
     }
@@ -23,7 +22,6 @@ enum SettingsPage: String, CaseIterable {
         case .transcription: return "waveform"
         case .ai: return "sparkles"
         case .plugins: return "puzzlepiece.extension"
-        case .connect: return "point.3.connected.trianglepath.dotted"
         case .permissions: return "lock.shield"
         }
     }

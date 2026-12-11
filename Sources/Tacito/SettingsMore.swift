@@ -23,21 +23,6 @@ enum EngineText {
     }
 }
 
-struct ConnectSettings: View {
-    @ObservedObject var main: MainModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            SettingsHeading(
-                title: SettingsPage.connect.title,
-                subtitle: L10n.text(
-                    "Let Claude, ChatGPT, Codex, Cursor or Gemini search your meetings through a local, read-only MCP server."
-                ))
-            ConnectAIHeader(model: main)
-        }
-    }
-}
-
 struct PermissionsSettings: View {
     @ObservedObject var main: MainModel
 
