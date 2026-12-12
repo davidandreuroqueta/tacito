@@ -51,7 +51,7 @@ struct DictionaryView: View {
                             }
                             .padding(.leading, 11).padding(.trailing, 9).frame(height: 30)
                             .background(Capsule().fill(Color.white))
-                            .overlay(Capsule().strokeBorder(Color.hairline))
+                            .overlay(Capsule(style: .circular).strokeBorder(Color.hairline))
                         }
                     }
                 }

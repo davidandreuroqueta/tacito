@@ -4,6 +4,7 @@ import json
 import os
 import stat
 import subprocess
+import time
 import unittest
 from unittest import mock
 
@@ -64,6 +65,22 @@ class ChatCase(TemporaryIndex):
         super().tearDown()
 
 
+class SessionFiles(ChatCase):
+    def test_saving_a_chat_removes_the_ones_idle_for_a_day(self):
+        for name in ("chat-0001", "chat-0002"):
+            ask_session.save(ask_session.State(name, "anthropic", "m"))
+        past = time.time() - ask_session.MAX_IDLE_S - 60
+        os.utime(ask_session.path("chat-0001"), (past, past))
+        ask_session.save(ask_session.State("chat-0002", "anthropic", "m"))
+        self.assertIsNone(ask_session.load("chat-0001"))
+        self.assertIsNotNone(ask_session.load("chat-0002"))
+
+    def test_the_model_never_gets_the_folder_path(self):
+        run_ask("¿Qué tareas quedan?", "--folder", QA, "--session", "chat-0001")
+        self.assertNotIn(os.path.expanduser("~"), self.fake.calls[0]["input"])
+        self.assertNotIn(QA, self.fake.calls[0]["input"])
+
+
 class ClaudeSessions(ChatCase):
     def test_first_turn_creates_the_session_and_follow_ups_resume_it(self):
         code, first = run_ask("¿Qué tareas quedan?", "--folder", QA, "--session", "chat-0001")
@@ -89,7 +106,7 @@ class ClaudeSessions(ChatCase):
         sent = self.fake.calls[1]["input"]
         self.assertNotIn("### Seguimiento QA", sent)
         self.assertTrue(sent.startswith(ask_chat.KNOWN_MEETINGS))
-        self.assertLess(len(sent), len(self.fake.calls[0]["input"]) // 4)
+        self.assertLess(len(sent), len(self.fake.calls[0]["input"]) // 2)
         self.assertEqual((second["session"]["turns"], second["session"]["new_meetings"]), (2, 0))
         self.assertGreater(second["session"]["context_chars"], session["context_chars"])
         costs = [line["cost_usd"] for line in self.usage_lines()]

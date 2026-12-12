@@ -8,7 +8,7 @@ from unittest import mock
 import fake_security
 import support
 
-from tacito import cli, cli_settings, config, llm
+from tacito import cli, cli_settings, config, llm, llm_http, llm_keys
 
 CLAUDE = "/opt/tools/claude"
 SECRET_VALUE = "fake-value"
@@ -208,7 +208,8 @@ class Secrets(SettingsCase):
     def test_openai_compatible_without_a_secret_name_gets_one(self):
         code, out, _ = run_settings("secret", "openai-compatible", stdin=SECRET_VALUE + "\n")
         self.assertEqual(code, 0)
-        self.assertEqual(self.read_config(), {"llm": {"openai_compatible": {"api_key_secret": "OPENAI_API_KEY"}}})
+        name = "SERVER_LOCALHOST_11434_API_KEY"
+        self.assertEqual(self.read_config(), {"llm": {"openai_compatible": {"api_key_secret": name}}})
         compatible = out["settings"]["llm"]["openai_compatible"]
         self.assertEqual((compatible["key_set"], compatible["key_required"]), (True, True))
 
@@ -220,6 +221,45 @@ class Secrets(SettingsCase):
         self.assertEqual(self.keychain.values(), {})
         self.assertEqual(run_settings("secret", "openai-compatible", "--unset")[0], 0)
         self.assertFalse(os.path.exists(self.path))
+
+    def use_server(self, url):
+        code, out, _ = run_settings("set", "llm.openai_compatible.base_url", json.dumps(url))
+        self.assertEqual(code, 0)
+        return out["settings"]["llm"]["openai_compatible"]
+
+    def test_a_key_stays_with_its_server_and_comes_back_with_it(self):
+        self.use_server("https://api.openai.com/v1")
+        run_settings("secret", "openai-compatible", stdin=SECRET_VALUE + "\n")
+        self.assertEqual(self.read_config()["llm"]["openai_compatible"]["api_key_secret"], "OPENAI_API_KEY")
+        other = self.use_server("https://openrouter.ai/api/v1")
+        self.assertEqual((other["key_set"], other["key_required"]), (False, False))
+        self.assertEqual(
+            llm_http.openai_headers(llm_http.settings()["openai_compatible"]["api_key_secret"], required=True), {}
+        )
+        run_settings("secret", "openai-compatible", stdin="other-value\n")
+        back = self.use_server("https://api.openai.com/v1")
+        self.assertTrue(back["key_set"])
+        secret = self.read_config()["llm"]["openai_compatible"]["api_key_secret"]
+        self.assertEqual(llm_http.openai_headers(secret, required=True), {"Authorization": f"Bearer {SECRET_VALUE}"})
+
+    def test_another_path_on_the_same_server_keeps_a_custom_secret_name(self):
+        self.write_config({"llm": {"openai_compatible": {"api_key_secret": "LOCAL_KEY"}}})
+        self.use_server("http://localhost:11434/v2")
+        self.assertEqual(self.read_config()["llm"]["openai_compatible"]["api_key_secret"], "LOCAL_KEY")
+
+    def test_removing_the_key_of_a_server_makes_it_optional_again(self):
+        run_settings("secret", "openai-compatible", stdin=SECRET_VALUE + "\n")
+        out = run_settings("secret", "openai-compatible", "--unset")[1]
+        compatible = out["settings"]["llm"]["openai_compatible"]
+        self.assertEqual((compatible["key_set"], compatible["key_required"]), (False, False))
+        self.assertEqual(self.keychain.values(), {})
+
+    def test_secret_names_do_not_collide_between_hosts(self):
+        names = {
+            llm_keys.secret_name(u)
+            for u in ("https://a.b-c.example", "https://a-b.c.example", "https://api.openai.com")
+        }
+        self.assertEqual(len(names), 3)
 
     def test_an_empty_line_is_a_usage_error(self):
         self.assertEqual(run_settings("secret", "anthropic", stdin="\n")[0], 2)

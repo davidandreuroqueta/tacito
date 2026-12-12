@@ -247,11 +247,16 @@ written with their new names, and the same refusal when the unmigrated pre-relea
 that has an old and a new name for the same key with different values is left alone (exit 1). If the value is already
 there, nothing is written.
 
+A key belongs to one server. When `llm.openai_compatible.base_url` changes to another host or port, the same write sets
+`llm.openai_compatible.api_key_secret` to that server's name if a key is stored for it, else to `null`, so a key is
+never sent to a server it was not saved for. `models --base-url` with another host sends no key.
+
 `settings secret <anthropic|openai-compatible> [--unset]` reads the key as one line on stdin and stores it in the
 Keychain under `<secrets.keychain_service_prefix><name>`, where `<name>` is `llm.anthropic.api_key_secret` or
 `llm.openai_compatible.api_key_secret`. For `openai-compatible` with no secret name, it first sets
-`llm.openai_compatible.api_key_secret` to `"OPENAI_API_KEY"` in `config.json`. `--unset` deletes the Keychain entry and
-leaves `config.json` alone. An empty line is exit 2. It prints the fresh `get`; the key is never printed, logged or
+`llm.openai_compatible.api_key_secret` in `config.json` to the name of that server: `"OPENAI_API_KEY"` for
+`api.openai.com`, else `"SERVER_<HOST>_API_KEY"` (for example `SERVER_OPENROUTER_AI_API_KEY`). `--unset` deletes the
+Keychain entry and, for `openai-compatible`, sets the name back to `null`. An empty line is exit 2. It prints the fresh `get`; the key is never printed, logged or
 put in an error.
 
 `settings test-llm` makes one real, minimal call through the configured provider (role `summary`, 60 s) and prints

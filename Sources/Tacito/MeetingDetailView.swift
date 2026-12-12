@@ -99,7 +99,7 @@ struct MeetingDetailView: View {
             }
             .foregroundStyle(Color.ink).padding(.horizontal, 12).frame(height: 30)
             .background(Capsule().fill(Color.white))
-            .overlay(Capsule().strokeBorder(Color.hairline))
+            .overlay(Capsule(style: .circular).strokeBorder(Color.hairline))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

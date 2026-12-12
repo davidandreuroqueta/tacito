@@ -5061,12 +5061,12 @@
         }
       }
     },
-    "I answer from your meetings: transcripts, notes, summaries and open tasks. Everything is read on this Mac.": {
+    "I answer from your meetings: transcripts, notes, summaries and open tasks. The text I need goes to the AI you chose in Settings.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respondo a partir de tus reuniones: transcripciones, notas, resúmenes y tareas abiertas. Todo se lee en este Mac."
+            "value": "Respondo a partir de tus reuniones: transcripciones, notas, resúmenes y tareas abiertas. El texto que necesito va a la IA que elegiste en Ajustes."
           }
         }
       }

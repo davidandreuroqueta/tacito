@@ -138,9 +138,17 @@ you the work.
 
 ## Releases
 
-Releases are tags named `vX.Y.Z`. The maintainer pushes a tag, and a workflow creates the GitHub release with notes
-generated from the titles and labels of the merged pull requests. There is no binary and no `CHANGELOG.md`: you build
-from source.
+Releases are tags named `vX.Y.Z` and follow [Semantic Versioning](https://semver.org): while the version is `0.x`, new
+features raise the minor number and fixes alone raise the patch number. There is no binary and no `CHANGELOG.md`: you
+build from source, and the history is in the
+[releases](https://github.com/davidandreuroqueta/tacito/releases). To publish one, the maintainer:
+
+1. Writes `docs/releases/vX.Y.Z.md` in a pull request: highlights, fixes, how to upgrade and known issues. Image links
+   are absolute and point at the tag. Labels on the merged pull requests (`enhancement`, `bug`, `breaking-change`) sort
+   the generated list.
+2. Merges it and pushes an annotated tag on that commit: `git tag -a vX.Y.Z -m "Tácito X.Y.Z"`.
+3. A workflow checks that the tag is on `main`, runs CI and creates the GitHub release with those notes followed by the
+   generated list of pull requests. Without the file, the release has only the list.
 
 ## License
 

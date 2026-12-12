@@ -2,3 +2,4 @@
 "NSAudioCaptureUsageDescription" = "Para grabar lo que dicen los demás en las reuniones (solo el audio de la app de la reunión).";
 "NSCalendarsFullAccessUsageDescription" = "Para poner a cada reunión su título y participantes del calendario.";
 "NSCalendarsUsageDescription" = "Para poner a cada reunión su título y participantes del calendario.";
+"NSAppleEventsUsageDescription" = "Para que los plugins que apruebes puedan escribir en otras apps, como Notas de Apple.";

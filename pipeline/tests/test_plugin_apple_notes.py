@@ -2,6 +2,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -48,6 +49,14 @@ class Recorder:
 
 
 class AppleNotesPluginTests(support.IsolatedCase):
+    @unittest.skipUnless(os.path.exists("/usr/bin/python3"), "needs the Python of macOS")
+    def test_runs_with_the_python_of_macos(self):
+        hook_file = os.path.join(ROOT, "notes_hook.py")
+        done = subprocess.run(
+            ["/usr/bin/python3", "-I", hook_file], input="{}", capture_output=True, text=True, timeout=60
+        )
+        self.assertEqual(json.loads(done.stdout), {"ok": False, "error": "envelope without meeting id or state_dir"})
+
     def setUp(self):
         super().setUp()
         tmp = tempfile.TemporaryDirectory()

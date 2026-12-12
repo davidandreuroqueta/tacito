@@ -66,7 +66,7 @@ struct AssistantPanel: View {
             Text(L10n.text("Ready when you need me…")).font(.text(15, .medium)).foregroundStyle(Color.ink)
             Text(
                 L10n.text(
-                    "I answer from your meetings: transcripts, notes, summaries and open tasks. Everything is read on this Mac."
+                    "I answer from your meetings: transcripts, notes, summaries and open tasks. The text I need goes to the AI you chose in Settings."
                 )
             )
             .font(.text(12.5)).foregroundStyle(Color.secondary).fixedSize(horizontal: false, vertical: true)

@@ -93,6 +93,14 @@ class ModelsCase(support.IsolatedCase):
         self.assertEqual(path, "/v1/models")
         self.assertNotIn("authorization", headers)
 
+    def test_a_preview_of_another_server_never_gets_the_saved_key(self):
+        compatible = {"base_url": "https://api.openai.com/v1", "api_key_secret": "OPENAI_API_KEY"}
+        support.use_config(self, {"llm": {"provider": "openai-compatible", "openai_compatible": compatible}})
+        os.environ["OPENAI_API_KEY"] = "k-test"
+        self.addCleanup(os.environ.pop, "OPENAI_API_KEY", None)
+        self.assertEqual(self.run_cli("--base-url", self.base + "/v1")[0], 0)
+        self.assertNotIn("authorization", self.srv.seen[0][1])
+
     def test_unreachable_server_and_odd_shapes_are_errors_not_failures(self):
         support.use_config(self, {})
         doc = llm_models.listing("openai-compatible", f"http://127.0.0.1:{free_port()}/v1")

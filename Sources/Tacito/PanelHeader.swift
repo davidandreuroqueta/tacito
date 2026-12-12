@@ -56,7 +56,7 @@ struct PanelHeader: View {
             }
             .foregroundStyle(Color.secondary)
             .padding(.leading, 9).padding(.trailing, 10).frame(height: 26)
-            .overlay(Capsule().strokeBorder(Color.border, lineWidth: 1.5))
+            .overlay(Capsule(style: .circular).strokeBorder(Color.border, lineWidth: 1.5))
         }
     }
 

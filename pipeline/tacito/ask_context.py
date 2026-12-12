@@ -89,7 +89,7 @@ def meeting_block(source: Source, budget: int) -> str:
     header = f"### {source.title} · {source.date} · {', '.join(source.participants[:12]) or 'no participants'}"
     summary = summary_text(source.folder)
     notes = text.notes_for_model(storage.read_notes(source.folder)[0])
-    parts = [header, f"Folder: {source.folder}", "", "SUMMARY:", _clip(summary, budget // 3) or "(none)"]
+    parts = [header, "", "SUMMARY:", _clip(summary, budget // 3) or "(none)"]
     if notes:
         parts += ["", "USER NOTES:", _clip(notes, int(budget * MAX_NOTES_SHARE))]
     used = sum(len(p) + 1 for p in parts)
