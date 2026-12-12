@@ -426,10 +426,13 @@ opens each tool's config file only to look for a server named `tacito` (or one w
 | `opencode` | `~/.config/opencode/opencode.json` | `mcp` |
 
 `config_path`: the first file where the entry was found, else `null`. `connected`: the activity log has a client
-whose name maps to that id, matched case-insensitively by substring in this order: `claude-ai`, `claude desktop`,
+whose name maps to that id, matched case-insensitively by substring in this order: `claude-ai`,
+`local-agent-mode` (the Claude Desktop Cowork shell sends `local-agent-mode-<server name>`), `claude desktop`,
 `claude-desktop` -> `claude-desktop`; `claude-code`, `claude code` -> `claude-code`; `cursor` (Cursor sends
-`cursor-vscode`) -> `cursor`; `visual studio code`, `vscode`, `vs code` -> `vscode`; `codex` (`codex-mcp-client`)
--> `codex`; `gemini` (`gemini-cli-mcp-client`) -> `gemini`; `devin` -> `devin`; `opencode` -> `opencode`. Several
+`cursor-vscode`) -> `cursor`; `visual studio code` (VS Code sends its product name: `Visual Studio Code`,
+`Visual Studio Code - Insiders` or, in the OSS build, `Code - OSS`), `code - oss`, `vscode`, `vs code` ->
+`vscode`; `codex` (`codex-mcp-client`) -> `codex`; `gemini` (`gemini-cli-mcp-client`) -> `gemini`; `devin` ->
+`devin`; `opencode` -> `opencode`. Several
 names of one id are merged: sessions and calls add up, `first_seen` is the earliest, and `name`, `version` and
 `last_seen` come from the latest. Without activity: `connected: false`, `null` texts and zero counts. Names that map
 to no id go to `unknown`, newest first.
