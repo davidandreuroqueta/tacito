@@ -15,22 +15,24 @@ struct ConnectRow: View {
             HStack(spacing: 10) {
                 Image(systemName: MainSection.connect.symbol).font(.system(size: 13)).frame(width: 18)
                 Text(MainSection.connect.title).font(.text(13.5, selected ? .medium : .regular)).lineLimit(1)
-                Spacer(minLength: 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if connected.isEmpty {
                     Circle().strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1).frame(width: 7, height: 7)
                 } else {
-                    HStack(spacing: -5) {
-                        ForEach(connected.prefix(3)) { connection in
-                            if let client = clients.first(where: { $0.id == connection.id }) {
-                                ClientIcon(client: client, size: 18)
-                                    .background(Circle().fill(Color.white))
-                                    .clipShape(Circle())
-                                    .overlay(Circle().strokeBorder(Color.sidebar, lineWidth: 1.5))
+                    HStack(spacing: 6) {
+                        HStack(spacing: -5) {
+                            ForEach(connected.prefix(2)) { connection in
+                                if let client = clients.first(where: { $0.id == connection.id }) {
+                                    ClientIcon(client: client, size: 18)
+                                        .background(Circle().fill(Color.white))
+                                        .clipShape(Circle())
+                                        .overlay(Circle().strokeBorder(Color.sidebar, lineWidth: 1.5))
+                                }
                             }
                         }
-                    }
-                    if connected.contains(where: { Connections.active($0, now: Date()) }) {
-                        Circle().fill(Color.green).frame(width: 7, height: 7)
+                        if connected.contains(where: { Connections.active($0, now: Date()) }) {
+                            Circle().fill(Color.green).frame(width: 7, height: 7)
+                        }
                     }
                 }
             }

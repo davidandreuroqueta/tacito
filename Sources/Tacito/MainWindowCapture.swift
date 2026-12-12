@@ -33,12 +33,16 @@ enum MainWindowCapture {
         return produced
     }
 
+    private static let invented = [
+        "Alice Martin", "Bob Chen", "Sam Taylor", "Dan Novak", "Carol Diaz", "Erin Walsh",
+    ]
+
     static func meeting(
         _ folder: String, _ title: String, _ date: String, _ minutes: Int?, _ people: Int
     ) -> SearchResult {
         SearchResult(
             folder: "/missing/meeting/" + folder, title: title, date: date, durationMin: minutes, app: "Teams",
-            participants: (0..<people).map { "P\($0)" }, snippet: nil)
+            participants: Array(invented.prefix(people)), snippet: nil)
     }
 
     private static func list() -> [PersonEntry] {

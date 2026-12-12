@@ -38,7 +38,7 @@ struct AssistantBubble: View {
                                 }
                                 .foregroundStyle(Color.ink).padding(.horizontal, 8).frame(height: 24)
                                 .background(Capsule().fill(Color.white))
-                                .overlay(Capsule().strokeBorder(Color.hairline))
+                                .overlay(Capsule(style: .circular).strokeBorder(Color.hairline))
                             }
                             .buttonStyle(.plain)
                         }

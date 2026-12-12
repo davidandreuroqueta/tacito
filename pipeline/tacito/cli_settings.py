@@ -5,7 +5,7 @@ import sys
 import time
 from collections.abc import Callable
 
-from tacito import config, config_write, json_line, keychain, legacy, llm
+from tacito import config, config_write, json_line, keychain, legacy, llm, llm_keys
 from tacito.json_types import JsonObject
 from tacito.settings_values import InvalidValue, parse
 from tacito.settings_view import view
@@ -13,9 +13,8 @@ from tacito.settings_view import view
 USAGE = "usage: tacito settings get | set <key> <json-value> | secret <provider> [--unset] | test-llm"
 SECRET_KEYS = {
     llm.Provider.ANTHROPIC.value: ("llm", "anthropic", "api_key_secret"),
-    llm.Provider.OPENAI_COMPATIBLE.value: ("llm", "openai_compatible", "api_key_secret"),
+    llm.Provider.OPENAI_COMPATIBLE.value: llm_keys.SECRET_PATH,
 }
-DEFAULT_OPENAI_SECRET = "OPENAI_API_KEY"
 TEST_SYSTEM = "You are a connection check. Answer with the single word OK."
 TEST_USER = "Reply OK."
 TEST_TIMEOUT_S = 60.0
@@ -45,8 +44,18 @@ def _put(path: tuple[str, ...], value: object) -> Callable[[JsonObject], bool]:
     return apply
 
 
+def _put_all(values: dict[tuple[str, ...], object]) -> Callable[[JsonObject], bool]:
+    def apply(doc: JsonObject) -> bool:
+        return any([_put(path, value)(doc) for path, value in values.items()])
+
+    return apply
+
+
 def set_value(key: str, value: object) -> JsonObject:
-    config_write.edit(_put(tuple(key.split(".")), value))
+    values: dict[tuple[str, ...], object] = {tuple(key.split(".")): value}
+    if key == llm_keys.BASE_URL_KEY and not llm_keys.same_host(str(value), llm_keys.current_base_url()):
+        values[llm_keys.SECRET_PATH] = llm_keys.stored_secret_name(str(value))
+    config_write.edit(_put_all(values))
     return _settings()
 
 
@@ -65,8 +74,8 @@ def _secret_name(provider: str) -> str | None:
 def store_secret(provider: str, value: str) -> JsonObject:
     name = _secret_name(provider)
     if name is None:
-        config_write.edit(_put(SECRET_KEYS[provider], DEFAULT_OPENAI_SECRET))
-        name = DEFAULT_OPENAI_SECRET
+        name = llm_keys.secret_name(llm_keys.current_base_url())
+        config_write.edit(_put(SECRET_KEYS[provider], name))
     keychain.store(_service(name), value)
     return _settings()
 
@@ -75,6 +84,8 @@ def remove_secret(provider: str) -> JsonObject:
     name = _secret_name(provider)
     if name is not None:
         keychain.delete(_service(name))
+        if provider == llm.Provider.OPENAI_COMPATIBLE:
+            config_write.edit(_put(SECRET_KEYS[provider], None))
     return _settings()
 
 

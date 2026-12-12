@@ -14,7 +14,6 @@ final class MainModel: ObservableObject {
     @Published var error = ""
     @Published var withScreen = false
     @Published var openNotesOnRecord = true
-    @Published var hasNotes = false
     @Published var section: MainSection = .home {
         didSet { if section != oldValue, section != .meetings { opened = nil } }
     }

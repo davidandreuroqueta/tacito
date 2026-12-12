@@ -125,7 +125,8 @@ Tácito itself contacts no server except the ones above. Setting things up does 
 
 ## Secrets
 
-API keys are read from environment variables or the macOS Keychain, never from `config.json`; settings hold only the
+A key you save for an OpenAI-compatible server is used only with that server: changing the address never sends it to the
+new one. API keys are read from environment variables or the macOS Keychain, never from `config.json`; settings hold only the
 name of a secret. Logs (`pipeline.log` in each meeting folder) contain no secrets and no prompts or transcript text, but they can mention meeting titles and speaker names.
 Details in [configuration.md](configuration.md).
 
@@ -137,7 +138,9 @@ Details in [configuration.md](configuration.md).
   the `anthropic` and `openai-compatible` providers it holds the chat's messages, meeting text included; with
   `claude-code` it holds only counters and the Claude Code session id, and Claude Code itself keeps the chat in its
   own history (under `~/.claude/projects/`, in the entry of `~/Library/Caches/Tacito/claude-workdir`). The app ends
-  a chat with `ask --end-session`, which deletes the session file; Claude Code's copy stays until you delete it there.
+  a chat with `ask --end-session`, which deletes the session file, when you start a new one. A chat left open when you
+  quit stays until the first question you ask after it has been idle for 24 hours. Claude Code's copy stays until you
+  delete it there.
   One-off calls (summary, email, live answers, brief) keep no Claude Code history.
 
 ## Everything that stays local

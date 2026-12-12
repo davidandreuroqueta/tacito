@@ -4,8 +4,10 @@ import contextlib
 import json
 import os
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from tacito import files
 from tacito.json_types import JsonObject
@@ -14,6 +16,7 @@ CHATS_DIR = "~/Library/Caches/Tacito/chats"
 SESSION_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 MAX_CONTEXT_CHARS = 150_000
 MAX_TURNS = 20
+MAX_IDLE_S = 24 * 3600
 PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
 
@@ -109,9 +112,17 @@ def sent_folders(session_id: str) -> list[str]:
     return state.folders if state is not None else []
 
 
+def remove_idle(now: float) -> None:
+    for chat in Path(os.path.expanduser(CHATS_DIR)).glob("*.json"):
+        with contextlib.suppress(OSError):
+            if now - chat.stat().st_mtime > MAX_IDLE_S:
+                chat.unlink()
+
+
 def save(state: State) -> None:
     target = path(state.id)
     os.makedirs(os.path.dirname(target), mode=PRIVATE_DIR, exist_ok=True)
+    remove_idle(time.time())
     files.write_json_atomic(target, state.as_json())
     os.chmod(target, PRIVATE_FILE)
 

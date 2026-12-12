@@ -16,7 +16,7 @@ struct MeetingsPage: View {
                     } label: {
                         Label(L10n.text("Open folder"), systemImage: "folder").font(.text(12.5, .medium))
                             .foregroundStyle(Color.ink).padding(.horizontal, 12).frame(height: 30)
-                            .background(Capsule().strokeBorder(Color.hairline))
+                            .background(Capsule(style: .circular).strokeBorder(Color.hairline))
                     }
                     .buttonStyle(.plain)
                 }

@@ -133,9 +133,7 @@ struct RecordingCard: View {
                 .help(L10n.text("Copies a short notice to paste in the meeting chat"))
             } else {
                 HStack(spacing: 6) {
-                    pill(L10n.text("New note"), "square.and.pencil", filled: false) {
-                        model.hasNotes ? model.openNotes() : model.newNote()
-                    }
+                    pill(L10n.text("New note"), "square.and.pencil", filled: false) { model.newNote() }
                     pill(L10n.text("Record"), "record.circle", filled: true) { model.record() }
                         .disabled(!model.canRecord)
                 }

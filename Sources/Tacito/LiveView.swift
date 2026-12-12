@@ -114,7 +114,8 @@ struct LiveView: View {
         .padding(.leading, 14).padding(.trailing, 5).frame(height: 40)
         .background(Capsule().fill(Color.white))
         .overlay(
-            Capsule().strokeBorder(fieldFocused ? Color.ink : Color.border, lineWidth: fieldFocused ? 1.5 : 1)
+            Capsule(style: .circular).strokeBorder(
+                fieldFocused ? Color.ink : Color.border, lineWidth: fieldFocused ? 1.5 : 1)
         )
         .shadow(color: Color.ink.opacity(0.07), radius: 7, y: 4)
         .disabled(model.thinking != nil)

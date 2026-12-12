@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sys
 
-from tacito import json_line, llm, llm_http
+from tacito import json_line, llm, llm_http, llm_keys
 from tacito.cli_args import CommandParser, glue_values
 from tacito.json_types import JsonObject
 from tacito.llm_transport import request_json
@@ -38,7 +38,8 @@ def _openai_compatible(base_url: str | None) -> list[str]:
     root = base_url or sub.get("base_url")
     if not root:
         raise LLMError("openai-compatible: missing base_url")
-    headers = llm_http.openai_headers(sub["api_key_secret"], required=False)
+    own_server = llm_keys.same_host(root, str(sub.get("base_url") or ""))
+    headers = llm_http.openai_headers(sub["api_key_secret"] if own_server else None, required=False)
     data = request_json(
         "openai-compatible", root.rstrip("/") + "/models", headers=headers, body=None, timeout=TIMEOUT_S
     )

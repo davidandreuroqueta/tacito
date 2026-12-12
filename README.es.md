@@ -9,7 +9,9 @@ Una app de barra de menús para macOS que graba tus reuniones, las transcribe en
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-lightgrey)
 
-<img src="docs/images/main-window.png" alt="Ventana de Tácito: barra lateral, una reunión con su resumen y el asistente Pregunta a Tácito" width="720">
+<img src="docs/images/tour.gif" alt="Recorrido por Tácito: panel en directo, Inicio, Pregunta a Tácito, transcripción, ajustes de IA, plugins y Conecta tu IA" width="800">
+
+Mira [las novedades](https://github.com/davidandreuroqueta/tacito/releases/latest) de la última versión (en inglés).
 
 Tácito detecta cuándo empieza una reunión, pregunta antes de grabar y guarda todo en ficheros normales dentro de una
 carpeta tuya. La transcripción se hace en tu Mac. Lo único que tiene que salir de ella es el texto que envías a un
@@ -34,6 +36,8 @@ La documentación de referencia (`docs/`) está en inglés.
 - Busca en todas las reuniones y personas con un índice local (SQLite).
 - Se amplía con plugins que hablan MCP, como el plugin de Linear incluido, que crea incidencias a partir de las tareas.
 - Ofrece tus reuniones a otras herramientas como servidor MCP de solo lectura (`python -m tacito mcp`).
+
+<img src="docs/images/main-window.png" alt="Ventana de Tácito: barra lateral, una reunión con su resumen y el asistente Pregunta a Tácito" width="720">
 
 <img src="docs/images/notes-panel.png" alt="Panel de notas con marcas de tiempo en el margen durante la grabación" width="300">
 <img src="docs/images/live-panel.png" alt="Panel en directo con decisiones, tareas, preguntas y accesos rápidos" width="300">
@@ -156,13 +160,15 @@ modelo de seguridad están en [docs/plugins.md](docs/plugins.md); los incluidos 
 ## Usa tus reuniones desde tu IA
 
 Tácito también es un servidor MCP de solo lectura: Claude, Codex, Cursor, VS Code o cualquier app que hable MCP puede
-buscar en tus reuniones, leer transcripciones, ver tareas abiertas y consultar a una persona. En la app, abre Ajustes
-y pulsa **Conecta tus reuniones con...**: elige tu IA y copia la orden o el bloque de configuración, ya con la ruta de
-tu instalación. Para Claude Code, desde la carpeta clonada:
+buscar en tus reuniones, leer transcripciones, ver tareas abiertas y consultar a una persona. En la app, abre
+**Conecta tu IA** en la barra lateral, elige tu IA y copia la orden o el bloque de configuración, ya con la ruta de tu
+instalación. Esa misma página muestra qué herramientas están configuradas y cuándo usó cada una tus reuniones. Para Claude Code, desde la carpeta clonada:
 
 ```
 claude mcp add --scope user tacito -- "$PWD/pipeline/.venv/bin/python" -I -m tacito mcp
 ```
+
+<img src="docs/images/connect-ai.png" alt="Página Conecta tu IA con el estado de cada herramienta" width="720">
 
 El servidor funciona en tu Mac y solo lee; lo que lee tu IA va a su proveedor, como en cualquier chat.
 

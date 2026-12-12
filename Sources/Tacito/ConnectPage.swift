@@ -107,12 +107,12 @@ struct ConnectionCard: View {
                 }
                 Spacer()
             }
-            if let connection, connection.connected {
-                Text(L10n.text("%lld sessions · %lld questions", connection.sessions, connection.calls))
-                    .font(.text(12)).foregroundStyle(Color.secondary)
-            }
             Spacer(minLength: 0)
             HStack {
+                if let connection, connection.connected {
+                    Text(L10n.text("%lld sessions · %lld questions", connection.sessions, connection.calls))
+                        .font(.text(12)).foregroundStyle(Color.secondary).lineLimit(1)
+                }
                 Spacer()
                 PillButton(
                     title: state == .notConfigured || state == .unknown ? L10n.text("Connect") : L10n.text("How to"),

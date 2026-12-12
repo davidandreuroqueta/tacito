@@ -133,7 +133,7 @@ struct PillButton: View {
             .foregroundStyle(filled ? Color.white : Color.ink)
             .padding(.horizontal, 12).frame(height: 28)
             .background(Capsule().fill(filled ? Color.ink : Color.white))
-            .overlay(Capsule().strokeBorder(filled ? Color.clear : Color.hairline))
+            .overlay(Capsule(style: .circular).strokeBorder(filled ? Color.clear : Color.hairline))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain).disabled(busy)

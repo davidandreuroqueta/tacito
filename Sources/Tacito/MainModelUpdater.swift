@@ -25,7 +25,6 @@ struct MainModelUpdater {
         set(model, \.recent, context.recent)
         set(model, \.withScreen, Preferences.withScreen)
         set(model, \.openNotesOnRecord, Preferences.openNotes)
-        set(model, \.hasNotes, context.notebook.folder != nil)
         set(model, \.backgroundTranscription, context.backgroundTranscription)
         set(model, \.showLiveTranscript, Preferences.showLiveTranscript)
         set(model, \.recordingsFolder, context.config.expandedMeetingsDir)
