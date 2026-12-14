@@ -36,7 +36,7 @@ struct ConnectAIButton: View {
             .font(.text(13.5, .semibold))
             .padding(.leading, 18).padding(.trailing, 14).frame(height: 42)
             .background(Capsule().fill(Color.ink))
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+            .overlay(Capsule(style: .circular).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
             .clipShape(Capsule())
             .shadow(color: Color.ink.opacity(hovering ? 0.28 : 0.16), radius: hovering ? 12 : 8, y: hovering ? 6 : 4)
             .scaleEffect(hovering ? 1.015 : 1)

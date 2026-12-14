@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import subprocess
+import tempfile
+from collections.abc import Iterator
+
+from tacito.json_types import JsonObject
+from tacito.llm_types import ClaudeSession, LLMError, Reply, Request, Usage, as_float, as_int, total
+
+MAX_STDERR_TAIL = 300
+ISOLATION_FLAGS = ("--setting-sources", "project", "--settings", '{"disableAllHooks": true}')
+WORKDIR = "~/Library/Caches/Tacito/claude-workdir"
+
+
+def workdir() -> str:
+    path = os.path.expanduser(WORKDIR)
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    return path
+
+
+def argv(binary: str, request: Request) -> list[str]:
+    base = [binary, "-p", "--model", request.model, "--tools", "", "--strict-mcp-config", *ISOLATION_FLAGS]
+    base += ["--output-format", "json"]
+    session = request.claude
+    if session is None:
+        base.append("--no-session-persistence")
+    elif session.resume:
+        base += ["--resume", session.session_id]
+    else:
+        base += ["--session-id", session.session_id]
+    return [*base, "--system-prompt", request.system]
+
+
+@contextlib.contextmanager
+def _cwd(session: ClaudeSession | None) -> Iterator[str]:
+    if session is not None:
+        yield session.workdir
+        return
+    with tempfile.TemporaryDirectory() as empty:
+        yield empty
+
+
+def _run(binary: str, request: Request) -> subprocess.CompletedProcess[str]:
+    try:
+        with _cwd(request.claude) as cwd:
+            return subprocess.run(
+                argv(binary, request),
+                input=request.user,
+                capture_output=True,
+                text=True,
+                cwd=cwd,
+                timeout=request.timeout,
+                check=False,
+            )
+    except subprocess.TimeoutExpired:
+        raise LLMError("claude-code: timed out") from None
+    except OSError as e:
+        raise LLMError(f"claude-code: could not run the binary ({type(e).__name__})") from None
+
+
+def result_object(out: str) -> JsonObject | None:
+    for line in reversed(out.splitlines()):
+        candidate = line.strip()
+        if not candidate.startswith("{"):
+            continue
+        with contextlib.suppress(ValueError):
+            doc = json.loads(candidate)
+            if isinstance(doc, dict) and doc.get("type") == "result":
+                return doc
+    return None
+
+
+def claude_usage(doc: JsonObject, cost_before: float) -> tuple[Usage, float | None]:
+    raw = doc.get("usage")
+    usage: JsonObject = raw if isinstance(raw, dict) else {}
+    cache_read = as_int(usage.get("cache_read_input_tokens"))
+    session_cost = as_float(doc.get("total_cost_usd"))
+    cost = max(0.0, session_cost - cost_before) if session_cost is not None else None
+    parsed = Usage(
+        input_tokens=total(
+            as_int(usage.get("input_tokens")), as_int(usage.get("cache_creation_input_tokens")), cache_read
+        ),
+        output_tokens=as_int(usage.get("output_tokens")),
+        cache_read_tokens=cache_read,
+        cost_usd=cost,
+    )
+    return parsed, session_cost
+
+
+def parse(out: str, cost_before: float = 0.0) -> Reply:
+    doc = result_object(out)
+    if doc is None:
+        return Reply(out)
+    usage, session_cost = claude_usage(doc, cost_before)
+    text = doc.get("result")
+    if doc.get("is_error") or not isinstance(text, str):
+        reason = doc.get("subtype") if isinstance(doc.get("subtype"), str) else "error"
+        raise LLMError(f"claude-code: {reason}")
+    return Reply(text.strip(), usage, session_cost)
+
+
+def run(binary: str, request: Request) -> Reply:
+    completed = _run(binary, request)
+    if completed.returncode != 0:
+        tail = (completed.stderr or "").strip()[-MAX_STDERR_TAIL:]
+        raise LLMError(f"claude-code: exit code {completed.returncode}" + (f": {tail}" if tail else ""))
+    out = (completed.stdout or "").strip()
+    if not out:
+        raise LLMError("claude-code: empty response")
+    session = request.claude
+    return parse(out, session.cost_before if session is not None else 0.0)

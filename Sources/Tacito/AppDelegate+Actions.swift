@@ -5,6 +5,19 @@ import TacitoSystem
 
 extension AppDelegate {
     @objc func showMainWindow() { showWindow(reason: .menu) }
+    @objc func focusSearch() {
+        showWindow(reason: .menu)
+        main.model.searchRequest += 1
+    }
+    @objc func toggleAssistant() {
+        showWindow(reason: .menu)
+        main.model.assistantOpen.toggle()
+    }
+    @objc func showSection(_ item: NSMenuItem) {
+        guard MainSection.allCases.indices.contains(item.tag) else { return }
+        showWindow(reason: .menu)
+        main.model.section = MainSection.allCases[item.tag]
+    }
     @objc func recordDetectedMeeting() { recording.record(app: context.machine.app) }
     @objc func recordInTheOtherMode() {
         recording.record(app: context.machine.app, withScreen: !Preferences.withScreen)
@@ -25,7 +38,8 @@ extension AppDelegate {
     @objc func showSearch() { searchWindow.show() }
     @objc func openRecentMeeting(_ item: NSMenuItem) {
         guard let folder = item.representedObject as? String else { return }
-        notes.openMeeting(folder)
+        workspace.open(folder)
+        showWindow(reason: .menu)
     }
     @objc func openMeetingsFolder() { context.openFolder() }
     @objc func transcribePending() { context.pipeline.retryPending() }

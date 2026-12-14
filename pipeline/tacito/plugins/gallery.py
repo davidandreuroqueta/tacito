@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+import tacito
+from tacito import config
+from tacito.json_types import JsonObject
+from tacito.plugins import display, manifest, state
+
+MANIFEST = "plugin.json"
+LEFT_OUT = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", ".mypy_cache", ".pytest_cache", ".ruff_cache")
+
+
+def bundled_dir() -> str:
+    return str(Path(tacito.__file__).resolve().parents[2] / "plugins")
+
+
+def user_dir() -> str:
+    plugins_dir: str = config.current()["plugins"]["dir"]
+    return os.path.expanduser(plugins_dir)
+
+
+def _subfolders(path: str) -> list[str]:
+    if not os.path.isdir(path):
+        return []
+    return [os.path.join(path, e) for e in sorted(os.listdir(path)) if not e.startswith(".")]
+
+
+def _has_manifest(path: str) -> bool:
+    return os.path.isfile(os.path.join(path, MANIFEST))
+
+
+def bundled_folders() -> list[str]:
+    found: list[str] = []
+    for path in _subfolders(bundled_dir()):
+        if _has_manifest(path):
+            found.append(path)
+        else:
+            found += [sub for sub in _subfolders(path) if _has_manifest(sub)]
+    return found
+
+
+def bundled_names() -> frozenset[str]:
+    return frozenset(os.path.basename(path) for path in bundled_folders())
+
+
+def bundled() -> tuple[list[manifest.Plugin], list[JsonObject]]:
+    plugins: list[manifest.Plugin] = []
+    invalid: list[JsonObject] = []
+    for path in bundled_folders():
+        try:
+            plugins.append(manifest.load_plugin(path))
+        except (manifest.PluginError, OSError) as e:
+            invalid.append({"dir": path, "error": str(e)})
+    return plugins, invalid
+
+
+def _installed(name: str) -> bool:
+    return os.path.lexists(os.path.join(user_dir(), name))
+
+
+def _item(p: manifest.Plugin) -> JsonObject:
+    return {
+        "name": p.name,
+        "version": p.version,
+        "description": p.description,
+        **display.fields(p),
+        "scopes": list(p.scopes),
+        "events": sorted({h.event.value for h in p.hooks}),
+        "installed": _installed(p.name),
+    }
+
+
+def catalog() -> JsonObject:
+    plugins, invalid = bundled()
+    return {"ok": True, "dir": bundled_dir(), "plugins": [_item(p) for p in plugins], "invalid": invalid}
+
+
+def _bundled_plugin(name: str) -> manifest.Plugin:
+    plugin = next((p for p in bundled()[0] if p.name == name), None)
+    if plugin is None:
+        raise manifest.PluginError(f"{name} is not a bundled plugin")
+    return plugin
+
+
+def install(name: str) -> JsonObject:
+    plugin = _bundled_plugin(name)
+    base = user_dir()
+    target = os.path.join(base, plugin.name)
+    if os.path.lexists(target):
+        raise manifest.PluginError(f"{plugin.name} is already installed")
+    os.makedirs(base, exist_ok=True)
+    staging = tempfile.mkdtemp(prefix=".install-", dir=base)
+    try:
+        shutil.copytree(plugin.root, os.path.join(staging, plugin.name), symlinks=True, ignore=LEFT_OUT)
+        os.rename(os.path.join(staging, plugin.name), target)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    state.disable(plugin.name)
+    return {"ok": True, "name": plugin.name, "status": state.status(manifest.load_plugin(target))}
+
+
+def uninstall(name: str) -> JsonObject:
+    if name not in {p.name for p in bundled()[0]}:
+        raise manifest.PluginError(
+            f"{name} is not a bundled plugin: custom plugins are removed by deleting their folder"
+        )
+    target = os.path.join(user_dir(), name)
+    if os.path.islink(target):
+        os.unlink(target)
+    elif os.path.isdir(target):
+        shutil.rmtree(target)
+    state.disable(name)
+    return {"ok": True, "name": name, "status": state.Status.DISABLED}

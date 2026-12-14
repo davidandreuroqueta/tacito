@@ -48,7 +48,7 @@ struct StructuredAfter: View {
                     .foregroundStyle(selected ? Color.white : Color.secondary)
                     .padding(.horizontal, 10).frame(height: 24)
                     .background(Capsule().fill(selected ? Color.ink : Color.clear))
-                    .overlay(Capsule().strokeBorder(selected ? Color.clear : Color.border))
+                    .overlay(Capsule(style: .circular).strokeBorder(selected ? Color.clear : Color.border))
                 }
                 .buttonStyle(.plain)
             }

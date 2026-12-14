@@ -43,7 +43,7 @@ struct MicrophoneSession {
         output.audioSettings = [
             AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMIsFloatKey: true,
             AVLinearPCMBitDepthKey: 32, AVLinearPCMIsNonInterleaved: true,
-            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsBigEndianKey: false, AVNumberOfChannelsKey: 1,
         ]
         let receiver = MicrophoneReceiver(track: track)
         output.setSampleBufferDelegate(receiver, queue: DispatchQueue(label: "tacito.mic.samples", qos: .userInitiated))

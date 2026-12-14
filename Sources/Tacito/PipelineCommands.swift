@@ -4,12 +4,13 @@ import TacitoSystem
 
 @MainActor
 final class PipelineCommands {
-    enum QueueKind { case brief, after, read }
+    enum QueueKind { case brief, after, read, ask }
 
     private let invocation: () -> PipelineInvocation
     private let briefQueue = DispatchQueue(label: "tacito.commands.brief", qos: .utility)
     private let afterQueue = DispatchQueue(label: "tacito.commands.after", qos: .userInitiated)
     private let readQueue = DispatchQueue(label: "tacito.commands.read", qos: .userInitiated)
+    private let askQueue = DispatchQueue(label: "tacito.commands.ask", qos: .userInitiated, attributes: .concurrent)
     private let writeQueue = DispatchQueue(label: "tacito.commands.write", qos: .utility)
 
     init(invocation: @escaping () -> PipelineInvocation) { self.invocation = invocation }
@@ -19,6 +20,7 @@ final class PipelineCommands {
         case .brief: return briefQueue
         case .after: return afterQueue
         case .read: return readQueue
+        case .ask: return askQueue
         }
     }
 

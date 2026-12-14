@@ -20,5 +20,6 @@
   <key>NSAudioCaptureUsageDescription</key><string>To record what others say in meetings (only the meeting app's audio).</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>To give each meeting its title and participants from your calendar.</string>
   <key>NSCalendarsUsageDescription</key><string>To give each meeting its title and participants from your calendar.</string>
+  <key>NSAppleEventsUsageDescription</key><string>So the plugins you approve can write to other apps, such as Apple Notes.</string>
 </dict>
 </plist>

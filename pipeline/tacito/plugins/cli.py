@@ -10,10 +10,11 @@ from collections.abc import Callable
 from tacito import config, json_line
 from tacito.cli_args import CommandParser, UsageError
 from tacito.json_types import JsonObject
-from tacito.plugins import listing, manifest, state, tasks, trial
+from tacito.plugins import gallery, listing, manifest, state, tasks, trial
 
 USAGE = (
-    "usage: tacito plugins list [--json] | enable <name> [--hash H] | disable <name> | "
+    "usage: tacito plugins list [--json] | catalog [--json] | install <name> | uninstall <name> | "
+    "enable <name> [--hash H] | disable <name> | "
     "config <name> <KEY> [--unset] | test <name> <event> [--meeting DIR]"
 )
 TASKS_USAGE = "usage: tacito tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]"
@@ -48,10 +49,11 @@ def _find(name: str) -> manifest.Plugin:
 def cmd_list(args: argparse.Namespace) -> JsonObject:
     plugins, errors = manifest.discover(_plugins_dir())
     base = os.path.expanduser(_plugins_dir())
+    bundled = gallery.bundled_names()
     return {
         "ok": True,
         "sdk": listing.sdk_installed(),
-        "plugins": [listing.describe(p) for p in plugins],
+        "plugins": [listing.describe(p, bundled) for p in plugins],
         "invalid": [{"dir": os.path.join(base, name), "error": e} for name, e in errors.items()],
     }
 
@@ -95,6 +97,9 @@ def cmd_test(args: argparse.Namespace) -> JsonObject:
 Command = Callable[[argparse.Namespace], JsonObject]
 COMMANDS: dict[str, Command] = {
     "list": cmd_list,
+    "catalog": lambda args: gallery.catalog(),
+    "install": lambda args: gallery.install(args.name),
+    "uninstall": lambda args: gallery.uninstall(args.name),
     "enable": cmd_enable,
     "disable": cmd_disable,
     "config": cmd_config,
@@ -102,6 +107,9 @@ COMMANDS: dict[str, Command] = {
 }
 SUBCOMMAND_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "list": (),
+    "catalog": (),
+    "install": ("name",),
+    "uninstall": ("name",),
     "enable": ("name", "--hash"),
     "disable": ("name",),
     "config": ("name", "key", "--unset"),

@@ -18,7 +18,7 @@ opt-in.
 | Transcription with `whisper_cpp`, `mlx_whisper` or `parakeet` | Nothing while transcribing. The first run of `mlx_whisper` and `parakeet` downloads the model, and `uv` downloads the engine package (see Downloads) | Hugging Face, PyPI |
 | Transcription with `elevenlabs` | **The audio**: each track is converted to a 48 kbps AAC file and uploaded | `api.elevenlabs.io`, only if you set `"engine": "elevenlabs"` |
 | Voices (pyannote) | Nothing while processing. The model is downloaded once, beforehand (see Downloads) | Hugging Face, once |
-| Summary, live answers, after-meeting sections, email draft, brief | **Text**: see "What the model receives" | The provider you choose (next three rows) |
+| Summary, live answers, Ask Tácito, after-meeting sections, email draft, brief | **Text**: see "What the model receives" | The provider you choose (next three rows) |
 | Provider `claude-code` | The text, through the `claude` command and your Claude Code account | Anthropic, under the terms of that account |
 | Provider `anthropic` | The text, with your API key | `api.anthropic.com` (or `llm.anthropic.base_url`) |
 | Provider `openai-compatible` | The text, with your key if you set one | The address in `llm.openai_compatible.base_url`. With Ollama or LM Studio on your Mac (`localhost`), **nothing leaves the Mac** |
@@ -62,6 +62,7 @@ plugin.
 | `after` | The same, plus the goals of the brief before the meeting and the chosen template |
 | `email` | The meeting title and date, attendees' names, the summary sections and the tasks, plus your email style guide if you set `email.style` |
 | `live` | The meeting title, your notes, the transcript so far (all of it or the last minutes, depending on the question) and your question |
+| `ask` (Ask Tácito) | Your question, and for up to six meetings found in the local index (or only the meeting you have open): title, date, participants, summary, notes and part of the transcript, plus the open tasks; at most about 60,000 characters of meetings per question. In a chat session the meetings already sent are not sent again; without one, the last answers of the chat go along |
 | `brief` | The event title, time and invitees, the first part of the summary of earlier meetings with the same people or title, and open tasks |
 
 That text goes to the provider you chose, and nowhere else. See [model-providers.md](model-providers.md) to choose or
@@ -105,6 +106,13 @@ search your meetings and return transcripts, open tasks and a person's history t
 client is a chat assistant, what the tool returns goes to that assistant's model: that is your choice of client, not
 something Tácito does.
 
+The server keeps an activity log in `~/Library/Application Support/Tacito/mcp-activity.json` so the app can show
+which AI tools have connected and when: for each client, the name and version it announces, the first and last time
+it connected, how many sessions and tool calls it made, and how many times it called each tool by name. It never
+stores what was asked (no queries, names or folders) nor what was returned. The `connections` command reads the
+config files of other AI tools (Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI, opencode) only to
+look for the `tacito` entry; it does not change them and does not copy or print their contents.
+
 ## Downloads
 
 Tácito itself contacts no server except the ones above. Setting things up does download:
@@ -117,13 +125,27 @@ Tácito itself contacts no server except the ones above. Setting things up does 
 
 ## Secrets
 
-API keys are read from environment variables or the macOS Keychain, never from `config.json`; settings hold only the
+A key you save for an OpenAI-compatible server is used only with that server: changing the address never sends it to the
+new one. API keys are read from environment variables or the macOS Keychain, never from `config.json`; settings hold only the
 name of a secret. Logs (`pipeline.log` in each meeting folder) contain no secrets and no prompts or transcript text, but they can mention meeting titles and speaker names.
 Details in [configuration.md](configuration.md).
+
+## Usage log and chat sessions
+
+- `~/Library/Application Support/Tacito/usage.jsonl` records each model call: time, role, provider, model, duration,
+  character and token counts, and cost. It holds no prompt, no answer and no meeting text.
+- A chat of Ask Tácito keeps a session file in `~/Library/Caches/Tacito/chats/` (only your user can read it). With
+  the `anthropic` and `openai-compatible` providers it holds the chat's messages, meeting text included; with
+  `claude-code` it holds only counters and the Claude Code session id, and Claude Code itself keeps the chat in its
+  own history (under `~/.claude/projects/`, in the entry of `~/Library/Caches/Tacito/claude-workdir`). The app ends
+  a chat with `ask --end-session`, which deletes the session file, when you start a new one. A chat left open when you
+  quit stays until the first question you ask after it has been idle for 24 hours. Claude Code's copy stays until you
+  delete it there.
+  One-off calls (summary, email, live answers, brief) keep no Claude Code history.
 
 ## Everything that stays local
 
 Your recordings, transcripts, notes, summaries, the search index, the voice library, your configuration and the
-approval state of your plugins all live in your own folders (`meetings_dir`, `~/.config/tacito`,
-`~/Library/Application Support/Tacito`). Delete a meeting by deleting its folder and running `python -m tacito
+approval state of your plugins, the usage log, the MCP activity log and the chat sessions all live in your own folders (`meetings_dir`,
+`~/.config/tacito`, `~/Library/Application Support/Tacito`, `~/Library/Caches/Tacito`). Delete a meeting by deleting its folder and running `python -m tacito
 index`.

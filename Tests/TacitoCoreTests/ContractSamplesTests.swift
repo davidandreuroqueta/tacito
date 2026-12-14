@@ -105,6 +105,43 @@ final class ContractSamplesTests: XCTestCase {
         XCTAssertEqual(email.to, ["alice.martin@acme.example", "bob.chen@globex.example"])
     }
 
+    func testConnectionsDecode() throws {
+        let connections = try PipelineCommand.parse(
+            ConnectionsResponse.self, output: line("stdout-connections"), code: 0
+        ).get()
+        XCTAssertEqual(
+            connections.clients.map(\.id),
+            ["claude-code", "claude-desktop", "codex", "cursor", "vscode", "gemini", "devin", "opencode"])
+        let known = Set(AIClients.all(python: "/x").map(\.id))
+        XCTAssertTrue(connections.clients.allSatisfy { known.contains($0.id) })
+    }
+
+    func testSettingsAndPluginGalleryDecode() throws {
+        let settings = try PipelineCommand.parse(SettingsResponse.self, output: line("stdout-settings"), code: 0).get()
+        XCTAssertFalse(settings.settings.engines.isEmpty)
+        XCTAssertFalse(settings.settings.llm.provider.isEmpty)
+        let catalog = try PipelineCommand.parse(CatalogResponse.self, output: line("stdout-plugins-catalog"), code: 0)
+            .get()
+        XCTAssertFalse(catalog.plugins.isEmpty)
+        XCTAssertTrue(catalog.plugins.allSatisfy { $0.display.bundled })
+        let listed = try PipelineCommand.parse(PluginsResponse.self, output: line("stdout-plugins-list"), code: 0).get()
+        XCTAssertFalse(listed.plugins.isEmpty)
+        let usage = try PipelineCommand.parse(UsageReport.self, output: line("stdout-usage"), code: 0).get()
+        XCTAssertEqual(usage.calls, usage.total.calls)
+        let models = try PipelineCommand.parse(ModelList.self, output: line("stdout-models"), code: 0).get()
+        XCTAssertFalse(models.provider.isEmpty)
+        let ask = try PipelineCommand.parse(AskResponse.self, output: line("stdout-ask"), code: 0).get()
+        XCTAssertNotNil(ask.session)
+    }
+
+    func testAskAndGlossaryDecode() throws {
+        let ask = try PipelineCommand.parse(AskResponse.self, output: line("stdout-ask"), code: 0).get()
+        XCTAssertFalse(ask.answer.isEmpty)
+        XCTAssertEqual(ask.sources.map(\.title), ["Acme quarterly review"])
+        let glossary = try PipelineCommand.parse(GlossaryResponse.self, output: line("stdout-glossary"), code: 0).get()
+        XCTAssertEqual(glossary, GlossaryResponse(terms: ["Globex"], base: []))
+    }
+
     func testLiveCommandsDecode() throws {
         let parsed = PipelineCommand.parse(LiveAnswer.self, output: try line("stdout-live-mode"), code: 0)
         guard case .success(let answer) = parsed else {

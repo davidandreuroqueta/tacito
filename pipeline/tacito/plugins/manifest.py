@@ -7,7 +7,7 @@ import re
 
 from tacito import config
 from tacito.json_types import JsonObject
-from tacito.plugins import declarations
+from tacito.plugins import declarations, display
 from tacito.plugins.folder_digest import folder_digest
 from tacito.plugins.model import (
     ConfigField,
@@ -126,6 +126,7 @@ def _build(meta: JsonObject, root: str, *, ext: JsonObject, mcp: JsonObject, dig
         servers,
         tuple(hooks),
         digest,
+        display.parse(ext, root),
     )
 
 

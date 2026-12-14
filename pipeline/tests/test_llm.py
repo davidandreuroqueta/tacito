@@ -12,7 +12,7 @@ from unittest import mock
 
 import support
 
-from tacito import config, llm, llm_http, secrets
+from tacito import config, llm, llm_transport, secrets
 
 DRIP_BYTES = 100_000
 
@@ -125,7 +125,26 @@ class ClaudeCodeTests(LLMBase):
         self.assertEqual(llm.complete("summary", "S", "U", timeout=5), "ok")
         with open(args) as f:
             got = f.read().split("\n")[:-1]
-        self.assertEqual(got, ["-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config", "--system-prompt", "S"])
+        self.assertEqual(
+            got,
+            [
+                "-p",
+                "--model",
+                "sonnet",
+                "--tools",
+                "",
+                "--strict-mcp-config",
+                "--setting-sources",
+                "project",
+                "--settings",
+                '{"disableAllHooks": true}',
+                "--output-format",
+                "json",
+                "--no-session-persistence",
+                "--system-prompt",
+                "S",
+            ],
+        )
         with open(stdin) as f:
             self.assertEqual(f.read(), "U")
 
@@ -284,7 +303,7 @@ class HTTPProviderTests(LLMBase):
         port = self.serve(drip=True)
         self.cfg({"llm": {"provider": "anthropic", "anthropic": {"base_url": f"http://127.0.0.1:{port}"}}})
         os.environ["ANTHROPIC_API_KEY"] = "k-test"
-        with mock.patch.object(llm_http, "time", _Clock(0.4)), self.assertRaises(llm.LLMError) as cm:
+        with mock.patch.object(llm_transport, "time", _Clock(0.4)), self.assertRaises(llm.LLMError) as cm:
             llm.complete("summary", "S", "U", timeout=1)
         self.assertIn("timed out", str(cm.exception))
 
@@ -292,7 +311,7 @@ class HTTPProviderTests(LLMBase):
         port = self.serve(status=400, drip=True)
         self.cfg({"llm": {"provider": "anthropic", "anthropic": {"base_url": f"http://127.0.0.1:{port}"}}})
         os.environ["ANTHROPIC_API_KEY"] = "k-test"
-        with mock.patch.object(llm_http, "time", _Clock(0.4)), self.assertRaises(llm.LLMError) as cm:
+        with mock.patch.object(llm_transport, "time", _Clock(0.4)), self.assertRaises(llm.LLMError) as cm:
             llm.complete("summary", "S", "U", timeout=1)
         self.assertEqual(str(cm.exception), "anthropic: http 400")
 

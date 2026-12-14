@@ -19,10 +19,16 @@ struct NotebookLayout {
         notes.drawsBackground = true
         notes.backgroundColor = .white
         notes.borderType = .noBorder
-        live = NSHostingView(rootView: LiveView(model: model))
-        after = NSHostingView(rootView: AfterView(model: model))
-        before = NSHostingView(rootView: BeforeView(model: model))
-        transcript = NSHostingView(rootView: TranscriptView(model: model))
+        live = Self.tab(LiveView(model: model))
+        after = Self.tab(AfterView(model: model))
+        before = Self.tab(BeforeView(model: model))
+        transcript = Self.tab(TranscriptView(model: model))
+    }
+
+    private static func tab(_ view: some View) -> NSView {
+        let host = NSHostingView(rootView: view)
+        host.sizingOptions = []
+        return host
     }
 
     func show(_ tab: NotesTab) {

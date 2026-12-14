@@ -14,8 +14,7 @@ struct VoicesView: View {
             Form {
                 if !model.error.isEmpty {
                     Section {
-                        Label(model.error, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        NoticeBanner(text: model.error) { model.error = "" }
                     }
                 }
                 if !model.voices.isEmpty {

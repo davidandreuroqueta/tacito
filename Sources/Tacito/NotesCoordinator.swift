@@ -68,6 +68,18 @@ final class NotesCoordinator {
         }
     }
 
+    func edit(_ folder: URL) {
+        guard context.recorder.folder != folder else {
+            show()
+            return
+        }
+        let meta = Archive.read(folder)
+        notebook.open(
+            folder: folder, title: meta["title"] as? String ?? folder.lastPathComponent,
+            start: Archive.start(folder) ?? Date(), recording: false,
+            loose: meta["kind"] as? String == MeetingMeta.Kind.notes.rawValue)
+    }
+
     func openMeeting(_ path: String) {
         let folder = URL(fileURLWithPath: path)
         let transcript = folder.appendingPathComponent(MeetingFiles.transcriptMarkdown)

@@ -93,6 +93,9 @@ def _transcribe_tracks(folder: str, run: _Run) -> dict[str, JsonObject]:
 
 def _speaking_order(segments: dict[str, list[JsonObject]], names: dict[str, str | None]) -> list[JsonObject]:
     defaults = {"me": config.current()["me"], "others": config.current()["others"], "room": config.current()["room"]}
+    for track in audio.TRACKS:
+        for s in segments.get(track, []):
+            s["track"] = track
     for s in segments.get("me", []):
         s["speaker"] = defaults["me"]
     for track in DIARIZED_TRACKS:
@@ -104,6 +107,7 @@ def _speaking_order(segments: dict[str, list[JsonObject]], names: dict[str, str 
 def _save_transcript_json(folder: str, merged: list[JsonObject]) -> None:
     rows = [
         {"start": round(t["start"], 2), "end": round(t["end"], 2), "speaker": t["speaker"], "text": t["text"]}
+        | ({"track": t["track"]} if t.get("track") else {})
         | ({"voice": t["voice"]} if t.get("voice") else {})
         for t in merged
     ]

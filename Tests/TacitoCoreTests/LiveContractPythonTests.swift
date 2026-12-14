@@ -3,6 +3,9 @@ import XCTest
 @testable import TacitoCore
 
 final class LiveContractPythonTests: XCTestCase {
+    override func setUp() { L10n.language = "es" }
+    override func tearDown() { L10n.language = nil }
+
     func testRealPythonOutput() {
         let line =
             #"{"ok": true, "mode": "minute", "question": null, "answer": "- Falta la aprobación de seguridad.\n- Mañana a las 8:30.", "at_s": 180.0, "time": "22:07", "covered_until": 180.0, "seconds": 4.8}"#

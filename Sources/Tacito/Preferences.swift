@@ -22,4 +22,12 @@ enum Preferences {
         get { defaults.string(forKey: "agendaWritten") }
         set { defaults.set(newValue, forKey: "agendaWritten") }
     }
+    static var mainFullScreen: Bool {
+        get { defaults.bool(forKey: "mainFullScreen") }
+        set { defaults.set(newValue, forKey: "mainFullScreen") }
+    }
+    static var assistantOpen: Bool {
+        get { defaults.object(forKey: "assistantOpen") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "assistantOpen") }
+    }
 }

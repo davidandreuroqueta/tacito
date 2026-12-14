@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "settings": {
+    "me": "Sam Taylor",
+    "language": "en",
+    "engine": "whisper_cpp",
+    "engines": [
+      "whisper_cpp",
+      "mlx_whisper",
+      "parakeet",
+      "elevenlabs"
+    ],
+    "voices_enabled": true,
+    "summary_enabled": true,
+    "summary_structured": true,
+    "email_style": null,
+    "my_email": null,
+    "llm": {
+      "provider": "claude-code",
+      "providers": [
+        "claude-code",
+        "anthropic",
+        "openai-compatible"
+      ],
+      "models": {
+        "default": null,
+        "summary": null,
+        "after": null,
+        "email": null,
+        "live": null,
+        "brief": null
+      },
+      "effective": {
+        "summary": "haiku",
+        "after": "haiku",
+        "email": "haiku",
+        "live": "haiku",
+        "brief": "haiku"
+      },
+      "anthropic": {
+        "base_url": "https://api.anthropic.com",
+        "key_set": false
+      },
+      "openai_compatible": {
+        "base_url": "http://localhost:11434/v1",
+        "key_set": false,
+        "key_required": false
+      },
+      "claude_code": {
+        "found": true,
+        "path": "/usr/local/bin/claude"
+      }
+    }
+  }
+}

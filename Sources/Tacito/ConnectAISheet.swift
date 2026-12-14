@@ -52,7 +52,9 @@ struct ConnectAISheet: View {
                     .foregroundStyle(isSelected ? Color.white : Color.ink)
                     .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 30)
                     .background(Capsule().fill(isSelected ? Color.ink : Color.white))
-                    .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.border, lineWidth: 1))
+                    .overlay(
+                        Capsule(style: .circular).strokeBorder(isSelected ? Color.clear : Color.border, lineWidth: 1)
+                    )
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

@@ -87,6 +87,7 @@ public struct PluginInfo: Decodable, Identifiable, Equatable, Sendable {
     public var hooks: [PluginHook]
     public var userConfig: [PluginConfigField]
     public var lastError: PluginLastError?
+    public var display: PluginDisplay
 
     public var id: String { name }
 
@@ -109,6 +110,7 @@ public struct PluginInfo: Decodable, Identifiable, Equatable, Sendable {
         hooks = try container.decodeIfPresent([PluginHook].self, forKey: .hooks) ?? []
         userConfig = try container.decodeIfPresent([PluginConfigField].self, forKey: .userConfig) ?? []
         lastError = try container.decodeIfPresent(PluginLastError.self, forKey: .lastError)
+        display = PluginDisplay.read(decoder, name: name, description: description, bundled: nil)
     }
 }
 

@@ -37,6 +37,21 @@ enum ApplicationMenu {
                 item(L10n.text("Paste"), #selector(NSText.paste(_:)), "v"),
                 item(L10n.text("Select All"), #selector(NSText.selectAll(_:)), "a"),
             ])
+        var view = [
+            item(L10n.text("Search"), #selector(AppDelegate.focusSearch), "k", own: true),
+            item(L10n.text("Show or hide Ask Tácito"), #selector(AppDelegate.toggleAssistant), "j", own: true),
+            .separator(),
+        ]
+        for (index, section) in MainSection.allCases.enumerated() {
+            let entry = item(section.title, #selector(AppDelegate.showSection(_:)), String(index + 1), own: true)
+            entry.tag = index
+            view.append(entry)
+        }
+        view.append(.separator())
+        let fullScreen = item(L10n.text("Full screen"), #selector(NSWindow.toggleFullScreen(_:)), "f")
+        fullScreen.keyEquivalentModifierMask = [.command, .control]
+        view.append(fullScreen)
+        submenu(L10n.text("View"), view)
         submenu(
             L10n.text("Window"),
             [

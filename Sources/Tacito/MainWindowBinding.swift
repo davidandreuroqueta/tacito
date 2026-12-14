@@ -6,6 +6,8 @@ struct MainWindowBinding {
     let delegate: AppDelegate
 
     func bind(_ model: MainModel) {
+        model.assistantOpen = Preferences.assistantOpen
+        model.remembersAssistant = true
         bindRecording(model)
         bindMeetings(model)
         bindPlugins(model)
@@ -18,19 +20,29 @@ struct MainWindowBinding {
         model.newNote = { [weak delegate] in delegate?.newNote() }
         model.openNotes = { [weak delegate] in delegate?.showNotes() }
         model.quit = { [weak delegate] in delegate?.quit() }
+        model.dismissError = { [weak delegate] in delegate?.context.dismissError() }
     }
 
     private func bindMeetings(_ model: MainModel) {
         model.search = { [weak delegate] in delegate?.showSearch() }
         model.searchText = { [weak delegate] query in delegate?.search(query) }
         model.openFolder = { [weak delegate] in delegate?.openMeetingsFolder() }
-        model.openMeeting = { [weak delegate] meeting in delegate?.notes.openMeeting(meeting.folder) }
+        model.openMeeting = { [weak delegate] meeting in delegate?.workspace.open(meeting.folder) }
+        model.copyRecordingNotice = { [weak delegate] in delegate?.workspace.copyRecordingNotice() }
+        model.refreshUpcoming = { [weak delegate] in delegate?.workspace.refreshUpcoming() }
+        model.leaveMeeting = { [weak delegate] in delegate?.workspace.stopPlayback() }
+        model.refreshConnections = { [weak delegate] in delegate?.workspace.refreshConnections() }
+        delegate.workspace.editNotes = { [weak delegate] folder in delegate?.notes.edit(folder) }
+        delegate.workspace.openVoices = { [weak delegate] folder, title in delegate?.openVoices(folder, title: title) }
         model.openVoices = { [weak delegate] meeting in
             delegate?.openVoices(URL(fileURLWithPath: meeting.folder), title: meeting.title)
         }
         delegate.searchWindow.model.openVoices = model.openVoices
         let people = delegate.people.model
-        people.openMeeting = { [weak delegate] folder in delegate?.notes.openMeeting(folder) }
+        people.openMeeting = { [weak delegate] folder in
+            delegate?.workspace.open(folder)
+            delegate?.showWindow(reason: .menu)
+        }
         people.openVoices = { [weak delegate] folder, title in
             delegate?.openVoices(URL(fileURLWithPath: folder), title: title)
         }

@@ -11,8 +11,23 @@ from unittest import mock
 
 import support
 from live_case import wav_recording
+from test_connections import FakeHomeCase
 
-from tacito import audio, brief, cli, config, engines, live, llm, mcp_server, storage, voices
+from tacito import (
+    ask_session,
+    audio,
+    brief,
+    cli,
+    config,
+    engines,
+    live,
+    llm,
+    llm_usage,
+    mcp_activity,
+    mcp_server,
+    storage,
+    voices,
+)
 
 UPDATE = os.environ.get("TACITO_UPDATE_SAMPLES") == "1"
 
@@ -110,6 +125,7 @@ class ContractCase(support.IsolatedCase):
             },
         )
         self.restore(llm, "ask", mock.Mock(side_effect=model_reply))
+        self.restore(llm, "converse", mock.Mock(return_value=llm.Reply(LIVE_REPLY)))
         self.restore(live, "LIVE_WINDOWS", dict(live.LIVE_WINDOWS))
         live.LIVE_WINDOWS.update(minute=10.0, five=30.0)
         engines.ENGINES["fake"] = self.engine
@@ -352,6 +368,20 @@ class StdoutSamples(ContractCase):
         check(self, "stdout-task", self.cli_json("task", d, "1", "--done", "true"))
         check(self, "stdout-email", self.cli_json("email", d))
 
+    def test_ask_and_glossary(self):
+        d = self.processed_meeting()
+        asked = self.cli_json("ask", "What did we agree with Acme?", "--folder", d, "--session", "sample-chat-1")
+        self.addCleanup(ask_session.end, "sample-chat-1")
+        check(self, "stdout-ask", asked)
+        check(self, "stdout-glossary", self.cli_json("glossary", "add", "Globex"))
+
+    def test_usage_and_models(self):
+        call = llm_usage.Call("ask", "claude-code", "haiku", 2.5, 900, 120, True, llm.Usage(310, 42, 0, 0.0012))
+        with mock.patch.object(llm_usage, "LOG", os.path.join(self.tmp, "usage.jsonl")):
+            llm_usage.record(call)
+            check(self, "stdout-usage", self.cli_json("usage", "--days", "30"))
+        check(self, "stdout-models", self.cli_json("models", "--provider", "claude-code"))
+
     def test_live_commands(self):
         d = self.live_meeting()
         check(self, "stdout-live-transcribe", self.cli_json("live", d, "--transcribe"))
@@ -390,6 +420,72 @@ class StdoutSamples(ContractCase):
             self,
             "stdout-mcp-person",
             mcp_server.person(mcp_server.Sources(config.index_path(), config.meetings_dir()), {"name": "Alice Martin"}),
+        )
+
+
+class SettingsAndPluginSamples(support.IsolatedCase):
+    def setUp(self):
+        super().setUp()
+        import fake_security
+
+        tmp = os.path.realpath(tempfile.mkdtemp(prefix="tacito-gallery-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.plugins = os.path.join(tmp, "plugins")
+        plugins = {"dir": self.plugins, "state": os.path.join(tmp, "state.json"), "data": os.path.join(tmp, "data")}
+        support.use_config(self, {"me": "Sam Taylor", "plugins": plugins})
+        fake_security.install(self)
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("ANTHROPIC_API_KEY", None)
+        claude = mock.patch.object(llm, "claude_bin", return_value="/usr/local/bin/claude")
+        claude.start()
+        self.addCleanup(claude.stop)
+
+    def cli_json(self, *args: str):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(list(args)), 0, out.getvalue())
+        return json.loads(out.getvalue().strip().splitlines()[-1])
+
+    def check(self, name: str, doc) -> None:
+        from tacito.plugins import gallery
+
+        if UPDATE:
+            text = json.dumps(doc, ensure_ascii=False, indent=2)
+            text = text.replace(self.plugins, "/path/to/plugins").replace(
+                gallery.bundled_dir(), "/path/to/tacito/plugins"
+            )
+            with open(support.SAMPLES_DIR / f"{name}.json", "w", encoding="utf-8") as f:
+                f.write(text + "\n")
+            return
+        self.assertEqual(support.key_paths(doc), support.key_paths(support.sample(name)), name)
+
+    def test_settings(self):
+        self.check("stdout-settings", self.cli_json("settings", "get"))
+
+    def test_plugins_catalog_and_list(self):
+        self.check("stdout-plugins-catalog", self.cli_json("plugins", "catalog", "--json"))
+        self.cli_json("plugins", "install", "linear")
+        self.check("stdout-plugins-list", self.cli_json("plugins", "list", "--json"))
+
+
+class ConnectionsSample(FakeHomeCase):
+    def test_connections(self):
+        self.put(".claude.json", {"mcpServers": {"tacito": {}}})
+        with mock.patch.object(mcp_activity, "_now", return_value="2026-12-02T09:00:00+01:00"):
+            mcp_activity.record("claude-code", "2.1.0")
+            mcp_activity.record("claude-code", "2.1.0", "search_meetings")
+            mcp_activity.record("my-agent", None)
+        doc = self.result()
+        if UPDATE:
+            text = json.dumps(doc, ensure_ascii=False, indent=2).replace(self.home, "/Users/me")
+            with open(support.SAMPLES_DIR / "stdout-connections.json", "w", encoding="utf-8") as f:
+                f.write(text + "\n")
+            return
+        self.assertEqual(support.key_paths(doc), support.key_paths(support.sample("stdout-connections")))
+        self.assertEqual(
+            [c["id"] for c in doc["clients"]], [c["id"] for c in support.sample("stdout-connections")["clients"]]
         )
 
 

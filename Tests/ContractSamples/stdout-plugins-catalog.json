@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "dir": "/path/to/tacito/plugins",
+  "plugins": [
+    {
+      "name": "apple-notes",
+      "version": "0.1.0",
+      "description": "Creates one Apple Notes note per meeting with its summary, tasks and your notes",
+      "display_name": "Apple Notes",
+      "summary": "One note per meeting with its summary, tasks and your notes",
+      "category": "notes",
+      "author": "Tácito",
+      "homepage": null,
+      "icon": null,
+      "symbol": "note.text",
+      "tint": "#F5B700",
+      "readme": "# Apple Notes plugin\n\nCreates one note in Apple Notes for each processed meeting, in a folder of your default account (iCloud if you use\nit, so the note reaches your iPhone too). It runs on `meeting.processed` through `osascript` and needs no network or\nextra software.\n\n## What the note holds\n\n- The meeting title, date and app.\n- The summary sections.\n- The tasks, with owner and due date, ticked when done.\n- Your notes from the meeting.\n\nThe transcript is never sent: the plugin does not ask for the `transcript` scope.\n\n## What it can see\n\nThe `meeting.meta`, `summary`, `tasks` and `notes` scopes: the meeting title, date, app and participants, the summary,\nthe tasks and your notes. Not the transcript and not the audio.\n\n## Setup\n\nThe simplest way is Settings, Plugins in the app: install Apple Notes, review what it can see and enable it. By hand:\n\nPipeline commands run with the interpreter of the pipeline's own environment,\n`<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`\ncannot import `tacito`.\n\n1. Copy this folder into `~/.config/tacito/plugins/` (`plugins.dir`; see [docs/plugins.md](../../docs/plugins.md)).\n2. Optional settings, each with `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config apple-notes <KEY>`:\n   - `FOLDER`: the Notes folder, `Tacito` by default. It is created when missing.\n   - `TASKS_HEADING` and `NOTES_HEADING`: the headings of the task list and of your notes, `Tasks` and `Notes` by\n     default, so you can write them in your language.\n3. Review and enable: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json`, then\n   `<clone>/pipeline/.venv/bin/python -I -m tacito plugins enable apple-notes --hash <hash>`.\n4. The first note makes macOS ask whether Tacito may control Notes (System Settings, Privacy & Security,\n   Automation). Allow it; if you deny it, the plugin reports `Not authorized to send Apple events to Notes`.\n\n## Behaviour\n\n- One note per meeting, never more. The plugin remembers which meetings already have a note in `notes.json` inside\n  its data folder (`${PLUGIN_DATA}`).\n- Tacito sends `meeting.processed` once per meeting, when it is processed. `tacito after` regenerates the summary\n  without sending it again; only `tacito process --force` does.\n- A note is never rewritten. Processing a meeting again with `tacito process --force` leaves the existing note as it\n  is, with any edit you made in Notes. To get a fresh note, delete it in Notes, remove the meeting's line from\n  `notes.json` and process the meeting again.\n- A meeting with no summary, tasks or notes when it is processed gets no note. Processing it again once it has them\n  creates the note.\n\n## Known limitations\n\n- It only writes from Tacito to Notes: changes you make in Notes never come back to Tacito.\n- Tasks are a plain list with check marks, not a Notes checklist: AppleScript cannot create checklists.\n- The audio and the screen recording are not attached.\n",
+      "scopes": [
+        "meeting.meta",
+        "summary",
+        "tasks",
+        "notes"
+      ],
+      "events": [
+        "meeting.processed"
+      ],
+      "installed": false
+    },
+    {
+      "name": "brief-to-file",
+      "version": "0.1.0",
+      "description": "Writes the daily brief to brief.txt in the plugin's data folder.",
+      "display_name": "Brief to file",
+      "summary": "Writes the daily brief to a text file you can read or sync",
+      "category": "brief",
+      "author": "Tácito",
+      "homepage": null,
+      "icon": null,
+      "symbol": "doc.text",
+      "tint": "#8E8E93",
+      "readme": "# Brief to file\n\nWrites the daily brief to `brief.txt` in the plugin's data folder, so you can read it, sync it or feed it to another\ntool. It is a small example to copy when you write your own `command` hook.\n\n## How it works\n\nOn `brief.daily` Tácito runs `hook.py` with the envelope on stdin. The script writes `data.text` to\n`${PLUGIN_DATA}/brief.txt` (`~/Library/Application Support/Tacito/plugins/brief-to-file/` by default), replacing the\nprevious brief, and answers `{\"ok\": true}`. It needs no network and no extra software.\n\n## What it can see\n\nThe `summary` scope only: the text of the daily brief. No transcript, notes or meeting details.\n\n## Setup\n\nInstall it from Settings, Plugins in the app, or copy this folder into `~/.config/tacito/plugins/`. Then review and\nenable it. It has no settings.\n",
+      "scopes": [
+        "summary"
+      ],
+      "events": [
+        "brief.daily"
+      ],
+      "installed": false
+    },
+    {
+      "name": "issue-keys",
+      "version": "0.1.0",
+      "description": "Shows a card when someone mentions an issue key such as ACME-12 during a meeting.",
+      "display_name": "Issue keys",
+      "summary": "Shows a live card when someone says an issue key such as ACME-12",
+      "category": "live",
+      "author": "Tácito",
+      "homepage": null,
+      "icon": null,
+      "symbol": "number",
+      "tint": "#0A84FF",
+      "readme": "# Issue keys\n\nShows a card in the live panel when someone says an issue key such as `ACME-12` during a meeting. It is a small\nexample of an `mcp_tool` hook with a `match` pattern, to copy when you want live cards from your own tracker.\n\n## How it works\n\nOn `live.segments` Tácito looks for issue keys (`\\b[A-Z][A-Z0-9]{1,9}-\\d{1,6}\\b`) in each new segment. For every\nkey it finds, it calls the `card_for_key` tool of the bundled MCP server (`server.py`, started with `uv run --script`),\nwhich answers one card with the key and who said it. The example server does not look the key up anywhere: replace\nit with a call to your tracker to show the issue title and state.\n\n## What it can see\n\nThe `segments` scope: the live transcript segments, with their speaker. It gets nothing once the meeting ends.\n\n## Setup\n\nInstall it from Settings, Plugins in the app, or copy this folder into `~/.config/tacito/plugins/`. Then review and\nenable it. It needs `uv` and the `mcp` package, which `uv run --script` installs on first use. It has no settings.\n",
+      "scopes": [
+        "segments"
+      ],
+      "events": [
+        "live.segments"
+      ],
+      "installed": false
+    },
+    {
+      "name": "linear",
+      "version": "0.1.0",
+      "description": "Send meeting tasks to Linear",
+      "display_name": "Linear",
+      "summary": "Sends the tasks of a meeting to Linear as issues",
+      "category": "tasks",
+      "author": "Tácito",
+      "homepage": null,
+      "icon": null,
+      "symbol": "checklist",
+      "tint": "#5E6AD2",
+      "readme": "# Linear plugin\n\nSends a meeting's tasks to Linear as issues, one `save_issue` call per task, through Linear's hosted MCP server\n(`https://mcp.linear.app/mcp`).\n\n## What it can see\n\nThe `meeting.meta` and `tasks` scopes: the meeting title, date, app and participants, and the tasks you choose to\nsend. Not the summary, your notes or the transcript. It only runs when you send tasks (`task.send`), never on its own.\n\n## Setup\n\nThe simplest way is Settings, Plugins in the app: install Linear, set the API key and team, then enable it. By hand:\n\nPipeline commands run with the interpreter of the pipeline's own environment,\n`<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`\ncannot import `tacito`.\n\n1. Create a personal API key in Linear (Settings, Security & access, Personal API keys).\n2. Copy this folder into `~/.config/tacito/plugins/` (`plugins.dir`; see [docs/plugins.md](../../docs/plugins.md)).\n3. `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config linear LINEAR_API_KEY` (value on stdin; it goes\n   to the Keychain).\n4. `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config linear TEAM` with the team name or key\n   for new issues.\n5. Review and enable: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins list --json`, then\n   `<clone>/pipeline/.venv/bin/python -I -m tacito plugins enable linear --hash <hash>`.\n6. Send: `<clone>/pipeline/.venv/bin/python -I -m tacito tasks send <meeting folder> --plugin linear [--ids 1,2]`.\n   Tasks already sent are skipped.\n\n## What it sends\n\nPer task: title, team, due date and a description with the meeting title and date. Nothing else leaves your Mac.\nTácito stores the returned `identifier` and `url` in `summary.json` under `links.linear`.\n\n## Known limitations\n\n- The plugin maps the `identifier` and `url` of Linear's `save_issue` answer to the task reference and its link. If\n  the service answers with other keys, the send reports `result mapping gave no ref (response keys: ...)` and records\n  nothing. Adjust `result` in `plugin.json` (its hash changes, so approve it again).\n- When the mapping fails the issue has still been created in Linear: only the link back is missing. Try the plugin\n  with a single task first (`--ids 1`). Sending that task again after a failed mapping creates a duplicate issue.\n",
+      "scopes": [
+        "meeting.meta",
+        "tasks"
+      ],
+      "events": [
+        "task.send"
+      ],
+      "installed": false
+    }
+  ],
+  "invalid": []
+}

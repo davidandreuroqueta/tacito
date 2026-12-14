@@ -9,7 +9,9 @@ Una app de barra de menús para macOS que graba tus reuniones, las transcribe en
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-lightgrey)
 
-<img src="docs/images/main-window.png" alt="Ventana principal de Tácito: lista de reuniones con búsqueda" width="360">
+<img src="docs/images/tour.gif" alt="Recorrido por Tácito: panel en directo, Inicio, Pregunta a Tácito, transcripción, ajustes de IA, plugins y Conecta tu IA" width="800">
+
+Mira [las novedades](https://github.com/davidandreuroqueta/tacito/releases/latest) de la última versión (en inglés).
 
 Tácito detecta cuándo empieza una reunión, pregunta antes de grabar y guarda todo en ficheros normales dentro de una
 carpeta tuya. La transcripción se hace en tu Mac. Lo único que tiene que salir de ella es el texto que envías a un
@@ -25,13 +27,23 @@ La documentación de referencia (`docs/`) está en inglés.
 - Te deja escribir notas con marcas de tiempo y pegar capturas de pantalla mientras dura la reunión.
 - Muestra un panel en directo con decisiones, tareas y preguntas, y responde a "¿dónde estamos?" con lo transcrito hasta ese momento.
 - Escribe un resumen, tareas y un borrador de correo de seguimiento al terminar, a partir de tus notas y la transcripción.
+- Se abre en un espacio de trabajo a pantalla completa: Inicio con tus próximas y últimas reuniones, cada reunión con las pestañas Mis notas, Resumen y Transcripción (con hablantes y reproducción desde cualquier intervención) y búsqueda con ⌘K.
+- Responde preguntas sobre tus reuniones en el panel Pregunta a Tácito ("¿Qué acordamos en mi última 1:1?", "¿Qué tareas siguen abiertas?"), sobre una reunión o sobre todas, citando las reuniones que ha usado.
+- Guarda un Diccionario de nombres, productos y siglas que la transcripción debe escribir bien.
+- Te deja elegir en Ajustes dónde se ejecuta la IA: tu suscripción de Claude con Claude Code, las API de Anthropic, OpenAI u OpenRouter, o un modelo local con Ollama o LM Studio, con un modelo por tarea, una prueba de conexión y el consumo de los últimos 30 días. Una conversación con Pregunta a Tácito es una sola sesión, así que las repreguntas solo envían lo nuevo.
+- Tiene una galería de plugins: los que vienen con Tácito se instalan con un clic y explican qué pueden ver y cuándo actúan, junto a los tuyos.
+- Copia un aviso de grabación corto para pegarlo en el chat de la reunión.
 - Busca en todas las reuniones y personas con un índice local (SQLite).
 - Se amplía con plugins que hablan MCP, como el plugin de Linear incluido, que crea incidencias a partir de las tareas.
 - Ofrece tus reuniones a otras herramientas como servidor MCP de solo lectura (`python -m tacito mcp`).
 
+<img src="docs/images/main-window.png" alt="Ventana de Tácito: barra lateral, una reunión con su resumen y el asistente Pregunta a Tácito" width="720">
+
 <img src="docs/images/notes-panel.png" alt="Panel de notas con marcas de tiempo en el margen durante la grabación" width="300">
 <img src="docs/images/live-panel.png" alt="Panel en directo con decisiones, tareas, preguntas y accesos rápidos" width="300">
 <img src="docs/images/after-summary.png" alt="Resumen posterior a la reunión hecho con las notas y la transcripción" width="300">
+<img src="docs/images/settings-ai.png" alt="Ajustes de IA: dónde se ejecuta el modelo, conexión, modelos y consumo" width="460">
+<img src="docs/images/plugins.png" alt="Galería de plugins con los incluidos y los personalizados" width="460">
 
 ## Privacidad
 
@@ -44,7 +56,7 @@ opciones que elijas:
 | Grabación, notas, capturas, búsqueda | Nada |
 | Transcripción con `whisper_cpp`, `mlx_whisper` o `parakeet` | Nada (las primeras ejecuciones descargan modelos y paquetes) |
 | Transcripción con `elevenlabs` | El audio, solo si activas ese motor a propósito |
-| Resumen, respuestas en directo, borrador de correo | Solo texto, al proveedor de modelo que elijas (Claude Code, API de Anthropic o un servidor compatible con OpenAI; con Ollama en tu Mac no sale nada) |
+| Resumen, respuestas en directo, Pregunta a Tácito, borrador de correo | Solo texto, al proveedor de modelo que elijas (Claude Code, API de Anthropic o un servidor compatible con OpenAI; con Ollama en tu Mac no sale nada) |
 | Plugins | Los datos de los ámbitos que apruebes; los plugins se ejecutan como tu usuario y sin aislamiento |
 
 Avisa a las personas de tus reuniones de que estás grabando. La explicación completa, fila por fila, está en
@@ -148,13 +160,15 @@ modelo de seguridad están en [docs/plugins.md](docs/plugins.md); los incluidos 
 ## Usa tus reuniones desde tu IA
 
 Tácito también es un servidor MCP de solo lectura: Claude, Codex, Cursor, VS Code o cualquier app que hable MCP puede
-buscar en tus reuniones, leer transcripciones, ver tareas abiertas y consultar a una persona. En la app, abre Ajustes
-y pulsa **Conecta tus reuniones con...**: elige tu IA y copia la orden o el bloque de configuración, ya con la ruta de
-tu instalación. Para Claude Code, desde la carpeta clonada:
+buscar en tus reuniones, leer transcripciones, ver tareas abiertas y consultar a una persona. En la app, abre
+**Conecta tu IA** en la barra lateral, elige tu IA y copia la orden o el bloque de configuración, ya con la ruta de tu
+instalación. Esa misma página muestra qué herramientas están configuradas y cuándo usó cada una tus reuniones. Para Claude Code, desde la carpeta clonada:
 
 ```
 claude mcp add --scope user tacito -- "$PWD/pipeline/.venv/bin/python" -I -m tacito mcp
 ```
+
+<img src="docs/images/connect-ai.png" alt="Página Conecta tu IA con el estado de cada herramienta" width="720">
 
 El servidor funciona en tu Mac y solo lee; lo que lee tu IA va a su proveedor, como en cualquier chat.
 

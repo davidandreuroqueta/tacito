@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "provider": "claude-code",
+  "models": [
+    "haiku",
+    "sonnet",
+    "opus"
+  ],
+  "suggested": "haiku",
+  "error": null
+}
