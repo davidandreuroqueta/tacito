@@ -7,10 +7,10 @@ from tacito import mcp_activity, mcp_client_config
 from tacito.json_types import JsonObject
 
 CLIENT_NAMES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("claude-desktop", ("claude-ai", "claude desktop", "claude-desktop")),
+    ("claude-desktop", ("claude-ai", "local-agent-mode", "claude desktop", "claude-desktop")),
     ("claude-code", ("claude-code", "claude code")),
     ("cursor", ("cursor",)),
-    ("vscode", ("visual studio code", "vscode", "vs code")),
+    ("vscode", ("visual studio code", "code - oss", "vscode", "vs code")),
     ("codex", ("codex",)),
     ("gemini", ("gemini",)),
     ("devin", ("devin",)),
