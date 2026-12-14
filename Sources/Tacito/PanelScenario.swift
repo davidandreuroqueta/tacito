@@ -122,6 +122,9 @@ extension PanelScenario {
                 files: [LiveTranscript.cardsFile: Samples.cards],
                 adjust: { model in model.cards = Array(model.cards.suffix(3)) }),
             PanelScenario(
+                name: "34-short-notes-with-brief", notes: Samples.notes, tab: .notes, event: (41, 19),
+                brief: Samples.brief, height: 260),
+            PanelScenario(
                 name: "15-after-no-email", recording: false, notes: Samples.notes, tab: .after, event: (60, -2),
                 summaryJSON: Samples.summaryJSON, height: 640, adjust: { model in model.jump = .email }),
         ]
