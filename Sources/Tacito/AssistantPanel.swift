@@ -27,6 +27,7 @@ struct AssistantPanel: View {
                     }
                     .padding(16)
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) { composer.padding(12).background(composerFade) }
                 .onChange(of: model.messages.count) { _, _ in
                     withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(model.messages.last?.id, anchor: .bottom) }
                 }
@@ -34,9 +35,20 @@ struct AssistantPanel: View {
                     if thinking { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(-1, anchor: .bottom) } }
                 }
             }
-            composer.padding(12)
         }
         .background(Color.white)
+    }
+
+    private var composerFade: some View {
+        LinearGradient(
+            stops: [
+                .init(color: Color.white.opacity(0), location: 0),
+                .init(color: Color.white.opacity(0.75), location: 0.45),
+                .init(color: Color.white.opacity(0.92), location: 1),
+            ],
+            startPoint: .top, endPoint: .bottom
+        )
+        .allowsHitTesting(false)
     }
 
     private var header: some View {
@@ -134,6 +146,7 @@ struct AssistantPanel: View {
             HStack(alignment: .bottom, spacing: 8) {
                 TextField(L10n.text("Ask about your meetings…"), text: $model.input, axis: .vertical)
                     .textFieldStyle(.plain).font(.text(13.5)).lineLimit(1...6)
+                    .frame(minHeight: 26)
                     .focused($inputFocused)
                     .onSubmit { model.submit() }
                 Button {
@@ -151,7 +164,8 @@ struct AssistantPanel: View {
                 .accessibilityLabel(L10n.text("Send"))
             }
             .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.55)))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(inputFocused ? Color.ink.opacity(0.35) : Color.hairline))
