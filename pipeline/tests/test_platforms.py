@@ -42,6 +42,7 @@ class FolderTests(support.IsolatedCase):
             self.assertEqual(platforms.cache_dir(), os.path.join(local, "Tacito", "Cache"))
             self.assertEqual(platforms.other_apps_dir(), roaming)
             self.assertIn(os.path.join(local, "Microsoft", "WinGet", "Links"), platforms.tool_dirs())
+            self.assertIn(os.path.join(local, "Programs", "whisper.cpp", "Release"), platforms.tool_dirs())
 
 
 class ToolTests(support.IsolatedCase):

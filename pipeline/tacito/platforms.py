@@ -17,6 +17,7 @@ SYSTEM_OF_PLATFORM = {"darwin": System.MACOS, "win32": System.WINDOWS}
 MACOS_TOOL_DIRS = ("/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin")
 LINUX_TOOL_DIRS = ("~/.local/bin", "/usr/local/bin", "/usr/bin", "/snap/bin")
 WINDOWS_TOOL_DIRS = ("~/.local/bin", "~/scoop/shims")
+WINDOWS_PROGRAMS = (("Microsoft", "WinGet", "Links"), ("Programs", "whisper.cpp", "Release"))
 
 
 def current() -> System:
@@ -73,8 +74,7 @@ def tool_dirs() -> tuple[str, ...]:
         return MACOS_TOOL_DIRS
     if current() is System.LINUX:
         return LINUX_TOOL_DIRS
-    winget = _windows_dir("LOCALAPPDATA", "~/AppData/Local", "Microsoft", "WinGet", "Links")
-    return (*WINDOWS_TOOL_DIRS, winget)
+    return (*WINDOWS_TOOL_DIRS, *(_windows_dir("LOCALAPPDATA", "~/AppData/Local", *d) for d in WINDOWS_PROGRAMS))
 
 
 def find_tool(name: str) -> str | None:

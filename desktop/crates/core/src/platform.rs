@@ -80,6 +80,8 @@ impl Folders {
     }
 }
 
+const INSTALLERS: [&str; 3] = [".cargo/bin", "AppData/Local/Microsoft/WinGet/Links", "/snap/bin"];
+
 pub fn search_path(home: &Path, inherited: Option<&str>) -> String {
     let separator = if cfg!(windows) { ";" } else { ":" };
     let local = home.join(".local").join("bin");
@@ -92,8 +94,8 @@ pub fn search_path(home: &Path, inherited: Option<&str>) -> String {
 pub fn find_program(name: &str, home: &Path) -> Option<PathBuf> {
     let file = format!("{name}{}", env::consts::EXE_SUFFIX);
     let path = search_path(home, env::var("PATH").ok().as_deref());
-    let cargo = home.join(".cargo").join("bin");
-    env::split_paths(&path).chain([cargo]).map(|folder| folder.join(&file)).find(|path| path.is_file())
+    let installers = INSTALLERS.map(|folder| home.join(folder));
+    env::split_paths(&path).chain(installers).map(|folder| folder.join(&file)).find(|path| path.is_file())
 }
 
 pub fn resources() -> Option<PathBuf> {

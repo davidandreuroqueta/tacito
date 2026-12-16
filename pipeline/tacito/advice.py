@@ -11,8 +11,8 @@ INSTALL: dict[str, dict[System, str]] = {
     },
     "whisper-cli": {
         System.MACOS: "install it with `brew install whisper-cpp`",
-        System.LINUX: "build whisper.cpp and put whisper-cli in ~/.local/bin (docs/install-linux.md)",
-        System.WINDOWS: "unzip a whisper.cpp release and put its folder on PATH (docs/install-windows.md)",
+        System.LINUX: "run `sudo apt install whisper.cpp` or put it in ~/.local/bin (docs/install-linux.md)",
+        System.WINDOWS: "unzip a release of it in %LOCALAPPDATA%\\Programs\\whisper.cpp (docs/install-windows.md)",
     },
     "uv": {
         System.MACOS: "install it with `brew install uv`",
