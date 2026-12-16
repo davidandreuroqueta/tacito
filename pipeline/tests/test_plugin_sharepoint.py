@@ -125,7 +125,8 @@ class Handle(support.IsolatedCase):
     def files(self):
         found = []
         for base, _, names in os.walk(self.library):
-            found.extend(os.path.relpath(os.path.join(base, n), self.library) for n in names)
+            paths = (os.path.relpath(os.path.join(base, n), self.library) for n in names)
+            found.extend(path.replace(os.sep, "/") for path in paths)
         return sorted(found)
 
     def test_writes_the_transcript_and_reports_a_card(self):
