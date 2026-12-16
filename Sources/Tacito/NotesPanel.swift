@@ -106,7 +106,9 @@ final class Notebook: NSObject, NSWindowDelegate {
     func eventChanged(folder changed: URL, title: String) {
         guard folder == changed else { return }
         self.title = title
+        let kept = controller.editedGoals
         controller.load(changed, fresh: true)
+        if let kept { controller.saveGoals(kept) }
         paint()
     }
 

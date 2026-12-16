@@ -104,7 +104,12 @@ final class MeetingCalendar {
             if event.startDate <= from && from <= event.endDate { points += 30 }
             return points
         }
-        return found.sorted { score($0) > score($1) }.map { event in
+        let ranked = found.map { (event: $0, score: score($0)) }.sorted { left, right in
+            if left.score != right.score { return left.score > right.score }
+            if left.event.startDate != right.event.startDate { return left.event.startDate < right.event.startDate }
+            return (left.event.eventIdentifier ?? "") < (right.event.eventIdentifier ?? "")
+        }
+        return ranked.map(\.event).map { event in
             let attendees = event.attendees ?? []
             let participants = attendees.compactMap { participant -> String? in
                 if let name = participant.name, !name.isEmpty { return name }
@@ -143,7 +148,7 @@ final class MeetingCalendar {
     var eventStore: EKEventStore { store }
 
     func newEvent(
-        now: Date = Date(), marginMinutes: Double, ignored: [String], excluded: String?,
+        now: Date = Date(), marginMinutes: Double, ignored: [String], excluded: Set<String>,
         after recordingStart: Date
     ) -> Event? {
         let margin = marginMinutes * 60
@@ -151,7 +156,7 @@ final class MeetingCalendar {
             if isIgnoredOrTooLong(event, ignored: ignored) { return false }
             if event.attendees?.first(where: { $0.isCurrentUser })?.participantStatus == .declined { return false }
             let id = event.calendarItemExternalIdentifier ?? event.eventIdentifier
-            if let excluded, id == excluded { return false }
+            if let id, excluded.contains(id) { return false }
             return videoLink(event) != nil && event.startDate > recordingStart
                 && event.startDate.addingTimeInterval(-margin) <= now && now <= event.endDate
         }

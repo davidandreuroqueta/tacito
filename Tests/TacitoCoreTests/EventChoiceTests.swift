@@ -111,4 +111,39 @@ final class EventChoiceTests: XCTestCase {
         XCTAssertNil(machine.recordingEvent)
         XCTAssertEqual(machine.phase, .recording)
     }
+
+    func testAnEventTheUserTurnedDownIsNotTakenForAMeetingChange() {
+        let origin = Date(timeIntervalSince1970: 1_000_000)
+        let later = CalendarEventRef(
+            id: "standup", title: "Standup", start: origin.addingTimeInterval(120), end: origin.addingTimeInterval(1800)
+        )
+        var machine = DetectionMachine(detectAfterSeconds: 5, endAfterSeconds: 20)
+        machine.startRecording(now: origin, app: "Teams", event: later)
+        machine.changeRecordingEvent(nil)
+        XCTAssertEqual(machine.eventsToSkip, ["standup"])
+        func tick(_ second: Double, _ withMic: Set<String>) -> [DetectionAction] {
+            machine.tick(
+                Observation(
+                    now: origin.addingTimeInterval(second), withMic: withMic, running: ["Teams"], meetingHint: false,
+                    browsers: [], event: later))
+        }
+        XCTAssertEqual(tick(300, []), [])
+        XCTAssertEqual(tick(304, ["Teams"]), [])
+        XCTAssertEqual(machine.phase, .recording)
+    }
+
+    func testEventsPassedOverWhenAskingAreSkippedButTheChosenOneIsNot() {
+        let origin = Date(timeIntervalSince1970: 1_000_000)
+        let chosen = CalendarEventRef(
+            id: "rollout", title: "Rollout", start: origin, end: origin.addingTimeInterval(3600))
+        var machine = DetectionMachine()
+        machine.startRecording(now: origin, app: "Teams", event: chosen, dismissed: ["check-in", "rollout"])
+        XCTAssertEqual(machine.dismissedEvents, ["check-in"])
+        XCTAssertEqual(machine.eventsToSkip, ["check-in", "rollout"])
+        machine.changeRecordingEvent(
+            CalendarEventRef(id: "check-in", title: "Check-in", start: origin, end: origin.addingTimeInterval(1800)))
+        XCTAssertEqual(machine.dismissedEvents, ["rollout"])
+        machine.stopManually(meetingContinues: false)
+        XCTAssertEqual(machine.eventsToSkip, [])
+    }
 }

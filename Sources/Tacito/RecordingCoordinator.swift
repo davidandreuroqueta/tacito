@@ -89,7 +89,7 @@ final class RecordingCoordinator {
     private func begin(_ request: RecordRequest) {
         context.prompts.removeQuestion()
         let app = request.app
-        let event = takeQuestionEvent(app: app)
+        let (event, dismissed) = takeQuestionEvent(app: app)
         let title = event?.title ?? EventChoice.untitled(app: app, start: Date(), time: Self.time)
         let folder: URL
         do {
@@ -102,15 +102,17 @@ final class RecordingCoordinator {
         }
         Log.write("record: app=\(app ?? "manual") (from \(request.source)) → \(folder.lastPathComponent)")
         start(
-            in: folder, title: title, app: app, event: event, withScreen: request.withScreen ?? Preferences.withScreen)
+            in: folder, title: title, app: app, event: event, dismissed: dismissed,
+            withScreen: request.withScreen ?? Preferences.withScreen)
     }
 
     private func start(
-        in folder: URL, title: String, app: String?, event: MeetingCalendar.Event?, withScreen: Bool
+        in folder: URL, title: String, app: String?, event: MeetingCalendar.Event?, dismissed: Set<String>,
+        withScreen: Bool
     ) {
         currentTitle = title
         context.lastIncident = ""
-        context.machine.startRecording(now: Date(), app: app, event: event?.reference)
+        context.machine.startRecording(now: Date(), app: app, event: event?.reference, dismissed: dismissed)
         if let event { BriefLauncher(context: context).launch(for: event, folder: folder) }
         let microphone = observer.microphoneOf(app: app)
         Log.write(

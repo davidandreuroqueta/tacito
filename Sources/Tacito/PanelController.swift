@@ -10,10 +10,10 @@ final class PanelController {
     private(set) var folder: URL?
     private var twoThirdsNotice = TwoThirdsNotice()
     private let player = AudioClipPlayer()
-    private var briefInFlight: Set<URL> = []
-    private var goalsEdited = false
+    var briefRuns = BriefRuns()
+    private(set) var goalsEdited = false
     private var attendees: [Attendee] = []
-    private let briefWrites = DispatchQueue(label: "tacito.brief.writes", qos: .userInitiated)
+    let briefWrites = DispatchQueue(label: "tacito.brief.writes", qos: .userInitiated)
 
     init(model: PanelModel) {
         self.model = model
@@ -76,9 +76,9 @@ final class PanelController {
         model.busyActions = []
     }
 
-    private func loadBrief(_ meetingFolder: URL) {
+    func loadBrief(_ meetingFolder: URL) {
         let brief = (try? Data(contentsOf: MeetingFiles.url(Before.fileName, in: meetingFolder))).flatMap(Before.read)
-        model.briefLoading = briefInFlight.contains(meetingFolder)
+        model.briefLoading = briefRuns.isRunning(meetingFolder.path)
         model.brief = (brief?.briefMd.isEmpty == false || brief?.previous.isEmpty == false) ? brief : nil
         if !goalsEdited { model.goals = brief?.goals ?? [] }
     }
@@ -98,27 +98,7 @@ final class PanelController {
         folder = nil
     }
 
-    func briefLaunched(_ meetingFolder: URL) {
-        briefInFlight.insert(meetingFolder)
-        if folder == meetingFolder {
-            model.briefLoading = true
-            model.briefError = nil
-        }
-    }
-
-    func briefFinished(_ meetingFolder: URL, _ result: Result<Brief, CommandFailure>) {
-        briefInFlight.remove(meetingFolder)
-        guard folder == meetingFolder else { return }
-        model.briefLoading = false
-        if case .failure(let failure) = result { model.briefError = failure.message }
-        if goalsEdited, case .success(let brief) = result {
-            let localGoals = model.goals.filter { goal in !brief.goals.contains { $0.text == goal.text } }
-            saveGoals(brief.goals + localGoals)
-        }
-        loadBrief(meetingFolder)
-    }
-
-    private func saveGoals(_ goals: [Goal]) {
+    func saveGoals(_ goals: [Goal]) {
         goalsEdited = true
         model.goals = goals
         guard let folder else { return }

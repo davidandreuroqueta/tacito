@@ -51,8 +51,13 @@ public enum Archive {
     public static func reassign(
         _ folder: URL, title: String, event: [String: Any]?, wait: TimeInterval = MeetingLock.defaultWait
     ) throws {
-        try update(folder, wait: wait) { MeetingMeta.reassigned($0, title: title, event: event) }
-        try rewrite(Before.fileName, in: folder, wait: wait, Before.cleared)
+        try MeetingLock.holding(folder, wait: wait) {
+            try write(MeetingMeta.reassigned(read(folder), title: title, event: event), in: folder)
+            let brief = MeetingFiles.url(Before.fileName, in: folder)
+            if let cleared = Before.cleared(try? Data(contentsOf: brief)) {
+                try cleared.write(to: brief, options: .atomic)
+            }
+        }
     }
 
     public static func rewrite(

@@ -6,6 +6,12 @@ struct EventQuestion {
     var events: [MeetingCalendar.Event] = []
     var chosen: MeetingCalendar.Event?
     var asked = false
+    var picked = false
+
+    var dismissed: Set<String> {
+        guard picked else { return [] }
+        return Set(events.map(\.id)).subtracting(chosen.map { [$0.id] } ?? [])
+    }
 }
 
 private struct EventPayload: @unchecked Sendable {
@@ -26,6 +32,7 @@ extension RecordingCoordinator {
     func chooseQuestionEvent(_ index: Int) {
         guard question.asked else { return }
         question.chosen = question.events.indices.contains(index) ? question.events[index] : nil
+        question.picked = true
         Log.write("question: \(question.chosen == nil ? "no calendar event" : "event #\(index + 1)") chosen")
         context.prompts.updateQuestion(title: question.chosen?.title, detail: questionDetail(question.chosen))
     }
@@ -37,9 +44,10 @@ extension RecordingCoordinator {
             + (people > 0 ? L10n.text(" · %lld participants", people) : "")
     }
 
-    func takeQuestionEvent(app: String?) -> MeetingCalendar.Event? {
+    func takeQuestionEvent(app: String?) -> (event: MeetingCalendar.Event?, dismissed: Set<String>) {
         defer { question = EventQuestion() }
-        return question.asked ? question.chosen : context.currentEvent(app: app)
+        if question.picked { return (question.chosen, question.dismissed) }
+        return (question.chosen ?? context.currentEvent(app: app), [])
     }
 
     var recordingEvents: [MeetingCalendar.Event] {
@@ -63,11 +71,16 @@ extension RecordingCoordinator {
                 context.fail(L10n.phrase("I could not change the event: %@", PhraseArgument(error)))
                 return
             }
+            guard context.recorder.recording, context.recorder.folder == folder, !stopping else { return }
             Log.write("record: event changed to \(event == nil ? "none" : "a calendar event") by hand")
             currentTitle = title
             context.machine.changeRecordingEvent(event?.reference)
             context.notebook.eventChanged(folder: folder, title: title)
-            if let event { BriefLauncher(context: context).launch(for: event, folder: folder) }
+            if let event {
+                BriefLauncher(context: context).launch(for: event, folder: folder)
+            } else {
+                context.notebook.controller.briefSuperseded(folder)
+            }
             context.onChange()
         }
     }
