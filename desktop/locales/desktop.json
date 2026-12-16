@@ -119,6 +119,9 @@
   "Not available": {
     "es": "No disponible"
   },
+  "Notifications are off for Tácito in the settings of Windows; Tácito shows its own notices": {
+    "es": "Las notificaciones de Tácito están desactivadas en la configuración de Windows; Tácito enseña sus propios avisos"
+  },
   "On this computer · free": {
     "es": "En este ordenador · gratis"
   },
@@ -188,6 +191,9 @@
   "The address of a calendar must start with https://": {
     "es": "La dirección de un calendario tiene que empezar por https://"
   },
+  "The audio of Windows does not answer": {
+    "es": "El audio de Windows no responde"
+  },
   "The audio of this recording is no longer there.": {
     "es": "El audio de esta grabación ya no está."
   },
@@ -211,6 +217,9 @@
   },
   "The notes panel appears when you press Record": {
     "es": "El panel de notas aparece al pulsar Grabar"
+  },
+  "The notification area of Windows does not answer": {
+    "es": "El área de notificación de Windows no responde"
   },
   "The password store of the system does not answer: %@": {
     "es": "El almacén de contraseñas del sistema no responde: %@"
@@ -284,6 +293,9 @@
   "When you send a meeting": {
     "es": "Cuando envías una reunión"
   },
+  "Windows could not open %@": {
+    "es": "Windows no ha podido abrir %@"
+  },
   "Written in your voice from the summary. Nothing is sent until you send it from your mail.": {
     "es": "Escrito con tu voz a partir del resumen. No se envía nada hasta que tú lo mandes desde tu correo."
   },
@@ -304,6 +316,9 @@
   },
   "no addresses: add them in your mail program": {
     "es": "sin direcciones: ponlas en tu programa de correo"
+  },
+  "no output device": {
+    "es": "no hay ningún dispositivo de salida"
   },
   "not connected": {
     "es": "sin conexión"

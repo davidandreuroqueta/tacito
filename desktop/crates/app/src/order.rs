@@ -18,18 +18,6 @@ impl Order {
         }
     }
 
-    pub fn name(self) -> &'static str {
-        match self {
-            Order::Open => "open",
-            Order::Notes => "notes",
-            Order::Quit => "quit",
-        }
-    }
-
-    pub fn named(name: &str) -> Option<Order> {
-        [Order::Open, Order::Notes, Order::Quit].into_iter().find(|order| order.name() == name)
-    }
-
     pub fn deliver(self, engine: &Sender<Message>) {
         let message = match self {
             Order::Open => Message::Reopen,
@@ -56,13 +44,5 @@ mod tests {
         assert_eq!(order(&["--notes"]), Some(Order::Notes));
         assert_eq!(order(&["--quit"]), Some(Order::Quit));
         assert_eq!(order(&["--unknown"]), Some(Order::Open));
-    }
-
-    #[test]
-    fn an_order_survives_the_trip_to_the_running_instance() {
-        for order in [Order::Open, Order::Notes, Order::Quit] {
-            assert_eq!(Order::named(order.name()), Some(order));
-        }
-        assert_eq!(Order::named("record"), None);
     }
 }

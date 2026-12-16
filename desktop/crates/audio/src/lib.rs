@@ -2,9 +2,13 @@ mod clip;
 #[cfg(target_os = "linux")]
 mod linux;
 mod tracks;
+#[cfg(windows)]
+mod windows;
 
 #[cfg(target_os = "linux")]
 pub use linux::Sound;
+#[cfg(windows)]
+pub use windows::Sound;
 
 pub use clip::{Clip, read_clip};
 pub use tracks::Levels;

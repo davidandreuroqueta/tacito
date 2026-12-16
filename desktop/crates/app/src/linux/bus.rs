@@ -20,6 +20,8 @@ const PATH: &str = "/io/github/davidandreuroqueta/Tacito";
 const BUS: &str = "org.freedesktop.DBus";
 const APPLICATION: &str = "org.freedesktop.Application";
 
+const ORDERS: [(&str, Order); 3] = [("open", Order::Open), ("notes", Order::Notes), ("quit", Order::Quit)];
+
 pub enum Claim {
     First(Connection),
     Delivered,
@@ -44,10 +46,18 @@ impl Application {
         _parameter: Vec<OwnedValue>,
         _platform_data: HashMap<String, OwnedValue>,
     ) {
-        if let Some(order) = Order::named(action_name) {
+        if let Some(order) = named(action_name) {
             order.deliver(&self.0);
         }
     }
+}
+
+fn name(order: Order) -> &'static str {
+    ORDERS.iter().find(|(_, known)| *known == order).map_or("", |(name, _)| name)
+}
+
+fn named(name: &str) -> Option<Order> {
+    ORDERS.iter().find(|(known, _)| *known == name).map(|(_, order)| *order)
 }
 
 pub fn claim(order: Option<Order>, engine: &Sender<Message>) -> Claim {
@@ -70,7 +80,7 @@ fn first_or_deliver(order: Option<Order>, engine: &Sender<Message>) -> zbus::Res
                 let running = Proxy::new(&connection, NAME, PATH, APPLICATION)?;
                 let nothing: HashMap<String, OwnedValue> = HashMap::new();
                 let parameter: Vec<OwnedValue> = Vec::new();
-                running.call_method("ActivateAction", &(order.name(), parameter, nothing))?;
+                running.call_method("ActivateAction", &(name(order), parameter, nothing))?;
             }
             Ok(Claim::Delivered)
         }
@@ -134,4 +144,18 @@ fn follow_signals(connection: &Connection, notices: &Notices, engine: &Sender<Me
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{name, named};
+    use crate::order::Order;
+
+    #[test]
+    fn an_order_survives_the_trip_to_the_running_instance() {
+        for order in [Order::Open, Order::Notes, Order::Quit] {
+            assert_eq!(named(name(order)), Some(order));
+        }
+        assert_eq!(named("record"), None);
+    }
 }

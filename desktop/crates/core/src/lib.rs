@@ -20,6 +20,7 @@ pub mod pipeline;
 pub mod platform;
 pub mod preferences;
 pub mod process;
+pub mod processes;
 pub mod queue;
 pub mod reply;
 pub mod track;

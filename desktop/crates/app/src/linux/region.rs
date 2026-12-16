@@ -1,10 +1,9 @@
 use super::x11::{self, Display};
 use crate::filming::Area;
+use crate::region::{PINK, between, borders, chosen, failed, picture};
 use std::path::Path;
-use std::process::{Command, Stdio};
 use tacito_core::l10n::Phrase;
 use tacito_core::phrase;
-use tacito_core::platform::find_program;
 use x11rb::CURRENT_TIME;
 use x11rb::connection::Connection as _;
 use x11rb::errors::ReplyOrIdError;
@@ -18,38 +17,16 @@ use x11rb::wrapper::ConnectionExt as _;
 const CROSSHAIR: u16 = 34;
 const LEFT_BUTTON: u8 = 1;
 const ESCAPE: u32 = 0xFF1B;
-const PINK: u32 = 0x00FF_2D55;
-const THICKNESS: u32 = 2;
-const SMALLEST: u32 = 4;
 
 struct Frame {
     sides: [Window; 4],
 }
 
 pub fn capture(home: &Path) -> Result<Vec<u8>, Phrase> {
-    let failed = |reason: String| phrase!("The desktop could not take the screenshot: %@", reason);
-    let program = find_program("ffmpeg", home)
-        .ok_or_else(|| phrase!("ffmpeg is missing: install it to record the screen"))?;
     let display = Display::open().ok_or_else(|| phrase!("The graphical session does not answer"))?;
     let area = select(&display).map_err(|error| failed(error.to_string()))?;
     let area = area.ok_or_else(|| Phrase::verbatim(""))?;
-    let mut command = Command::new(program);
-    command.args(["-hide_banner", "-loglevel", "error", "-draw_mouse", "0"]).args(x11::grab(area));
-    command.args(["-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "-"]).stdin(Stdio::null());
-    let output = command.output().map_err(|error| failed(error.to_string()))?;
-    if output.stdout.is_empty() {
-        return Err(failed(String::from_utf8_lossy(&output.stderr).trim().to_owned()));
-    }
-    Ok(output.stdout)
-}
-
-pub fn between(start: (i16, i16), end: (i16, i16)) -> Area {
-    Area {
-        x: start.0.min(end.0).into(),
-        y: start.1.min(end.1).into(),
-        width: start.0.abs_diff(end.0).into(),
-        height: start.1.abs_diff(end.1).into(),
-    }
+    picture(home, &x11::grab(area))
 }
 
 fn select(display: &Display) -> Result<Option<Area>, ReplyOrIdError> {
@@ -92,17 +69,17 @@ fn drag(display: &Display, frame: &Frame) -> Result<Option<Area>, ReplyOrIdError
     loop {
         match display.connection.wait_for_event()? {
             Event::ButtonPress(press) if press.detail == LEFT_BUTTON => {
-                start = Some((press.root_x, press.root_y));
+                start = Some((press.root_x.into(), press.root_y.into()));
             }
             Event::ButtonPress(_) => return Ok(None),
             Event::MotionNotify(motion) => {
                 if let Some(start) = start {
-                    frame.place(display, between(start, (motion.root_x, motion.root_y)))?;
+                    frame.place(display, between(start, (motion.root_x.into(), motion.root_y.into())))?;
                 }
             }
             Event::ButtonRelease(release) => {
-                let area = start.map(|start| between(start, (release.root_x, release.root_y)));
-                return Ok(area.filter(|area| area.width >= SMALLEST && area.height >= SMALLEST));
+                let end = (release.root_x.into(), release.root_y.into());
+                return Ok(start.and_then(|start| chosen(between(start, end))));
             }
             Event::KeyPress(press) => {
                 let symbols = display.connection.get_keyboard_mapping(press.detail, 1)?.reply()?.keysyms;
@@ -130,17 +107,9 @@ impl Frame {
     }
 
     fn place(&self, display: &Display, area: Area) -> Result<(), ReplyOrIdError> {
-        let border = THICKNESS as i32;
-        let (right, bottom) = (area.x + area.width as i32, area.y + area.height as i32);
-        let across = area.width + 2 * THICKNESS;
-        let places = [
-            (area.x - border, area.y - border, across, THICKNESS),
-            (area.x - border, bottom, across, THICKNESS),
-            (area.x - border, area.y, THICKNESS, area.height.max(1)),
-            (right, area.y, THICKNESS, area.height.max(1)),
-        ];
-        for (side, (x, y, width, height)) in self.sides.iter().zip(places) {
-            let place = ConfigureWindowAux::new().x(x).y(y).width(width).height(height);
+        for (side, border) in self.sides.iter().zip(borders(area)) {
+            let place = ConfigureWindowAux::new().x(border.x).y(border.y);
+            let place = place.width(border.width).height(border.height);
             display.connection.configure_window(*side, &place)?;
         }
         display.connection.flush()?;
@@ -152,18 +121,5 @@ impl Frame {
             display.connection.destroy_window(side)?;
         }
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::between;
-    use crate::filming::Area;
-
-    #[test]
-    fn a_region_can_be_dragged_in_any_direction() {
-        let area = Area { x: 10, y: 20, width: 30, height: 5 };
-        assert_eq!(between((10, 20), (40, 25)), area);
-        assert_eq!(between((40, 25), (10, 20)), area);
     }
 }

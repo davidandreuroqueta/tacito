@@ -5,6 +5,7 @@ mod desk;
 mod filming;
 mod icon;
 mod order;
+mod region;
 mod titles;
 
 #[cfg(target_os = "linux")]

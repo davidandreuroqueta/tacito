@@ -128,9 +128,9 @@ pub fn meeting_apps(system: System) -> Vec<MeetingApp> {
             ),
         ],
         System::Windows => vec![
-            MeetingApp::new("Teams", &["ms-teams", "teams.exe"], false),
+            MeetingApp::new("Teams", &["ms-teams", "teams.exe", "MSTeams_"], false),
             MeetingApp::new("Zoom", &["zoom.exe", "cpthost.exe"], false),
-            MeetingApp::new("Slack", &["slack.exe"], false),
+            MeetingApp::new("Slack", &["slack.exe", "91750D7E.Slack_"], false),
             MeetingApp::new("Webex", &["webex", "ciscocollabhost.exe", "atmgr.exe"], false),
             MeetingApp::new(
                 "Browser",

@@ -111,6 +111,19 @@ pub fn resources() -> Option<PathBuf> {
 
 #[cfg(test)]
 mod tests {
+    use super::{Folders, System};
+    use std::path::Path;
+
+    #[test]
+    fn windows_folders_use_the_names_the_pipeline_uses() {
+        let folders = Folders::of(System::Windows, &|_| None);
+        assert!(folders.config.ends_with(Path::new("AppData").join("Roaming").join("Tacito")));
+        assert!(folders.data.ends_with(Path::new("AppData").join("Local").join("Tacito")));
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_tests {
     use super::{Folders, System, search_path};
     use std::path::{Path, PathBuf};
 
@@ -120,7 +133,6 @@ mod tests {
         })
     }
 
-    #[cfg(unix)]
     #[test]
     fn linux_folders_follow_the_xdg_variables_when_they_are_absolute() {
         let plain = linux(&[("HOME", "/home/sam"), ("XDG_CONFIG_HOME", "relative")]);
@@ -134,14 +146,6 @@ mod tests {
     }
 
     #[test]
-    fn windows_folders_use_the_names_the_pipeline_uses() {
-        let folders = Folders::of(System::Windows, &|_| None);
-        assert!(folders.config.ends_with(Path::new("AppData").join("Roaming").join("Tacito")));
-        assert!(folders.data.ends_with(Path::new("AppData").join("Local").join("Tacito")));
-    }
-
-    #[cfg(unix)]
-    #[test]
     fn a_leading_tilde_is_the_home_folder() {
         let folders = linux(&[("HOME", "/home/sam")]);
         assert_eq!(folders.expand("~/Documents/Tacito"), PathBuf::from("/home/sam/Documents/Tacito"));
@@ -150,7 +154,6 @@ mod tests {
         assert_eq!(folders.expand("~other/x"), PathBuf::from("~other/x"));
     }
 
-    #[cfg(unix)]
     #[test]
     fn the_local_programs_folder_goes_first_in_the_path() {
         assert_eq!(search_path(Path::new("/home/sam"), Some("/usr/bin")), "/home/sam/.local/bin:/usr/bin");
