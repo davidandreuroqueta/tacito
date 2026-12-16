@@ -1,3 +1,4 @@
+mod agenda;
 #[cfg(unix)]
 mod pipeline;
 mod recording;

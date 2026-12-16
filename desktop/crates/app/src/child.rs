@@ -145,3 +145,72 @@ fn reap(running: Running) {
     let _ = process.kill();
     let _ = process.wait();
 }
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::Windows;
+    use serde_json::{Value, json};
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::{Path, PathBuf};
+    use std::sync::mpsc::{self, Receiver};
+    use std::time::Duration;
+    use tacito_engine::Message;
+
+    const PATIENCE: Duration = Duration::from_secs(10);
+
+    fn program(folder: &Path, script: &str) -> PathBuf {
+        let path = folder.join("window");
+        fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        path
+    }
+
+    fn windows(program: PathBuf) -> (Windows, Receiver<Message>) {
+        let (engine, messages) = mpsc::channel();
+        (Windows::new(program, engine), messages)
+    }
+
+    fn request(messages: &Receiver<Message>) -> Value {
+        match messages.recv_timeout(PATIENCE).unwrap() {
+            Message::Window(request) => request,
+            _ => panic!("another message"),
+        }
+    }
+
+    #[test]
+    fn one_process_shows_every_window_and_ends_with_the_last() {
+        let folder = tempfile::tempdir().unwrap();
+        let echo = program(folder.path(), &format!("cat\necho over > {}/over", folder.path().display()));
+        let (mut windows, messages) = windows(echo);
+        windows.send(&json!({"lost": true}));
+        windows.show("main", &json!({"section": "home"}), None);
+        windows.show("notes", &Value::Null, Some(&json!({"x": 1})));
+        let shown = request(&messages);
+        assert_eq!((&shown["window"]["show"], &shown["window"]["turn"]), (&json!("main"), &json!(1)));
+        assert_eq!(request(&messages)["window"]["place"]["x"], 1);
+        windows.hide("settings");
+        windows.hide("notes");
+        assert_eq!(request(&messages), json!({"window": {"hide": "notes"}}));
+        windows.show("notes", &Value::Null, None);
+        assert!(!windows.closed("notes", 2));
+        assert!(windows.closed("notes", 3) && windows.running.is_some());
+        assert!(windows.closed("main", 1) && windows.running.is_none());
+        while !folder.path().join("over").exists() {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(request(&messages)["window"]["turn"], 3);
+        assert!(messages.recv_timeout(Duration::from_millis(100)).is_err());
+    }
+
+    #[test]
+    fn a_process_that_dies_or_does_not_start_is_reported() {
+        let folder = tempfile::tempdir().unwrap();
+        for program in [program(folder.path(), "echo nonsense"), folder.path().join("missing")] {
+            let (mut windows, messages) = windows(program);
+            windows.show("main", &Value::Null, None);
+            assert!(matches!(messages.recv_timeout(PATIENCE), Ok(Message::WindowsGone)));
+            windows.close_and_wait();
+        }
+    }
+}

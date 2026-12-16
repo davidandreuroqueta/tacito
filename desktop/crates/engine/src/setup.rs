@@ -180,3 +180,69 @@ mod tests {
         assert!(!target.join("tests").exists());
     }
 }
+
+#[cfg(all(test, unix))]
+mod runs {
+    use super::Setup;
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::{Path, PathBuf};
+    use tacito_core::process::Cancellation;
+
+    const INSTALLER: &str = r#"echo "uv $*" >> "$0.log"
+mkdir -p "$5/.venv/bin"
+printf '#!/bin/sh\necho "python $*" >> "%s.log"\ncase "$*" in *migrate) exit 1;; esac\n' "$0" > "$5/.venv/bin/python"
+chmod +x "$5/.venv/bin/python"
+"#;
+
+    fn setup(folder: &Path, script: &str) -> Setup {
+        let sources = folder.join("sources");
+        for (name, file) in [("pipeline/tacito", "cli.py"), ("plugins/slack", "plugin.json")] {
+            fs::create_dir_all(sources.join(name)).unwrap();
+            fs::write(sources.join(name).join(file), "new").unwrap();
+        }
+        let uv: PathBuf = folder.join("uv");
+        fs::write(&uv, format!("#!/bin/sh\n{script}")).unwrap();
+        fs::set_permissions(&uv, fs::Permissions::from_mode(0o755)).unwrap();
+        Setup {
+            sources,
+            runtime: folder.join("data").join("runtime"),
+            config: folder.join("config.json"),
+            uv,
+            log: folder.join("data").join("logs").join("setup.log"),
+        }
+    }
+
+    #[test]
+    fn the_environment_is_built_and_the_configuration_points_at_it() {
+        let folder = tempfile::tempdir().unwrap();
+        let setup = setup(folder.path(), INSTALLER);
+        let old = setup.runtime.join("pipeline").join("tacito").join("removed.py");
+        fs::create_dir_all(old.parent().unwrap()).unwrap();
+        fs::write(&old, "old").unwrap();
+        assert_eq!(setup.run(&Cancellation::default()), Ok(()));
+        assert!(!old.exists());
+        assert!(setup.runtime.join("plugins").join("slack").join("plugin.json").exists());
+        let ran = fs::read_to_string(folder.path().join("uv.log")).unwrap();
+        let project = setup.runtime.join("pipeline");
+        let expected = [
+            format!("uv sync --no-dev --locked --project {}", project.display()),
+            "python -I -m tacito.install_config migrate".into(),
+            format!(
+                "python -I -m tacito.install_config set-python {} {}",
+                setup.config.display(),
+                setup.python().display()
+            ),
+        ];
+        assert_eq!(ran.lines().collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn a_failed_download_names_its_log() {
+        let folder = tempfile::tempdir().unwrap();
+        let setup = setup(folder.path(), "echo no network >&2\nexit 2\n");
+        let problem = setup.run(&Cancellation::default()).unwrap_err();
+        assert!(problem.english.starts_with("The setup failed; see "), "{}", problem.english);
+        assert!(fs::read_to_string(&setup.log).unwrap().contains("no network"));
+    }
+}

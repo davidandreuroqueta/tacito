@@ -115,31 +115,6 @@ fn only_web_and_mail_addresses_are_opened() {
 }
 
 #[test]
-fn a_calendar_is_added_checked_and_removed() {
-    let mut world = World::new(json!({}));
-    world.call("window.ready", json!({"window": "main"}));
-    let file = world.home.path().join("team.ics");
-    let refused = world.call("calendar.add", json!({"kind": "file", "address": file}));
-    assert!(refused["error"].as_str().unwrap().starts_with("I cannot read"));
-    let start = (chrono::Local::now() + chrono::TimeDelta::minutes(5)).to_utc().format("%Y%m%dT%H%M%SZ");
-    fs::write(
-        &file,
-        format!("BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nSUMMARY:Review\nDTSTART:{start}\nDURATION:PT30M\nEND:VEVENT\nEND:VCALENDAR"),
-    )
-    .unwrap();
-    assert_eq!(world.call("calendar.add", json!({"kind": "file", "address": file}))["ok"], Value::Null);
-    let state = world.engine.state();
-    assert_eq!(state["upcoming"][0]["title"], "Review");
-    assert_eq!(state["calendars"][0]["name"], "team.ics");
-    let agenda = fs::read_to_string(world.home.path().join("config").join("today-agenda.json")).unwrap();
-    assert!(agenda.contains("Review"));
-    let id = state["calendars"][0]["id"].clone();
-    world.call("calendar.remove", json!({"id": id}));
-    assert_eq!(world.engine.state()["upcoming"], json!([]));
-    assert_eq!(world.call("calendar.add", json!({"kind": "link"}))["error"], "That address is not valid");
-}
-
-#[test]
 fn without_notifications_notices_use_the_panel() {
     let mut world = World::new(json!({}));
     world.seen.borrow_mut().notifications_missing = true;

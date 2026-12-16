@@ -243,7 +243,9 @@ fn requested(given: &Value) -> Option<(Source, String)> {
         return None;
     }
     let name = Some(text("name")).filter(|name| !name.is_empty()).unwrap_or_else(|| match kind {
-        Kind::File => files::name_of(Path::new(&address)),
+        Kind::File => {
+            Path::new(&address).with_extension("").file_name().unwrap_or_default().to_string_lossy().into()
+        }
         _ => text!("Calendar"),
     });
     let id = format!("{:x}", Local::now().timestamp_micros());

@@ -3944,6 +3944,7 @@ dependencies = [
  "tacito-audio",
  "tacito-core",
  "tacito-engine",
+ "tempfile",
  "windows 0.101.0",
  "windows-registry",
  "x11rb",

@@ -205,17 +205,22 @@ impl World {
     pub fn with_pipeline(mut config: Value, script: Option<&str>) -> World {
         set_language(Language::English);
         let home = tempfile::tempdir().unwrap();
-        let folders = Folders {
-            config: home.path().join("config"),
-            data: home.path().join("data"),
-            home: home.path().to_path_buf(),
-        };
+        let folders = folders(home.path());
         config["meetings_dir"] = json!(home.path().join("meetings"));
         if let Some(script) = script {
             config["python"] = json!(program(home.path(), script));
         }
         fs::create_dir_all(&folders.config).unwrap();
         fs::write(folders.config.join("config.json"), config.to_string()).unwrap();
+        World::open(home)
+    }
+
+    pub fn restart(self) -> World {
+        World::open(self.home)
+    }
+
+    fn open(home: tempfile::TempDir) -> World {
+        let folders = folders(home.path());
         let seen = Rc::new(RefCell::new(Seen::default()));
         let recorder = Arc::new(FakeRecorder { seconds: Mutex::new(120.0), ..FakeRecorder::default() });
         let secrets = Arc::new(FakeSecrets::default());
@@ -300,6 +305,10 @@ impl World {
             .map(|message| message["data"].clone())
             .collect()
     }
+}
+
+fn folders(home: &Path) -> Folders {
+    Folders { config: home.join("config"), data: home.join("data"), home: home.to_path_buf() }
 }
 
 #[cfg(unix)]
