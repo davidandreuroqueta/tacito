@@ -5,7 +5,11 @@ import TacitoCore
 final class PromptPanel {
     var onRecord: ((Bool) -> Void)?
     var onIgnore: (() -> Void)?
+    var onChoose: ((Int) -> Void)?
     private var window: NSPanel?
+    private var subtitleLabel: NSTextField?
+    private var detailLabel: NSTextField?
+    private var choicePopUp: NSPopUpButton?
     private var timer: Timer?
     private var openAction: (() -> Void)?
     private let below: Bool
@@ -69,16 +73,20 @@ final class PromptPanel {
         window = panel
     }
 
-    func showQuestion(title: String, subtitle: String, detail: String) {
-        let (panel, content) = base(height: 150)
+    func showQuestion(title: String, subtitle: String, detail: String, choices: [String] = []) {
+        let lift: CGFloat = choices.count > 1 ? 30 : 0
+        let (panel, content) = base(height: 150 + lift)
         let iconView = icon("record.circle", color: .systemRed)
-        iconView.frame = NSRect(x: 16, y: 106, width: 28, height: 28)
+        iconView.frame = NSRect(x: 16, y: 106 + lift, width: 28, height: 28)
         let titleLabel = label(title, size: 13.5, weight: .semibold)
-        titleLabel.frame = NSRect(x: 54, y: 116, width: 290, height: 18)
+        titleLabel.frame = NSRect(x: 54, y: 116 + lift, width: 290, height: 18)
         let subtitleLabel = label(subtitle, size: 12, weight: .regular, color: .secondaryLabelColor)
-        subtitleLabel.frame = NSRect(x: 54, y: 98, width: 290, height: 16)
+        subtitleLabel.frame = NSRect(x: 54, y: 98 + lift, width: 290, height: 16)
         let detailLabel = label(detail, size: 11, weight: .regular, color: .tertiaryLabelColor)
-        detailLabel.frame = NSRect(x: 54, y: 82, width: 290, height: 14)
+        detailLabel.frame = NSRect(x: 54, y: 82 + lift, width: 290, height: 14)
+        self.subtitleLabel = subtitleLabel
+        self.detailLabel = detailLabel
+        if lift > 0 { content.addSubview(choiceMenu(choices, frame: NSRect(x: 50, y: 76, width: 298, height: 24))) }
         let notes = NSButton(checkboxWithTitle: L10n.text("Open notes"), target: self, action: #selector(setNotes(_:)))
         notes.controlSize = .small
         notes.font = .systemFont(ofSize: 11.5)
@@ -101,6 +109,29 @@ final class PromptPanel {
         }
         show(panel)
     }
+
+    private func choiceMenu(_ choices: [String], frame: NSRect) -> NSPopUpButton {
+        let popUp = NSPopUpButton(frame: frame, pullsDown: false)
+        popUp.controlSize = .small
+        popUp.font = .systemFont(ofSize: 11.5)
+        popUp.addItems(withTitles: choices)
+        for (index, item) in popUp.itemArray.enumerated() { item.tag = index }
+        popUp.selectItem(at: 0)
+        popUp.toolTip = L10n.text("Which meeting is this? Pick another event or a call outside the calendar.")
+        popUp.target = self
+        popUp.action = #selector(pickChoice(_:))
+        choicePopUp = popUp
+        return popUp
+    }
+
+    var captureWindow: NSPanel? { window }
+
+    func updateQuestion(subtitle: String, detail: String) {
+        subtitleLabel?.stringValue = subtitle
+        detailLabel?.stringValue = detail
+    }
+
+    func selectChoice(_ index: Int) { choicePopUp?.selectItem(withTag: index) }
 
     func showNotice(title: String, body: String, open: (() -> Void)?) {
         let (panel, content) = base(height: open == nil ? 66 : 92)
@@ -125,6 +156,7 @@ final class PromptPanel {
         }
     }
 
+    @objc private func pickChoice(_ popUp: NSPopUpButton) { onChoose?(popUp.selectedTag()) }
     @objc private func setNotes(_ checkbox: NSButton) { Preferences.openNotes = checkbox.state == .on }
     @objc private func pressAudio() {
         close()
@@ -148,6 +180,9 @@ final class PromptPanel {
         timer?.invalidate()
         timer = nil
         openAction = nil
+        subtitleLabel = nil
+        detailLabel = nil
+        choicePopUp = nil
         window?.orderOut(nil)
         window = nil
     }

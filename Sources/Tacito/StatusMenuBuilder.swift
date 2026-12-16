@@ -70,6 +70,9 @@ struct StatusMenuBuilder {
             add(L10n.text("Stop and transcribe"), #selector(AppDelegate.stopRecording))
             add(L10n.text("Discard this recording"), #selector(AppDelegate.discardRecording))
             if context.recorder.recordsScreen { info(L10n.text("Also recording the screen")) }
+            addEventMenu(
+                L10n.text("Change the event"), events: recording.recordingEvents,
+                current: recording.recordingEventID, action: #selector(AppDelegate.changeRecordingEvent(_:)))
         case .asking:
             let screen = Preferences.withScreen
             add(
@@ -79,12 +82,32 @@ struct StatusMenuBuilder {
                 screen ? L10n.text("Record audio only") : L10n.text("Record with the screen"),
                 #selector(AppDelegate.recordInTheOtherMode))
             add(L10n.text("Ignore this meeting"), #selector(AppDelegate.ignoreDetectedMeeting))
+            if recording.question.asked {
+                addEventMenu(
+                    L10n.text("Calendar event"), events: recording.question.events,
+                    current: recording.question.chosen?.id, action: #selector(AppDelegate.chooseQuestionEvent(_:)))
+            }
         default:
             add(L10n.text("Record now"), #selector(AppDelegate.recordAudioOnly), enabled: recording.canRecord)
             add(
                 L10n.text("Record now with the screen"), #selector(AppDelegate.recordWithScreen),
                 enabled: recording.canRecord)
         }
+    }
+
+    private func addEventMenu(_ title: String, events: [MeetingCalendar.Event], current: String?, action: Selector) {
+        let submenu = NSMenu()
+        let choices = EventChoice.options(candidates: events.map(\.reference))
+        for (index, choice) in choices.enumerated() {
+            let item = add(
+                choice.label(time: RecordingCoordinator.time), action,
+                payload: events.indices.contains(index) ? events[index] : nil, in: submenu)
+            item.tag = index
+            item.state = choice.reference?.id == current ? .on : .off
+        }
+        let holder = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        holder.submenu = submenu
+        menu.addItem(holder)
     }
 
     private func addNotesActions() {

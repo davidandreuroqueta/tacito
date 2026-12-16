@@ -82,32 +82,39 @@ final class MeetingCalendar {
     }
 
     func currentEvent(now: Date = Date(), marginMinutes: Double, ignored: [String], app: String? = nil) -> Event? {
+        candidates(now: now, marginMinutes: marginMinutes, ignored: ignored, app: app).first
+    }
+
+    func candidates(
+        now: Date = Date(), since: Date? = nil, marginMinutes: Double, ignored: [String], app: String? = nil
+    ) -> [Event] {
         let margin = marginMinutes * 60
-        let candidates = events(near: now, margin: margin).filter { event in
+        let from = since ?? now
+        let found = events(near: now, margin: margin).filter { event in
             if isIgnoredOrTooLong(event, ignored: ignored) { return false }
             return event.startDate.addingTimeInterval(-margin) <= now
-                && now <= event.endDate.addingTimeInterval(margin / 2)
+                && from <= event.endDate.addingTimeInterval(margin / 2)
         }
         func score(_ event: EKEvent) -> Double {
-            var points = -abs(event.startDate.timeIntervalSince(now)) / 60
+            var points = -abs(event.startDate.timeIntervalSince(from)) / 60
             if let link = videoLink(event) {
                 points += 100
                 if let app, link.lowercased().contains(app.lowercased()) { points += 50 }
             }
-            if event.startDate <= now && now <= event.endDate { points += 30 }
+            if event.startDate <= from && from <= event.endDate { points += 30 }
             return points
         }
-        guard let best = candidates.max(by: { score($0) < score($1) }) else { return nil }
-        let participants = (best.attendees ?? []).compactMap { participant -> String? in
-            if let name = participant.name, !name.isEmpty { return name }
-            let address = participant.url.absoluteString.replacingOccurrences(of: "mailto:", with: "")
-            return address.isEmpty ? nil : address
+        return found.sorted { score($0) > score($1) }.map { event in
+            let attendees = event.attendees ?? []
+            let participants = attendees.compactMap { participant -> String? in
+                if let name = participant.name, !name.isEmpty { return name }
+                let address = participant.url.absoluteString.replacingOccurrences(of: "mailto:", with: "")
+                return address.isEmpty ? nil : address
+            }
+            return makeEvent(
+                event, participants: participants,
+                attendees: attendees.compactMap { Attendee.from(name: $0.name, url: $0.url.absoluteString) })
         }
-        return makeEvent(
-            best, participants: participants,
-            attendees: (best.attendees ?? []).compactMap {
-                Attendee.from(name: $0.name, url: $0.url.absoluteString)
-            })
     }
 
     func dayEvents(_ now: Date = Date(), ignored: [String]) -> [DayEvent] {

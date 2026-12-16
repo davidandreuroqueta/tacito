@@ -48,6 +48,13 @@ public enum Archive {
         try update(folder, wait: wait) { MeetingMeta.asNote($0, duration: duration, end: end) }
     }
 
+    public static func reassign(
+        _ folder: URL, title: String, event: [String: Any]?, wait: TimeInterval = MeetingLock.defaultWait
+    ) throws {
+        try update(folder, wait: wait) { MeetingMeta.reassigned($0, title: title, event: event) }
+        try rewrite(Before.fileName, in: folder, wait: wait, Before.cleared)
+    }
+
     public static func rewrite(
         _ name: String, in folder: URL, wait: TimeInterval = MeetingLock.defaultWait, _ change: (Data?) -> Data?
     ) throws {

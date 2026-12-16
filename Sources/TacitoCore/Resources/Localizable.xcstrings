@@ -7310,6 +7310,56 @@
           }
         }
       }
+    },
+    "Another call (no calendar event)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra llamada (sin evento del calendario)"
+          }
+        }
+      }
+    },
+    "Which meeting is this? Pick another event or a call outside the calendar.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué reunión es? Elige otro evento o una llamada fuera del calendario."
+          }
+        }
+      }
+    },
+    "Change the event": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de evento"
+          }
+        }
+      }
+    },
+    "Calendar event": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento del calendario"
+          }
+        }
+      }
+    },
+    "I could not change the event: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pude cambiar el evento: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -52,6 +52,12 @@ final class AppContext {
             marginMinutes: config.calendarMarginMin, ignored: config.ignoredCalendars, app: app)
     }
 
+    func candidateEvents(app: String? = nil, since: Date? = nil) -> [MeetingCalendar.Event] {
+        guard config.useCalendar else { return [] }
+        return calendar.candidates(
+            since: since, marginMinutes: config.calendarMarginMin, ignored: config.ignoredCalendars, app: app)
+    }
+
     func fail(_ problem: Phrase) {
         lastError = problem.text
         Log.write("ERROR: " + problem.english)

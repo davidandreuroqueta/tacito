@@ -46,6 +46,33 @@ final class ArchiveTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("meta.json.tmp").path))
     }
 
+    func testReassigningAMeetingRewritesItsMetaAndClearsTheBriefOfTheWrongEvent() throws {
+        let wrong: [String: Any] = ["id": "check-in", "title": "Weekly check-in", "participants": ["Ana Ruiz"]]
+        let folder = try Archive.create(
+            base: base.path, title: "Weekly check-in", app: "Teams", event: wrong, now: instant)
+        let brief = folder.appendingPathComponent("brief.json")
+        try Data(#"{"ok": true, "brief_md": "**Last time**: check-in", "goals": ["Close access"]}"#.utf8).write(
+            to: brief)
+        let right: [String: Any] = ["id": "rollout", "title": "Rollout review", "participants": ["Mia Chen"]]
+        try Archive.reassign(folder, title: "Rollout review", event: right)
+        let meta = Archive.read(folder)
+        XCTAssertEqual(meta["title"] as? String, "Rollout review")
+        XCTAssertEqual(meta["participants"] as? [String], ["Mia Chen"])
+        XCTAssertEqual((meta["event"] as? [String: Any])?["id"] as? String, "rollout")
+        XCTAssertEqual(meta["state"] as? String, "recording")
+        let cleared = try XCTUnwrap(Before.read(Data(contentsOf: brief)))
+        XCTAssertEqual(cleared.briefMd, "")
+        XCTAssertEqual(cleared.goals, [])
+    }
+
+    func testReassigningWithoutABriefDoesNotCreateOne() throws {
+        let folder = try Archive.create(
+            base: base.path, title: "Weekly check-in", app: "Teams", event: nil, now: instant)
+        try Archive.reassign(folder, title: "Teams 17:00", event: nil)
+        XCTAssertEqual(Archive.read(folder)["title"] as? String, "Teams 17:00")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("brief.json").path))
+    }
+
     func testUnreadableMetaReadsAsEmpty() throws {
         let folder = base.appendingPathComponent("broken")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

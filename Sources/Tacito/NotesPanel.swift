@@ -103,6 +103,13 @@ final class Notebook: NSObject, NSWindowDelegate {
         return true
     }
 
+    func eventChanged(folder changed: URL, title: String) {
+        guard folder == changed else { return }
+        self.title = title
+        controller.load(changed, fresh: true)
+        paint()
+    }
+
     func recordingFinished(remainsAsNote: Bool = false) {
         recording = false
         controller.heartbeat(Date(), recording: false)

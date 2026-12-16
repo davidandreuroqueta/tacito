@@ -12,6 +12,7 @@ extension AppDelegate {
             self.recording.record(app: self.context.machine.app, withScreen: withScreen, source: source)
         }
         prompts.onIgnore = { [weak self] in self?.recording.ignore() }
+        prompts.onChoose = { [weak self] index in self?.recording.chooseQuestionEvent(index) }
         prompts.onOpen = { NSWorkspace.shared.open(URL(fileURLWithPath: $0)) }
         prompts.prepare()
     }

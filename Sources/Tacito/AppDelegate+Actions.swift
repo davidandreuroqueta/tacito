@@ -31,6 +31,13 @@ extension AppDelegate {
         context.prompts.removeQuestion()
         recording.ignore()
     }
+    @objc func chooseQuestionEvent(_ item: NSMenuItem) {
+        recording.chooseQuestionEvent(item.tag)
+        context.prompts.selectQuestionChoice(item.tag)
+    }
+    @objc func changeRecordingEvent(_ item: NSMenuItem) {
+        recording.reassign(to: item.representedObject as? MeetingCalendar.Event)
+    }
     @objc func stopRecording() { recording.stopByHand(discard: false) }
     @objc func discardRecording() { recording.stopByHand(discard: true) }
     @objc func showNotes() { notes.show() }

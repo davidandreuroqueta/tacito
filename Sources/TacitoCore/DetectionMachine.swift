@@ -123,6 +123,11 @@ public struct DetectionMachine: Sendable {
         recordingEvent = event
     }
 
+    public mutating func changeRecordingEvent(_ event: CalendarEventRef?) {
+        guard phase == .recording else { return }
+        recordingEvent = event
+    }
+
     public mutating func ignore() {
         guard phase == .asking || phase == .candidate else { return }
         phase = .ignored
