@@ -8,6 +8,7 @@ export type Backend = {
   call: (method: string, params: Record<string, unknown>) => Promise<Answer>;
   picture: (folder: string, path: string) => Promise<string>;
   close: () => void;
+  fit: (height: number) => void;
 };
 
 const handlers = new Map<string, Set<Handler>>();
@@ -19,6 +20,7 @@ const desktop: Backend = {
     return URL.createObjectURL(new Blob([bytes]));
   },
   close: () => void getCurrentWindow().close(),
+  fit: (height) => void invoke("fit", { height }),
 };
 
 let backend: Backend = desktop;
@@ -37,6 +39,12 @@ export function picture(folder: string, path: string): Promise<string> {
 
 export function closeWindow(): void {
   backend.close();
+}
+
+export function fitted(element: HTMLElement): () => void {
+  const observer = new ResizeObserver(() => backend.fit(Math.ceil(element.getBoundingClientRect().height)));
+  observer.observe(element);
+  return () => observer.disconnect();
 }
 
 export function tell(method: string, params: Record<string, unknown> = {}): void {

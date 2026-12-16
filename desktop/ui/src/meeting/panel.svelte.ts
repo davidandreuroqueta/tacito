@@ -21,7 +21,7 @@ import { type Card, readCards } from "../lib/cards";
 import { type EmailDraft, emailText, mailto, readEmail, recipients } from "../lib/email";
 import { t } from "../lib/l10n";
 import { type LiveAnswer, answerKey, readAnswers } from "../lib/live";
-import { fields, flag, text, texts } from "../lib/read";
+import { type Fields, fields, flag, text, texts } from "../lib/read";
 import { type MeetingSummary, readSummary, readTask } from "../lib/summary";
 import {
   type AudioFiles,
@@ -39,7 +39,7 @@ const LONGEST_CLIP = 60;
 
 export class MeetingPanel {
   folder = $state<string>();
-  meta = $state.raw<Record<string, unknown>>({});
+  meta = $state.raw<Fields>({});
   notes = $state("");
   timing = $state.raw<Timing>();
   now = $state.raw(new Date());
@@ -78,13 +78,13 @@ export class MeetingPanel {
   private notice = new TwoThirdsNotice();
   private goalsEdited = false;
 
-  async load(folder: string): Promise<boolean> {
+  async load(folder: string): Promise<Fields | undefined> {
     const fresh = folder !== this.folder;
     if (fresh) this.reset(folder);
     const read = fields(await call("meeting.read", { folder }));
-    if (this.folder !== folder) return false;
+    if (this.folder !== folder) return undefined;
     this.receive(read);
-    return true;
+    return read;
   }
 
   receive(read: Record<string, unknown>): void {

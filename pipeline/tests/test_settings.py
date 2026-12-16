@@ -113,6 +113,7 @@ class Setting(SettingsCase):
         "me": ('"Sam Taylor"', "Sam Taylor"),
         "language": ('"es"', "es"),
         "engine": ('"elevenlabs"', "elevenlabs"),
+        "use_calendar": ("false", False),
         "voices.enabled": ("false", False),
         "summary.enabled": ("false", False),
         "summary.structured": ("false", False),

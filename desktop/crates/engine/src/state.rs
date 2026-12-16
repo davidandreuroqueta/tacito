@@ -66,6 +66,7 @@ impl Engine {
             "incident": self.last_incident,
             "me": self.config.me,
             "meetings_folder": self.config.meetings_folder(&self.folders),
+            "plugins_folder": self.folders.shortened(&self.folders.plugins()),
             "python": self.config.python,
             "pipeline_ready": self.pipeline_problem().is_none(),
             "setting_up": self.setup.is_some(),

@@ -59,6 +59,17 @@ impl Folders {
         self.config.join("voices.json")
     }
 
+    pub fn plugins(&self) -> PathBuf {
+        self.config.join("plugins")
+    }
+
+    pub fn shortened(&self, path: &Path) -> String {
+        match path.strip_prefix(&self.home) {
+            Ok(rest) => Path::new("~").join(rest).display().to_string(),
+            Err(_) => path.display().to_string(),
+        }
+    }
+
     pub fn expand(&self, path: &str) -> PathBuf {
         let path = path.trim();
         match path.strip_prefix('~') {

@@ -36,6 +36,9 @@
   --error: #dc2626;
   --orange: #ff9500;
   --green: #15803d;
+  --green-dot: #34c759;
+  --blue: #007aff;
+  --gray: #8e8e93;
   --sidebar: #f7f7f8;
   --hairline: #ececef;
   --chip: #f3f3f5;
@@ -71,6 +74,9 @@
     --error: #f87171;
     --orange: #ff9f0a;
     --green: #4ade80;
+    --green-dot: #30d158;
+    --blue: #0a84ff;
+    --gray: #98989d;
     --sidebar: #1c1c23;
     --hairline: #2a2a33;
     --chip: #262630;

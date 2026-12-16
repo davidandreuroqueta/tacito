@@ -2,6 +2,7 @@ use crate::engine::Engine;
 use crate::meeting::{self, ClipRequest};
 use crate::menu::{MenuAction, is_meeting_folder};
 use serde_json::{Map, Value, json};
+use std::fs;
 use std::path::PathBuf;
 use tacito_core::brief::Goal;
 use tacito_core::commands::{self, Lane};
@@ -101,8 +102,12 @@ impl Engine {
             }
             _ => {}
         }
-        if method == "meeting.names" {
-            self.refresh_recent();
+        match method {
+            "meeting.names" => self.refresh_recent(),
+            "plugins.install" | "plugins.uninstall" | "plugins.enable" | "plugins.disable" => {
+                self.tell("plugins", Value::Null);
+            }
+            _ => {}
         }
     }
 
@@ -215,6 +220,11 @@ impl Engine {
                 }
             }
             "open.folder" => self.desktop.reveal(&given.folder()),
+            "open.plugins" => {
+                let folder = self.folders.plugins();
+                fs::create_dir_all(&folder).map_err(|error| Phrase::verbatim(error.to_string()))?;
+                self.desktop.open(&folder.display().to_string())?;
+            }
             "open.meetings" => {
                 let folder = self.config.meetings_folder(&self.folders);
                 self.desktop.open(&folder.display().to_string())?;

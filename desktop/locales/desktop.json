@@ -1,1 +1,326 @@
-{}
+{
+  "%@ has no audio yet; recording all the system audio": {
+    "es": "%@ aún no tiene audio; grabo todo el audio del sistema"
+  },
+  "%@.wav: could not write (%@)": {
+    "es": "%@.wav: no se pudo escribir (%@)"
+  },
+  "%lld samples learned · stays on this computer": {
+    "es": "%lld muestras aprendidas · se queda en este ordenador"
+  },
+  "A calendar file that another program keeps up to date.": {
+    "es": "Un fichero de calendario que otro programa mantiene al día."
+  },
+  "A folder with a plugin.json in %@: an MCP server or a command, and the events it listens to.": {
+    "es": "Una carpeta con un plugin.json en %@: un servidor MCP o un comando, y los eventos que escucha."
+  },
+  "Account (CalDAV)": {
+    "es": "Cuenta (CalDAV)"
+  },
+  "Add a calendar": {
+    "es": "Añadir un calendario"
+  },
+  "Add your calendar in Settings › Recording": {
+    "es": "Añade tu calendario en Ajustes › Grabación"
+  },
+  "Address": {
+    "es": "Dirección"
+  },
+  "Also with %@, recording or not": {
+    "es": "También con %@, grabando o no"
+  },
+  "Another program uses %@": {
+    "es": "Otro programa usa %@"
+  },
+  "Ask Tácito (Ctrl+J)": {
+    "es": "Pregunta a Tácito (Ctrl+J)"
+  },
+  "Audio": {
+    "es": "Audio"
+  },
+  "Brief made from your earlier meetings · stays on this computer": {
+    "es": "Brief hecho con tus reuniones anteriores · se queda en este ordenador"
+  },
+  "Calendar": {
+    "es": "Calendario"
+  },
+  "Catches up every minute while you record, on this computer.": {
+    "es": "Se pone al día cada minuto mientras grabas, en este ordenador."
+  },
+  "Counted on this computer, from what each provider reports. Prompts and answers are not stored.": {
+    "es": "Se cuenta en este ordenador con lo que informa cada proveedor. No se guardan ni las preguntas ni las respuestas."
+  },
+  "Ctrl K": {
+    "es": "Ctrl K"
+  },
+  "File (.ics)": {
+    "es": "Fichero (.ics)"
+  },
+  "Find calendars": {
+    "es": "Buscar calendarios"
+  },
+  "Free and private: models running on this computer.": {
+    "es": "Gratis y privado: modelos que corren en este ordenador."
+  },
+  "Global shortcut": {
+    "es": "Atajo global"
+  },
+  "Google, Outlook, iCloud and others give a private address that ends in .ics. Paste it here.": {
+    "es": "Google, Outlook, iCloud y otros dan una dirección privada que acaba en .ics. Pégala aquí."
+  },
+  "Heads-up: I am recording this meeting with Tácito to take notes. The recording and the transcript stay on my computer.": {
+    "es": "Aviso: estoy grabando esta reunión con Tácito para tomar notas. La grabación y la transcripción se quedan en mi ordenador."
+  },
+  "Hide (Ctrl+J)": {
+    "es": "Ocultar (Ctrl+J)"
+  },
+  "Hide Tácito when you share the screen": {
+    "es": "Ocultar Tácito al compartir la pantalla"
+  },
+  "Hide the panel": {
+    "es": "Ocultar el panel"
+  },
+  "Hide the panel (%@)": {
+    "es": "Ocultar el panel (%@)"
+  },
+  "I cannot play the audio: %@": {
+    "es": "No puedo reproducir el audio: %@"
+  },
+  "I cannot reach the calendar: %@": {
+    "es": "No llego al calendario: %@"
+  },
+  "I cannot read %@: %@": {
+    "es": "No puedo leer %@: %@"
+  },
+  "It appears here when the meeting is transcribed, on this computer.": {
+    "es": "Aparece aquí cuando la reunión se transcribe, en este ordenador."
+  },
+  "It runs on this computer": {
+    "es": "Se ejecuta en este ordenador"
+  },
+  "Listen to each voice with ▶ and type who it is. When you save, Tácito learns these voices and recognizes them on its own in future meetings (everything stays on this computer).": {
+    "es": "Escucha cada voz con ▶ y escribe quién es. Al guardar, Tácito aprende estas voces y las reconoce solas en las próximas reuniones (todo se queda en este ordenador)."
+  },
+  "More": {
+    "es": "Más"
+  },
+  "Name (optional)": {
+    "es": "Nombre (opcional)"
+  },
+  "Needed. It is kept in the password store of the system, never in a file": {
+    "es": "Necesaria. Se guarda en el almacén de contraseñas del sistema, nunca en un fichero"
+  },
+  "No meeting audio (%@)": {
+    "es": "Sin audio de la reunión (%@)"
+  },
+  "No sound arrives from the microphone; it will be recorded when it does": {
+    "es": "No llega sonido del micro; se grabará cuando llegue"
+  },
+  "Not available": {
+    "es": "No disponible"
+  },
+  "On this computer · free": {
+    "es": "En este ordenador · gratis"
+  },
+  "Open in your mail": {
+    "es": "Abrir en tu correo"
+  },
+  "Opens the notes from any app": {
+    "es": "Abre las notas desde cualquier app"
+  },
+  "Password": {
+    "es": "Contraseña"
+  },
+  "Paste or drag screenshots (Ctrl+V)": {
+    "es": "Pega o arrastra capturas (Ctrl+V)"
+  },
+  "Paste or drag screenshots (Ctrl+V) · %@ hides": {
+    "es": "Pega o arrastra capturas (Ctrl+V) · %@ oculta"
+  },
+  "PipeWire does not answer": {
+    "es": "PipeWire no responde"
+  },
+  "PipeWire is not available (%@)": {
+    "es": "PipeWire no está disponible (%@)"
+  },
+  "Preparing…": {
+    "es": "Preparando…"
+  },
+  "Private link": {
+    "es": "Enlace privado"
+  },
+  "Private link, updated every few minutes": {
+    "es": "Enlace privado, se actualiza cada pocos minutos"
+  },
+  "Read the calendars now": {
+    "es": "Leer los calendarios ahora"
+  },
+  "Ready": {
+    "es": "Listo"
+  },
+  "Saved in the password store of the system": {
+    "es": "Guardada en el almacén de contraseñas del sistema"
+  },
+  "Separates who speaks with pyannote, on this computer": {
+    "es": "Separa quién habla con pyannote, en este ordenador"
+  },
+  "Set it up": {
+    "es": "Preparar"
+  },
+  "Show in the file manager": {
+    "es": "Mostrar en el gestor de archivos"
+  },
+  "That account has no calendars": {
+    "es": "Esa cuenta no tiene calendarios"
+  },
+  "That address does not return a calendar": {
+    "es": "Esa dirección no devuelve un calendario"
+  },
+  "That address is not a calendar account": {
+    "es": "Esa dirección no es una cuenta de calendario"
+  },
+  "That address is not valid": {
+    "es": "Esa dirección no es válida"
+  },
+  "The MCP SDK is missing: set up the pipeline again in Settings › Permissions": {
+    "es": "Falta el SDK de MCP: vuelve a preparar el pipeline en Ajustes › Permisos"
+  },
+  "The address of a calendar must start with https://": {
+    "es": "La dirección de un calendario tiene que empezar por https://"
+  },
+  "The audio of this recording is no longer there.": {
+    "es": "El audio de esta grabación ya no está."
+  },
+  "The calendar answers with the error %@": {
+    "es": "El calendario responde con el error %@"
+  },
+  "The calendar rejects the user or the password": {
+    "es": "El calendario rechaza el usuario o la contraseña"
+  },
+  "The desktop could not take the screenshot: %@": {
+    "es": "El escritorio no pudo hacer la captura: %@"
+  },
+  "The graphical session does not answer": {
+    "es": "La sesión gráfica no responde"
+  },
+  "The microphone works again": {
+    "es": "El micro vuelve a funcionar"
+  },
+  "The notes and the notices do not appear in what you share or record": {
+    "es": "Las notas y los avisos no salen en lo que compartes o grabas"
+  },
+  "The notes panel appears when you press Record": {
+    "es": "El panel de notas aparece al pulsar Grabar"
+  },
+  "The password store of the system does not answer: %@": {
+    "es": "El almacén de contraseñas del sistema no responde: %@"
+  },
+  "The password store of the system stayed locked": {
+    "es": "El almacén de contraseñas del sistema sigue bloqueado"
+  },
+  "The pipeline Python cannot run (%@): set it up again in Settings › Permissions": {
+    "es": "El Python del pipeline no se puede ejecutar (%@): vuelve a prepararlo en Ajustes › Permisos"
+  },
+  "The pipeline environment is missing: set it up in Settings › Permissions": {
+    "es": "Falta el entorno del pipeline: prepáralo en Ajustes › Permisos"
+  },
+  "The pipeline files are missing from the installation": {
+    "es": "Faltan los ficheros del pipeline en la instalación"
+  },
+  "The screen can only be recorded in an X11 session, not in Wayland": {
+    "es": "La pantalla solo se puede grabar en una sesión X11, no en Wayland"
+  },
+  "The setup failed; see %@": {
+    "es": "La preparación falló; mira %@"
+  },
+  "The sound server stopped; waiting for it": {
+    "es": "El servidor de sonido se ha parado; espero a que vuelva"
+  },
+  "This desktop offers no global shortcuts. In the keyboard settings of the system, assign one to the command %@": {
+    "es": "Este escritorio no ofrece atajos globales. En los ajustes de teclado del sistema, asigna uno al comando %@"
+  },
+  "This desktop shows no notifications; Tácito shows its own notices": {
+    "es": "Este escritorio no muestra notificaciones; Tácito enseña sus propios avisos"
+  },
+  "This desktop shows no tray icons. On GNOME, install the AppIndicator extension; until then, open Tácito from the applications menu": {
+    "es": "Este escritorio no muestra iconos en la bandeja. En GNOME, instala la extensión AppIndicator; mientras, abre Tácito desde el menú de aplicaciones"
+  },
+  "This session has no D-Bus session bus": {
+    "es": "Esta sesión no tiene bus de sesión D-Bus"
+  },
+  "Transcription runs on this computer unless you choose ElevenLabs.": {
+    "es": "La transcripción se hace en este ordenador, salvo que elijas ElevenLabs."
+  },
+  "Tray icon": {
+    "es": "Icono de la bandeja"
+  },
+  "Tácito is also an MCP server on this computer. Connect Claude, Codex, Cursor, Gemini and others, and ask them about your meetings from wherever you work.": {
+    "es": "Tácito también es un servidor MCP en este ordenador. Conecta Claude, Codex, Cursor, Gemini y otras, y pregúntales por tus reuniones desde donde trabajes."
+  },
+  "Tácito is an MCP server on this computer. Your AI asks it about your meetings and cannot change anything.": {
+    "es": "Tácito es un servidor MCP en este ordenador. Tu IA le pregunta por tus reuniones y no puede cambiar nada."
+  },
+  "Tácito only reads your calendar: it names the meetings, prepares the brief and knows who attends.": {
+    "es": "Tácito solo lee tu calendario: pone título a las reuniones, prepara el brief y sabe quién asiste."
+  },
+  "Tácito's menu, always at hand": {
+    "es": "El menú de Tácito, siempre a mano"
+  },
+  "Use my calendar": {
+    "es": "Usar mi calendario"
+  },
+  "User": {
+    "es": "Usuario"
+  },
+  "Video of the screen where the meeting is": {
+    "es": "Vídeo de la pantalla donde está la reunión"
+  },
+  "Voices and profiles stay on this computer": {
+    "es": "Las voces y las fichas se quedan en este ordenador"
+  },
+  "What Tácito needs from the system. Everything stays on this computer.": {
+    "es": "Lo que Tácito necesita del sistema. Todo se queda en este ordenador."
+  },
+  "When you send a meeting": {
+    "es": "Cuando envías una reunión"
+  },
+  "Written in your voice from the summary. Nothing is sent until you send it from your mail.": {
+    "es": "Escrito con tu voz a partir del resumen. No se envía nada hasta que tú lo mandes desde tu correo."
+  },
+  "Your microphone and what the others say": {
+    "es": "Tu micro y lo que dicen los demás"
+  },
+  "a recording is already in progress": {
+    "es": "ya hay una grabación en marcha"
+  },
+  "ffmpeg does not start: %@": {
+    "es": "ffmpeg no arranca: %@"
+  },
+  "ffmpeg is missing: install it to record the screen": {
+    "es": "Falta ffmpeg: instálalo para grabar la pantalla"
+  },
+  "iCloud, Fastmail, Nextcloud and others. Use an app password if your account asks for one.": {
+    "es": "iCloud, Fastmail, Nextcloud y otros. Usa una contraseña de aplicación si tu cuenta la pide."
+  },
+  "no addresses: add them in your mail program": {
+    "es": "sin direcciones: ponlas en tu programa de correo"
+  },
+  "not connected": {
+    "es": "sin conexión"
+  },
+  "screen %lld of %lld (%@) · %lld×%lld · %@ %lld fps": {
+    "es": "pantalla %lld de %lld (%@) · %lld×%lld · %@ %lld fps"
+  },
+  "the whole system (%@)": {
+    "es": "todo el sistema (%@)"
+  },
+  "uv is missing: install it first (see the installation guide)": {
+    "es": "Falta uv: instálalo primero (mira la guía de instalación)"
+  },
+  "xdg-open does not start: %@": {
+    "es": "xdg-open no arranca: %@"
+  },
+  "“Record this meeting?” and notices": {
+    "es": "«¿Grabar esta reunión?» y los avisos"
+  }
+}

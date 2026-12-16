@@ -19,6 +19,10 @@ export function language(): Language {
   return current;
 }
 
+export function locale(): string {
+  return current === "es" ? "es-ES" : "en-US";
+}
+
 export async function loadLanguage(language: Language): Promise<void> {
   const strings =
     language === "es"

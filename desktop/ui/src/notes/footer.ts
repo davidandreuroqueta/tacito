@@ -7,7 +7,7 @@ const texts: Record<Tab, (notebook: Notebook) => string> = {
   before: (notebook) =>
     notebook.panel.briefLoading
       ? t("Preparing the brief from your earlier meetings…")
-      : t("Brief made from your earlier meetings · stays on this Mac"),
+      : t("Brief made from your earlier meetings · stays on this computer"),
   notes: () =>
     desktop.shortcut
       ? t("Paste or drag screenshots (Ctrl+V) · %@ hides", desktop.shortcut)

@@ -237,11 +237,9 @@ impl Config {
 
     pub fn pipeline_problem(&self, folders: &Folders) -> Option<Phrase> {
         match self.interpreter(folders) {
-            None => {
-                Some(phrase!("The pipeline environment is missing: set it up in Settings › Transcription"))
-            }
+            None => Some(phrase!("The pipeline environment is missing: set it up in Settings › Permissions")),
             Some(path) if !is_program(&path) => Some(phrase!(
-                "The pipeline Python cannot run (%@): set it up again in Settings › Transcription",
+                "The pipeline Python cannot run (%@): set it up again in Settings › Permissions",
                 path.display().to_string()
             )),
             Some(_) => None,

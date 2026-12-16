@@ -4,6 +4,7 @@ import { type Language, setFixtures } from "../lib/l10n";
 import { panels } from "./panels";
 import { NOW } from "./samples";
 import type { Scene } from "./scene";
+import { windows } from "./workspace";
 
 async function loadFixtures(language: Language): Promise<void> {
   const strings =
@@ -14,7 +15,7 @@ async function loadFixtures(language: Language): Promise<void> {
 }
 
 export function scenes(language: Language): Scene[] {
-  return panels().map((scene) => ({
+  return [...panels(), ...windows()].map((scene) => ({
     ...scene,
     state: { language, system: "linux", version: "0.3.0", ...scene.state },
   }));
@@ -43,6 +44,7 @@ function play(scene: Scene): void {
       ),
     picture: () => Promise.resolve(""),
     close: () => undefined,
+    fit: () => undefined,
   });
 }
 

@@ -7,7 +7,10 @@ import { type Fields, fields } from "./lib/read";
 
 type Window = Component;
 const windows: Record<string, () => Promise<{ default: Window }>> = {
+  main: () => import("./main/MainWindow.svelte"),
   notes: () => import("./notes/NotesWindow.svelte"),
+  prompt: () => import("./prompt/PromptWindow.svelte"),
+  voices: () => import("./voices/VoicesWindow.svelte"),
 };
 
 const query = new URLSearchParams(location.search);

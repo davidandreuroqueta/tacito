@@ -237,7 +237,7 @@ What the app's Settings window shows and changes. Every form prints one JSON lin
 | `me` | non-empty text, one line, at most 80 characters (trimmed) |
 | `language` | `"en"` or `"es"` |
 | `engine` | one of `engines` |
-| `voices.enabled`, `summary.enabled`, `summary.structured` | `true` or `false` |
+| `use_calendar`, `voices.enabled`, `summary.enabled`, `summary.structured` | `true` or `false` |
 | `email.style` | text of at most 2000 characters, or `null` |
 | `email.my_email` | an email address of at most 200 characters, or `null` |
 | `llm.provider` | one of `providers` |

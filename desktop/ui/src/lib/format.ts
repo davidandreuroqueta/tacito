@@ -1,4 +1,4 @@
-import { language, t } from "./l10n";
+import { locale, t } from "./l10n";
 
 export function duration(seconds: number): string {
   const total = Math.max(0, Math.trunc(seconds));
@@ -6,10 +6,6 @@ export function duration(seconds: number): string {
   const minutes = Math.trunc((total % 3600) / 60);
   if (total >= 3600) return `${Math.trunc(total / 3600)}:${pad(minutes)}:${pad(total % 60)}`;
   return `${minutes}:${pad(total % 60)}`;
-}
-
-function locale(): string {
-  return language() === "es" ? "es-ES" : "en-US";
 }
 
 export function clock(date: Date): string {

@@ -8,13 +8,24 @@
     size?: number;
     box?: number;
     pressed?: boolean | undefined;
+    filled?: boolean;
+    disabled?: boolean;
     act: () => void;
   };
-  let { icon, help, size = 16, box = 28, pressed, act }: Properties = $props();
+  let {
+    icon,
+    help,
+    size = 16,
+    box = 28,
+    pressed,
+    filled = false,
+    disabled = false,
+    act,
+  }: Properties = $props();
 </script>
 
-<button onclick={act} title={help} aria-label={help} aria-pressed={pressed} style:--box="{box}px">
-  <Icon {icon} {size} weight={1.9} />
+<button onclick={act} {disabled} title={help} aria-label={help} aria-pressed={pressed} style:--box="{box}px">
+  <Icon {icon} {size} {filled} weight={1.9} />
 </button>
 
 <style>
@@ -29,7 +40,11 @@
     color: var(--secondary);
   }
 
-  button:hover {
+  button:disabled {
+    opacity: 0.45;
+  }
+
+  button:hover:not(:disabled) {
     background: rgb(var(--shade) / 7%);
     color: var(--ink);
   }

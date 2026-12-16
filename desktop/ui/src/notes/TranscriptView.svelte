@@ -89,7 +89,7 @@
     {:else}
       <Empty
         title={t("No transcript yet")}
-        text={t("Catches up every minute while you record, on this Mac.")}
+        text={t("Catches up every minute while you record, on this computer.")}
       />
     {/each}
   </div>

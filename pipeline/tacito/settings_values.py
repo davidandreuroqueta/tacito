@@ -83,6 +83,7 @@ CHECKS: dict[str, Check] = {
     "me": _name,
     "language": _one_of(LANGUAGES),
     "engine": _one_of(ENGINES),
+    "use_calendar": _boolean,
     "voices.enabled": _boolean,
     "summary.enabled": _boolean,
     "summary.structured": _boolean,
