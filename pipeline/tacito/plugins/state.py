@@ -157,6 +157,11 @@ def last_error(name: str) -> JsonObject | None:
     return _read_state()["last_error"].get(name)
 
 
+def awaiting_approval() -> list[manifest.Plugin]:
+    found, _ = manifest.discover(_cfg()["dir"])
+    return [p for p in found if status(p) == Status.NEEDS_APPROVAL]
+
+
 def enabled_plugins() -> list[manifest.Plugin]:
     cfg = _cfg()
     found, _ = manifest.discover(cfg["dir"])
