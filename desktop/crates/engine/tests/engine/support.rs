@@ -56,6 +56,12 @@ impl Desktop for FakeDesktop {
         self.0.borrow_mut().hidden.push(name.to_owned());
     }
 
+    fn window_closed(&mut self, _name: &str, turn: u64) -> bool {
+        turn > 0
+    }
+
+    fn windows_gone(&mut self) {}
+
     fn send(&mut self, message: Value) {
         self.0.borrow_mut().messages.push(message);
     }

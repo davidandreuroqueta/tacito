@@ -173,7 +173,10 @@ impl Engine {
                 self.windows.insert(given.text("window").to_owned());
                 return self.state();
             }
-            "window.closed" => self.window_closed(given.text("window")),
+            "window.closed" => {
+                let turn = given.0.get("turn").and_then(Value::as_u64).unwrap_or(u64::MAX);
+                self.window_closed(given.text("window"), turn);
+            }
             "window.show" => {
                 let arguments = given.0.get("arguments").cloned().unwrap_or_else(|| json!({}));
                 self.show(given.text("window"), arguments);
@@ -190,7 +193,10 @@ impl Engine {
         Value::Null
     }
 
-    fn window_closed(&mut self, name: &str) {
+    fn window_closed(&mut self, name: &str, turn: u64) {
+        if !self.desktop.window_closed(name, turn) {
+            return;
+        }
         self.windows.remove(name);
         match name {
             crate::engine::NOTES => self.hide_notebook(),
@@ -238,6 +244,7 @@ impl Engine {
             "calendar.remove" => self.remove_calendar(given.text("id")),
             "calendar.refresh" => self.refresh_calendars(),
             "preferences.set" => self.set_preferences(given.0),
+            "notice.open" => self.notified(given.text("id"), "open"),
             "error.dismiss" => self.last_error.clear(),
             "app.menu" => self.menu_call(given),
             _ => unknown(method),

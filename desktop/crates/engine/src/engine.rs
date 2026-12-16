@@ -341,7 +341,7 @@ impl Engine {
         }
     }
 
-    fn notified(&mut self, id: &str, action: &str) {
+    pub fn notified(&mut self, id: &str, action: &str) {
         if id == crate::question::NOTIFICATION {
             self.question_notification(action);
             return;
@@ -375,6 +375,7 @@ impl Engine {
     }
 
     pub fn windows_gone(&mut self) {
+        self.desktop.windows_gone();
         self.windows.clear();
         self.shown_state = Value::Null;
         self.recorder.stop_playback();

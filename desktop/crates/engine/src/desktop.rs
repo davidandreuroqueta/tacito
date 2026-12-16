@@ -62,6 +62,8 @@ pub trait Desktop {
     fn withdraw(&mut self, id: &str);
     fn show_window(&mut self, name: &str, arguments: Value);
     fn hide_window(&mut self, name: &str);
+    fn window_closed(&mut self, name: &str, turn: u64) -> bool;
+    fn windows_gone(&mut self);
     fn send(&mut self, message: Value);
     fn close_windows(&mut self);
     fn open(&mut self, target: &str) -> Result<(), Phrase>;
