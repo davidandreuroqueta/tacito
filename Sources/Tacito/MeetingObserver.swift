@@ -76,6 +76,6 @@ struct MeetingObserver {
         else { return nil }
         return context.calendar.newEvent(
             marginMinutes: config.calendarMarginMin, ignored: config.ignoredCalendars,
-            excluded: machine.recordingEvent?.id, after: start)?.reference
+            excluded: machine.eventsToSkip, after: start)?.reference
     }
 }

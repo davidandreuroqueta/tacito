@@ -82,32 +82,44 @@ final class MeetingCalendar {
     }
 
     func currentEvent(now: Date = Date(), marginMinutes: Double, ignored: [String], app: String? = nil) -> Event? {
+        candidates(now: now, marginMinutes: marginMinutes, ignored: ignored, app: app).first
+    }
+
+    func candidates(
+        now: Date = Date(), since: Date? = nil, marginMinutes: Double, ignored: [String], app: String? = nil
+    ) -> [Event] {
         let margin = marginMinutes * 60
-        let candidates = events(near: now, margin: margin).filter { event in
+        let from = since ?? now
+        let found = events(near: now, margin: margin).filter { event in
             if isIgnoredOrTooLong(event, ignored: ignored) { return false }
             return event.startDate.addingTimeInterval(-margin) <= now
-                && now <= event.endDate.addingTimeInterval(margin / 2)
+                && from <= event.endDate.addingTimeInterval(margin / 2)
         }
         func score(_ event: EKEvent) -> Double {
-            var points = -abs(event.startDate.timeIntervalSince(now)) / 60
+            var points = -abs(event.startDate.timeIntervalSince(from)) / 60
             if let link = videoLink(event) {
                 points += 100
                 if let app, link.lowercased().contains(app.lowercased()) { points += 50 }
             }
-            if event.startDate <= now && now <= event.endDate { points += 30 }
+            if event.startDate <= from && from <= event.endDate { points += 30 }
             return points
         }
-        guard let best = candidates.max(by: { score($0) < score($1) }) else { return nil }
-        let participants = (best.attendees ?? []).compactMap { participant -> String? in
-            if let name = participant.name, !name.isEmpty { return name }
-            let address = participant.url.absoluteString.replacingOccurrences(of: "mailto:", with: "")
-            return address.isEmpty ? nil : address
+        let ranked = found.map { (event: $0, score: score($0)) }.sorted { left, right in
+            if left.score != right.score { return left.score > right.score }
+            if left.event.startDate != right.event.startDate { return left.event.startDate < right.event.startDate }
+            return (left.event.eventIdentifier ?? "") < (right.event.eventIdentifier ?? "")
         }
-        return makeEvent(
-            best, participants: participants,
-            attendees: (best.attendees ?? []).compactMap {
-                Attendee.from(name: $0.name, url: $0.url.absoluteString)
-            })
+        return ranked.map(\.event).map { event in
+            let attendees = event.attendees ?? []
+            let participants = attendees.compactMap { participant -> String? in
+                if let name = participant.name, !name.isEmpty { return name }
+                let address = participant.url.absoluteString.replacingOccurrences(of: "mailto:", with: "")
+                return address.isEmpty ? nil : address
+            }
+            return makeEvent(
+                event, participants: participants,
+                attendees: attendees.compactMap { Attendee.from(name: $0.name, url: $0.url.absoluteString) })
+        }
     }
 
     func dayEvents(_ now: Date = Date(), ignored: [String]) -> [DayEvent] {
@@ -136,7 +148,7 @@ final class MeetingCalendar {
     var eventStore: EKEventStore { store }
 
     func newEvent(
-        now: Date = Date(), marginMinutes: Double, ignored: [String], excluded: String?,
+        now: Date = Date(), marginMinutes: Double, ignored: [String], excluded: Set<String>,
         after recordingStart: Date
     ) -> Event? {
         let margin = marginMinutes * 60
@@ -144,7 +156,7 @@ final class MeetingCalendar {
             if isIgnoredOrTooLong(event, ignored: ignored) { return false }
             if event.attendees?.first(where: { $0.isCurrentUser })?.participantStatus == .declined { return false }
             let id = event.calendarItemExternalIdentifier ?? event.eventIdentifier
-            if let excluded, id == excluded { return false }
+            if let id, excluded.contains(id) { return false }
             return videoLink(event) != nil && event.startDate > recordingStart
                 && event.startDate.addingTimeInterval(-margin) <= now && now <= event.endDate
         }

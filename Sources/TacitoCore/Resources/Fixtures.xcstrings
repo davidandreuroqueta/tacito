@@ -400,6 +400,16 @@
           }
         }
       }
+    },
+    "Rollout review with Northwind": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión del despliegue con Northwind"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

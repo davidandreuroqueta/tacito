@@ -48,8 +48,10 @@ enum PanelCapture {
         }
         let mainShots = MainWindowCapture.run(in: destination)
         produced += mainShots
+        produced += PromptCapture.run(in: destination)
         for path in produced { print(path) }
-        exit(produced.count == PanelScenario.all.count + MainWindowCapture.total ? 0 : 1)
+        let expected = PanelScenario.all.count + MainWindowCapture.total + PromptCapture.total
+        exit(produced.count == expected ? 0 : 1)
     }
 
     private static func prepare(_ folder: URL, _ scenario: PanelScenario) {

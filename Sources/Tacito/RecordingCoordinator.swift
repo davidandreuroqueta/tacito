@@ -9,8 +9,8 @@ final class RecordingCoordinator {
     let cleanup: RecordingCleanup
     private let observer: MeetingObserver
     private var flow = RecordingFlow()
-    private(set) var currentTitle = ""
-    private var questionEvent: MeetingCalendar.Event?
+    var currentTitle = ""
+    var question = EventQuestion()
     private var startTask: Task<Void, Never>?
     private var stopTask: Task<Void, Never>?
 
@@ -30,7 +30,7 @@ final class RecordingCoordinator {
         case .ask(let app): ask(app: app)
         case .withdrawPrompt:
             context.prompts.removeQuestion(reason: "the call ended unanswered")
-            questionEvent = nil
+            question = EventQuestion()
             flow.withdrawPending()
         case .stop(let reason):
             if reason == .meetingChanged { Log.write("meeting change: \(context.machine.lastChange ?? "?")") }
@@ -40,7 +40,7 @@ final class RecordingCoordinator {
 
     func ignore() {
         context.machine.ignore()
-        questionEvent = nil
+        question = EventQuestion()
         Log.write("ignored: \(context.machine.app ?? "?")")
         context.onChange()
     }
@@ -86,27 +86,11 @@ final class RecordingCoordinator {
         await close(outcome)
     }
 
-    private func ask(app: String) {
-        let event = context.currentEvent(app: app)
-        questionEvent = event
-        var detail = L10n.text("Nothing is recorded until you press Record.")
-        if let event {
-            let span =
-                event.start.formatted(date: .omitted, time: .shortened) + "–"
-                + event.end.formatted(date: .omitted, time: .shortened)
-            let people = event.participants.count
-            detail = span + (people > 0 ? L10n.text(" · %lld participants", people) : "")
-        }
-        context.prompts.ask(app: app, title: event?.title, detail: detail)
-    }
-
     private func begin(_ request: RecordRequest) {
         context.prompts.removeQuestion()
         let app = request.app
-        let event = questionEvent ?? context.currentEvent(app: app)
-        questionEvent = nil
-        let title =
-            event?.title ?? "\(app ?? L10n.text("Meeting")) \(Date().formatted(date: .omitted, time: .shortened))"
+        let (event, dismissed) = takeQuestionEvent(app: app)
+        let title = event?.title ?? EventChoice.untitled(app: app, start: Date(), time: Self.time)
         let folder: URL
         do {
             folder = try Archive.create(
@@ -118,15 +102,17 @@ final class RecordingCoordinator {
         }
         Log.write("record: app=\(app ?? "manual") (from \(request.source)) → \(folder.lastPathComponent)")
         start(
-            in: folder, title: title, app: app, event: event, withScreen: request.withScreen ?? Preferences.withScreen)
+            in: folder, title: title, app: app, event: event, dismissed: dismissed,
+            withScreen: request.withScreen ?? Preferences.withScreen)
     }
 
     private func start(
-        in folder: URL, title: String, app: String?, event: MeetingCalendar.Event?, withScreen: Bool
+        in folder: URL, title: String, app: String?, event: MeetingCalendar.Event?, dismissed: Set<String>,
+        withScreen: Bool
     ) {
         currentTitle = title
         context.lastIncident = ""
-        context.machine.startRecording(now: Date(), app: app, event: event?.reference)
+        context.machine.startRecording(now: Date(), app: app, event: event?.reference, dismissed: dismissed)
         if let event { BriefLauncher(context: context).launch(for: event, folder: folder) }
         let microphone = observer.microphoneOf(app: app)
         Log.write(

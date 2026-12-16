@@ -8,6 +8,7 @@ public struct DetectionMachine: Sendable {
     public private(set) var recordingStart: Date?
     public private(set) var recordingEvent: CalendarEventRef?
     public private(set) var lastChange: String?
+    public private(set) var dismissedEvents: Set<String> = []
     private var micSince: Date?
     private var noMicSince: Date?
     private var endWait: Double = 0
@@ -78,7 +79,9 @@ public struct DetectionMachine: Sendable {
         if continues(observation) {
             if let releasedAt, noMicSince == nil, let start = recordingStart,
                 let change = MeetingChange.detect(
-                    recorded: recordingEvent, now: observation.event, recordingStart: start)
+                    recorded: recordingEvent,
+                    now: observation.event.flatMap { dismissedEvents.contains($0.id) ? nil : $0 },
+                    recordingStart: start)
             {
                 let releasedSeconds = Int(observation.now.timeIntervalSince(releasedAt).rounded())
                 reset()
@@ -112,14 +115,27 @@ public struct DetectionMachine: Sendable {
         noMicSince = nil
         recordingStart = nil
         recordingEvent = nil
+        dismissedEvents = []
     }
 
-    public mutating func startRecording(now: Date, app newApp: String? = nil, event: CalendarEventRef? = nil) {
+    public var eventsToSkip: Set<String> { dismissedEvents.union(recordingEvent.map { [$0.id] } ?? []) }
+
+    public mutating func startRecording(
+        now: Date, app newApp: String? = nil, event: CalendarEventRef? = nil, dismissed: Set<String> = []
+    ) {
         if let newApp { app = newApp }
         phase = .recording
         recordingStart = now
         noMicSince = nil
         micSince = nil
+        recordingEvent = event
+        dismissedEvents = dismissed.subtracting(event.map { [$0.id] } ?? [])
+    }
+
+    public mutating func changeRecordingEvent(_ event: CalendarEventRef?) {
+        guard phase == .recording else { return }
+        if let previous = recordingEvent { dismissedEvents.insert(previous.id) }
+        if let event { dismissedEvents.remove(event.id) }
         recordingEvent = event
     }
 

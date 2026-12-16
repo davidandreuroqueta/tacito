@@ -13,6 +13,7 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
     var onRecord: ((Bool, String) -> Void)?
     var onIgnore: (() -> Void)?
     var onOpen: ((String) -> Void)?
+    var onChoose: ((Int) -> Void)?
     var mode = PromptMode.auto
 
     private let questionPanel = PromptPanel()
@@ -26,6 +27,7 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
             self?.removeQuestion()
             self?.onRecord?(screen, "panel")
         }
+        questionPanel.onChoose = { [weak self] index in self?.onChoose?(index) }
         questionPanel.onIgnore = { [weak self] in
             self?.removeQuestion()
             self?.onIgnore?()
@@ -81,11 +83,20 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func ask(app: String, title: String?, detail: String) {
+    private var questionApp = ""
+
+    private func line(_ title: String?) -> String {
+        [questionApp, title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    func ask(app: String, title: String?, detail: String, choices: [String] = []) {
         refreshSettings()
+        questionApp = app
         let header = L10n.text("Record this meeting?")
-        let line = [app, title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        if usePanel { questionPanel.showQuestion(title: header, subtitle: line, detail: detail) }
+        let line = line(title)
+        if usePanel {
+            questionPanel.showQuestion(title: header, subtitle: line, detail: detail, choices: choices)
+        }
         if useNotification {
             let content = UNMutableNotificationContent()
             content.title = header
@@ -99,6 +110,12 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         }
         Log.write("question: \(app) (panel=\(usePanel) notification=\(useNotification))")
     }
+
+    func updateQuestion(title: String?, detail: String) {
+        questionPanel.updateQuestion(subtitle: line(title), detail: detail)
+    }
+
+    func selectQuestionChoice(_ index: Int) { questionPanel.selectChoice(index) }
 
     func removeQuestion(reason: String? = nil) {
         if let reason { Log.write("question withdrawn: \(reason)") }
