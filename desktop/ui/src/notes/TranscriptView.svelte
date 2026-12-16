@@ -149,8 +149,8 @@
   .scroll {
     min-height: 0;
     flex: 1;
-    overflow-y: auto;
-    padding: 6px 14px 10px;
+    overflow-y: scroll;
+    padding: 6px calc(14px - var(--gutter)) 10px 14px;
   }
 
   article {
@@ -165,7 +165,7 @@
     flex: none;
     color: var(--secondary);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   article div {
@@ -178,7 +178,7 @@
     gap: 6px;
     color: var(--secondary);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
     letter-spacing: 0.05em;
   }
 

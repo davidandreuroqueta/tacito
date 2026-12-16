@@ -42,7 +42,7 @@
   }
 
   b {
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .end {
@@ -61,7 +61,7 @@
     background: var(--soft);
     color: var(--pink-text);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   i {

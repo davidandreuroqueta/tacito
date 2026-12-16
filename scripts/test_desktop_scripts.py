@@ -26,8 +26,8 @@ measure_desktop = load("measure-desktop")
 stage_desktop = load("stage-desktop")
 
 
-def process(pid: int, parent: int, cpu: float = 0.0) -> Process:
-    return Process(pid, parent, f"p{pid}", MEGABYTE, MEGABYTE, cpu)
+def process(pid: int, parent: int, cpu: float = 0.0, started: float = 5.0) -> Process:
+    return Process(pid, parent, f"p{pid}", MEGABYTE, MEGABYTE, cpu, started)
 
 
 class UsageTests(unittest.TestCase):
@@ -35,6 +35,10 @@ class UsageTests(unittest.TestCase):
         everyone = [process(1, 0), process(7, 1), process(9, 8), process(8, 7), process(10, 1)]
         self.assertEqual([member.pid for member in processes.family(everyone, 7)], [7, 8, 9])
         self.assertEqual(processes.family(everyone, 99), [])
+
+    def test_a_process_older_than_the_app_only_reuses_a_number(self):
+        everyone = [process(7, 1), process(8, 7, started=4.0), process(9, 7, started=6.0)]
+        self.assertEqual([member.pid for member in processes.family(everyone, 7)], [7, 9])
 
     def test_the_cpu_is_what_was_spent_between_the_two_looks(self):
         found = processes.usage([process(7, 1, 2.0)], [process(7, 1, 2.5), process(8, 7, 9.0)], 10)
@@ -49,10 +53,11 @@ class UsageTests(unittest.TestCase):
                 "WorkingSetSize": MEGABYTE,
                 "KernelModeTime": 10_000_000,
                 "UserModeTime": 5_000_000,
+                "Started": 7.0,
             }
         ]
         found = processes.windows_processes(json.dumps(answer))
-        self.assertEqual(found, [Process(4, 1, "tacito.exe", MEGABYTE, MEGABYTE, 1.5)])
+        self.assertEqual(found, [Process(4, 1, "tacito.exe", MEGABYTE, MEGABYTE, 1.5, 7.0)])
 
     @unittest.skipIf(os.name == "nt", "there is no /proc")
     def test_a_process_whose_name_has_spaces_and_parentheses_is_read(self):
@@ -60,11 +65,11 @@ class UsageTests(unittest.TestCase):
             folder = Path(root) / "12"
             folder.mkdir()
             (Path(root) / "self").mkdir()
-            (folder / "stat").write_text("12 (a (b) c) S 3 0 0 0 0 0 0 0 0 0 150 50 0 0")
+            (folder / "stat").write_text("12 (a (b) c) S 3 0 0 0 0 0 0 0 0 0 150 50 0 0 20 0 1 0 900 0")
             (folder / "status").write_text("Name:\ta (b) c\nVmRSS:\t      8 kB\n")
             (folder / "smaps_rollup").write_text("Rss: 8 kB\nPss: 5 kB\n")
             (found,) = processes.processes(Path(root))
-        self.assertEqual((found.pid, found.parent, found.name), (12, 3, "a (b) c"))
+        self.assertEqual((found.pid, found.parent, found.name, found.started), (12, 3, "a (b) c", 900))
         self.assertEqual((found.cpu_seconds, found.memory, found.shared_fairly), (2.0, 8 * 1024, 5 * 1024))
 
 

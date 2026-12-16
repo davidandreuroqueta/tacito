@@ -12,7 +12,7 @@ TICKS_PER_SECOND = 100
 WINDOWS_TICKS_PER_SECOND = 10_000_000
 WINDOWS_QUERY = (
     "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,WorkingSetSize,"
-    "KernelModeTime,UserModeTime | ConvertTo-Json -Compress"
+    "KernelModeTime,UserModeTime,@{n='Started';e={[double]$_.CreationDate.Ticks}} | ConvertTo-Json -Compress"
 )
 
 
@@ -24,6 +24,7 @@ class Process:
     memory: int
     shared_fairly: int
     cpu_seconds: float
+    started: float
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,8 @@ def linux_process(folder: Path) -> Process | None:
     except (OSError, IndexError, ValueError):
         return None
     cpu = (int(fields[11]) + int(fields[12])) / TICKS_PER_SECOND
-    return Process(int(folder.name), int(fields[1]), name, resident, proportional(folder, resident), cpu)
+    shared = proportional(folder, resident)
+    return Process(int(folder.name), int(fields[1]), name, resident, shared, cpu, float(fields[19]))
 
 
 def kilobytes(file: Path, field: str) -> int:
@@ -66,6 +68,7 @@ def windows_processes(answer: str) -> list[Process]:
             row["WorkingSetSize"],
             row["WorkingSetSize"],
             (row["KernelModeTime"] + row["UserModeTime"]) / WINDOWS_TICKS_PER_SECOND,
+            row["Started"],
         )
         for row in json.loads(answer)
     ]
@@ -79,11 +82,15 @@ def processes(proc: Path = PROC) -> list[Process]:
     return [process for process in found if process]
 
 
+def is_child(process: Process, of: Process) -> bool:
+    return process.parent == of.pid and process.started >= of.started
+
+
 def family(everyone: Iterable[Process], root: int) -> list[Process]:
     known = list(everyone)
     members = [process for process in known if process.pid == root]
     for member in members:
-        members += [process for process in known if process.parent == member.pid and process not in members]
+        members += [process for process in known if is_child(process, member) and process not in members]
     return members
 
 

@@ -37,7 +37,7 @@
     border-radius: 10px;
     color: var(--ink);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .ink {

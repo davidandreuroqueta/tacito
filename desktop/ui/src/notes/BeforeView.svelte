@@ -105,8 +105,8 @@
     height: 100%;
     flex-direction: column;
     gap: 18px;
-    overflow-y: auto;
-    padding: 14px 14px 16px;
+    overflow-y: scroll;
+    padding: 14px calc(14px - var(--gutter)) 16px 14px;
   }
 
   .scroll > :global(*) {
@@ -125,7 +125,7 @@
 
   .band b {
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .band small {
@@ -134,7 +134,7 @@
   }
 
   strong {
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .band p {
@@ -198,6 +198,7 @@
   input {
     height: 100%;
     flex: 1;
+    font-weight: 550;
   }
 
   .plus {
@@ -211,7 +212,7 @@
     color: var(--pink-text);
     font-size: 12px;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .failed {
@@ -224,7 +225,7 @@
     align-items: center;
     gap: 9px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .note {

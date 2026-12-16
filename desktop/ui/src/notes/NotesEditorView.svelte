@@ -104,7 +104,7 @@
   .editor :global(.cm-heading-2),
   .editor :global(.cm-heading-3) {
     padding-top: 7px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .editor :global(.cm-heading-1:first-child) {
@@ -113,7 +113,7 @@
 
   .editor :global(.cm-heading-1) {
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 740;
   }
 
   .editor :global(.cm-heading-2) {
@@ -153,7 +153,7 @@
   }
 
   .editor :global(.cm-bold) {
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .editor :global(.cm-done) {

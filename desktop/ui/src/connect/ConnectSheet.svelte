@@ -99,7 +99,7 @@
 
   h1 {
     font-size: 19px;
-    font-weight: 700;
+    font-weight: 740;
   }
 
   header p {
@@ -126,7 +126,7 @@
     border-radius: 15px;
     background: var(--card);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .chips button[aria-pressed="true"] {
@@ -147,7 +147,7 @@
     justify-content: space-between;
     gap: 10px;
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .copy {
@@ -161,7 +161,7 @@
     background: var(--strong);
     color: var(--on-strong);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   pre,
@@ -207,7 +207,7 @@
     margin-right: 3px;
     background: var(--muted);
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 550;
   }
 
   footer {

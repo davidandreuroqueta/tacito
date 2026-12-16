@@ -18,7 +18,7 @@
     gap: 7px;
     color: var(--error);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   span {

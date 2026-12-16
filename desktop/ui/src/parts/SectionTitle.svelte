@@ -23,7 +23,7 @@
   h2 {
     flex: none;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .meta {

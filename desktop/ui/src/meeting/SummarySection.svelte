@@ -89,8 +89,8 @@
   .point {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    padding: 4px 0;
+    gap: 4px;
+    padding: 4.5px 0;
     color: var(--secondary);
   }
 
@@ -102,7 +102,7 @@
 
   .point.mine {
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .point.sub {

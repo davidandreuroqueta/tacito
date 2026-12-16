@@ -62,7 +62,7 @@
   h2 {
     flex: none;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   span {
@@ -87,7 +87,7 @@
   }
 
   h3 {
-    padding: 10px 0 2px;
+    padding: 11px 0 3px;
   }
 
   small {
@@ -100,7 +100,7 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
-    padding: 4px 0;
+    padding: 4.75px 0;
   }
 
   time {
@@ -108,7 +108,7 @@
     flex: none;
     color: var(--secondary);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   p {
@@ -123,9 +123,10 @@
     height: 22px;
     flex: none;
     align-items: center;
-    align-self: center;
+    align-self: flex-start;
     justify-content: center;
     border-radius: 50%;
+    margin: -2px 0;
     background: var(--muted);
     color: var(--secondary);
   }

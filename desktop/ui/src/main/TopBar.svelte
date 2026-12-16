@@ -73,6 +73,7 @@
     background: var(--chip);
     color: var(--secondary);
     grid-column: 2;
+    margin-right: 42px;
     justify-self: center;
   }
 
@@ -99,7 +100,7 @@
     background: var(--card);
     font: inherit;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .open :global(button) {

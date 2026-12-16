@@ -146,7 +146,7 @@
 
   .latest p {
     flex: 1;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   small {
@@ -161,7 +161,7 @@
     padding: 0 0 10px 4px;
     color: var(--secondary);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .grid {

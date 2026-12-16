@@ -111,8 +111,8 @@
     flex: 1;
     flex-direction: column;
     gap: 22px;
-    overflow-y: auto;
-    padding: 14px 14px 18px;
+    overflow-y: scroll;
+    padding: 14px calc(14px - var(--gutter)) 18px 14px;
   }
 
   .scroll > :global(*) {

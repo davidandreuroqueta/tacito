@@ -77,12 +77,12 @@
     flex: 1;
     font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
     font-size: 10.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   strong {
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .quiet {
@@ -100,6 +100,6 @@
   }
 
   b {
-    font-weight: 600;
+    font-weight: 650;
   }
 </style>

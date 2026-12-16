@@ -90,7 +90,7 @@
     gap: 7px;
     color: var(--pink-text);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .title {

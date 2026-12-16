@@ -19,7 +19,7 @@ pub struct Desk {
     home: PathBuf,
 }
 
-fn window_program() -> PathBuf {
+pub fn window_program() -> PathBuf {
     let file = format!("{WINDOW_PROGRAM}{}", env::consts::EXE_SUFFIX);
     let beside =
         env::current_exe().ok().and_then(|program| program.parent().map(|folder| folder.join(&file)));

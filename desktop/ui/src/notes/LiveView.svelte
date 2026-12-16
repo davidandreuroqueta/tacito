@@ -110,8 +110,8 @@
     flex: 1;
     flex-direction: column;
     gap: 10px;
-    overflow-y: auto;
-    padding: 14px 14px 10px;
+    overflow-y: scroll;
+    padding: 14px calc(14px - var(--gutter)) 10px 14px;
   }
 
   .scroll > :global(*) {
@@ -135,7 +135,7 @@
     border-radius: 14px;
     background: var(--card);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .grid button:hover:not(:disabled) {

@@ -104,7 +104,7 @@
   h2 {
     flex: 1;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .list {
@@ -113,8 +113,8 @@
     flex: 1;
     flex-direction: column;
     gap: 16px;
-    overflow-y: auto;
-    padding: 16px;
+    overflow-y: scroll;
+    padding: 16px calc(16px - var(--gutter)) 16px 16px;
   }
 
   .list > :global(*) {
@@ -129,7 +129,7 @@
 
   h3 {
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   section p {

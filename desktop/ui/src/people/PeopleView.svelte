@@ -109,7 +109,7 @@
   }
 
   b {
-    font-weight: 600;
+    font-weight: 650;
   }
 
   small {
@@ -127,7 +127,7 @@
     color: var(--pink-text);
     font-size: 11px;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   i {

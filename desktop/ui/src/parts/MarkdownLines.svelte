@@ -19,7 +19,7 @@
 
 <style>
   div {
-    line-height: 1.3;
+    line-height: 1.34;
     overflow-wrap: anywhere;
   }
 

@@ -28,7 +28,7 @@
     color: #ffffff;
     font-size: calc(var(--size) * 0.42);
     font-style: normal;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   i + i {

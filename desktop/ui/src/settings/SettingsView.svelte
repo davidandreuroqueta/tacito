@@ -93,22 +93,23 @@
   h2 {
     padding: 22px 10px 12px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .scroll {
     min-width: 0;
     flex: 1;
-    overflow-y: auto;
+    overflow-y: scroll;
+    padding-left: var(--gutter);
     background: color-mix(in srgb, var(--sidebar) 45%, var(--card));
   }
 
   .page {
     display: flex;
-    max-width: 792px;
+    max-width: 774px;
     flex-direction: column;
     gap: 22px;
-    padding: 30px 36px 40px;
+    padding: 30px calc(36px - var(--gutter)) 40px;
     margin: 0 auto;
   }
 </style>

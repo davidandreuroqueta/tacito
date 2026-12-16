@@ -129,7 +129,7 @@
     gap: 4px;
     color: var(--secondary);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .back:hover {
@@ -148,7 +148,7 @@
 
   h2 {
     font-size: 19px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   header p {
@@ -180,7 +180,7 @@
 
   dd {
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   dt,
@@ -214,7 +214,7 @@
   }
 
   b {
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .task {

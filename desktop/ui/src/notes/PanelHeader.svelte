@@ -60,7 +60,7 @@
   h1 {
     flex: 1;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   nav {

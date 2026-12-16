@@ -115,6 +115,6 @@
   }
 
   b {
-    font-weight: 600;
+    font-weight: 650;
   }
 </style>

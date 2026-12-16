@@ -1,3 +1,4 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useBackend } from "../lib/bridge";
 import { desktop } from "../lib/desktop.svelte";
 import { type Language, setFixtures } from "../lib/l10n";
@@ -54,6 +55,11 @@ async function settle(ready: () => boolean): Promise<void> {
   for (let left = 6; left > 0; left -= 1) await frame();
 }
 
+async function finish(scenes?: Pick<Scene, "name" | "width" | "height">[]): Promise<void> {
+  document.documentElement.dataset["ready"] = "yes";
+  if (isTauri()) await invoke("captured", { scenes });
+}
+
 type Open = (window: string) => Promise<void>;
 
 export async function perform(name: string, language: Language, open: Open): Promise<void> {
@@ -61,8 +67,7 @@ export async function perform(name: string, language: Language, open: Open): Pro
   if (name === "list") {
     const listed = scenes(language).map(({ name, width, height }) => ({ name, width, height }));
     document.documentElement.dataset["scenes"] = JSON.stringify(listed);
-    document.documentElement.dataset["ready"] = "yes";
-    return;
+    return finish(listed);
   }
   const scene = scenes(language).find((scene) => scene.name === name);
   if (!scene) throw new Error(`unknown scene: ${name}`);
@@ -74,5 +79,5 @@ export async function perform(name: string, language: Language, open: Open): Pro
   scene.adjust?.();
   await document.fonts.ready;
   await settle(() => true);
-  document.documentElement.dataset["ready"] = "yes";
+  await finish();
 }

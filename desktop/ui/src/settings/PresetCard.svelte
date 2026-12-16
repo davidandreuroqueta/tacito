@@ -77,7 +77,7 @@
 
   b {
     font-size: 13.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   small {
@@ -87,7 +87,7 @@
 
   .place {
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .local {

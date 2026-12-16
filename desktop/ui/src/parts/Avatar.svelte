@@ -17,7 +17,7 @@
     border-radius: 50%;
     background: var(--avatar);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .large {

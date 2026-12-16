@@ -18,7 +18,7 @@ mod system;
 use desk::Desk;
 use order::Order;
 use std::env;
-use std::process::ExitCode;
+use std::process::{Command, ExitCode, Stdio};
 use std::sync::Arc;
 use std::sync::mpsc;
 use tacito_audio::Sound;
@@ -27,6 +27,8 @@ use tacito_core::log;
 use tacito_core::platform::Folders;
 use tacito_engine::{Engine, Message, Parts, Recorder};
 
+const CAPTURE: &str = "TACITO_CAPTURE_PANEL";
+const CAPTURE_DRAWING: [(&str, &str); 2] = [("WEBKIT_DISABLE_COMPOSITING_MODE", "1"), ("GDK_SCALE", "2")];
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 struct Listener(Sound);
@@ -53,11 +55,21 @@ impl Recorder for Listener {
     }
 }
 
+fn capture_panels() -> ExitCode {
+    let mut program = Command::new(desk::window_program());
+    program.envs(CAPTURE_DRAWING).stdin(Stdio::null());
+    let painted = program.status().is_ok_and(|status| status.success());
+    if painted { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}
+
 fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
     if arguments.iter().any(|argument| argument == "--version") {
         println!("tacito {VERSION}");
         return ExitCode::SUCCESS;
+    }
+    if env::var_os(CAPTURE).is_some_and(|folder| !folder.is_empty()) {
+        return capture_panels();
     }
     let order = Order::from_arguments(&arguments);
     let folders = Folders::current();

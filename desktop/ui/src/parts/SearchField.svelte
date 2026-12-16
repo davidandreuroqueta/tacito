@@ -46,6 +46,7 @@
   input {
     flex: 1;
     color: var(--ink);
+    font-weight: 500;
   }
 
   button {

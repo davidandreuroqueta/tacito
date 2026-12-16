@@ -23,7 +23,7 @@
   h2 {
     padding-top: 8px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   p {

@@ -14,7 +14,7 @@
     border-radius: 12px;
     color: var(--secondary);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
     white-space: nowrap;
   }
 
@@ -26,6 +26,6 @@
     border-color: transparent;
     background: var(--strong);
     color: var(--on-strong);
-    font-weight: 600;
+    font-weight: 650;
   }
 </style>

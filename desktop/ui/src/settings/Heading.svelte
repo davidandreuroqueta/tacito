@@ -10,8 +10,8 @@
 <style>
   h1 {
     font-size: 24px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 550;
+    letter-spacing: -0.042em;
   }
 
   p {

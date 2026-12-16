@@ -20,7 +20,7 @@ MOST_IDLE_MEMORY = 40 * MEGABYTE
 MOST_IDLE_CPU = 0.1
 SETTLE = 8.0
 QUIT_LIMIT = 15.0
-PACKAGES = ("*.deb", "*.AppImage", "*-setup.exe")
+PACKAGES = ("*.deb", "tacito*.AppImage", "*-setup.exe")
 
 
 def isolated(home: Path, environment: Mapping[str, str]) -> dict[str, str]:

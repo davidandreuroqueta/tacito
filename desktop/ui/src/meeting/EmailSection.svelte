@@ -14,11 +14,10 @@
     area.style.height = `${Math.max(area.scrollHeight, 220)}px`;
   }
 
-  function growing(area: HTMLTextAreaElement, body: string) {
-    const follow = (current: string) => current === area.value && fit(area);
-    follow(body);
-    return { update: follow };
-  }
+  let area = $state<HTMLTextAreaElement>();
+  $effect(() => {
+    if (area && panel.email?.body === area.value) fit(area);
+  });
 </script>
 
 <section>
@@ -37,8 +36,7 @@
         <span>{t("Subject")}</span>
         <input type="text" bind:value={panel.email.subject} />
       </label>
-      <textarea use:growing={panel.email.body} bind:value={panel.email.body} aria-label={t("Email text")}
-      ></textarea>
+      <textarea bind:this={area} bind:value={panel.email.body} aria-label={t("Email text")}></textarea>
     </div>
     <div class="buttons">
       <BrandButton text={t("Open in your mail")} icon={Mail} act={() => panel.openEmail()} />
@@ -92,7 +90,7 @@
   b,
   input {
     flex: 1;
-    font-weight: 500;
+    font-weight: 550;
     overflow-wrap: anywhere;
   }
 

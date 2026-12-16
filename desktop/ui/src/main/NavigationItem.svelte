@@ -41,7 +41,7 @@
   .selected {
     background: var(--selection);
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 550;
   }
 
   span {

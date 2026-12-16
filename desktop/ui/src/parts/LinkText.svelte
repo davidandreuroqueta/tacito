@@ -10,7 +10,7 @@
     flex: none;
     color: var(--ink);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 650;
     text-decoration: underline;
     text-decoration-color: rgb(var(--shade) / 30%);
     text-underline-offset: 2px;

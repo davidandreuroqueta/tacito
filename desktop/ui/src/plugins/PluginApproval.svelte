@@ -52,7 +52,7 @@
     align-items: center;
     gap: 8px;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   dl {
@@ -82,7 +82,7 @@
     gap: 7px;
     color: var(--pink-text);
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   small {

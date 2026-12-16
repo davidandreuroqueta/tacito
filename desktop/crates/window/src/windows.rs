@@ -172,6 +172,18 @@ fn bring(window: &WebviewWindow, shown: &Shown) -> tauri::Result<()> {
 }
 
 #[cfg(target_os = "linux")]
+pub fn space_letters_evenly() {
+    use gtk::prelude::GtkSettingsExt;
+    if let Some(settings) = gtk::Settings::default() {
+        settings.set_gtk_xft_hinting(0);
+        settings.set_gtk_xft_hintstyle(Some("hintnone"));
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn space_letters_evenly() {}
+
+#[cfg(target_os = "linux")]
 fn draws_transparency() -> bool {
     gtk::gdk::Screen::default().is_none_or(|screen| screen.is_composited())
 }

@@ -65,7 +65,7 @@
         <Dot color="color-mix(in srgb, var(--secondary) 50%, transparent)" hollow />
       {:else}
         <span class="clients">
-          {#each using.slice(0, 2) as client (client.id)}<i><ClientIcon id={client.id} size={18} /></i>{/each}
+          {#each using.slice(0, 2) as client (client.id)}<i><ClientIcon id={client.id} size={15} /></i>{/each}
         </span>
         {#if using.some((client) => isActive(client, new Date()))}<Dot color="var(--green-dot)" />{/if}
       {/if}
@@ -111,7 +111,7 @@
     gap: 9px;
     padding: 24px 18px 18px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .list {
@@ -129,7 +129,7 @@
   .count {
     color: var(--secondary);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .clients {
@@ -174,12 +174,12 @@
     background: var(--strong);
     color: var(--on-strong);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .name {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .state {

@@ -29,15 +29,16 @@
 <style>
   .scroll {
     height: 100%;
-    overflow-y: auto;
+    overflow-y: scroll;
+    padding-left: var(--gutter);
   }
 
   .page {
     display: flex;
-    max-width: 900px;
+    max-width: 882px;
     flex-direction: column;
     margin: 0 auto;
-    padding: 34px 40px 40px;
+    padding: 34px calc(40px - var(--gutter)) 40px;
   }
 
   header div {
@@ -48,8 +49,8 @@
 
   h1 {
     font-size: 26px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 550;
+    letter-spacing: -0.042em;
   }
 
   p {

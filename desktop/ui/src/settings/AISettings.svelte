@@ -74,7 +74,7 @@
     padding: 0 0 8px 4px;
     color: var(--secondary);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   section div {

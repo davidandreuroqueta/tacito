@@ -41,7 +41,7 @@
     border-radius: 10px;
     color: var(--secondary);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   button:hover:not(.selected) {
@@ -51,7 +51,7 @@
   .selected {
     background: var(--strong);
     color: var(--on-strong);
-    font-weight: 600;
+    font-weight: 650;
   }
 
   i {

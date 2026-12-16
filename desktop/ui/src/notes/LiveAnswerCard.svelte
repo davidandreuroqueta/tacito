@@ -38,7 +38,7 @@
 
   h2 {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   header span {
@@ -71,6 +71,6 @@
     background: var(--soft);
     color: var(--pink-text);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 650;
   }
 </style>

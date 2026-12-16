@@ -56,7 +56,7 @@
     background: #16161d;
     box-shadow: 0 4px 16px rgb(22 22 29 / 16%);
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 650;
     overflow: hidden;
     transition:
       box-shadow 0.16s ease-out,

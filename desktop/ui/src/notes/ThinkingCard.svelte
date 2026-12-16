@@ -29,7 +29,7 @@
 
   h2 {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   span {
@@ -44,7 +44,7 @@
     gap: 9px;
     padding-top: 10px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   footer {

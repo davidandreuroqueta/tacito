@@ -23,7 +23,7 @@ Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, Swi
 - Swift: `swift build`, `swift build -c release` (the configuration `scripts/build-app.sh` installs), `swift test`; full Xcode 27.2 or later, the Command Line Tools have no XCTest
 - Swift coverage: `swift test --enable-code-coverage`, then CI reads `xcrun llvm-cov report` for the `TacitoCoreTests` and `TacitoSystemTests` bundles (at least 91 % of the lines of `TacitoCore` and `TacitoSystem`; the app target `Tacito` drives audio, windows and permissions and is checked by hand)
 - Desktop, in `desktop/`: `cargo fmt --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cargo build --release --locked`; build the interface first, the binaries embed it
-- Desktop coverage: `cargo llvm-cov --workspace --locked --ignore-filename-regex '(/linux/|/windows/|app/src/(main|desk)|window/src/(main|windows|link))'` (at least 85 % of the lines of the logic; the files left out drive audio, windows and the system and are checked by hand)
+- Desktop coverage: `cargo llvm-cov --workspace --locked --ignore-filename-regex '(/linux/|/windows/|app/src/(main|desk)|window/src/(main|windows|link|capture/))'` (at least 85 % of the lines of the logic; the files left out drive audio, windows and the system and are checked by hand)
 - Desktop interface, in `desktop/ui/`: `npm ci`, `npm run lint`, `npm run check`, `npm test`, `npm run build`
 - Script tests: `pipeline/.venv/bin/python -I -m unittest discover -s scripts -p "test_*.py"`
 - Shell lint: `shellcheck scripts/*.sh` (its settings are in `scripts/.shellcheckrc`)

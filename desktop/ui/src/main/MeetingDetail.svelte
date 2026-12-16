@@ -104,7 +104,7 @@
   nav b {
     flex: 1;
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 550;
   }
 
   header {
@@ -122,8 +122,8 @@
   h1 {
     padding-top: 26px;
     font-size: 28px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 550;
+    letter-spacing: -0.042em;
   }
 
   .chips,
@@ -170,7 +170,7 @@
   .tabs button[aria-selected="true"] {
     border-color: var(--ink);
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .content {

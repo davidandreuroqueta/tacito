@@ -12,7 +12,7 @@
     border-radius: 13px;
     background: rgb(var(--shade) / 9%);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .preferred {

@@ -74,7 +74,7 @@
 
   h1 {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   header p {

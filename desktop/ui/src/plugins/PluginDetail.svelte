@@ -145,8 +145,8 @@
     align-items: center;
     gap: 8px;
     font-size: 22px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 550;
+    letter-spacing: -0.042em;
   }
 
   header p {

@@ -75,8 +75,8 @@
 
   h1 {
     font-size: 30px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 550;
+    letter-spacing: -0.042em;
   }
 
   header p {
@@ -98,7 +98,7 @@
 
   .event b {
     display: block;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   small {
@@ -150,7 +150,7 @@
     color: var(--pink-text);
     font-size: 11.5px;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .none {
@@ -160,8 +160,8 @@
   }
 
   section button {
-    padding: 4px 12px;
+    padding: 12px 12px 4px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
   }
 </style>

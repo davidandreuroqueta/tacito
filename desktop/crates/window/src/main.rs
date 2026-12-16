@@ -1,5 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod capture;
 mod link;
 mod order;
 mod picture;
@@ -70,12 +71,19 @@ fn listen(app: &AppHandle) {
 }
 
 fn main() -> tauri::Result<()> {
-    let app = tauri::Builder::default()
+    let session = capture::session();
+    let capturing = session.is_some();
+    let builder = session.into_iter().fold(tauri::Builder::default(), tauri::Builder::manage);
+    let app = builder
         .manage(Link::default())
         .manage(Windows::default())
-        .invoke_handler(tauri::generate_handler![call, picture, fit])
+        .invoke_handler(tauri::generate_handler![call, picture, fit, capture::captured])
         .on_window_event(windows::happened)
-        .setup(|app| {
+        .setup(move |app| {
+            windows::space_letters_evenly();
+            if capturing {
+                return Ok(capture::start(app.handle())?);
+            }
             let handle = app.handle().clone();
             thread::spawn(move || listen(&handle));
             Ok(())

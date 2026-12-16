@@ -41,7 +41,7 @@
     padding: 0 10px 0 9px;
     border-radius: 13px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .recording {

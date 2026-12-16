@@ -41,7 +41,7 @@
     background: var(--muted);
     color: var(--secondary);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   button:hover:not(.playing) {

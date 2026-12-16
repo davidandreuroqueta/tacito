@@ -17,7 +17,7 @@
     background: var(--chip);
     color: var(--secondary);
     font-size: 10.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .bundled {

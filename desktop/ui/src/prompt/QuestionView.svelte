@@ -78,7 +78,7 @@
 
   h1 {
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   p {

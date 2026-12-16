@@ -71,7 +71,7 @@
 
   .found button {
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .none {

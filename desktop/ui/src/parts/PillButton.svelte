@@ -45,7 +45,7 @@
     border: 1px solid transparent;
     border-radius: 18px;
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .medium {
