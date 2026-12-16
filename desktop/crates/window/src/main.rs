@@ -1,6 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod capture;
+mod desktop;
 mod link;
 mod order;
 mod picture;
@@ -80,7 +81,7 @@ fn main() -> tauri::Result<()> {
         .invoke_handler(tauri::generate_handler![call, picture, fit, capture::captured])
         .on_window_event(windows::happened)
         .setup(move |app| {
-            windows::space_letters_evenly();
+            desktop::follow_settings();
             if capturing {
                 return Ok(capture::start(app.handle())?);
             }

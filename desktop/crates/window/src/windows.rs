@@ -1,3 +1,4 @@
+use crate::desktop;
 use crate::link::Link;
 use crate::place::{Look, Place};
 use serde_json::{Value, json};
@@ -171,28 +172,6 @@ fn bring(window: &WebviewWindow, shown: &Shown) -> tauri::Result<()> {
     if window.label() == "prompt" { Ok(()) } else { window.set_focus() }
 }
 
-#[cfg(target_os = "linux")]
-pub fn space_letters_evenly() {
-    use gtk::prelude::GtkSettingsExt;
-    if let Some(settings) = gtk::Settings::default() {
-        settings.set_gtk_xft_hinting(0);
-        settings.set_gtk_xft_hintstyle(Some("hintnone"));
-    }
-}
-
-#[cfg(not(target_os = "linux"))]
-pub fn space_letters_evenly() {}
-
-#[cfg(target_os = "linux")]
-fn draws_transparency() -> bool {
-    gtk::gdk::Screen::default().is_none_or(|screen| screen.is_composited())
-}
-
-#[cfg(not(target_os = "linux"))]
-fn draws_transparency() -> bool {
-    true
-}
-
 fn address(name: &str, arguments: &Value, rounded: bool) -> String {
     let arguments = if arguments.is_object() { arguments.to_string() } else { "{}".to_owned() };
     let encoded: String =
@@ -214,7 +193,7 @@ fn open(app: &AppHandle, name: &str, shown: &Shown, hidden: bool) -> tauri::Resu
     let Some(look) = Look::of(name) else { return Ok(()) };
     let last = serde_json::from_value(shown.place.clone()).ok();
     let place = look.place(last, &screens(app));
-    let url = WebviewUrl::App(address(name, &shown.arguments, draws_transparency()).into());
+    let url = WebviewUrl::App(address(name, &shown.arguments, desktop::draws_transparency()).into());
     let mut builder = WebviewWindowBuilder::new(app, name, url)
         .title("Tácito")
         .visible(false)

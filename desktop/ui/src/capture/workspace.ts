@@ -163,7 +163,7 @@ function notice(): Scene {
     name: "prompt-notice",
     window: "prompt",
     width: 360,
-    height: 92,
+    height: 100,
     state: {},
     answers: {},
     opened: {
