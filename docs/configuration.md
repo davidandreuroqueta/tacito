@@ -25,6 +25,16 @@ Tácito does not know are kept and not checked.
   Keychain with `settings secret`, never to this file.
 - Paths accept `~`. Keys are `snake_case`.
 
+The paths in this page and in the other documents are the ones of macOS. On Linux and Windows the same files live
+here; `config.json`, the voice library and the plugins are in the configuration folder:
+
+| Folder | macOS | Linux | Windows |
+|---|---|---|---|
+| Configuration | `~/.config/tacito` | `$XDG_CONFIG_HOME/tacito`, else `~/.config/tacito` | `%APPDATA%\Tacito` |
+| Data (usage log, MCP activity, plugin data, backups) | `~/Library/Application Support/Tacito` | `$XDG_DATA_HOME/tacito`, else `~/.local/share/tacito` | `%LOCALAPPDATA%\Tacito` |
+| Cache (chat sessions, heavy slots) | `~/Library/Caches/Tacito` | `$XDG_CACHE_HOME/tacito`, else `~/.cache/tacito` | `%LOCALAPPDATA%\Tacito\Cache` |
+| Secrets | Keychain | The system keyring (Secret Service: GNOME Keyring, KWallet) | Windows Credential Manager |
+
 Types below: string, number, boolean, list, object; `null` means "not set".
 
 ## Recording and detection (read by the app)
@@ -59,13 +69,14 @@ These keys are only read by the Swift app (`Sources/TacitoCore/Config.swift`); t
 
 ## Transcription engines (`engine`, `whisper_cpp`, `mlx_whisper`, `parakeet`, `elevenlabs`)
 
-`engine` is `whisper_cpp` (default), `mlx_whisper`, `parakeet` or `elevenlabs`. The first three run on your Mac;
+`engine` is `whisper_cpp` (default), `mlx_whisper`, `parakeet` or `elevenlabs`. The first three run on your computer;
 `elevenlabs` uploads the audio (see [privacy.md](privacy.md)). Only the settings of the chosen engine are used.
+`mlx_whisper` and `parakeet` need a Mac with Apple Silicon; everywhere else only `whisper_cpp` and `elevenlabs` are offered.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `engine` | string | `"whisper_cpp"` | The engine of the final pipeline |
-| `whisper_cpp.bin` | string | `"whisper-cli"` | The whisper.cpp binary (looked up on `PATH`, then `/opt/homebrew/bin/whisper-cli`) |
+| `whisper_cpp.bin` | string | `"whisper-cli"` | The whisper.cpp binary (looked up on `PATH`, then in the usual folders of the system: `/opt/homebrew/bin` and `/usr/local/bin` on macOS, `~/.local/bin`, `/usr/local/bin` and `/usr/bin` on Linux, the WinGet and Scoop folders on Windows) |
 | `whisper_cpp.models` | list | `["~/.local/share/whisper-models/ggml-large-v3-turbo.bin", "~/.local/share/whisper-models/ggml-large-v3-turbo-q5_0.bin", "~/.local/share/whisper-models/ggml-medium.bin"]` | Model files in order of preference; the first one that exists is used |
 | `whisper_cpp.vad` | list | `["~/.local/share/whisper-models/ggml-silero-vad.bin"]` | Optional voice-activity model; without it silences are more likely to cause loops |
 | `whisper_cpp.threads` | number | `6` | Threads for whisper.cpp |
@@ -91,7 +102,7 @@ and later meetings recognise it when the cosine similarity reaches `voices.thres
 | `voices.enabled` | boolean | `true` | Separate the others (or the room) into people |
 | `voices.package` | string | `"pyannote.audio==4.1.1"` | The package `uv` adds to run pyannote |
 | `voices.model` | string | `"pyannote/speaker-diarization-community-1"` | The Hugging Face model; it must already be in the local cache |
-| `voices.device` | string | `"mps"` | `mps` uses the Apple GPU when available; any other value runs on the CPU |
+| `voices.device` | string | `"mps"` on macOS, `"cuda"` elsewhere | `mps` uses the Apple GPU and `cuda` an NVIDIA one when available; otherwise, and with any other value, it runs on the CPU |
 | `voices.threshold` | number | `0.6` | Minimum cosine similarity to recognise a known voice |
 | `voices.min_seconds_recognize` | number | `4` | A voice with less speech than this is not matched against the library |
 | `voices.min_seconds_learn` | number | `15` | A named voice with less speech than this is not added to the library |
@@ -169,7 +180,9 @@ Keys never go in `config.json`. Every `*_secret` setting holds only the name of 
 up in this order:
 
 1. An environment variable with that name.
-2. The macOS Keychain, as a generic password with service `<prefix><NAME>` and your user as account.
+2. The secret store of the system, through the `keyring` library, with service `<prefix><NAME>` and your user as
+   account. On macOS it is the Keychain, read and written with the `security` tool as generic passwords, so the entries
+   of earlier versions keep working and no program has to ask for permission again.
 
 To store one:
 
@@ -180,6 +193,9 @@ security add-generic-password -s tacito/ANTHROPIC_API_KEY -a "$USER" -w
 `-w` as the last option makes `security` prompt for the value, so it never lands in your shell history. The app
 launches the pipeline from the Dock or at login, where your shell variables do not exist, so use the Keychain for
 anything the app should use.
+
+On Linux and Windows, store it with the pipeline, which asks for the value on its standard input:
+`python -I -m tacito settings secret anthropic`.
 
 ## Heavy work (`heavy`)
 
@@ -193,7 +209,7 @@ understood too, and a slot with no owner is removed after 60 s.
 |---|---|---|---|
 | `heavy.locks` | string | `"~/Library/Caches/Tacito/locks"` | Folder of the semaphore slots |
 | `heavy.max` | number | `3` | How many heavy jobs may run at once |
-| `heavy.min_free_memory_pct` | number | `25` | Percentage of free memory (from `memory_pressure`) required before a job starts; below it the job waits |
+| `heavy.min_free_memory_pct` | number | `25` | Percentage of free memory (from `memory_pressure` on macOS, `/proc/meminfo` on Linux and `GlobalMemoryStatusEx` on Windows) required before a job starts; below it the job waits |
 
 ## Daily brief
 

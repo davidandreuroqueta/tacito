@@ -9,13 +9,14 @@ import sys
 import unittest
 from unittest import mock
 
+import fake_keyring
 from test_plugins_host import FAKE_SERVER, HostCase
 from test_plugins_manifest import write_plugin
-from test_plugins_state import Run
 
 from tacito import (
     after,
     cli,
+    platforms,
     storage,
 )
 from tacito.plugins import cli as plugin_cli
@@ -69,9 +70,7 @@ class PluginCliTests(CliCase):
         super().setUp()
         self.root = write_plugin(self.dir, "tracker", EXT, servers=SERVERS)
         os.makedirs(os.path.join(self.dir, "broken"))
-        keychain = mock.patch("subprocess.run", Run(code=44))
-        keychain.start()
-        self.addCleanup(keychain.stop)
+        self.keyring = fake_keyring.install(self)
 
     def test_list_json_shape(self):
         code, out, _ = self.cli("list", "--json")
@@ -169,16 +168,11 @@ class PluginCliTests(CliCase):
         self.assertFalse(fields["TEAM"]["set"])
 
     def test_config_sensitive_value_goes_to_keychain_only(self):
-        run = Run(stdout="t0k3n\n")
-        with mock.patch("subprocess.run", run):
-            code, out, err = self.cli("config", "tracker", "TOKEN", stdin="t0k3n\n")
+        code, out, err = self.cli("config", "tracker", "TOKEN", stdin="t0k3n\n")
         self.assertEqual((code, out), (0, {"ok": True}))
-        self.assertEqual(run.calls[0], ["security", "-i"])
-        self.assertIn('"-w" "t0k3n"', run.kwargs[0]["input"])
-        self.assertTrue(all("t0k3n" not in " ".join(call) for call in run.calls))
+        self.assertEqual(self.keyring.values(), {f"tacito/plugin/tracker/TOKEN|{platforms.account()}": "t0k3n"})
         self.assertNotIn("t0k3n", err)
-        with mock.patch("subprocess.run", Run(stdout="t0k3n\n")):
-            fields = {f["key"]: f for f in self.cli("list")[1]["plugins"][0]["user_config"]}
+        fields = {f["key"]: f for f in self.cli("list")[1]["plugins"][0]["user_config"]}
         self.assertEqual((fields["TOKEN"]["value"], fields["TOKEN"]["set"]), (None, True))
 
     def test_config_without_value_is_an_error(self):

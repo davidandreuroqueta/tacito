@@ -5,10 +5,10 @@ import os
 import unittest
 from unittest import mock
 
-import fake_security
+import fake_keyring
 import support
 
-from tacito import cli, cli_settings, config, llm, llm_http, llm_keys
+from tacito import cli, cli_settings, config, engines, llm, llm_http, llm_keys
 
 CLAUDE = "/opt/tools/claude"
 SECRET_VALUE = "fake-value"
@@ -35,7 +35,7 @@ class SettingsCase(support.IsolatedCase):
         self.addCleanup(env.stop)
         for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LOCAL_KEY"):
             os.environ.pop(name, None)
-        self.keychain = fake_security.install(self)
+        self.keychain = fake_keyring.install(self)
         claude = mock.patch.object(llm, "claude_bin", return_value=CLAUDE)
         claude.start()
         self.addCleanup(claude.stop)
@@ -63,7 +63,7 @@ class Getting(SettingsCase):
             (s["me"], s["language"], s["engine"], s["voices_enabled"], s["email_style"], s["my_email"]),
             ("Me", "en", "whisper_cpp", True, None, None),
         )
-        self.assertEqual(s["engines"], ["whisper_cpp", "mlx_whisper", "parakeet", "elevenlabs"])
+        self.assertEqual(s["engines"], [e.value for e in engines.available()])
         self.assertEqual(s["llm"]["providers"], ["claude-code", "anthropic", "openai-compatible"])
         self.assertEqual(set(s["llm"]["models"]), {"default", "summary", "after", "email", "live", "brief"})
         self.assertEqual(s["llm"]["effective"]["summary"], "haiku")
@@ -112,7 +112,7 @@ class Setting(SettingsCase):
     VALID = {
         "me": ('"Sam Taylor"', "Sam Taylor"),
         "language": ('"es"', "es"),
-        "engine": ('"parakeet"', "parakeet"),
+        "engine": ('"elevenlabs"', "elevenlabs"),
         "voices.enabled": ("false", False),
         "summary.enabled": ("false", False),
         "summary.structured": ("false", False),
@@ -266,7 +266,7 @@ class Secrets(SettingsCase):
         self.assertEqual(self.keychain.values(), {})
 
     def test_a_keychain_failure_never_shows_the_value(self):
-        fake_security.install(self, keep_chars=3)
+        fake_keyring.install(self, keep_chars=3)
         code, out, raw = run_settings("secret", "anthropic", stdin=SECRET_VALUE + "\n")
         self.assertEqual(code, 1)
         self.assertFalse(out["ok"])

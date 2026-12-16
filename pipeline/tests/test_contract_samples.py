@@ -426,14 +426,14 @@ class StdoutSamples(ContractCase):
 class SettingsAndPluginSamples(support.IsolatedCase):
     def setUp(self):
         super().setUp()
-        import fake_security
+        import fake_keyring
 
         tmp = os.path.realpath(tempfile.mkdtemp(prefix="tacito-gallery-"))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         self.plugins = os.path.join(tmp, "plugins")
         plugins = {"dir": self.plugins, "state": os.path.join(tmp, "state.json"), "data": os.path.join(tmp, "data")}
         support.use_config(self, {"me": "Sam Taylor", "plugins": plugins})
-        fake_security.install(self)
+        fake_keyring.install(self)
         env = mock.patch.dict(os.environ)
         env.start()
         self.addCleanup(env.stop)

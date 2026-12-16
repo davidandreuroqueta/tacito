@@ -24,7 +24,7 @@ from tacito import (
 )
 from tacito.plugins import manifest, state
 
-PYTHON = "/opt/homebrew/bin/python3"
+PYTHON = sys.executable
 
 
 @dataclass(frozen=True)

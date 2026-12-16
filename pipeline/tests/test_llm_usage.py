@@ -9,7 +9,7 @@ from unittest import mock
 
 import support
 
-from tacito import cli, llm, llm_claude, llm_http, llm_usage, llm_usage_report
+from tacito import cli, exclusive_lock, llm, llm_claude, llm_http, llm_usage, llm_usage_report
 from tacito.llm_types import LLMError, Usage
 
 RESULT = {
@@ -140,7 +140,7 @@ class UsageLog(support.IsolatedCase):
         call = llm_usage.Call("live", "claude-code", "haiku", 1.0, 1, 1, True, Usage())
         with (
             mock.patch.object(llm_usage, "LOCK_TIMEOUT_S", 0.0),
-            mock.patch.object(llm_usage.files, "_try_lock", return_value=False),
+            mock.patch.object(exclusive_lock, "acquire", return_value=False),
         ):
             llm_usage.record(call)
         self.assertFalse(os.path.exists(llm_usage.log_path()))

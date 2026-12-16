@@ -24,8 +24,9 @@ warnings.filterwarnings("ignore")
 import torch
 from pyannote.audio import Pipeline
 p = Pipeline.from_pretrained(sys.argv[3])
-if sys.argv[4] == "mps" and torch.backends.mps.is_available():
-    p.to(torch.device("mps"))
+accelerators = {"mps": torch.backends.mps.is_available, "cuda": torch.cuda.is_available}
+if sys.argv[4] in accelerators and accelerators[sys.argv[4]]():
+    p.to(torch.device(sys.argv[4]))
 out = p(sys.argv[1])
 full = getattr(out, "speaker_diarization", out)
 d = getattr(out, "exclusive_speaker_diarization", None) or full

@@ -1,15 +1,35 @@
 from __future__ import annotations
 
-import contextlib
 import os
-import signal
+import sys
 from collections.abc import Callable
 
+from tacito import platforms
 from tacito.plugins import manifest
 
 LIMIT_BYTES = 1_000_000
 TERM_GRACE = 2.0
 BASE_ENV = ("HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER")
+WINDOWS_ENV = (
+    "APPDATA",
+    "COMSPEC",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "LOCALAPPDATA",
+    "NUMBER_OF_PROCESSORS",
+    "PATHEXT",
+    "PROGRAMDATA",
+    "PROGRAMFILES",
+    "SYSTEMDRIVE",
+    "SYSTEMROOT",
+    "TEMP",
+    "TMP",
+    "USERNAME",
+    "USERPROFILE",
+    "WINDIR",
+)
+ENV_PROGRAM = "/usr/bin/env"
+PYTHON_NAMES = ("python3", "python")
 STATE_DIR_VAR = "TACITO_PLUGIN_STATE_DIR"
 
 
@@ -18,7 +38,8 @@ class HookError(RuntimeError):
 
 
 def process_env(secrets: dict[str, str], state_dir: str) -> dict[str, str]:
-    env = {k: os.environ[k] for k in BASE_ENV if k in os.environ}
+    names = BASE_ENV + WINDOWS_ENV if platforms.current() is platforms.System.WINDOWS else BASE_ENV
+    env = {k: os.environ[k] for k in names if k in os.environ}
     return {**env, **secrets, STATE_DIR_VAR: state_dir}
 
 
@@ -47,6 +68,8 @@ def prepare(p: manifest.Plugin, state_dir: str) -> Callable[[str], str]:
     return expander(p, state_dir)
 
 
-def signal_group(pid: int, sig: signal.Signals) -> None:
-    with contextlib.suppress(ProcessLookupError, PermissionError):
-        os.killpg(pid, sig)
+def native_command(command: list[str]) -> list[str]:
+    if platforms.current() is not platforms.System.WINDOWS:
+        return command
+    words = command[1:] if command[:1] == [ENV_PROGRAM] else command
+    return [sys.executable, *words[1:]] if words[:1] and words[0] in PYTHON_NAMES else words

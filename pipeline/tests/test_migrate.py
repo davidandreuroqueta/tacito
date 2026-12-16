@@ -12,7 +12,7 @@ from unittest import mock
 import support
 from support import key_paths, sample
 
-from tacito import cli, files, index, legacy, migrate, migrate_plan
+from tacito import cli, files, index, legacy, migrate, migrate_plan, platforms
 
 LEGACY_FILES = {
     "meta.processed": "meta.json",
@@ -616,7 +616,7 @@ class MigrateCommandTests(MigrateCase):
         code, out = self.command("--json")
         backup = json.loads(out)["backup"]
         self.assertEqual(code, 0)
-        self.assertTrue(backup.startswith(j(support.TMP_HOME, "Library/Application Support/Tacito/backups/migrate-")))
+        self.assertTrue(backup.startswith(j(os.path.expanduser(platforms.data_dir()), "backups", "migrate-")))
         self.assertTrue(os.path.isfile(j(backup, "manifest.json")))
 
     def test_failure_and_bad_usage_exit_codes(self):

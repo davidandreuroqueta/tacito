@@ -8,12 +8,12 @@ import sys
 from dataclasses import asdict
 from datetime import datetime
 
-from tacito import config, files, index, json_line, storage
+from tacito import config, files, index, json_line, platforms, storage
 from tacito.cli_args import CommandParser, UsageError, glue_values
 from tacito.json_types import JsonObject
 from tacito.migrate_plan import Change, read_bytes, scan
 
-DEFAULT_BACKUP_ROOT = "~/Library/Application Support/Tacito/backups"
+DEFAULT_BACKUP_ROOT = f"{platforms.data_dir()}/backups"
 
 
 def sha256(data: bytes) -> str:

@@ -7,16 +7,17 @@ import subprocess
 import tempfile
 from collections.abc import Iterator
 
+from tacito import platforms
 from tacito.json_types import JsonObject
 from tacito.llm_types import ClaudeSession, LLMError, Reply, Request, Usage, as_float, as_int, total
 
 MAX_STDERR_TAIL = 300
 ISOLATION_FLAGS = ("--setting-sources", "project", "--settings", '{"disableAllHooks": true}')
-WORKDIR = "~/Library/Caches/Tacito/claude-workdir"
+WORKDIR = "claude-workdir"
 
 
 def workdir() -> str:
-    path = os.path.expanduser(WORKDIR)
+    path = os.path.join(os.path.expanduser(platforms.cache_dir()), WORKDIR)
     os.makedirs(path, mode=0o700, exist_ok=True)
     return path
 
@@ -51,6 +52,8 @@ def _run(binary: str, request: Request) -> subprocess.CompletedProcess[str]:
                 input=request.user,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 cwd=cwd,
                 timeout=request.timeout,
                 check=False,

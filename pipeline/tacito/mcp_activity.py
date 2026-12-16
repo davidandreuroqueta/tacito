@@ -6,10 +6,10 @@ import sys
 from collections.abc import Callable, Collection
 from datetime import datetime
 
-from tacito import files
+from tacito import files, platforms
 from tacito.json_types import JsonObject
 
-LOG = "~/Library/Application Support/Tacito/mcp-activity.json"
+LOG = "mcp-activity.json"
 MAX_CLIENTS = 50
 MAX_TEXT = 100
 UNKNOWN_CLIENT = "unknown"
@@ -19,7 +19,7 @@ Answer = Callable[[object, JsonObject], JsonObject]
 
 
 def log_path() -> str:
-    return os.path.expanduser(LOG)
+    return os.path.join(os.path.expanduser(platforms.data_dir()), LOG)
 
 
 def _now() -> str:

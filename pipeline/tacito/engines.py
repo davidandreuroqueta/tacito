@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import uuid
 from collections.abc import Callable
 from enum import StrEnum
 
-from tacito import audio, config, elevenlabs, strings, uvscript
+from tacito import audio, config, elevenlabs, platforms, strings, uvscript
 from tacito.json_types import JsonObject
 
 Segment = JsonObject
@@ -16,7 +15,6 @@ EngineResult = tuple[list[Segment], str]
 EngineFn = Callable[[str, str], EngineResult]
 
 MIN_MODEL_BYTES = 100_000
-DEFAULT_WHISPER_CLI = "/opt/homebrew/bin/whisper-cli"
 
 
 class Engine(StrEnum):
@@ -24,6 +22,18 @@ class Engine(StrEnum):
     MLX_WHISPER = "mlx_whisper"
     PARAKEET = "parakeet"
     ELEVENLABS = "elevenlabs"
+
+
+APPLE_SILICON_ONLY = frozenset({Engine.MLX_WHISPER, Engine.PARAKEET})
+
+
+def available() -> list[Engine]:
+    return [e for e in Engine if e not in APPLE_SILICON_ONLY or platforms.is_apple_silicon()]
+
+
+def _require_apple_silicon(engine: Engine) -> None:
+    if engine not in available():
+        raise RuntimeError(f"the {engine} engine needs a Mac with Apple Silicon: set `engine` to {Engine.WHISPER_CPP}")
 
 
 def first_existing(paths: list[str]) -> str | None:
@@ -40,7 +50,7 @@ def glossary_prompt() -> str:
 
 
 def whisper_cli() -> str:
-    return shutil.which(config.current()["whisper_cpp"]["bin"]) or DEFAULT_WHISPER_CLI
+    return platforms.tool(config.current()["whisper_cpp"]["bin"])
 
 
 def _whisper_cpp_args(wav16: str, *, model: str, base: str, vad: str | None) -> list[str]:
@@ -59,7 +69,9 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
     base = os.path.join(tmp, "w" + uuid.uuid4().hex[:6])
     vad = first_existing(settings["vad"])
     args = _whisper_cpp_args(wav16, model=model, base=base, vad=vad)
-    completed = subprocess.run(args, capture_output=True, text=True, timeout=audio.model_timeout(wav16))
+    completed = subprocess.run(
+        args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=audio.model_timeout(wav16)
+    )
     if completed.returncode != 0 or not os.path.exists(base + ".json"):
         raise RuntimeError("whisper-cli failed: " + (completed.stderr or "")[-400:])
     with open(base + ".json", encoding="utf-8") as f:
@@ -92,6 +104,7 @@ json.dump(sentences, open(sys.argv[2], "w"))
 
 
 def engine_mlx_whisper(wav16: str, tmp: str) -> EngineResult:
+    _require_apple_silicon(Engine.MLX_WHISPER)
     settings = config.current()["mlx_whisper"]
     args = [wav16, settings["model"], config.current()["language"], glossary_prompt()]
     segs = uvscript.run_list(
@@ -101,6 +114,7 @@ def engine_mlx_whisper(wav16: str, tmp: str) -> EngineResult:
 
 
 def engine_parakeet(wav16: str, tmp: str) -> EngineResult:
+    _require_apple_silicon(Engine.PARAKEET)
     settings = config.current()["parakeet"]
     script = uvscript.Script(settings["package"], _PARAKEET_SCRIPT, timeout=audio.model_timeout(wav16))
     return uvscript.run_list(

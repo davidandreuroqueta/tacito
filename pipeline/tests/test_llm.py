@@ -109,11 +109,13 @@ class ClaudeCodeTests(LLMBase):
     def fake_bin(self, *, exit_code=0, out="ok", echo_stdin=False, err=""):
         args, stdin = os.path.join(self.tmp.name, "args"), os.path.join(self.tmp.name, "stdin")
         script = os.path.join(self.tmp.name, "fake-claude")
-        with open(script, "w") as f:
+        with open(script, "w", encoding="utf-8") as f:
             f.write(
-                f'#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a" >> "{args}"; done\ncat > "{stdin}"\n'
-                + (f'cat "{stdin}"\n' if echo_stdin else "")
-                + f'printf "{out}"\nprintf "{err}" >&2\nexit {exit_code}\n'
+                f"#!{sys.executable}\nimport sys\nsent = sys.stdin.read()\n"
+                f"open({args!r}, 'a').write(''.join(a + '\\n' for a in sys.argv[1:]))\n"
+                f"open({stdin!r}, 'w').write(sent)\n"
+                f"sys.stdout.write({'sent + ' if echo_stdin else ''}{out!r})\n"
+                f"sys.stderr.write({err!r})\nsys.exit({exit_code})\n"
             )
         os.chmod(script, os.stat(script).st_mode | stat.S_IXUSR)
         llm.claude_bin = lambda: script

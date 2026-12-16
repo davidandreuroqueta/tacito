@@ -13,7 +13,7 @@ from unittest import mock
 
 import support
 
-from tacito import cli, config, config_migration, voices
+from tacito import cli, config, config_migration, platforms, voices
 
 
 def write(folder: str, name: str, doc) -> None:
@@ -73,7 +73,7 @@ class DefaultsTests(support.IsolatedCase):
         self.assertEqual(config.DEFAULTS["glossary"], [])
         self.assertEqual(config.DEFAULTS["internal_domains"], [])
         self.assertIsNone(config.DEFAULTS["email"]["style"])
-        self.assertEqual(config.DEFAULTS["heavy"]["locks"], "~/Library/Caches/Tacito/locks")
+        self.assertEqual(config.DEFAULTS["heavy"]["locks"], f"{platforms.cache_dir()}/locks")
 
     def test_new_defaults(self):
         d = config.DEFAULTS

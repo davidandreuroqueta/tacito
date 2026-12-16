@@ -4,16 +4,14 @@ import contextlib
 import json
 import os
 import re
-import shutil
 import subprocess
 from datetime import date
 
-from tacito import config, legacy
+from tacito import config, legacy, platforms
 from tacito.brief_meetings import Event, parse_instant
 from tacito.brief_tasks import MAX_FILE, MAX_TEXT
 from tacito.json_types import JsonObject
 
-DEFAULT_ICALBUDDY = "/opt/homebrew/bin/icalBuddy"
 MAX_PARTICIPANTS = 100
 
 
@@ -25,7 +23,7 @@ def agenda_files() -> list[str]:
 
 
 def icalbuddy() -> str:
-    return shutil.which("icalBuddy") or DEFAULT_ICALBUDDY
+    return platforms.tool("icalBuddy")
 
 
 def validated_event(title: object, start: object, *, end: object, participants: object) -> Event:
@@ -103,6 +101,8 @@ def agenda_from_icalbuddy(binary: str, day: date) -> list[Event] | None:
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=20,
         )
     except (OSError, subprocess.TimeoutExpired):

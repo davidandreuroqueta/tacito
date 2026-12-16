@@ -4,40 +4,17 @@ import contextlib
 import os
 import re
 import shutil
-import subprocess
 import time
 from collections.abc import Iterator
 
-from tacito import config, files, storage
+from tacito import config, files, free_memory, processes, storage
 
-MEMORY_PRESSURE_TIMEOUT_S = 20
 SEMAPHORE_LOCK = ".semaphore.lock"
 SLOT_PREFIX = "slot-"
 SLOT_WITH_PID = re.compile(r"slot-.+-(\d+)")
 STALE_SLOT_WITHOUT_PID_S = 60
 UNBOUNDED_POLL_S = 60.0
 BOUNDED_POLL_S = (0.5, 5.0)
-
-
-def free_memory() -> int | None:
-    try:
-        out = subprocess.run(
-            ["memory_pressure"], capture_output=True, text=True, timeout=MEMORY_PRESSURE_TIMEOUT_S
-        ).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    match = re.search(r"free percentage:\s*(\d+)%", out)
-    return int(match.group(1)) if match else None
-
-
-def _process_is_gone(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return True
-    except OSError:
-        return False
-    return False
 
 
 def _slot_owner(slot: str) -> int | None:
@@ -59,7 +36,7 @@ def _slot_is_stale(slot: str) -> bool:
             return time.time() - os.path.getmtime(slot) >= STALE_SLOT_WITHOUT_PID_S
         except OSError:
             return False
-    return pid != os.getpid() and _process_is_gone(pid)
+    return pid != os.getpid() and processes.is_gone(pid)
 
 
 def _held_slots(locks: str) -> list[str]:
@@ -78,7 +55,7 @@ def _clean_orphan_slots(locks: str) -> None:
 def _enough_memory(minimum: int) -> tuple[bool, int | None]:
     if minimum <= 0:
         return True, None
-    free = free_memory()
+    free = free_memory.percentage()
     return free is None or free >= minimum, free
 
 

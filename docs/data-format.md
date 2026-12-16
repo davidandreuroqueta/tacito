@@ -18,7 +18,9 @@ prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, lo
 bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
 up a retry); wrong usage: exit 2. An invalid `config.json`
 stops every command except `doctor` with `{"ok": false, "error": "invalid config: ..."}` and exit 2. `TACITO_CONFIG`
-points to another `config.json` and disables the automatic config migration.
+points to another `config.json` and disables the automatic config migration. Output is UTF-8 with `\n` line ends on every system.
+
+The folders below are the ones of macOS; [configuration.md](configuration.md) gives their place on Linux and Windows.
 
 | Command | Usage | Result (stdout) |
 |---|---|---|
@@ -274,7 +276,7 @@ put in an error.
 | `screen.mp4`, `screenshots/` | screen video and captures |
 | `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
 `transcript.md` are written under it too (by `process`, `notes`, `summary` and `name-voices`, each re-reading
-`meta.json` inside the lock), and `brief event --folder` writes `brief.json` under it. The app takes the same lock (exclusive `flock(2)` on `<folder>/.meeting.lock`) for every read-modify-write of its own: closing a recording, turning a discarded recording into a note (`meta.json`), changing the calendar event of a recording (`title`, `title_source`, `participants` and `event` in `meta.json`, without `event` for a call outside the calendar, then `brief.json` emptied to `{"ok": true, "brief_md": "", "goals": [], ...}` until the brief of the new event replaces it) and saving edited goals (`brief.json`). It waits at most 10 s, off the main thread, and on timeout writes nothing and shows the error. Anyone else rewriting these files must hold the lock too |
+`meta.json` inside the lock), and `brief event --folder` writes `brief.json` under it. The app takes the same lock (exclusive `flock(2)` on `<folder>/.meeting.lock`) for every read-modify-write of its own: closing a recording, turning a discarded recording into a note (`meta.json`), changing the calendar event of a recording (`title`, `title_source`, `participants` and `event` in `meta.json`, without `event` for a call outside the calendar, then `brief.json` emptied to `{"ok": true, "brief_md": "", "goals": [], ...}` until the brief of the new event replaces it) and saving edited goals (`brief.json`). It waits at most 10 s, off the main thread, and on timeout writes nothing and shows the error. Anyone else rewriting these files must hold the lock too. On Windows, where `flock` does not exist, every lock file of this document is an exclusive lock of its first byte (`LockFileEx`, offset 0, length 1) |
 | `transcript.json` | list of `{start, end, speaker, text, track, voice}` (`speaker`: the configured `me`/`others`/`room` label or a voice name; `track`: `me`, `others` or `room`, the audio file the times refer to, so the app plays the right one; meetings transcribed before it have no `track`, and the app then infers it from `speaker`) |
 | `transcript.md`, `summary.md`, `notes.md`, `email.md` | text for people. `email.md` is `Subject: <subject>`, a blank line, the body |
 | `notes.json` | `{paragraphs: [{text, ...}]}` with the instant of each paragraph |
@@ -417,10 +419,10 @@ opens each tool's config file only to look for a server named `tacito` (or one w
 | `id` | Config read | Servers key |
 |---|---|---|
 | `claude-code` | `$CLAUDE_CONFIG_DIR/.claude.json`, `~/.claude.json`, `~/.claude*/.claude.json` | `mcpServers`, `projects.*.mcpServers` |
-| `claude-desktop` | `~/Library/Application Support/Claude/claude_desktop_config.json` | `mcpServers` |
+| `claude-desktop` | `~/Library/Application Support/Claude/claude_desktop_config.json` (`~/.config/Claude` on Linux, `%APPDATA%\Claude` on Windows) | `mcpServers` |
 | `codex` | `~/.codex/config.toml` | `[mcp_servers.*]` |
 | `cursor` | `~/.cursor/mcp.json` | `mcpServers` |
-| `vscode` | `~/Library/Application Support/Code/User/mcp.json`, then `settings.json` | `servers`; `mcp.servers` |
+| `vscode` | `~/Library/Application Support/Code/User/mcp.json` (`~/.config/Code` on Linux, `%APPDATA%\Code` on Windows), then `settings.json` | `servers`; `mcp.servers` |
 | `gemini` | `~/.gemini/settings.json` | `mcpServers` |
 | `devin` | none known: `configured` is `null` | |
 | `opencode` | `~/.config/opencode/opencode.json` | `mcp` |
@@ -614,7 +616,7 @@ file contract:
   `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when a plugin
   of that name ships in the repository's `plugins/`, else `custom`) and `dir` (its folder). Sample:
   `Tests/ContractSamples/stdout-plugins-list.json`.
-- `plugins catalog --json` lists the plugins shipped in the repository: `{"ok": true, "dir": "<repo>/plugins",
+- `plugins catalog --json` lists the plugins shipped in the repository (`apple-notes` only on macOS): `{"ok": true, "dir": "<repo>/plugins",
   "plugins": [...], "invalid": [...]}`, from the folders with a `plugin.json` right under `<repo>/plugins/` or one
   level deeper (`plugins/examples/*`), where `<repo>` is two levels above the installed `tacito` package. Each item
   has `name`, `version`, `description`, the display fields above but `source` and `dir`, `scopes`, `events` (the

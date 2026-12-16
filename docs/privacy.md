@@ -87,7 +87,8 @@ Plugins run as your user with **no sandbox**: a plugin can read your files and u
 what Tácito hands over, not what the code can do once it runs. Tácito cannot see where a plugin sends data. Only
 install plugins you trust and have read; approval covers every file in the plugin folder, so a changed script stops
 the plugin until you approve it again, but not programs outside the folder it launches. The sensitive
-settings of a plugin (API keys) live in the Keychain; Tácito passes them to the `security` tool on its standard input,
+settings of a plugin (API keys) live in the Keychain (the system keyring on Linux, the Credential Manager on
+Windows). On macOS Tácito passes them to the `security` tool on its standard input,
 never on the command line, so other processes cannot read them in the process list. It writes them as one
 interactive `security -i` command, so long tokens are kept whole (the password prompt of `security` would cut them at
 128 characters), reads the value back and reports an error if the Keychain kept anything else; a value longer than
@@ -126,7 +127,7 @@ Tácito itself contacts no server except the ones above. Setting things up does 
 ## Secrets
 
 A key you save for an OpenAI-compatible server is used only with that server: changing the address never sends it to the
-new one. API keys are read from environment variables or the macOS Keychain, never from `config.json`; settings hold only the
+new one. API keys are read from environment variables or the secret store of the system, never from `config.json`; settings hold only the
 name of a secret. Logs (`pipeline.log` in each meeting folder) contain no secrets and no prompts or transcript text, but they can mention meeting titles and speaker names.
 Details in [configuration.md](configuration.md).
 

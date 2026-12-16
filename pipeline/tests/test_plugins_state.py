@@ -1,17 +1,16 @@
 import json
 import os
-import subprocess
 import tempfile
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
-import fake_security
+import fake_keyring
 import support
 from test_plugins_manifest import write_plugin
 
-from tacito import config, keychain
+from tacito import config, keychain, platforms
 from tacito.plugins import manifest, state
 
 EXT = {
@@ -22,16 +21,6 @@ EXT = {
         "MODE": {"type": "string", "title": "Mode", "default": "fast"},
     },
 }
-
-
-class Run:
-    def __init__(self, stdout="", code=0):
-        self.calls, self.kwargs, self.stdout, self.code = [], [], stdout, code
-
-    def __call__(self, args, **kw):
-        self.calls.append(list(args))
-        self.kwargs.append(kw)
-        return mock.Mock(returncode=self.code, stdout=self.stdout, stderr="")
 
 
 class StateCase(support.IsolatedCase):
@@ -91,7 +80,7 @@ class StateCase(support.IsolatedCase):
         self.assertEqual(state.status(state.enabled_plugins()[0]), "enabled")
 
     def test_sensitive_value_goes_to_keychain_not_state(self):
-        fake = fake_security.install(self)
+        fake = fake_keyring.install(self)
         state.set_config(self.p, "TOKEN", "s3cr3t")
         self.assertEqual(list(fake.values().values()), ["s3cr3t"])
         self.assertEqual(next(iter(fake.values())).split("|")[0], "tacito/plugin/demo/TOKEN")
@@ -99,33 +88,24 @@ class StateCase(support.IsolatedCase):
         self.assertEqual(fake.values(), {})
         self.assertFalse(os.path.exists(self.state) and "s3cr3t" in json.dumps(self.saved()))
 
-    def test_a_secret_never_travels_in_the_command_line(self):
-        fake = fake_security.install(self)
-        state.set_config(self.p, "TOKEN", "s3cr3t")
-        self.assertTrue(all("s3cr3t" not in " ".join(argv) for argv in fake.argv_seen()))
-
-    def test_keychain_calls_run_in_their_own_session(self):
-        run = Run(code=1)
-        with mock.patch("subprocess.run", run), self.assertRaises(manifest.PluginError):
-            state.set_config(self.p, "TOKEN", "s3cr3t")
-        self.assertTrue(run.kwargs[0]["start_new_session"])
-
     def test_a_secret_with_a_line_break_is_rejected(self):
-        with mock.patch("subprocess.run", Run()) as run, self.assertRaises(manifest.PluginError) as cm:
+        fake = fake_keyring.install(self)
+        with self.assertRaises(manifest.PluginError) as cm:
             state.set_config(self.p, "TOKEN", "a\nb")
-        self.assertEqual(run.calls, [])
+        self.assertEqual(fake.values(), {})
         self.assertNotIn("a\nb", str(cm.exception))
 
     def test_keychain_failure_error_hides_value(self):
-        with mock.patch("subprocess.run", Run(code=1)), self.assertRaises(manifest.PluginError) as cm:
+        broken = mock.Mock(**{"set_password.side_effect": OSError("s3cr3t")})
+        with mock.patch.object(keychain, "backend", return_value=broken), self.assertRaises(manifest.PluginError) as cm:
             state.set_config(self.p, "TOKEN", "s3cr3t")
         self.assertNotIn("s3cr3t", str(cm.exception))
 
     def test_a_value_the_keychain_did_not_keep_is_an_error(self):
-        fake_security.install(self, keep_chars=128)
+        fake_keyring.install(self, keep_chars=128)
         with self.assertRaises(manifest.PluginError) as cm:
             state.set_config(self.p, "TOKEN", "t" * 200)
-        self.assertIn("could not store TOKEN in the Keychain", str(cm.exception))
+        self.assertIn(f"could not store TOKEN in the {platforms.secret_store_name()}", str(cm.exception))
         self.assertNotIn("t" * 20, str(cm.exception))
 
     def test_set_config_public_value_and_delete(self):
@@ -140,30 +120,31 @@ class StateCase(support.IsolatedCase):
 
     def test_resolve_config_uses_state_default_and_keychain(self):
         state.set_config(self.p, "TEAM", "ENG")
-        with mock.patch("subprocess.run", Run(stdout="kc-value\n")) as _:
-            public, secrets = state.resolve_config(self.p)
+        fake_keyring.install(self).set_password("tacito/plugin/demo/TOKEN", platforms.account(), "kc-value")
+        public, secrets = state.resolve_config(self.p)
         self.assertEqual(public, {"TEAM": "ENG", "MODE": "fast"})
         self.assertEqual(secrets, {"TOKEN": "kc-value"})
 
     def test_secret_name_override_uses_user_prefix(self):
         state.set_config(self.p, "TEAM", "ENG")
         config.current()["plugins"]["secrets"] = {"demo": {"TOKEN": "MY_TOKEN"}}
-        run = Run()
-        with mock.patch("subprocess.run", run), mock.patch.dict(os.environ, {"MY_TOKEN": "v"}):
+        with (
+            mock.patch.object(keychain, "backend") as backend,
+            mock.patch.dict(os.environ, {"MY_TOKEN": "v"}),
+        ):
             public, secrets = state.resolve_config(self.p)
         self.assertEqual(secrets, {"TOKEN": "v"})
-        self.assertEqual(run.calls, [])
+        backend.assert_not_called()
 
     def test_missing_required_names_key_not_value(self):
         state.set_config(self.p, "TEAM", None)
-        with mock.patch("subprocess.run", Run(code=44)), self.assertRaises(manifest.PluginError) as cm:
+        with self.assertRaises(manifest.PluginError) as cm:
             state.resolve_config(self.p)
         self.assertEqual(str(cm.exception), "missing config TEAM for plugin demo")
 
     def test_missing_sensitive_optional_is_skipped(self):
         state.set_config(self.p, "TEAM", "ENG")
-        with mock.patch("subprocess.run", Run(code=44)):
-            self.assertEqual(state.resolve_config(self.p)[1], {})
+        self.assertEqual(state.resolve_config(self.p)[1], {})
 
     def test_record_result_and_last_error(self):
         self.assertIsNone(state.last_error("demo"))
@@ -198,9 +179,10 @@ class StateCase(support.IsolatedCase):
                 self.assertIn("plugins.inline", state.last_error("config")["error"])
 
     def test_delete_ignores_only_item_not_found(self):
-        with mock.patch("subprocess.run", Run(code=44)):
-            state.set_config(self.p, "TOKEN", None)
-        with mock.patch("subprocess.run", Run(code=1)), self.assertRaises(manifest.PluginError) as cm:
+        fake_keyring.install(self)
+        state.set_config(self.p, "TOKEN", None)
+        broken = mock.Mock(**{"delete_password.side_effect": OSError("locked")})
+        with mock.patch.object(keychain, "backend", return_value=broken), self.assertRaises(manifest.PluginError) as cm:
             state.set_config(self.p, "TOKEN", None)
         self.assertIn("TOKEN", str(cm.exception))
 
@@ -217,33 +199,31 @@ class StateCase(support.IsolatedCase):
             },
         }
         p = manifest.load_plugin(write_plugin(self.dir, "typed", ext))
-        with mock.patch("subprocess.run", Run(code=44)):
-            values = {f["key"]: f["value"] for f in state.describe_config(p)}
+        values = {f["key"]: f["value"] for f in state.describe_config(p)}
         self.assertEqual(
             values, {"LIMIT": "5", "RATIO": "0.5", "DRY": "true", "MODE": "fast", "NONE": None, "TOKEN": None}
         )
         with open(self.state, "w") as f:
             json.dump({"config": {"typed": {"LIMIT": 7, "DRY": False, "MODE": ["a"]}}}, f)
-        with mock.patch("subprocess.run", Run(code=44)):
-            values = {f["key"]: f["value"] for f in state.describe_config(p)}
+        values = {f["key"]: f["value"] for f in state.describe_config(p)}
         self.assertEqual((values["LIMIT"], values["DRY"], values["MODE"]), ("7", "false", '["a"]'))
 
-    def test_keychain_calls_have_a_timeout_and_a_hung_one_fails_without_the_value(self):
-        seen = []
-
-        def hung(args, **kw):
-            seen.append(kw.get("timeout"))
-            raise subprocess.TimeoutExpired(args, kw.get("timeout"))
-
+    def test_a_hung_secret_store_fails_without_the_value(self):
+        never = threading.Event()
+        self.addCleanup(never.set)
+        wait = {f"{name}_password.side_effect": lambda *args: never.wait() for name in ("get", "set", "delete")}
         state.set_config(self.p, "TEAM", "ENG")
-        with mock.patch("subprocess.run", hung):
+        with (
+            mock.patch.object(keychain, "backend", return_value=mock.Mock(**wait)),
+            mock.patch.object(keychain, "STORE_TIMEOUT_S", 0.05),
+        ):
             with self.assertRaises(manifest.PluginError) as cm:
                 state.set_config(self.p, "TOKEN", "s3cr3t")
             with self.assertRaises(manifest.PluginError):
                 state.set_config(self.p, "TOKEN", None)
             self.assertEqual(state.resolve_config(self.p)[1], {})
-        self.assertTrue(str(cm.exception).startswith("could not store TOKEN in the Keychain"))
-        self.assertEqual(seen, [keychain.KEYCHAIN_TIMEOUT_S] * 3)
+        self.assertIn("did not answer", str(cm.exception))
+        self.assertNotIn("s3cr3t", str(cm.exception))
 
     def typed_plugin(self):
         ext = {

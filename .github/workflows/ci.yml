@@ -89,9 +89,39 @@ jobs:
       - run: uv run --project pipeline ruff check pipeline plugins scripts
       - run: uv run --project pipeline ruff format --check pipeline plugins scripts
       - run: uv run --directory pipeline mypy
+      - run: uv run --directory pipeline mypy --platform linux
+      - run: uv run --directory pipeline mypy --platform win32
       - run: pipeline/.venv/bin/python -I -m coverage run --rcfile pipeline/pyproject.toml -m unittest discover -s pipeline/tests
       - run: pipeline/.venv/bin/python -I -m coverage report --rcfile pipeline/pyproject.toml
       - run: pipeline/.venv/bin/python -I -m unittest discover -s scripts -p "test_*.py"
       - run: pipeline/.venv/bin/python scripts/check-english.py --definitions Sources Tests pipeline plugins scripts Resources Package.swift config.example.json .swift-format
       - run: pipeline/.venv/bin/python scripts/check-english.py --literals Sources pipeline/tacito plugins scripts
       - run: git ls-files Sources Tests pipeline plugins scripts Resources Package.swift config.example.json | pipeline/.venv/bin/python scripts/check-english.py --names -
+  python-elsewhere:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+          enable-cache: false
+      - name: Install ffmpeg for the audio tests (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Install ffmpeg for the audio tests (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg-full --no-progress --yes || choco install ffmpeg --no-progress --yes
+      - run: uv sync --project pipeline --locked
+      - run: uv run --project pipeline python -I -m coverage run --rcfile pipeline/pyproject.toml -m unittest discover -s pipeline/tests
+      - run: uv run --project pipeline python -I -m coverage report --rcfile pipeline/pyproject.toml
