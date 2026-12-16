@@ -14,7 +14,6 @@ use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowB
 
 const FOLDER: &str = "TACITO_CAPTURE_PANEL";
 const LANGUAGE: &str = "TACITO_CAPTURE_LANG";
-const SHARPNESS: f64 = if cfg!(windows) { 2.0 } else { 1.0 };
 const CLEAR: Color = Color(0, 0, 0, 0);
 const LIST: &str = "list";
 
@@ -63,14 +62,14 @@ fn paint(app: &AppHandle, language: &str, scene: &Scene) -> tauri::Result<()> {
     let window =
         WebviewWindowBuilder::new(app, format!("capture-{}", scene.name), WebviewUrl::App(address.into()))
             .title("T\u{e1}cito")
-            .inner_size(scene.width * SHARPNESS, scene.height * SHARPNESS)
+            .inner_size(scene.width, scene.height)
             .decorations(false)
             .transparent(true)
             .background_color(CLEAR)
             .shadow(false)
             .focused(false)
             .build()?;
-    window.set_zoom(SHARPNESS)
+    system::prepare(&window, scene)
 }
 
 #[tauri::command]

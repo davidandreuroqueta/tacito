@@ -4011,6 +4011,7 @@ dependencies = [
 name = "tacito-window"
 version = "0.3.0"
 dependencies = [
+ "base64 0.22.1",
  "gtk",
  "serde",
  "serde_json",

@@ -204,12 +204,15 @@ jobs:
           & $python -I -m tacito doctor
           & $python -I -m tacito index
           if ($LASTEXITCODE -ne 0) { throw "the installed pipeline does not run" }
-          $env:TACITO_CAPTURE_PANEL = "$PWD\target\panels"
-          $painting = Start-Process "$folder\tacito.exe" -PassThru
-          $painted = $painting.WaitForExit(300000)
-          Get-ChildItem target\panels | Format-Table Name, Length
-          if (-not $painted) { throw "the panels were not painted" }
-          if ($painting.ExitCode -ne 0) { throw "painting the panels failed" }
+          foreach ($language in "en", "es") {
+            $env:TACITO_CAPTURE_LANG = $language
+            $env:TACITO_CAPTURE_PANEL = "$PWD\target\panels\$language"
+            $painting = Start-Process "$folder\tacito.exe" -PassThru
+            $painted = $painting.WaitForExit(300000)
+            Get-ChildItem "target\panels\$language" | Format-Table Name, Length
+            if (-not $painted) { throw "the panels were not painted" }
+            if ($painting.ExitCode -ne 0) { throw "painting the panels failed" }
+          }
           $env:TACITO_CAPTURE_PANEL = ""
           Start-Process "$folder\uninstall.exe" -ArgumentList "/S" -Wait
           Start-Sleep -Seconds 5
@@ -240,4 +243,4 @@ jobs:
         with:
           name: tacito-Windows-panels
           if-no-files-found: ignore
-          path: desktop/target/panels/*.png
+          path: desktop/target/panels

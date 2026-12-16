@@ -1,7 +1,12 @@
+use super::Scene;
 use gtk::gdk;
 use std::path::{Path, PathBuf};
 use tauri::WebviewWindow;
 use webkit2gtk::{SnapshotOptions, SnapshotRegion, WebViewExt};
+
+pub fn prepare(_: &WebviewWindow, _: &Scene) -> tauri::Result<()> {
+    Ok(())
+}
 
 pub fn save(
     window: &WebviewWindow,
