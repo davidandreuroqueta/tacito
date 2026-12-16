@@ -98,7 +98,7 @@ CI runs all of these; a pull request must pass them.
 
   ```
   python3 scripts/check-english.py --definitions Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json .swift-format
-  python3 scripts/check-english.py --literals Sources desktop pipeline/tacito plugins scripts
+  python3 scripts/check-english.py --literals Sources desktop/crates desktop/ui/src pipeline/tacito plugins scripts
   git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -
   ```
 

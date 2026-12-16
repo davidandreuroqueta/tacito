@@ -95,7 +95,7 @@ jobs:
       - run: pipeline/.venv/bin/python -I -m coverage report --rcfile pipeline/pyproject.toml
       - run: pipeline/.venv/bin/python -I -m unittest discover -s scripts -p "test_*.py"
       - run: pipeline/.venv/bin/python scripts/check-english.py --definitions Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json .swift-format
-      - run: pipeline/.venv/bin/python scripts/check-english.py --literals Sources desktop pipeline/tacito plugins scripts
+      - run: pipeline/.venv/bin/python scripts/check-english.py --literals Sources desktop/crates desktop/ui/src pipeline/tacito plugins scripts
       - run: git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | pipeline/.venv/bin/python scripts/check-english.py --names -
   python-elsewhere:
     strategy:
@@ -148,7 +148,7 @@ jobs:
           package-manager-cache: false
       - name: Install the system libraries (Ubuntu)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg libclang-dev libgtk-3-dev libpipewire-0.3-dev libssl-dev libwebkit2gtk-4.1-dev
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg libclang-dev libgtk-3-dev libpipewire-0.3-dev libssl-dev libwebkit2gtk-4.1-dev xdg-utils
       - run: npm ci
         working-directory: desktop/ui
       - run: npm run lint
@@ -173,3 +173,41 @@ jobs:
           cargo install cargo-llvm-cov --locked --version "$LLVM_COV_VERSION"
           cargo llvm-cov --workspace --locked --ignore-filename-regex "$SYSTEM_AND_WINDOWS" --fail-under-lines "$MIN_LINE_COVERAGE"
       - run: cargo build --release --locked
+      - name: Build the packages
+        env:
+          KINDS: ${{ runner.os == 'Windows' && 'nsis' || 'deb,appimage' }}
+        run: |
+          python3 ../scripts/stage-desktop.py
+          cd crates/app && ../../ui/node_modules/.bin/tauri bundle --bundles "$KINDS"
+      - name: Install, measure and remove the package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem target/release/bundle/nsis/*-setup.exe).FullName
+          Start-Process $setup -ArgumentList "/S" -Wait
+          $folder = "$env:LOCALAPPDATA\Tacito"
+          Get-ChildItem $folder | Format-Table Name, Length
+          New-Item -ItemType Directory -Force "$folder\logs" | Out-Null
+          Set-Content "$folder\logs\kept.log" "kept"
+          python3 ../scripts/measure-desktop.py --windows --program "$folder\tacito.exe"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Start-Process "$folder\uninstall.exe" -ArgumentList "/S" -Wait
+          Start-Sleep -Seconds 5
+          if (Test-Path "$folder\tacito.exe") { throw "the program is still there" }
+          if (-not (Test-Path "$folder\logs\kept.log")) { throw "the uninstaller removed the data of the user" }
+      - name: Install, measure and remove the package (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install --yes --no-install-recommends ./target/release/bundle/deb/*.deb dbus xvfb
+          xvfb-run dbus-run-session -- python3 ../scripts/measure-desktop.py --windows --program /usr/bin/tacito
+          sudo apt-get remove --yes tacito
+          chmod +x target/release/bundle/appimage/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 ./target/release/bundle/appimage/*.AppImage --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tacito-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            desktop/target/release/bundle/deb/*.deb
+            desktop/target/release/bundle/appimage/*.AppImage
+            desktop/target/release/bundle/nsis/*-setup.exe

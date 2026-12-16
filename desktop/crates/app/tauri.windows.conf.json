@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "resources": {
+      "../../target/package/resources/": "resources/",
+      "icons/256x256.png": "tacito.png"
+    }
+  }
+}

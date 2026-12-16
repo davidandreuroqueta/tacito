@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tacito",
+  "mainBinaryName": "tacito",
+  "identifier": "io.github.davidandreuroqueta.tacito",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb", "appimage"],
+    "publisher": "Tácito",
+    "license": "MIT",
+    "licenseFile": "../../../LICENSE",
+    "copyright": "MIT License",
+    "homepage": "https://github.com/davidandreuroqueta/tacito",
+    "category": "Productivity",
+    "shortDescription": "Records, transcribes and summarizes your meetings on your computer",
+    "longDescription": "Tácito lives in the tray, asks before recording a meeting, records your microphone and the meeting apart, and transcribes, summarizes and indexes it on your computer.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/512x512.png",
+      "../window/icons/icon.ico"
+    ],
+    "externalBin": ["../../target/package/tacito-window"],
+    "resources": { "../../target/package/resources/": "resources/" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "../window/icons/icon.ico",
+        "languages": ["English", "Spanish"],
+        "installerHooks": "installer.nsh"
+      }
+    }
+  }
+}
