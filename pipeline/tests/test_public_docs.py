@@ -37,9 +37,10 @@ NOT_CONFIG = {"live.segments", "meeting.processed", "task.send", "brief.daily", 
 
 README_SECTIONS = [
     "Features",
+    "Linux and Windows",
     "Privacy",
-    "Requirements",
-    "Install from source",
+    "Requirements on a Mac",
+    "Install from source on a Mac",
     "Configuration",
     "Plugins",
     "Use your meetings from your AI",
