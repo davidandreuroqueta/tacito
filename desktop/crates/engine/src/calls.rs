@@ -91,7 +91,8 @@ impl Engine {
 
     fn command_finished(&mut self, method: &str, parameters: &Value, result: &Answered) {
         match method {
-            "meeting.task" | "meeting.send" | "meeting.email" | "meeting.names" | "meeting.live" => {
+            "meeting.task" | "meeting.send" | "meeting.deliver" | "meeting.email" | "meeting.names"
+            | "meeting.live" => {
                 self.meeting_changed(&Given(parameters).folder());
             }
             "settings.set" | "settings.secret" if result.is_ok() => {

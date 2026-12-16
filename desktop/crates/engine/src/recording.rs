@@ -207,7 +207,7 @@ impl Engine {
             self.close(outcome, move |engine, folder| {
                 engine.recording_notes_finished(folder, false);
                 let body = text!("%lld min · %@. Transcribing in the background…", minutes, &reason.phrase());
-                engine.notify(&text!("Recording finished: %@", title), &body, None);
+                engine.announce_finished(text!("Recording finished: %@", title), body, folder);
                 engine.process(folder);
                 engine.closed();
             });

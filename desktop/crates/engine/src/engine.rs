@@ -346,6 +346,9 @@ impl Engine {
             self.question_notification(action);
             return;
         }
+        if self.deliver_from_notification(id, action) {
+            return;
+        }
         if let Some(target) = self.notice_targets.remove(id) {
             self.open_meeting(&target);
         }

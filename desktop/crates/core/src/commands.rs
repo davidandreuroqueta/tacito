@@ -180,6 +180,11 @@ fn meeting(action: &str, given: &Parameters) -> Option<Command> {
             Some(Command::new("task", &["task", folder, &id, "--done", &done], Lane::After, 360))
         }
         "send" => send(folder, given),
+        "deliver" => {
+            let hook = given.number("hook").unwrap_or(0).to_string();
+            let command = ["send", folder, "--plugin", given.plain("plugin")?, "--hook", &hook];
+            Some(Command::new("send", &command, Lane::After, 180))
+        }
         "email" => Some(Command::new("email", &["email", folder], Lane::After, 360)),
         "names" => {
             let names = given.0.get("names").filter(|names| names.is_object())?.to_string();
@@ -337,6 +342,11 @@ mod tests {
             ("glossary.add", json!({"term": "Acme"}), "glossary add Acme"),
             ("settings.get", json!({}), "settings get"),
             ("settings.set", json!({"key": "me", "value": "Sam"}), r#"settings set me "Sam""#),
+            (
+                "meeting.deliver",
+                json!({"folder": "/m", "plugin": "archive"}),
+                "send /m --plugin archive --hook 0",
+            ),
             ("settings.set", json!({"key": "my_email"}), "settings set my_email null"),
             ("settings.models", json!({"provider": "anthropic"}), "models --provider anthropic"),
             ("settings.usage", json!({}), "usage --days 30"),

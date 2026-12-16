@@ -2,6 +2,7 @@ mod agenda;
 mod background;
 mod calls;
 mod checks;
+mod deliveries;
 mod desktop;
 mod engine;
 mod meeting;
