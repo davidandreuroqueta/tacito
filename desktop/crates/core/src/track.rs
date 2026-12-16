@@ -24,13 +24,16 @@ impl Aligner {
     pub fn adjustment(&self, at: f64) -> Adjustment {
         let drift = self.drift(at);
         let size = drift.unsigned_abs();
-        let step = if size > self.samples(TOLERANCE_S) {
+        let step = if self.written == 0 || size > self.samples(TOLERANCE_S) {
             size
         } else if size > self.samples(FINE_S) {
             size.min(FINE_STEP)
         } else {
-            return Adjustment::None;
+            0
         };
+        if step == 0 {
+            return Adjustment::None;
+        }
         if drift > 0 { Adjustment::Silence(step) } else { Adjustment::Discard(step) }
     }
 
@@ -67,6 +70,14 @@ mod tests {
         aligner.record(96_000);
         assert_eq!(aligner.adjustment(11.0), Adjustment::Discard(48_000));
         assert!((aligner.seconds() - 2.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_first_block_is_placed_exactly() {
+        let aligner = Aligner::new(1.0, 48_000.0);
+        assert_eq!(aligner.adjustment(1.0), Adjustment::None);
+        assert_eq!(aligner.adjustment(1.001), Adjustment::Silence(48));
+        assert_eq!(aligner.adjustment(0.999), Adjustment::Discard(48));
     }
 
     #[test]
