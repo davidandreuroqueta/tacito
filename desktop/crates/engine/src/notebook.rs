@@ -28,8 +28,9 @@ pub struct Notebook {
 }
 
 impl Notebook {
-    pub fn json(&self) -> Value {
+    pub fn json(&self, preparing_brief: bool) -> Value {
         json!({
+            "preparing_brief": preparing_brief,
             "folder": self.store.folder,
             "title": self.title,
             "state": if self.recording { "recording" } else if self.loose { "loose" } else { "finished" },

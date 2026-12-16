@@ -23,12 +23,21 @@ fn live_answers(folder: &Path) -> Vec<Value> {
     lines.lines().filter_map(|line| legacy::read(Kind::LiveAnswer, line.as_bytes())).collect()
 }
 
+fn audio(files: &[String]) -> Value {
+    let found = ["me", "others", "room"]
+        .into_iter()
+        .filter_map(|track| Some((track.to_owned(), meeting_files::audio_of(track, files)?.into())));
+    Value::Object(found.collect())
+}
+
 pub fn read(folder: &Path) -> Value {
+    let files: Vec<String> = files::names_in(folder).into_iter().collect();
     json!({
         "folder": folder,
         "name": files::name_of(folder),
         "meta": archive::read(folder),
-        "files": files::names_in(folder),
+        "audio": audio(&files),
+        "has_transcript": files.iter().any(|name| name == meeting_files::TRANSCRIPT_MARKDOWN),
         "notes": contents(meeting_files::NOTES_MARKDOWN, folder),
         "transcript": document(Kind::Transcript, meeting_files::TRANSCRIPT, folder),
         "summary": document(Kind::Summary, meeting_files::SUMMARY, folder),

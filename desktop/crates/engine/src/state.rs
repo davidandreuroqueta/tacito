@@ -73,7 +73,9 @@ impl Engine {
             "upcoming": upcoming,
             "calendars": self.calendars_json(),
             "uses_calendar": self.config.use_calendar,
-            "notebook": self.notebook.as_ref().map(crate::notebook::Notebook::json),
+            "notebook": self.notebook.as_ref().map(|notebook| {
+                notebook.json(self.briefs.is_running(&notebook.store.folder))
+            }),
             "shortcut": facts.shortcut_label,
             "login_item": facts.login_item,
             "preferences": {
