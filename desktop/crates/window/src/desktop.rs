@@ -36,7 +36,7 @@ mod system {
     }
 
     fn innermost(value: Variant) -> Variant {
-        value.as_variant().map_or(value, innermost)
+        if value.is_type(VariantTy::VARIANT) { innermost(value.child_value(0)) } else { value }
     }
 
     pub fn draws_transparency() -> bool {

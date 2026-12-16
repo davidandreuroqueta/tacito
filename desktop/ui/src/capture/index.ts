@@ -15,10 +15,12 @@ async function loadFixtures(language: Language): Promise<void> {
   setFixtures(strings.default);
 }
 
+const SYSTEM = navigator.userAgent.includes("Windows") ? "windows" : "linux";
+
 export function scenes(language: Language): Scene[] {
   return [...panels(), ...windows()].map((scene) => ({
     ...scene,
-    state: { language, system: "linux", version: "0.3.0", ...scene.state },
+    state: { language, system: SYSTEM, version: "0.3.0", ...scene.state },
   }));
 }
 

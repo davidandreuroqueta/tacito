@@ -8,7 +8,7 @@ mod system;
 use serde::Deserialize;
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
-use std::{env, fs};
+use std::{env, fs, thread};
 use tauri::utils::config::Color;
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -82,21 +82,25 @@ pub fn captured(
 ) -> Result<(), String> {
     if let Some(scenes) = scenes {
         session.keep(scenes);
-        return advance(&app, &window);
+        advance(app, window, Ok(()));
+        return Ok(());
     }
     let name = window.label().trim_start_matches("capture-");
     let file = session.folder.join(format!("{name}.png"));
     let painted = window.clone();
-    system::save(&window, file, move |saved| {
-        if let Err(problem) = saved.and_then(|()| advance(&app, &painted)) {
+    system::save(&window, file, move |saved| advance(app, painted, saved)).map_err(|error| error.to_string())
+}
+
+fn advance(app: AppHandle, finished: WebviewWindow, saved: Result<(), String>) {
+    thread::spawn(move || {
+        if let Err(problem) = saved.and_then(|()| paint_next(&app, &finished)) {
             eprintln!("capture: {problem}");
             app.exit(1);
         }
-    })
-    .map_err(|error| error.to_string())
+    });
 }
 
-fn advance(app: &AppHandle, finished: &WebviewWindow) -> Result<(), String> {
+fn paint_next(app: &AppHandle, finished: &WebviewWindow) -> Result<(), String> {
     let session = app.state::<Session>();
     match session.take() {
         Some(scene) => paint(app, session.language, &scene)

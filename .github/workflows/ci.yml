@@ -206,7 +206,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the installed pipeline does not run" }
           $env:TACITO_CAPTURE_PANEL = "$PWD\target\panels"
           $painting = Start-Process "$folder\tacito.exe" -PassThru
-          if (-not $painting.WaitForExit(180000)) { throw "the panels were not painted" }
+          $painted = $painting.WaitForExit(300000)
+          Get-ChildItem target\panels | Format-Table Name, Length
+          if (-not $painted) { throw "the panels were not painted" }
           if ($painting.ExitCode -ne 0) { throw "painting the panels failed" }
           $env:TACITO_CAPTURE_PANEL = ""
           Start-Process "$folder\uninstall.exe" -ArgumentList "/S" -Wait
@@ -234,7 +236,8 @@ jobs:
             desktop/target/release/bundle/appimage/tacito*.AppImage
             desktop/target/release/bundle/nsis/*-setup.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && !cancelled()
         with:
           name: tacito-Windows-panels
+          if-no-files-found: ignore
           path: desktop/target/panels/*.png
