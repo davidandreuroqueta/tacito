@@ -146,7 +146,7 @@ fn remember(window: &WebviewWindow) {
 
 fn place_of(window: &WebviewWindow) -> tauri::Result<Place> {
     let scale = window.scale_factor()?;
-    let position = window.outer_position()?.to_logical::<f64>(scale);
+    let position = desktop::corner(window)?;
     let size = window.inner_size()?.to_logical::<f64>(scale);
     let maximized = window.is_maximized()?;
     Ok(Place { x: position.x, y: position.y, width: size.width, height: size.height, maximized })

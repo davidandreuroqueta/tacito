@@ -1,7 +1,8 @@
 # Privacy
 
 Tácito records meetings, so this page says exactly what stays on your Mac and what can leave it, piece by piece. It
-describes what the code does; if you change an option, read its row.
+describes what the code does; if you change an option, read its row. It says "Mac" throughout, and the same holds on
+Linux and Windows unless a row says otherwise; the folders of each system are in [configuration.md](configuration.md).
 
 **Tell the people in the meeting that you are recording.** Many places require their consent, and it is the polite
 thing to do.
@@ -24,8 +25,9 @@ opt-in.
 | Provider `openai-compatible` | The text, with your key if you set one | The address in `llm.openai_compatible.base_url`. With Ollama or LM Studio on your Mac (`localhost`), **nothing leaves the Mac** |
 | Plugins | Only the data of the scopes you approved, and then wherever the plugin sends it | Up to the plugin (see Plugins) |
 | MCP server (`python -m tacito mcp`) | Nothing by itself: it talks over stdio to the client that started it | The client you connect decides (see MCP server) |
-| Calendar | Nothing: it is read on your Mac (EventKit, and `icalBuddy` for the daily brief) | Nowhere |
-| Telemetry, analytics, update checks, crash reports | None. The app has no such code and no network client | Nowhere |
+| Calendar on macOS | Nothing: it is read on your Mac (EventKit, and `icalBuddy` for the daily brief) | Nowhere |
+| Calendar on Linux and Windows | Requests to read the calendars you add, with their private link or your user and password. Nothing about your meetings is sent | The server of each calendar, every 15 minutes; with an `.ics` file, nowhere |
+| Telemetry, analytics, update checks, crash reports | None. The Mac app has no network client, and the one of the Linux and Windows app only reads the calendars you add | Nowhere |
 
 ## Recording
 
@@ -128,6 +130,8 @@ Tácito itself contacts no server except the ones above. Setting things up does 
 - `mlx_whisper` and `parakeet` fetch their model from Hugging Face the first time they run. The voices model does
   not: it must already be in your cache.
 - `whisper_cpp` needs a whisper.cpp binary and model files that you install yourself.
+- On Linux and Windows, **Set it up** runs `uv sync`, which downloads the Python packages of the pipeline from PyPI (and
+  Python itself if the computer has none). On Windows 10 the installer downloads WebView2 from Microsoft if it is missing.
 
 ## Secrets
 

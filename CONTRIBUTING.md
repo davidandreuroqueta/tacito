@@ -1,7 +1,7 @@
 # Contributing to Tácito
 
-Thanks for taking the time. Tácito is a macOS menu-bar app (Swift, SwiftPM, macOS 14.4+) plus a Python pipeline
-(`pipeline/.venv/bin/python -I -m tacito`). Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first.
+Thanks for taking the time. Tácito is a macOS menu-bar app (Swift, SwiftPM, macOS 14.4+), a tray app for Linux and
+Windows (Rust and Tauri, in `desktop/`) and a Python pipeline (`pipeline/.venv/bin/python -I -m tacito`). Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
 ## Before you start
 
@@ -14,7 +14,8 @@ Thanks for taking the time. Tácito is a macOS menu-bar app (Swift, SwiftPM, mac
 
 ## Setup
 
-You need macOS 14.4 or later, Xcode 27.2 or later (Swift 6.4, the version CI uses) and Homebrew. The Command Line
+For the Linux and Windows app, follow "Build from source" in [docs/install-linux.md](docs/install-linux.md) or
+[docs/install-windows.md](docs/install-windows.md), and read [docs/desktop.md](docs/desktop.md). For the Mac app you need macOS 14.4 or later, Xcode 27.2 or later (Swift 6.4, the version CI uses) and Homebrew. The Command Line
 Tools alone are not enough: they have no XCTest, so `swift test` fails, and they do not compile the String Catalog.
 
 ```
@@ -46,6 +47,16 @@ For a change to the interface, paint the panels without audio or permissions and
 
 ```
 TACITO_CAPTURE_PANEL=/tmp/tacito-panels TACITO_CAPTURE_LANG=en swift run Tacito
+```
+
+For the Linux and Windows app, the checks run in `desktop/` and its `ui/`, and the panels are painted the same way
+(see "Painting the panels" in [docs/desktop.md](docs/desktop.md)):
+
+```
+cargo fmt --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+npm run lint && npm run check && npm test
 ```
 
 ## Manual test checklist
@@ -121,7 +132,7 @@ CI runs all of these; a pull request must pass them.
 ## Using AI tools
 
 AI tools are allowed. Declare their use in the pull request. You are responsible for the change: you have read every
-line, and you have tested it by hand on a Mac. Pull requests that look generated and untested will be closed. Agents
+line, and you have tested it by hand on the system it changes. Pull requests that look generated and untested will be closed. Agents
 should read [AGENTS.md](AGENTS.md).
 
 ## Privacy
@@ -139,16 +150,17 @@ you the work.
 ## Releases
 
 Releases are tags named `vX.Y.Z` and follow [Semantic Versioning](https://semver.org): while the version is `0.x`, new
-features raise the minor number and fixes alone raise the patch number. There is no binary and no `CHANGELOG.md`: you
-build from source, and the history is in the
+features raise the minor number and fixes alone raise the patch number. The Mac app has no binary: you build it from
+source. The Linux and Windows packages are attached to each release. There is no `CHANGELOG.md`: the history is in the
 [releases](https://github.com/davidandreuroqueta/tacito/releases). To publish one, the maintainer:
 
 1. Writes `docs/releases/vX.Y.Z.md` in a pull request: highlights, fixes, how to upgrade and known issues. Image links
-   are absolute and point at the tag. Labels on the merged pull requests (`enhancement`, `bug`, `breaking-change`) sort
+   are absolute and point at the tag. The same pull request sets the version of `desktop/Cargo.toml` (and the lock,
+   with `cargo check`), or the release stops. Labels on the merged pull requests (`enhancement`, `bug`, `breaking-change`) sort
    the generated list.
 2. Merges it and pushes an annotated tag on that commit: `git tag -a vX.Y.Z -m "Tácito X.Y.Z"`.
-3. A workflow checks that the tag is on `main`, runs CI and creates the GitHub release with those notes followed by the
-   generated list of pull requests. Without the file, the release has only the list.
+3. A workflow checks that the tag is on `main`, runs CI and creates the GitHub release with the `.deb`, the AppImage and
+   the Windows installer that CI built, and with those notes followed by the generated list of pull requests. Without the file, the release has only the list.
 
 ## License
 

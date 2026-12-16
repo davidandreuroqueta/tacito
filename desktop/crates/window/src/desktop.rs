@@ -3,6 +3,7 @@ mod system {
     use gtk::gio::{BusType, Cancellable, DBusCallFlags, bus_get_sync};
     use gtk::glib::{Variant, VariantTy};
     use gtk::prelude::*;
+    use tauri::{LogicalPosition, WebviewWindow};
 
     const PORTAL_LIMIT_MS: i32 = 500;
     const PREFERS_DARK: u32 = 1;
@@ -39,6 +40,11 @@ mod system {
         if value.is_type(VariantTy::VARIANT) { innermost(value.child_value(0)) } else { value }
     }
 
+    pub fn corner(window: &WebviewWindow) -> tauri::Result<LogicalPosition<f64>> {
+        let (x, y) = window.gtk_window()?.position();
+        Ok(LogicalPosition::new(x.into(), y.into()))
+    }
+
     pub fn draws_transparency() -> bool {
         gtk::gdk::Screen::default().is_none_or(|screen| screen.is_composited())
     }
@@ -58,11 +64,17 @@ mod system {
 
 #[cfg(not(target_os = "linux"))]
 mod system {
+    use tauri::{LogicalPosition, WebviewWindow};
+
     pub fn follow_settings() {}
+
+    pub fn corner(window: &WebviewWindow) -> tauri::Result<LogicalPosition<f64>> {
+        Ok(window.outer_position()?.to_logical(window.scale_factor()?))
+    }
 
     pub fn draws_transparency() -> bool {
         true
     }
 }
 
-pub use system::{draws_transparency, follow_settings};
+pub use system::{corner, draws_transparency, follow_settings};

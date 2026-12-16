@@ -16,7 +16,10 @@ Tácito does not know are kept and not checked.
   folder. A useful way to try settings without touching the real file.
 - `scripts/build-app.sh` creates the file from `config.example.json` if no config exists yet, and points its `python`
   key at the interpreter of `pipeline/.venv` (the only one that can import `tacito`). If the file already exists it
-  only updates `python`, keeping the previous file as `config.json.bak`.
+  only updates `python`, keeping the previous file as `config.json.bak`. On Linux and Windows, **Set it up** in
+  Settings, Permissions does the same with the environment it prepares in the data folder, and that one replaces
+  `<clone>/pipeline/.venv` in the commands of this page (see [install-linux.md](install-linux.md) and
+  [install-windows.md](install-windows.md)).
 - Run `<clone>/pipeline/.venv/bin/python -I -m tacito doctor` after editing (`<clone>` is the folder of your clone; the
   system `python3` cannot import `tacito`): it checks the engine, the model provider, the voices model and the
   plugins, and transcribes nothing.
@@ -39,11 +42,12 @@ Types below: string, number, boolean, list, object; `null` means "not set".
 
 ## Recording and detection (read by the app)
 
-These keys are only read by the Swift app (`Sources/TacitoCore/Config.swift`); the pipeline ignores them.
+These keys are only read by the app (`Sources/TacitoCore/Config.swift` on macOS, `desktop/crates/core/src/config.rs` on
+Linux and Windows); the pipeline ignores them.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `apps` | list of objects | Teams, Zoom, Slack, Webex, FaceTime and a browser entry | Meeting apps to watch: `{"name", "bundles": [bundle ID prefixes], "browser": bool}`. A browser needs one more clue than an open microphone (a calendar event, or a window titled Meet, Teams or Zoom) |
+| `apps` | list of objects | Teams, Zoom, Slack, Webex, FaceTime and a browser entry | Meeting apps to watch: `{"name", "bundles": [bundle ID prefixes], "browser": bool}`. On Linux and Windows `bundles` holds the beginnings of program names, such as `zoom` or `ms-teams`. A browser needs one more clue than an open microphone (a calendar event, or a window titled Meet, Teams or Zoom) |
 | `detect_after_s` | number | `5` | Seconds in a row with the microphone open by the meeting app before asking to record |
 | `end_after_s` | number | `20` | Seconds in a row without microphone (or with the app closed) before the meeting counts as over |
 | `min_seconds` | number | `30` | Shorter recordings are discarded |
@@ -54,7 +58,7 @@ These keys are only read by the Swift app (`Sources/TacitoCore/Config.swift`); t
 | `use_calendar` | boolean | `true` | Use the calendar for title and participants and as a hint that a meeting is on |
 | `calendar_margin_min` | number | `10` | Minutes around an event during which it counts as in progress |
 | `ignored_calendars` | list | `["birthdays", "holidays"]` | Calendars to ignore (substring, case-insensitive). Also read by the pipeline |
-| `python` | string | empty | The interpreter that launches the pipeline (`<clone>/pipeline/.venv/bin/python`); filled in by `scripts/build-app.sh` |
+| `python` | string | empty | The interpreter that launches the pipeline (`<clone>/pipeline/.venv/bin/python`); filled in by `scripts/build-app.sh`, or by **Set it up** on Linux and Windows |
 | `live.background_transcription` | boolean | `true` | Keep the live transcript up to date every minute while recording (the live panel summary refreshes every 3 minutes), so live questions answer faster |
 
 ## Names, language and folders (`meetings_dir`, `me`, `others`, `room`, `language`)

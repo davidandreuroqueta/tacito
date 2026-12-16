@@ -350,7 +350,7 @@ brief day [--send] [--date YYYY-MM-DD] [--agenda FILE] [--icalbuddy PATH]
 - Output: `{"ok": true, "text", "agenda_source": "today-agenda.json|icalBuddy|none", "sent", "plugins": [{plugin, ok,
   error}], "meetings": [{title, start, end}], "open_tasks": [...]}`.
 
-### `today-agenda.json` (written by the Swift app)
+### `today-agenda.json` (written by the app)
 
 ```json
 {"date": "2026-12-02", "generated_at": "2026-12-02T07:55:00+01:00",
@@ -359,6 +359,20 @@ brief day [--send] [--date YYYY-MM-DD] [--agenda FILE] [--icalbuddy PATH]
 ```
 
 Rewritten at launch and when the calendar changes; at most 50 events and 1 MB; invalid events are ignored.
+
+### `calendars.json` (Linux and Windows app only)
+
+The calendars added in Settings, in the configuration folder. The pipeline does not read it.
+
+```json
+{"version": 1, "calendars": [
+  {"id": "c1", "name": "Work", "kind": "link", "user": "", "address": ""},
+  {"id": "c2", "name": "Team", "kind": "account", "user": "sam", "address": "https://calendar.example/dav/team/"},
+  {"id": "c3", "name": "Exported", "kind": "file", "user": "", "address": "/home/sam/team.ics"}]}
+```
+
+A private link (`link`) and the password of an account (`account`) are secrets: they are in the secret store of the
+system under `calendar-<id>`, never in this file.
 
 ### launchd
 

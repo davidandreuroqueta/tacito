@@ -1,6 +1,6 @@
 # Tácito
 
-Una app de barra de menús para macOS que graba tus reuniones, las transcribe en tu Mac y las convierte en notas, tareas y seguimientos.
+Una app para macOS, Linux y Windows que graba tus reuniones, las transcribe en tu ordenador y las convierte en notas, tareas y seguimientos.
 
 [English](README.md)
 
@@ -8,13 +8,15 @@ Una app de barra de menús para macOS que graba tus reuniones, las transcribe en
 [![Release](https://img.shields.io/github/v/release/davidandreuroqueta/tacito)](https://github.com/davidandreuroqueta/tacito/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-lightgrey)
+![Linux](https://img.shields.io/badge/Linux-PipeWire-lightgrey)
+![Windows 10 y 11](https://img.shields.io/badge/Windows-10%20%7C%2011-lightgrey)
 
 <img src="docs/images/tour.gif" alt="Recorrido por Tácito: panel en directo, Inicio, Pregunta a Tácito, transcripción, ajustes de IA, plugins y Conecta tu IA" width="800">
 
 Mira [las novedades](https://github.com/davidandreuroqueta/tacito/releases/latest) de la última versión (en inglés).
 
 Tácito detecta cuándo empieza una reunión, pregunta antes de grabar y guarda todo en ficheros normales dentro de una
-carpeta tuya. La transcripción se hace en tu Mac. Lo único que tiene que salir de ella es el texto que envías a un
+carpeta tuya. La transcripción se hace en tu ordenador. Lo único que tiene que salir de él es el texto que envías a un
 modelo de lenguaje para los resúmenes, y tú eliges qué modelo (o usas uno local).
 
 La documentación de referencia (`docs/`) está en inglés.
@@ -45,6 +47,21 @@ La documentación de referencia (`docs/`) está en inglés.
 <img src="docs/images/settings-ai.png" alt="Ajustes de IA: dónde se ejecuta el modelo, conexión, modelos y consumo" width="460">
 <img src="docs/images/plugins.png" alt="Galería de plugins con los incluidos y los personalizados" width="460">
 
+## Linux y Windows
+
+La misma app, con los mismos paneles y los mismos ficheros, vive en la bandeja de Linux y Windows. Tiene sus propios
+instaladores: un `.deb` y un AppImage para Linux y un `.exe` para Windows, en la
+[última versión](https://github.com/davidandreuroqueta/tacito/releases/latest).
+
+- [Instalarla en Linux](docs/install-linux.md)
+- [Instalarla en Windows](docs/install-windows.md)
+- [Cómo está hecha, qué consume y qué cambia respecto al Mac](docs/desktop.md)
+
+Espera en la bandeja con menos de 20 MB de memoria y sin gastar CPU. El resto de esta página trata de la app de Mac;
+las funciones, la privacidad, la configuración y los plugins son iguales en los tres sistemas.
+
+<img src="docs/images/desktop/dark.webp" alt="Tácito en Linux en modo oscuro: Inicio, una reunión, los ajustes de IA y los paneles" width="720">
+
 ## Privacidad
 
 La grabación, la transcripción, las voces, las notas y la búsqueda ocurren en tu Mac, y Tácito no envía nada por sí
@@ -62,7 +79,7 @@ opciones que elijas:
 Avisa a las personas de tus reuniones de que estás grabando. La explicación completa, fila por fila, está en
 [docs/privacy.md](docs/privacy.md) (en inglés).
 
-## Requisitos
+## Requisitos en un Mac
 
 - macOS 14.4 o posterior. Apple Silicon es la plataforma de referencia; Intel no está probado.
 - Xcode 27.2 o posterior (Swift 6.4), la app completa de la App Store, seleccionada con `sudo xcode-select -s
@@ -91,9 +108,9 @@ Avisa a las personas de tus reuniones de que estás grabando. La explicación co
 
   Después funciona sin conexión. Sin el modelo, las voces simplemente no se separan.
 
-## Instalación desde el código
+## Instalación desde el código en un Mac
 
-No hay binario ya compilado: compilas la app tú mismo, y tarda unos minutos.
+No hay binario ya compilado para macOS: compilas la app tú mismo, y tarda unos minutos.
 
 ### Con un agente de IA
 
@@ -188,7 +205,7 @@ El servidor funciona en tu Mac y solo lee; lo que lee tu IA va a su proveedor, c
 
 ## Arquitectura
 
-Una app de barra de menús en Swift detecta y graba; un pipeline en Python (`python -m tacito`) transcribe, resume,
+Una app de barra de menús en Swift (en Linux y Windows, una app de bandeja en Rust) detecta y graba; un pipeline en Python (`python -m tacito`) transcribe, resume,
 indexa y sirve la búsqueda. Se comunican por la carpeta de la reunión y JSON de una línea, sin servidor ni puerto
 abierto. Mira [docs/architecture.md](docs/architecture.md) y [docs/data-format.md](docs/data-format.md).
 

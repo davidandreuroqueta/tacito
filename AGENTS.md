@@ -25,6 +25,7 @@ Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, Swi
 - Desktop, in `desktop/`: `cargo fmt --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cargo build --release --locked`; build the interface first, the binaries embed it
 - Desktop coverage: `cargo llvm-cov --workspace --locked --ignore-filename-regex '(/linux/|/windows/|app/src/(main|desk)|window/src/(main|windows|link|desktop|capture/))'` (at least 85 % of the lines of the logic; the files left out drive audio, windows and the system and are checked by hand)
 - Desktop interface, in `desktop/ui/`: `npm ci`, `npm run lint`, `npm run check`, `npm test`, `npm run build`
+- Desktop packages: `python3 scripts/stage-desktop.py`, then `tauri bundle` in `desktop/crates/app` (see `docs/install-linux.md`); `python3 scripts/measure-desktop.py` measures memory, CPU and sizes and fails over the limits at rest
 - Script tests: `pipeline/.venv/bin/python -I -m unittest discover -s scripts -p "test_*.py"`
 - Shell lint: `shellcheck scripts/*.sh` (its settings are in `scripts/.shellcheckrc`)
 - Workflow lint: `actionlint`
@@ -34,7 +35,7 @@ Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, Swi
 - Language, definitions: `python3 scripts/check-english.py --definitions Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json .swift-format`
 - Language, string literals and log messages: `python3 scripts/check-english.py --literals Sources desktop/crates desktop/ui/src pipeline/tacito plugins scripts`
 - Language, file names: `git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -`
-- UI capture without audio or permissions: `TACITO_CAPTURE_PANEL=<dir>` (and `TACITO_CAPTURE_LANG=en|es`) paints the panels to PNG and exits.
+- UI capture without audio or permissions: `TACITO_CAPTURE_PANEL=<dir>` (and `TACITO_CAPTURE_LANG=en|es`) paints the panels to PNG and exits; the same variables work with `tacito` on Linux and Windows.
 
 ## Rules
 
@@ -44,7 +45,7 @@ Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, Swi
 - Tests must not read `~/.config`, use the Keychain or reach the network beyond `127.0.0.1`, and must not run whisper, pyannote or a model; test cases inherit from `support.IsolatedCase` (temporary `HOME` and `TACITO_CONFIG`), and `support` is imported before `tacito`.
 - Writers use the new on-disk format; readers go through `legacy.upgrade`.
 - Changing a contract means changing the writer, the reader, the sample in `Tests/ContractSamples/` and `docs/data-format.md` together.
-- Install only with `scripts/build-app.sh`; an ad hoc signature loses the user's permissions.
+- Install the Mac app only with `scripts/build-app.sh`; an ad hoc signature loses the user's permissions.
 - Fixtures and screenshots use invented data only.
 - Code, identifiers, string literals and log messages are in English. Spanish only in the `es` localization, the old-key tables and samples, the language data listed with its reason in `scripts/english-allowlist.json`, and test data that exercises Spanish meetings, the `es` localization or the old format.
 - No comments anywhere: not in code, docstrings, shell scripts, YAML, Markdown (`<!-- -->`), `.gitignore` or other configuration. Lint suppressions (`# noqa`, `# shellcheck disable`, `swift-format-ignore`, per-line ignores) are comments too and are forbidden: change the code until the check passes. The why goes in names, tests, `docs/` and commit messages. The only exceptions are text a tool reads:
@@ -55,8 +56,8 @@ Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, Swi
 
 ## Deviations from the engineering guidelines
 
-The project follows a set of engineering guidelines written for networked services. These parts do not apply to a local, single-user macOS app, and are replaced as follows:
+The project follows a set of engineering guidelines written for networked services. These parts do not apply to a local, single-user app, and are replaced as follows:
 
 - Source layout (one `src/<module>/` folder per module, split into layers): the code keeps the layout its toolchains expect. SwiftPM targets under `Sources/` (pure logic in `TacitoCore`, files and processes in `TacitoSystem`, the app in `Tacito`) and one Python package, `pipeline/tacito/`, with small modules grouped by prefix. The boundary rules still hold: `TacitoCore` imports no AppKit, and the app reaches the pipeline only through the on-disk contract in `docs/data-format.md`.
 - HTTP APIs, versioning, authentication and multi-tenancy: there is no server. The only interfaces are the files in `docs/data-format.md`, the `tacito` command line of the pipeline and the read-only MCP server over stdio.
-- Metrics, tracing and centralised logging: none, by design. Nothing leaves the Mac without the user's action (`docs/privacy.md`); diagnostics are local log files and the `doctor` command of the pipeline.
+- Metrics, tracing and centralised logging: none, by design. Nothing leaves the computer without the user's action (`docs/privacy.md`); diagnostics are local log files and the `doctor` command of the pipeline.

@@ -2,12 +2,15 @@
 
 Tácito has two halves that talk through plain files and one-line JSON:
 
-- The **app** (Swift, SwiftPM, macOS 14.4+) lives in the menu bar. It detects meetings, asks before recording,
-  records the audio and shows the panels.
+- The **app** lives in the menu bar or the tray. It detects meetings, asks before recording, records the audio and
+  shows the panels. There are two: one in Swift for macOS 14.4+, and one in Rust and Tauri for Linux and Windows.
 - The **pipeline** (Python, `python -m tacito`) transcribes, separates voices, summarizes, indexes, runs plugins and
   serves search over MCP. The app launches it as a child process.
 
 The meeting folder is the contract between them. Nothing runs a server, and nothing listens on a network port.
+
+This page describes the Mac app and the pipeline. The Linux and Windows app follows the same design, writes the same
+files and has its own page: [desktop.md](desktop.md).
 
 ```mermaid
 flowchart LR
