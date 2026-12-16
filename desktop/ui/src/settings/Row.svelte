@@ -17,14 +17,15 @@
   div {
     display: flex;
     min-height: 40px;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 28px;
+    gap: 8px 28px;
     padding: 11px 14px;
   }
 
   p {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 190px;
     font-size: 13.5px;
   }
 

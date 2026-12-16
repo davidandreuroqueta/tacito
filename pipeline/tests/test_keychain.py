@@ -1,3 +1,4 @@
+import sys
 import unittest
 from unittest import mock
 
@@ -8,7 +9,7 @@ import keyring.backends.null
 import keyring.errors
 import support
 
-from tacito import keychain, keychain_macos, platforms, secrets
+from tacito import keychain, keychain_linux, keychain_macos, platforms, secrets
 from tacito.keychain_macos import SecurityCommandKeyring
 from tacito.platforms import System
 
@@ -65,6 +66,40 @@ class StoreTests(support.IsolatedCase):
             self.assertRaisesRegex(keychain.KeychainError, "use an environment variable"),
         ):
             keychain.store(SERVICE, "v")
+
+
+class SecretServiceTests(support.IsolatedCase):
+    def setUp(self):
+        self.queries = []
+        self.entries = {}
+        self.connection = mock.Mock()
+        library = mock.Mock(dbus_init=lambda: self.connection, search_items=self.search)
+        patch = mock.patch.dict(sys.modules, {"secretstorage": library})
+        patch.start()
+        self.addCleanup(patch.stop)
+        kind = type("Keyring", (keyring.backends.null.Keyring,), {"__module__": keychain_linux.SECRET_SERVICE_BACKEND})
+        self.backend = kind()
+        self.read = mock.patch.object(kind, "get_password", side_effect=lambda service, _account: self.entries[service])
+        self.reading = self.read.start()
+        self.addCleanup(self.read.stop)
+        patch = mock.patch.object(keychain, "backend", return_value=self.backend)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def search(self, connection, attributes):
+        self.assertIs(connection, self.connection)
+        self.queries.append(attributes)
+        return iter([mock.Mock()] if attributes["service"] in self.entries else [])
+
+    def test_a_missing_entry_does_not_ask_to_unlock_the_store(self):
+        self.assertIsNone(keychain.find(SERVICE))
+        self.assertEqual(self.queries, [{"service": SERVICE, "username": platforms.account()}])
+        self.reading.assert_not_called()
+        self.connection.close.assert_called_once()
+
+    def test_an_entry_that_exists_is_read(self):
+        self.entries[SERVICE] = "v"
+        self.assertEqual(keychain.find(SERVICE), "v")
 
 
 @POSIX_ONLY

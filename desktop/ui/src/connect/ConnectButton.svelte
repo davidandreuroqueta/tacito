@@ -70,6 +70,7 @@
 
   .lead {
     color: rgb(255 255 255 / 78%);
+    white-space: nowrap;
   }
 
   .slot {

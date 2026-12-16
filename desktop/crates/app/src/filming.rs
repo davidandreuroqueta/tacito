@@ -20,8 +20,12 @@ const FRAMES_PER_SECOND: u32 = 5;
 const LARGEST_SIDE: u32 = 1920;
 const START_LIMIT: Duration = Duration::from_secs(6);
 const STOP_LIMIT: Duration = Duration::from_secs(8);
-const ENCODERS: [(&str, &[&str]); 4] =
-    [("libx264", &["-preset", "veryfast"]), ("libopenh264", &[]), ("h264_mf", &[]), ("mpeg4", &[])];
+const ENCODERS: [(&str, &[&str]); 4] = [
+    ("libx264", &["-preset", "veryfast", "-tune", "zerolatency"]),
+    ("libopenh264", &[]),
+    ("h264_mf", &[]),
+    ("mpeg4", &[]),
+];
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Area {
@@ -86,7 +90,9 @@ fn arguments(input: Vec<String>, area: Area, listed: &str, file: &Path) -> Vec<S
             .map(str::to_owned)
             .into();
     all.extend(input);
-    all.extend(["-an", "-vf", &format!("scale={width}:{height}"), "-c:v", name].map(str::to_owned));
+    all.extend(
+        ["-an", "-vf", &format!("scale={width}:{height}"), "-threads", "1", "-c:v", name].map(str::to_owned),
+    );
     all.extend(options.iter().map(|option| (*option).to_owned()));
     all.extend(["-b:v", &rate.to_string(), "-maxrate", &(rate * 2).to_string()].map(str::to_owned));
     all.extend(["-bufsize", &(rate * 4).to_string(), "-pix_fmt", "yuv420p"].map(str::to_owned));
@@ -331,7 +337,9 @@ mod tests {
         assert_eq!(encoder("").0, "mpeg4");
         let input = vec!["-f".to_owned(), "x11grab".to_owned()];
         let all = arguments(input, LEFT, listed, Path::new("screen.mp4")).join(" ");
-        assert!(all.starts_with("-hide_banner -nostats -y -framerate 5 -f x11grab -an -vf scale=1920:1080"));
+        assert!(all.starts_with(
+            "-hide_banner -nostats -y -framerate 5 -f x11grab -an -vf scale=1920:1080 -threads 1"
+        ));
         assert!(all.contains("-c:v libopenh264 -b:v 518400") && all.ends_with("screen.mp4"));
     }
 

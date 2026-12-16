@@ -5,7 +5,7 @@ import threading
 from collections.abc import Callable
 from typing import TYPE_CHECKING, TypeVar
 
-from tacito import platforms
+from tacito import keychain_linux, platforms
 
 if TYPE_CHECKING:
     from keyring.backend import KeyringBackend
@@ -61,9 +61,16 @@ def _refusal(error: Exception, action: str) -> KeychainError:
     return KeychainError(f"the {platforms.secret_store_name()} refused to {action} the value ({type(error).__name__})")
 
 
+def _read(service: str) -> str | None:
+    current, account = backend(), platforms.account()
+    if keychain_linux.lacks(current, service, account):
+        return None
+    return current.get_password(service, account)
+
+
 def find(service: str) -> str | None:
     try:
-        value = _bounded(lambda: backend().get_password(service, platforms.account()))
+        value = _bounded(lambda: _read(service))
     except Exception:
         return None
     return value if value and value.strip() else None

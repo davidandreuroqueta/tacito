@@ -206,7 +206,7 @@ fn open(app: &AppHandle, name: &str, shown: &Shown, hidden: bool) -> tauri::Resu
     let mut builder = WebviewWindowBuilder::new(app, name, url)
         .title("Tácito")
         .visible(false)
-        .resizable(look.resizable)
+        .resizable(look.resizable || cfg!(target_os = "linux"))
         .maximizable(look.resizable)
         .inner_size(look.size.0, look.size.1)
         .min_inner_size(look.smallest.0, look.smallest.1)
