@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private(set) lazy var workspace = Workspace(context: context, main: main.model)
     private(set) lazy var settings = SettingsController(commands: context.commands, model: main.model.settings)
     private(set) lazy var plugins = PluginsCoordinator(
-        commands: context.commands, main: main.model, notebook: context.notebook)
+        commands: context.commands, main: main.model, notebook: context.notebook, prompts: context.prompts)
     private lazy var statusItem = StatusItemPainter(context: context)
     private lazy var background = BackgroundLive(context: context)
     private lazy var agenda = AgendaWriter(context: context)

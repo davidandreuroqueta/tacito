@@ -157,15 +157,21 @@ def dispatch(
     return outcomes
 
 
-def _store_cards(folder: str, outcomes: list[HookOutcome]) -> None:
+def store_cards(folder: str, cards: list[JsonObject]) -> None:
     from tacito.plugins import live as plugin_live
 
+    if cards:
+        plugin_live.store_cards(folder, cards)
+
+
+def _store_cards(folder: str, outcomes: list[HookOutcome]) -> None:
     for outcome in (o for o in outcomes if o.ok):
-        cards = events.clean_cards(
-            outcome.output.get("cards"), plugin=outcome.plugin, event=manifest.Event.MEETING_PROCESSED
+        store_cards(
+            folder,
+            events.clean_cards(
+                outcome.output.get("cards"), plugin=outcome.plugin, event=manifest.Event.MEETING_PROCESSED
+            ),
         )
-        if cards:
-            plugin_live.store_cards(folder, cards)
 
 
 def meeting_processed(folder: str, meta: JsonObject) -> None:

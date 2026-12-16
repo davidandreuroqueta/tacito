@@ -10,7 +10,7 @@ from test_plugins_state import Run
 
 from tacito.plugins import display, gallery, manifest, state
 
-BUNDLED = {"apple-notes", "linear", "brief-to-file", "issue-keys"}
+BUNDLED = {"apple-notes", "linear", "sharepoint", "brief-to-file", "issue-keys"}
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
 
 

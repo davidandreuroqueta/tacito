@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sharepoint",
+  "version": "0.1.0",
+  "description": "Writes the raw transcript of the meetings you send into a OneDrive-synced SharePoint folder, by person and month",
+  "license": "MIT",
+  "extensions": {
+    "io.github.davidandreuroqueta.tacito": {
+      "api": 1,
+      "displayName": "SharePoint",
+      "summary": "The raw transcript of the meetings you send, in a shared SharePoint library for your AI agents",
+      "category": "files",
+      "author": "Tácito",
+      "symbol": "icloud.and.arrow.up",
+      "tint": "#038387",
+      "scopes": ["meeting.meta", "transcript"],
+      "userConfig": {
+        "FOLDER": {"type": "string", "title": "Synced SharePoint folder on this Mac", "required": true},
+        "PERSON": {"type": "string", "title": "Your folder name inside it", "required": true}
+      },
+      "hooks": {
+        "meeting.send": [
+          {
+            "type": "command",
+            "label": "SharePoint",
+            "command": ["/usr/bin/env", "python3", "${PLUGIN_ROOT}/sharepoint_hook.py"]
+          }
+        ]
+      }
+    }
+  }
+}

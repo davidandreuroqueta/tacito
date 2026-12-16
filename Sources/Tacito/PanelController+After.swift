@@ -41,6 +41,21 @@ extension PanelController {
         }
     }
 
+    func sendMeeting(_ action: MeetingSendAction) {
+        guard let folder, let commands, !model.busyActions.contains(action.key) else { return }
+        model.busyActions.insert(action.key)
+        model.afterError = nil
+        commands.decoded(
+            MeetingSendResponse.self, "send", Plugins.meetingSendArguments(folder: folder.path, action: action),
+            timeout: PipelineBudget.meetingSend
+        ) { [weak self] result in
+            guard let self, self.folder == folder else { return }
+            self.model.busyActions.remove(action.key)
+            self.model.meetingSends = MeetingSends.read(meta: Archive.read(folder))
+            if case .failure(let failure) = result { self.model.afterError = "\(action.label): \(failure.message)" }
+        }
+    }
+
     func reloadSummary(_ meetingFolder: URL) {
         model.meetingSummary = (try? Data(contentsOf: MeetingFiles.url(After.fileName, in: meetingFolder)))
             .flatMap(After.read)

@@ -8,19 +8,24 @@ import UserNotifications
 final class Prompts: NSObject, UNUserNotificationCenterDelegate {
     static let questionCategory = "RECORD_QUESTION"
     static let noticeCategory = "NOTICE"
+    static let finishedCategory = "RECORDING_FINISHED"
     static let questionID = "question"
 
     var onRecord: ((Bool, String) -> Void)?
     var onIgnore: (() -> Void)?
     var onOpen: ((String) -> Void)?
     var onChoose: ((Int) -> Void)?
+    var onSendMeeting: ((String, MeetingSendAction) -> Void)?
+    var meetingActions: [MeetingSendAction] = [] {
+        didSet { if meetingActions != oldValue { registerCategories() } }
+    }
     var mode = PromptMode.auto
 
     private let questionPanel = PromptPanel()
     private let noticePanel = PromptPanel(below: true)
-    private var allowed = false
+    private(set) var allowed = false
     static var inApp: Bool { Bundle.main.bundlePath.hasSuffix(".app") }
-    private var hasBundle: Bool { Prompts.inApp }
+    var hasBundle: Bool { Prompts.inApp }
 
     func prepare() {
         questionPanel.onRecord = { [weak self] screen in
@@ -38,17 +43,7 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         }
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        let record = NotificationAction.record.make(title: L10n.text("Record just audio"))
-        let recordScreen = NotificationAction.recordScreen.make(title: L10n.text("Record with screen"))
-        let ignore = NotificationAction.ignore.make(title: L10n.text("Ignore"))
-        let open = NotificationAction.open.make(title: L10n.text("Open"), options: [.foreground])
-        center.setNotificationCategories([
-            UNNotificationCategory(
-                identifier: Prompts.questionCategory, actions: [record, recordScreen, ignore], intentIdentifiers: [],
-                options: [.customDismissAction]),
-            UNNotificationCategory(
-                identifier: Prompts.noticeCategory, actions: [open], intentIdentifiers: [], options: []),
-        ])
+        registerCategories()
         center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, failure in
             Log.write("notifications: \(granted ? "allowed" : "NOT allowed") \(failure.map { "\($0)" } ?? "")")
             DispatchQueue.main.async { [weak self] in self?.refreshSettings() }
@@ -150,7 +145,14 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         let action = response.actionIdentifier
         let request = response.notification.request.identifier
         let path = response.notification.request.content.userInfo["open"] as? String
-        DispatchQueue.main.async { self.answer(action: action, request: request, path: path) }
+        let folder = response.notification.request.content.userInfo["folder"] as? String
+        DispatchQueue.main.async {
+            if let folder, let send = MeetingSendAction.fromNotification(action) {
+                self.sendFromNotification(folder: folder, plugin: send.plugin, hook: send.hook)
+            } else {
+                self.answer(action: action, request: request, path: path)
+            }
+        }
         completionHandler()
     }
 
