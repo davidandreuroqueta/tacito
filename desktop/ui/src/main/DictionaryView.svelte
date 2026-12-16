@@ -59,6 +59,7 @@
   form {
     display: flex;
     gap: 8px;
+    margin-top: -2px;
   }
 
   input {
@@ -85,6 +86,7 @@
   }
 
   form button:disabled {
+    color: color-mix(in srgb, var(--on-strong) 60%, transparent);
     opacity: 0.5;
   }
 
@@ -92,6 +94,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding-top: 3px;
   }
 
   ul {
@@ -104,8 +107,8 @@
     display: inline-flex;
     height: 30px;
     align-items: center;
-    gap: 6px;
-    padding: 0 9px 0 11px;
+    gap: 5px;
+    padding: 0 8px 0 10px;
     border: 1px solid var(--hairline);
     border-radius: 15px;
     background: var(--card);
@@ -121,7 +124,7 @@
   }
 
   .fixed {
-    padding: 0 11px;
+    padding: 0 10px;
     border-color: transparent;
     background: var(--chip);
     color: var(--secondary);
@@ -134,6 +137,7 @@
   }
 
   .help {
+    padding-top: 3px;
     font-size: 12px;
   }
 </style>

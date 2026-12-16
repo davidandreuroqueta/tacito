@@ -4,7 +4,7 @@ import { workspace } from "../main/workspace.svelte";
 import { people } from "../people/people.svelte";
 import { plugins } from "../plugins/plugins.svelte";
 import { type Page, settings } from "../settings/settings.svelte";
-import { invitedPeople, meetings, profile, upcoming, workMeeting } from "./meetings";
+import { attended, invitedPeople, meetings, profile, upcoming, workMeeting } from "./meetings";
 import { catalog, connections, installed, settingsFile, usage } from "./preferences";
 import { NOW } from "./samples";
 import type { Scene } from "./scene";
@@ -19,6 +19,16 @@ type Main = {
   ready?: () => boolean;
 };
 
+const CHECKS = [
+  { id: "pipeline", state: "allowed" },
+  { id: "audio", state: "allowed" },
+  { id: "calendar", state: "denied" },
+];
+const connected = () => ({ "settings.connections": connections() });
+const invited = () => ({
+  state: { upcoming: invitedPeople(NOW) },
+  answers: { "meetings.list": attended() },
+});
 const FIRST = "/missing/meeting/a";
 
 function main({ name, opened, assistant, state, answers, adjust, ready }: Main): Scene {
@@ -47,11 +57,6 @@ function main({ name, opened, assistant, state, answers, adjust, ready }: Main):
         },
       ],
       upcoming: upcoming(),
-      checks: [
-        { id: "pipeline", state: "allowed" },
-        { id: "audio", state: "allowed" },
-        { id: "calendar", state: "denied" },
-      ],
       preferences: { assistant_open: assistant ?? false, background_transcription: true, open_notes: true },
       ...state,
     },
@@ -60,7 +65,7 @@ function main({ name, opened, assistant, state, answers, adjust, ready }: Main):
       "meetings.list": meetings(),
       "settings.get": settingsFile(),
       "settings.usage": usage(),
-      "settings.connections": connections(),
+      "settings.connections": { clients: [] },
       "plugins.list": { sdk: true, plugins: installed() },
       "plugins.catalog": { plugins: catalog() },
       "voices.known": { "Alice Martin": 6, "Dan Novak": 2 },
@@ -107,6 +112,7 @@ function page(name: string, page: Page, plugin?: string): Scene {
   return main({
     name,
     opened: { section: "settings", page },
+    state: { checks: CHECKS },
     ready: () => settings.values !== undefined && plugins.all.length > 0,
     adjust: () => {
       settings.trial = { works: true, detail: "OK", seconds: 2.4 };
@@ -116,13 +122,8 @@ function page(name: string, page: Page, plugin?: string): Scene {
   });
 }
 
-function section(name: string, section: typeof workspace.section, ready?: () => boolean): Scene {
-  return main({
-    name,
-    ...(ready ? { ready } : {}),
-    state: { phase: "listening" },
-    adjust: () => workspace.go(section),
-  });
+function section(name: string, section: typeof workspace.section): Scene {
+  return main({ name, adjust: () => workspace.go(section) });
 }
 
 async function openAlice(): Promise<void> {
@@ -191,10 +192,10 @@ function voices(): Scene {
 export function windows(): Scene[] {
   return [
     section("16-main-meetings", "meetings"),
-    section("17-main-people", "people"),
+    main({ name: "17-main-people", ...invited(), adjust: () => workspace.go("people") }),
     main({
       name: "18-main-profile",
-      state: { upcoming: invitedPeople(NOW) },
+      ...invited(),
       adjust: () => void openAlice(),
     }),
     page("19-main-settings", "general"),
@@ -204,6 +205,7 @@ export function windows(): Scene[] {
     page("24-settings-plugin-approval", "plugins", "issue-keys"),
     main({
       name: "25-settings-connect-ai",
+      answers: connected(),
       ready: () => workspace.connections.clients.length > 0,
       adjust: () => {
         workspace.go("connect");
@@ -217,7 +219,12 @@ export function windows(): Scene[] {
     section("30-main-dictionary", "dictionary"),
     page("31-settings-ai", "ai"),
     page("32-settings-plugins", "plugins"),
-    section("33-connect-ai", "connect", () => workspace.connections.clients.length > 0),
+    main({
+      name: "33-connect-ai",
+      answers: connected(),
+      ready: () => workspace.connections.clients.length > 0,
+      adjust: () => workspace.go("connect"),
+    }),
     question(),
     notice(),
     voices(),

@@ -26,6 +26,19 @@ export function meetings(): Fields[] {
   ];
 }
 
+export function attended(): Fields[] {
+  const committee = (id: string, date: string, participants: string[]) => ({
+    ...meeting(id, "Acme product committee", date, 58, 0),
+    participants,
+  });
+  return [
+    committee("a", "2026-12-02 10:00", ["alice.martin@globex.example", "Alice Martin", "Bob Chen"]),
+    committee("c", "2026-11-27 12:00", ["Alice Martin", "Dan Novak"]),
+    committee("d", "2026-11-26 16:00", ["Dan Novak"]),
+    committee("e", "2026-11-18 10:00", ["Alice Martin", "Carol Diaz"]),
+  ];
+}
+
 function event(title: string, from: number, until: number, participants: string[]): Fields {
   const at = (seconds: number) => new Date(NOW.getTime() + seconds * 1000).toISOString();
   return { id: title, title: fixture(title), start: at(from), end: at(until), participants };

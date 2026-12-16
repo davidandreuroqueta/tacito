@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AudioLines, ChevronRight } from "lucide";
+  import { ChevronRight, Speech } from "lucide";
   import { onMount } from "svelte";
   import { joined, shortDate } from "../lib/format";
   import { t } from "../lib/l10n";
@@ -54,7 +54,7 @@
               </small>
             </span>
             {#if person.knownVoice}
-              <small><Icon icon={AudioLines} size={13} /> {t("known voice")}</small>
+              <small><Icon icon={Speech} size={13} /> {t("known voice")}</small>
             {/if}
             <i><Icon icon={ChevronRight} size={14} weight={2.2} /></i>
           </button>
@@ -80,7 +80,7 @@
   }
 
   h2 {
-    padding-top: 4px;
+    padding: 6px 0 3px;
   }
 
   button {
@@ -131,6 +131,7 @@
   }
 
   i {
+    margin-right: -5px;
     color: color-mix(in srgb, var(--secondary) 60%, transparent);
   }
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AudioLines, ChevronLeft, Play, Square } from "lucide";
+  import { ChevronLeft, Play, Speech, Square } from "lucide";
   import { tell } from "../lib/bridge";
   import type { Person } from "../lib/directory";
   import { joined, shortDate } from "../lib/format";
@@ -103,7 +103,7 @@
             </button>
             {#if people.withVoices.includes(meeting.folder)}
               <IconButton
-                icon={AudioLines}
+                icon={Speech}
                 help={t("Voices: listen and name")}
                 act={() => tell("window.show", { window: "voices", arguments: { folder: meeting.folder } })}
               />
@@ -127,6 +127,7 @@
     align-items: center;
     align-self: flex-start;
     gap: 4px;
+    margin-left: -5px;
     color: var(--secondary);
     font-size: 13px;
     font-weight: 650;
@@ -192,7 +193,7 @@
   }
 
   h3 {
-    padding-top: 4px;
+    padding: 7px 0 1px;
   }
 
   .voice {
