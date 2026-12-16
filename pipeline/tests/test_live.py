@@ -323,7 +323,7 @@ class LiveTests(support.IsolatedCase):
 
         def muere(wav16, tmp):
             seen.append(sorted(x for x in os.listdir(locks) if not x.startswith(".")))
-            os.kill(os.getpid(), _signal.SIGTERM)
+            _signal.raise_signal(_signal.SIGTERM)
             return [], "falso"
 
         engines.ENGINES["fake"] = muere
