@@ -45,6 +45,7 @@ when each recording ends.
   python -m tacito email <folder>         draft of the follow-up email (email.md); sends nothing
   python -m tacito tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]
                                       tasks to a plugin (task.send) without duplicates
+  python -m tacito send <folder> --plugin NAME [--hook N]   the meeting to a plugin (meeting.send), once processed
   python -m tacito plugins list [--json] | catalog [--json] | install <name> | uninstall <name>
   python -m tacito plugins enable <name> [--hash H] | disable <name>
   python -m tacito plugins config <name> <KEY> [--unset]   (value: one line on stdin)
@@ -96,6 +97,12 @@ def run_tasks(args: list[str]) -> int:
     return plugin_cli.main_tasks(args)
 
 
+def run_send(args: list[str]) -> int:
+    from tacito.plugins import send_cli
+
+    return send_cli.main(args)
+
+
 def run_brief(args: list[str]) -> int:
     from tacito import brief
 
@@ -143,6 +150,7 @@ COMMANDS: dict[str, Command] = {
     "live": live.main_live,
     "plugins": run_plugins,
     "tasks": run_tasks,
+    "send": run_send,
     "brief": run_brief,
     "ask": run_ask,
     "glossary": run_glossary,

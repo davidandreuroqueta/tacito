@@ -111,17 +111,12 @@ def _remove(folder: str, relative: str | None) -> None:
         os.remove(path)
 
 
-def _settings(config: dict[str, object]) -> tuple[str, str, re.Pattern[str] | None] | str:
+def _settings(config: dict[str, object]) -> tuple[str, str] | str:
     folder, person = _text(config.get("FOLDER")), _text(config.get("PERSON"))
     for key, value in (("FOLDER", folder), ("PERSON", person)):
         if not value:
             return f"the {key} setting is empty"
-    exclude = _text(config.get("EXCLUDE"))
-    try:
-        pattern = re.compile(exclude, re.IGNORECASE) if exclude else None
-    except re.error as e:
-        return f"the EXCLUDE setting is not a valid regular expression: {e}"
-    return os.path.normpath(os.path.expanduser(folder)), person, pattern
+    return os.path.normpath(os.path.expanduser(folder)), person
 
 
 def handle(envelope: dict[str, object]) -> dict[str, object]:
@@ -133,19 +128,14 @@ def handle(envelope: dict[str, object]) -> dict[str, object]:
     settings = _settings(_object(envelope.get("config")))
     if isinstance(settings, str):
         return {"ok": False, "error": settings}
-    folder, person, exclude = settings
+    folder, person = settings
     if not os.path.isdir(folder):
         return {"ok": False, "error": f"the folder {folder} does not exist: check that OneDrive is running and syncing"}
     state = load_state(state_dir)
     previous = state.get(meeting_id)
-    if exclude is not None and exclude.search(_title(meeting)):
-        _remove(folder, previous)
-        if state.pop(meeting_id, None) is not None:
-            save_state(state_dir, state)
-        return {"ok": True, "skipped": "excluded by title"}
     turns = _dicts(_object(envelope.get("data")).get("transcript"))
     if not _lines(turns):
-        return {"ok": True, "skipped": "empty transcript"}
+        return {"ok": False, "error": "the meeting has no transcript yet"}
     relative = relative_path(meeting, person)
     write_atomic(os.path.join(folder, relative), render(meeting, turns, person))
     if previous != relative:

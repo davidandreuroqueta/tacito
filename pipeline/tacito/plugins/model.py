@@ -14,6 +14,7 @@ class Event(StrEnum):
     LIVE_SEGMENTS = "live.segments"
     TASK_SEND = "task.send"
     MEETING_PROCESSED = "meeting.processed"
+    MEETING_SEND = "meeting.send"
     BRIEF_DAILY = "brief.daily"
 
 

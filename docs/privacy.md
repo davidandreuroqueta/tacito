@@ -99,10 +99,10 @@ model: [plugins.md](plugins.md).
 The bundled `linear` plugin sends, per task you send, the title, team, due date and a description with the meeting
 title and date to Linear's hosted MCP server (`mcp.linear.app`).
 
-The bundled `sharepoint` plugin writes, per processed meeting, the full transcript with the title, start time, app
-and participants into the folder you configure. It makes no network call itself; when that folder is a SharePoint
-library synced by OneDrive, OneDrive uploads the file to SharePoint, where everyone with access to the library can
-read it. Meetings whose title matches its `EXCLUDE` setting are not written.
+The bundled `sharepoint` plugin writes, for each meeting you send (from the "Recording finished" notification or the
+Share section of the meeting; nothing is sent on its own), the full transcript with the title, start time, app and
+participants into the folder you configure. It makes no network call itself; when that folder is a SharePoint library
+synced by OneDrive, OneDrive uploads the file to SharePoint, where everyone with access to the library can read it.
 
 ## MCP server
 

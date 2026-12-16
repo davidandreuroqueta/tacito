@@ -166,10 +166,10 @@ Idioma, motores, voces, roles de modelo, panel en directo y estilo del correo se
 
 ## Plugins
 
-Los plugins añaden acciones (enviar tareas a Linear, guardar el resumen diario en un fichero) y tarjetas en directo
-mediante servidores MCP o comandos. Nada se ejecuta hasta que lo revisas y lo apruebas. El formato, los ámbitos y el
-modelo de seguridad están en [docs/plugins.md](docs/plugins.md); los incluidos están en
-[plugins/](plugins/README.md).
+Los plugins añaden acciones (enviar tareas a Linear, enviar la transcripción de una reunión a una biblioteca
+compartida de SharePoint, guardar el resumen diario en un fichero) y tarjetas en directo mediante servidores MCP o
+comandos. Nada se ejecuta hasta que lo revisas y lo apruebas. El formato, los ámbitos y el modelo de seguridad están
+en [docs/plugins.md](docs/plugins.md); los incluidos están en [plugins/](plugins/README.md).
 
 ## Usa tus reuniones desde tu IA
 

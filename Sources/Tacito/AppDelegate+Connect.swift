@@ -14,6 +14,7 @@ extension AppDelegate {
         prompts.onIgnore = { [weak self] in self?.recording.ignore() }
         prompts.onChoose = { [weak self] index in self?.recording.chooseQuestionEvent(index) }
         prompts.onOpen = { NSWorkspace.shared.open(URL(fileURLWithPath: $0)) }
+        prompts.onSendMeeting = { [weak self] folder, action in self?.sendMeeting(folder, action) }
         prompts.prepare()
     }
 
@@ -32,6 +33,21 @@ extension AppDelegate {
         settings.configChanged = { [weak self] in
             self?.context.reloadConfig()
             self?.repaint()
+        }
+    }
+
+    func sendMeeting(_ folder: String, _ action: MeetingSendAction) {
+        context.commands.decoded(
+            MeetingSendResponse.self, "send", Plugins.meetingSendArguments(folder: folder, action: action),
+            timeout: PipelineBudget.meetingSend
+        ) { [weak self] result in
+            guard let self else { return }
+            let url = URL(fileURLWithPath: folder)
+            if self.context.notebook.folder == url { self.context.notebook.controller.load(url, fresh: false) }
+            self.workspace.reloadOpened()
+            if case .failure(let failure) = result {
+                self.context.prompts.notify(L10n.text("Could not send to %@: %@", action.label, failure.message), "")
+            }
         }
     }
 }

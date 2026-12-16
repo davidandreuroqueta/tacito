@@ -88,6 +88,21 @@ extension PanelScenario {
                     model.busyActions = ["send-linear-0-3"]
                 }),
             PanelScenario(
+                name: "35-after-send", recording: false, notes: Samples.notes, tab: .after, event: (60, -2),
+                summaryJSON: Samples.summaryJSON, height: 640,
+                adjust: { model in
+                    model.meetingActions = [
+                        MeetingSendAction(plugin: "archive", hook: 0, label: "Archive"),
+                        MeetingSendAction(plugin: "crm", hook: 0, label: "CRM"),
+                        MeetingSendAction(plugin: "sharepoint", hook: 0, label: "SharePoint"),
+                    ]
+                    model.meetingSends = [
+                        "sharepoint": MeetingSend(
+                            state: .sent, detail: "alice/2026-12/2026-12-02 1000 Acme quarterly review.md"),
+                        "archive": MeetingSend(state: .error, error: "the folder of the library does not exist"),
+                    ]
+                }),
+            PanelScenario(
                 name: "14-after-email", recording: false, notes: Samples.notes, tab: .after, event: (60, -2),
                 summaryJSON: Samples.summaryJSON, email: Samples.email, height: 760,
                 adjust: { model in model.jump = .email }),

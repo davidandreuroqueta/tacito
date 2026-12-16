@@ -1,6 +1,6 @@
 # SharePoint plugin
 
-Writes the raw transcript of each processed meeting into a SharePoint document library that OneDrive syncs to your
+Writes the raw transcript of the meetings you send into a SharePoint document library that OneDrive syncs to your
 Mac. When everyone on a team uses it with the same library, the library holds the team's meetings, one Markdown file
 each, ready for an AI agent (Claude Code, Codex and similar) to search and read.
 
@@ -16,6 +16,16 @@ Read https://raw.githubusercontent.com/davidandreuroqueta/tacito/main/docs/share
 ```
 
 The steps it follows are in [docs/sharepoint-setup.md](../../docs/sharepoint-setup.md).
+
+## Sending a meeting
+
+Nothing is uploaded unless you send it, meeting by meeting:
+
+- When a recording ends, the "Recording finished" notification offers **Send to SharePoint**. The meeting is not
+  transcribed yet at that moment, so Tácito keeps the request and sends it as soon as processing ends.
+- In the meeting, in the floating panel or in the main window, the **Share** section shows whether it was sent and
+  offers **Send**, **Send again** or **Retry**. A meeting you did not send from the notification can be sent from
+  here at any time.
 
 ## Where the files go
 
@@ -48,8 +58,8 @@ joins the fragments of one speaker into turns. The summary, tasks, notes, email 
 
 ## What it can see
 
-The `meeting.meta` and `transcript` scopes: the title, start time, app and participants of the meeting, and its full
-transcript.
+The `meeting.meta` and `transcript` scopes, and only for the meetings you send: the title, start time, app and
+participants of the meeting, and its full transcript.
 
 ## Settings
 
@@ -57,26 +67,22 @@ transcript.
 |---|---|---|
 | `FOLDER` | yes | The synced library folder on this Mac, for example `~/Library/CloudStorage/OneDrive-Contoso/Meetings` |
 | `PERSON` | yes | The name of your folder inside it |
-| `EXCLUDE` | no | A regular expression, case-insensitive, searched in the title. A meeting that matches is never written |
 
 Set each one with `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config sharepoint <KEY>`, reading the value
 on standard input, or in Settings, Plugins in the app.
 
 ## Behaviour
 
-- One file per meeting. Tácito sends `meeting.processed` once per meeting, and again only with `tacito process
-  --force`; a second delivery rewrites the same file.
+- One file per meeting. Sending again rewrites the same file.
 - The plugin remembers each meeting's path in `files.json` inside its data folder (`${PLUGIN_DATA}`). If the path
-  changes when a meeting is processed again (a new title or a new `PERSON`), the file is moved, not copied.
-- A meeting whose title matches `EXCLUDE` is not written, and a file written earlier for it is deleted.
-- An empty transcript writes nothing.
+  changes when a meeting is sent again (a new title or a new `PERSON`), the file is moved, not copied.
+- A meeting without a transcript is not written, and the send is marked as failed.
 - The file is written to a temporary name and then renamed, so OneDrive never uploads half a file.
-- If `FOLDER` does not exist, the plugin fails and creates nothing: a folder OneDrive does not sync would never
+- If `FOLDER` does not exist, the send fails and nothing is created: a folder OneDrive does not sync would never
   upload. The `PERSON` and month folders are created when needed.
-- Only meetings processed after the plugin is enabled are written. Older meetings are not uploaded.
 
 ## Known limitations
 
 - If OneDrive is closed, paused or signed out, files wait on the Mac and Tácito cannot tell.
-- When two people record the same meeting, the library holds two transcripts of it, one in each person's folder.
-- Deleting or renaming a file in SharePoint does not reach Tácito. Processing the meeting again writes it back.
+- When two people send the same meeting, the library holds two transcripts of it, one in each person's folder.
+- Deleting or renaming a file in SharePoint does not reach Tácito. Sending the meeting again writes it back.

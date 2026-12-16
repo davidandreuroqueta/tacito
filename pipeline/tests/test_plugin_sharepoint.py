@@ -115,7 +115,7 @@ class Handle(support.IsolatedCase):
         settings = {"FOLDER": self.library, "PERSON": "alice", **config}
         return {
             "v": 1,
-            "event": "meeting.processed",
+            "event": "meeting.send",
             "meeting": meeting,
             "data": {"transcript": turns},
             "config": {k: v for k, v in settings.items() if v is not None},
@@ -159,24 +159,6 @@ class Handle(support.IsolatedCase):
         hook.handle(self.envelope(PERSON="alice.martin"))
         self.assertEqual(self.files(), ["alice.martin/2030-01/2030-01-02 1030 Weekly sync.md"])
 
-    def test_excluded_title_writes_nothing(self):
-        result = hook.handle(self.envelope(meeting={**MEETING, "title": "1:1 Alice / Bob"}, EXCLUDE="1:1|hr"))
-        self.assertEqual(result, {"ok": True, "skipped": "excluded by title"})
-        self.assertEqual(self.files(), [])
-
-    def test_exclusion_ignores_case_and_removes_an_earlier_file(self):
-        hook.handle(self.envelope())
-        result = hook.handle(self.envelope(EXCLUDE="weekly"))
-        self.assertEqual(result, {"ok": True, "skipped": "excluded by title"})
-        self.assertEqual(self.files(), [])
-        self.assertEqual(hook.load_state(self.state_dir), {})
-
-    def test_invalid_exclusion_fails_and_writes_nothing(self):
-        result = hook.handle(self.envelope(EXCLUDE="(unclosed"))
-        self.assertFalse(result["ok"])
-        self.assertIn("EXCLUDE", result["error"])
-        self.assertEqual(self.files(), [])
-
     def test_missing_library_folder_fails_and_creates_nothing(self):
         missing = os.path.join(self.library, "absent")
         result = hook.handle(self.envelope(FOLDER=missing))
@@ -195,9 +177,9 @@ class Handle(support.IsolatedCase):
                 result = hook.handle(self.envelope(**{missing: None}))
                 self.assertEqual(result, {"ok": False, "error": f"the {missing} setting is empty"})
 
-    def test_empty_transcript_is_skipped(self):
+    def test_empty_transcript_fails(self):
         result = hook.handle(self.envelope(turns=[{"speaker": "Alice Martin", "start": 0, "text": " "}]))
-        self.assertEqual(result, {"ok": True, "skipped": "empty transcript"})
+        self.assertEqual(result, {"ok": False, "error": "the meeting has no transcript yet"})
         self.assertEqual(self.files(), [])
 
     def test_leaves_no_temporary_file(self):
@@ -215,11 +197,11 @@ class Handle(support.IsolatedCase):
                 f.write(content)
             self.assertEqual(hook.load_state(self.state_dir), {})
 
-    def test_manifest_asks_only_for_meeting_meta_and_transcript(self):
+    def test_manifest_asks_for_meeting_meta_and_transcript_on_meeting_send(self):
         plugin = manifest.load_plugin(ROOT)
         self.assertEqual(plugin.name, "sharepoint")
         self.assertEqual({str(s) for s in plugin.scopes}, {"meeting.meta", "transcript"})
-        self.assertEqual([h.event for h in plugin.hooks], ["meeting.processed"])
+        self.assertEqual([(h.event, h.label) for h in plugin.hooks], [("meeting.send", "SharePoint")])
 
     def test_main_prints_one_json_line_and_turns_errors_into_failures(self):
         out = io.StringIO()

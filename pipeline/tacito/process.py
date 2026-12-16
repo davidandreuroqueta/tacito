@@ -100,6 +100,7 @@ def _summarize(folder: str, meta: JsonObject) -> JsonObject:
 
 def _dispatch_plugin_events(folder: str, meta: JsonObject) -> JsonObject:
     from tacito.plugins import host as plugin_host
+    from tacito.plugins import meeting_send
 
     try:
         if storage.read_meta(folder).get("plugins_processed"):
@@ -107,6 +108,7 @@ def _dispatch_plugin_events(folder: str, meta: JsonObject) -> JsonObject:
         plugin_host.meeting_processed(folder, meta)
         stamp = datetime.now().astimezone().isoformat(timespec="seconds")
         storage.update_meta(folder, lambda cur: cur.update(plugins_processed=stamp))
+        meeting_send.send_pending(folder)
         return dict(meta, plugins_processed=stamp)
     except Exception as e:
         storage.log(f"plugins: could not dispatch meeting.processed ({type(e).__name__})")

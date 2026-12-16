@@ -127,3 +127,23 @@ It never backfills older meetings.
 
 Exact title sanitising rules and length cap, the YAML quoting helper, the card fields, and the wording of the setup
 page.
+
+## Revision: send each meeting by hand
+
+After the first real use the user changed the trigger: no title rules and no automatic upload. A meeting reaches the
+library only when the user sends it.
+
+- New plugin event `meeting.send`, a meeting-level twin of `task.send`: the hook declares a `label`, and the app shows
+  it as a button. Same data keys as `meeting.processed`.
+- The "Recording finished" notification carries one "Send to <label>" action per enabled `meeting.send` hook. The
+  transcript does not exist yet, so `tacito send` records `sends.<plugin> = pending` in `meta.json` and `process`
+  sends it right after stamping `plugins_processed`; both sides work under `.meeting.lock`, so a request is never
+  lost or sent twice by that race.
+- The Share section of a meeting (floating panel and main window) shows the state from `meta.json` and offers Send,
+  Send again or Retry, so a meeting not sent from the notification can be sent later.
+- Not answering the notification sends nothing.
+- The plugin drops `EXCLUDE` and listens to `meeting.send` with the label `SharePoint`. A meeting without a transcript
+  is a failed send instead of a silent skip, so the Share section never says "Sent" for an empty file.
+- Rejected: a consent flag checked on `meeting.processed` (two decisions where one button does), hard-coding
+  SharePoint in the app (breaks the plugin boundary), an `osascript` dialog from the plugin (modal, minutes late,
+  120 s limit).

@@ -20,9 +20,10 @@ extension RecordingCoordinator {
             await close(outcome)
             if inNotebook { notebook.recordingFinished() }
             let minutes = max(1, Int((outcome.duration / 60).rounded()))
-            context.prompts.notify(
+            context.prompts.notifyFinished(
                 L10n.text("Recording finished: %@", title),
-                L10n.text("%lld min · %@. Transcribing in the background…", minutes, reason.description))
+                L10n.text("%lld min · %@. Transcribing in the background…", minutes, reason.description),
+                folder: outcome.folder.path)
             context.pipeline.enqueue(outcome.folder)
         }
         context.onChange()

@@ -37,6 +37,10 @@ public enum Plugins {
         return arguments
     }
 
+    public static func meetingSendArguments(folder: String, action: MeetingSendAction) -> [String] {
+        ["send", folder, "--plugin", action.plugin, "--hook", String(action.hook)]
+    }
+
     public static func sendTimeout(count: Int) -> Double {
         min(sendMaxTimeout, max(sendMinTimeout, Double(max(count, 1)) * sendTimePerTask))
     }
@@ -47,6 +51,19 @@ public enum Plugins {
                 plugin.hooks.filter { $0.event == "task.send" }
                     .map { hook in
                         TaskSendAction(
+                            plugin: plugin.name, hook: hook.index,
+                            label: hook.label.flatMap { $0.isEmpty ? nil : $0 } ?? plugin.name)
+                    }
+            }
+            .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
+    }
+
+    public static func meetingActions(_ plugins: [PluginInfo]) -> [MeetingSendAction] {
+        plugins.filter { $0.status == .enabled }
+            .flatMap { plugin in
+                plugin.hooks.filter { $0.event == "meeting.send" }
+                    .map { hook in
+                        MeetingSendAction(
                             plugin: plugin.name, hook: hook.index,
                             label: hook.label.flatMap { $0.isEmpty ? nil : $0 } ?? plugin.name)
                     }

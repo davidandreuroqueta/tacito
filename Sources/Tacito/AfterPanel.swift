@@ -12,9 +12,12 @@ struct StructuredAfter: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         if let message = model.afterError { afterError(message) }
+                        AfterSendSection(model: model)
                         if let summary = model.meetingSummary {
                             AfterSummarySection(model: model, summary: summary).id(AfterJump.summary)
-                            let processed = model.cards.filter { $0.event == "meeting.processed" }
+                            let processed = model.cards.filter {
+                                $0.event == "meeting.processed" || $0.event == "meeting.send"
+                            }
                             if !processed.isEmpty { CardRow(cards: processed, model: model) }
                             AfterTasksSection(model: model, summary: summary).id(AfterJump.tasks)
                         }

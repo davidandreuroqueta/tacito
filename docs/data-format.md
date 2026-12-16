@@ -36,6 +36,7 @@ points to another `config.json` and disables the automatic config migration.
 | `task` | `task <folder> <id> --done true\|false` | `{ok, task}` |
 | `email` | `email <folder>` | `{ok, subject, body, to}` and writes `email.md` |
 | `tasks` | `tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]` | see "`tasks send`" below |
+| `send` | `send <folder> --plugin NAME [--hook N]` | see "`send`" below |
 | `plugins` | `plugins list\|catalog\|install\|uninstall\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) and "Plugin files and output" |
 | `brief` | `brief event ...`, `brief day ...` | see "Brief" |
 | `ask` | `ask <question> [--folder F] [--history JSON] [--session ID]`, `ask --end-session ID` | `{ok, answer, sources}` (and `session` with `--session`); see "`ask`" |
@@ -269,7 +270,7 @@ put in an error.
 
 | File | Content |
 |---|---|
-| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, ... Written by the app and the pipeline; unknown keys are kept |
+| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), ... Written by the app and the pipeline; unknown keys are kept |
 | `me.wav/m4a`, `others.wav/m4a`, `room.wav/m4a`, `<track>.recovered.*` | audio tracks (`me`, `others`, or `room` for in-person) |
 | `screen.mp4`, `screenshots/` | screen video and captures |
 | `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
@@ -509,6 +510,31 @@ reported in `errors` (`sent, but the task is no longer in summary.json`).
 ```
 
 Any error entry, a plugin not enabled or without `task.send`: `ok: false` and exit 1.
+
+### `send <folder> --plugin NAME [--hook N]`
+
+Sends the meeting to the `meeting.send` hook (index `--hook`, 0 by default) of an enabled plugin. Nothing reaches a
+`meeting.send` hook unless the user asks: the app runs this command from the button of the meeting window and from
+the action of the "Recording finished" notification.
+
+- If `meta.json` has `plugins_processed`, the hook runs now with the data of `meeting.processed` (`summary`, `tasks`,
+  `transcript`, `notes`, filtered by scope).
+- Otherwise the request waits: `sends.<plugin>` becomes `{"hook", "state": "pending", "at"}` and `process` runs it
+  right after stamping `plugins_processed`. Both steps read and write `meta.json` under `.meeting.lock`, so a request
+  made while the meeting is being processed is either sent by `process` or sent now, never lost. A pending request
+  whose plugin is no longer enabled when processing ends becomes an `error`.
+- The result is kept in `meta.json` as `sends.<plugin>`: `{"hook", "state": "sent", "at", "detail"}` (`detail`: the
+  subtitle, or else the title, of the first card) or `{"hook", "state": "error", "at", "error"}`. Cards are stored
+  like those of `meeting.processed`, with `event: "meeting.send"`.
+- Sending again runs the hook again; hooks must be idempotent.
+
+```json
+{"ok": true, "plugin": "sharepoint", "hook": 0, "state": "sent", "at": "2026-12-02T11:05:00+01:00",
+ "detail": "alice/2026-12/2026-12-02 1000 Acme quarterly review.md"}
+```
+
+`state: "pending"` is also `ok: true`. A failure of the hook (`state: "error"`), a plugin not enabled or without
+`meeting.send`, or a folder without `meta.json`: `ok: false` with `error`, and exit 1. Wrong arguments: exit 2.
 
 ## Live (`live.py`, `live_panel.py`, `plugins/live.py`)
 
