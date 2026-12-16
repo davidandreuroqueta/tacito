@@ -1,7 +1,9 @@
+use crate::brief::{self, BriefEvent};
 use crate::l10n::Phrase;
 use crate::process::Output;
 use crate::reply;
 use serde_json::Value;
+use std::path::Path;
 use std::time::Duration;
 
 const LONGEST_QUESTION: usize = 2000;
@@ -21,6 +23,11 @@ pub enum Lane {
     LiveBackground,
     LiveRead,
     LiveCards,
+    Processing,
+    Recorder,
+    Files,
+    Calendar,
+    Setup,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,6 +89,12 @@ impl Command {
 
 pub fn pending() -> Command {
     Command::new("pending", &["pending", "--json"], Lane::Read, 60).answering(Answer::List)
+}
+
+pub fn brief(event: &BriefEvent, folder: &Path) -> Command {
+    let arguments = brief::arguments(event, folder);
+    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
+    Command::new("brief", &arguments, Lane::Brief, 150)
 }
 
 pub fn notes_changed(folder: &str) -> Command {

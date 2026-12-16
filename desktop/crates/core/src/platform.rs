@@ -78,6 +78,26 @@ pub fn search_path(home: &Path, inherited: Option<&str>) -> String {
     }
 }
 
+pub fn find_program(name: &str, home: &Path) -> Option<PathBuf> {
+    let file = format!("{name}{}", env::consts::EXE_SUFFIX);
+    let path = search_path(home, env::var("PATH").ok().as_deref());
+    let cargo = home.join(".cargo").join("bin");
+    env::split_paths(&path).chain([cargo]).map(|folder| folder.join(&file)).find(|path| path.is_file())
+}
+
+pub fn resources() -> Option<PathBuf> {
+    if let Some(folder) = env::var_os("TACITO_RESOURCES") {
+        return Some(PathBuf::from(folder));
+    }
+    let program = env::current_exe().ok()?;
+    let folder = program.parent()?;
+    let installed = folder.parent().map(|prefix| prefix.join("lib").join("tacito"));
+    [installed, Some(folder.join("resources")), Some(folder.to_path_buf())]
+        .into_iter()
+        .flatten()
+        .find(|candidate| candidate.join("pipeline").is_dir())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Folders, System, search_path};

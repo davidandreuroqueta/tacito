@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/audio", "crates/calendar"]
+members = ["crates/core", "crates/audio", "crates/calendar", "crates/engine"]
 
 [workspace.package]
 version = "0.3.0"
@@ -16,6 +16,7 @@ serde_json = "1"
 tacito-core = { path = "crates/core" }
 tacito-audio = { path = "crates/audio" }
 tacito-calendar = { path = "crates/calendar" }
+tacito-engine = { path = "crates/engine" }
 tempfile = "3"
 
 [profile.release]

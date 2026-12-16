@@ -962,6 +962,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tacito-engine"
+version = "0.3.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "serde",
+ "serde_json",
+ "tacito-audio",
+ "tacito-calendar",
+ "tacito-core",
+ "tempfile",
+]
+
+[[package]]
 name = "target-lexicon"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
