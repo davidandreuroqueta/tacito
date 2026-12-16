@@ -62,6 +62,14 @@ fn capture_panels() -> ExitCode {
     if painted { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }
 
+fn set_up(folders: &Folders) -> ExitCode {
+    log::open(&folders.log_file());
+    let Err(problem) = tacito_engine::set_up(folders) else { return ExitCode::SUCCESS };
+    log!("setup: {}", problem.english);
+    eprintln!("{}", problem.english);
+    ExitCode::FAILURE
+}
+
 fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
     if arguments.iter().any(|argument| argument == "--version") {
@@ -71,8 +79,11 @@ fn main() -> ExitCode {
     if env::var_os(CAPTURE).is_some_and(|folder| !folder.is_empty()) {
         return capture_panels();
     }
-    let order = Order::from_arguments(&arguments);
     let folders = Folders::current();
+    if arguments.iter().any(|argument| argument == "--set-up") {
+        return set_up(&folders);
+    }
+    let order = Order::from_arguments(&arguments);
     let (sender, messages) = mpsc::channel();
     let Some(links) = system::Links::open(order, &sender) else { return ExitCode::SUCCESS };
     if order == Some(Order::Quit) {

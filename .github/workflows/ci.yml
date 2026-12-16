@@ -146,6 +146,10 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+          enable-cache: false
       - name: Install the system libraries (Ubuntu)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg libclang-dev libgtk-3-dev libpipewire-0.3-dev libssl-dev libwebkit2gtk-4.1-dev xdg-utils
@@ -191,6 +195,15 @@ jobs:
           Set-Content "$folder\logs\kept.log" "kept"
           python3 ../scripts/measure-desktop.py --windows --program "$folder\tacito.exe"
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          $preparing = Start-Process "$folder\tacito.exe" -ArgumentList "--set-up" -PassThru
+          if (-not $preparing.WaitForExit(600000)) { throw "the pipeline was not prepared" }
+          Get-Content "$folder\logs\setup.log" | Select-Object -Last 20
+          if ($preparing.ExitCode -ne 0) { throw "preparing the pipeline failed" }
+          Get-Content "$env:APPDATA\Tacito\config.json" | Select-Object -First 3
+          $python = "$folder\runtime\pipeline\.venv\Scripts\python.exe"
+          & $python -I -m tacito doctor
+          & $python -I -m tacito index
+          if ($LASTEXITCODE -ne 0) { throw "the installed pipeline does not run" }
           $env:TACITO_CAPTURE_PANEL = "$PWD\target\panels"
           $painting = Start-Process "$folder\tacito.exe" -PassThru
           if (-not $painting.WaitForExit(180000)) { throw "the panels were not painted" }
@@ -205,6 +218,10 @@ jobs:
         run: |
           sudo apt-get install --yes --no-install-recommends ./target/release/bundle/deb/*.deb dbus xvfb
           xvfb-run dbus-run-session -- python3 ../scripts/measure-desktop.py --windows --program /usr/bin/tacito
+          tacito --set-up
+          python="$HOME/.local/share/tacito/runtime/pipeline/.venv/bin/python"
+          "$python" -I -m tacito doctor || true
+          "$python" -I -m tacito index
           sudo apt-get remove --yes tacito
           images=(target/release/bundle/appimage/tacito*.AppImage)
           APPIMAGE_EXTRACT_AND_RUN=1 "${images[0]}" --version

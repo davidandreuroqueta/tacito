@@ -14,6 +14,8 @@ use tacito_core::{files, log, phrase};
 const DOWNLOAD_LIMIT: Duration = Duration::from_secs(3600);
 const STEP_LIMIT: Duration = Duration::from_secs(120);
 const SOURCES: [&str; 2] = ["pipeline", "plugins"];
+const SAMPLE: &str = "config.example.json";
+const PYTHON_PLACEHOLDER: &str = "\"__PYTHON__\"";
 const LEFT_OUT: [&str; 5] = ["tests", ".venv", "__pycache__", ".mypy_cache", ".ruff_cache"];
 
 struct Setup {
@@ -65,6 +67,16 @@ impl Setup {
         Ok(())
     }
 
+    fn first_config(&self, python: &Path) -> io::Result<()> {
+        let sample = fs::read_to_string(self.sources.join(SAMPLE))?;
+        let python = json!(python.display().to_string()).to_string();
+        if let Some(folder) = self.config.parent() {
+            files::create_private_folder(folder)?;
+        }
+        let filled = sample.replace(PYTHON_PLACEHOLDER, &python);
+        files::write_atomic(&self.config, filled.as_bytes())
+    }
+
     fn step(
         &self,
         program: &Path,
@@ -89,19 +101,12 @@ impl Setup {
         let sync: Vec<OsString> = sync.into_iter().chain([project]).collect();
         self.step(&self.uv, &sync, DOWNLOAD_LIMIT, cancellation)?;
         let python = self.python();
-        let install = ["-I", "-m", "tacito.install_config"].map(OsString::from);
-        let migrate: Vec<OsString> = install.iter().cloned().chain(["migrate".into()]).collect();
-        if let Err(problem) = self.step(&python, &migrate, STEP_LIMIT, cancellation) {
-            log!("setup: the old configuration was not migrated: {}", problem.english);
+        if !self.config.exists() {
+            return self.first_config(&python).map_err(|error| Phrase::verbatim(error.to_string()));
         }
-        let set: Vec<OsString> = install
-            .into_iter()
-            .chain([
-                "set-python".into(),
-                self.config.clone().into_os_string(),
-                python.clone().into_os_string(),
-            ])
-            .collect();
+        let point = ["-I", "-m", "tacito.install_config", "set-python"].map(OsString::from);
+        let paths = [self.config.clone().into_os_string(), python.clone().into_os_string()];
+        let set: Vec<OsString> = point.into_iter().chain(paths).collect();
         self.step(&python, &set, STEP_LIMIT, cancellation)
     }
 }
@@ -122,6 +127,10 @@ fn copy_folder(source: &Path, target: &Path) -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+pub fn set_up(folders: &Folders) -> Result<(), Phrase> {
+    Setup::prepare(folders)?.run(&Cancellation::default())
 }
 
 impl Engine {
@@ -183,7 +192,8 @@ mod tests {
 
 #[cfg(all(test, unix))]
 mod runs {
-    use super::Setup;
+    use super::{SAMPLE, Setup};
+    use serde_json::{Value, json};
     use std::fs;
     use std::os::unix::fs::PermissionsExt;
     use std::path::{Path, PathBuf};
@@ -191,7 +201,7 @@ mod runs {
 
     const INSTALLER: &str = r#"echo "uv $*" >> "$0.log"
 mkdir -p "$5/.venv/bin"
-printf '#!/bin/sh\necho "python $*" >> "%s.log"\ncase "$*" in *migrate) exit 1;; esac\n' "$0" > "$5/.venv/bin/python"
+printf '#!/bin/sh\necho "python $*" >> "%s.log"\n' "$0" > "$5/.venv/bin/python"
 chmod +x "$5/.venv/bin/python"
 "#;
 
@@ -201,6 +211,7 @@ chmod +x "$5/.venv/bin/python"
             fs::create_dir_all(sources.join(name)).unwrap();
             fs::write(sources.join(name).join(file), "new").unwrap();
         }
+        fs::write(sources.join(SAMPLE), r#"{"me": "Me", "python": "__PYTHON__"}"#).unwrap();
         let uv: PathBuf = folder.join("uv");
         fs::write(&uv, format!("#!/bin/sh\n{script}")).unwrap();
         fs::set_permissions(&uv, fs::Permissions::from_mode(0o755)).unwrap();
@@ -220,6 +231,7 @@ chmod +x "$5/.venv/bin/python"
         let old = setup.runtime.join("pipeline").join("tacito").join("removed.py");
         fs::create_dir_all(old.parent().unwrap()).unwrap();
         fs::write(&old, "old").unwrap();
+        fs::write(&setup.config, "{}").unwrap();
         assert_eq!(setup.run(&Cancellation::default()), Ok(()));
         assert!(!old.exists());
         assert!(setup.runtime.join("plugins").join("slack").join("plugin.json").exists());
@@ -227,7 +239,6 @@ chmod +x "$5/.venv/bin/python"
         let project = setup.runtime.join("pipeline");
         let expected = [
             format!("uv sync --no-dev --locked --project {}", project.display()),
-            "python -I -m tacito.install_config migrate".into(),
             format!(
                 "python -I -m tacito.install_config set-python {} {}",
                 setup.config.display(),
@@ -235,6 +246,16 @@ chmod +x "$5/.venv/bin/python"
             ),
         ];
         assert_eq!(ran.lines().collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn a_new_computer_gets_its_first_configuration() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut setup = setup(folder.path(), INSTALLER);
+        setup.config = folder.path().join("settings").join("config.json");
+        assert_eq!(setup.run(&Cancellation::default()), Ok(()));
+        let written: Value = serde_json::from_slice(&fs::read(&setup.config).unwrap()).unwrap();
+        assert_eq!(written, json!({"me": "Me", "python": setup.python().display().to_string()}));
     }
 
     #[test]

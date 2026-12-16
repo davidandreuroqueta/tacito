@@ -18,3 +18,4 @@ pub use background::Background;
 pub use desktop::{Desktop, Facts, Notification, Reach, Recorder, Screen, Secrets, WindowSight};
 pub use engine::{Engine, Message, Parts, run};
 pub use menu::{Entry, Icon, MenuAction, Tray};
+pub use setup::set_up;
