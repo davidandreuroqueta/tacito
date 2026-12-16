@@ -89,8 +89,9 @@ machine. CPU is the percentage of one core.
 Recording the screen adds `ffmpeg`: about 8 % of one core with the software encoder. Background transcription, when it
 is on, runs whisper once a minute as on the Mac; that cost is whisper's and not in the table.
 
-`opt-level = "s"` is a measured choice: with `3` the binaries grow and neither the memory nor the CPU of a recording
-changes, because the work is waiting for audio and not computing.
+`opt-level = "s"` is a measured choice. With `3` the two binaries take 13.3 MB instead of 10.6, the daemon at rest 0.8 MB
+more, and recording costs the same (0.42 % against 0.45 % of one core), because the work is waiting for audio and not
+computing.
 
 To measure again, build the packages and run:
 
@@ -104,8 +105,8 @@ The first fails if the app at rest is over its limits, and CI runs it on the ins
 ## Painting the panels
 
 `TACITO_CAPTURE_PANEL=<folder>` paints every panel with invented data in the real webview, writes one PNG each and ends,
-without audio, network or your files. `TACITO_CAPTURE_LANG=en|es` picks the language. On Linux the windows must fit in
-the screen at twice their size, so use a virtual one:
+without audio, network or your files. `TACITO_CAPTURE_LANG=en|es` picks the language. On Windows any screen
+works. On Linux the windows must fit in the screen at twice their size, so use a virtual one:
 
 ```
 xvfb-run -s "-screen 0 3000x1900x24" env TACITO_CAPTURE_PANEL=/tmp/panels TACITO_CAPTURE_LANG=es tacito
@@ -114,9 +115,18 @@ xvfb-run -s "-screen 0 3000x1900x24" env TACITO_CAPTURE_PANEL=/tmp/panels TACITO
 The names match the ones of the Mac, which makes them easy to compare. The comparisons of every panel are in
 [images/desktop](images/desktop): the panels in [English](images/desktop/panels-en.webp) and
 [Spanish](images/desktop/panels-es.webp), and the main window in [English](images/desktop/window-en.webp) and
-[Spanish](images/desktop/window-es.webp), always with the Mac on the left.
+[Spanish](images/desktop/window-es.webp), always with the Mac on the left. The ones of Windows are painted by CI on the
+installed app: panels in [English](images/desktop/panels-windows-en.webp) and
+[Spanish](images/desktop/panels-windows-es.webp), main window in [English](images/desktop/window-windows-en.webp) and
+[Spanish](images/desktop/window-windows-es.webp).
 
 ![The main window in dark mode on Linux](images/desktop/dark.webp)
+
+A real recording on Linux, with the notes open, and what the pipeline made of one:
+
+![Recording a meeting on Linux with the notes open](images/desktop/linux-recording.webp)
+
+![The summary and the tasks of a meeting recorded on Linux](images/desktop/linux-result.webp)
 
 ## Decisions worth knowing
 
