@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Tacito is a macOS menu-bar meeting recorder (Swift app, SwiftPM, macOS 14.4+) plus a Python pipeline (`pipeline/.venv/bin/python -I -m tacito`) that transcribes, summarizes and indexes meetings locally.
+Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, SwiftPM, macOS 14.4+) or in the tray of Linux and Windows (Rust and Tauri app in `desktop/`), plus a Python pipeline (`pipeline/.venv/bin/python -I -m tacito`) that transcribes, summarizes and indexes meetings locally.
 
 ## Map
 
@@ -8,6 +8,7 @@ Tacito is a macOS menu-bar meeting recorder (Swift app, SwiftPM, macOS 14.4+) pl
 - `Sources/Tacito/`: the app (capture, panels, windows, launching the pipeline).
 - `Sources/TacitoSystem/`: files and processes (process runner with timeouts, pipeline invocation, processing queue, meeting lock, config store, archive, notes store, captured streams, log), unit-tested.
 - `Sources/ObjCExceptionCatcher/`: ObjC bridge that turns an `NSException` into a Swift error; the microphone capture wraps `AVCaptureSession.startRunning()` and `stopRunning()` in it, which can raise when the input device changes mid-call.
+- `desktop/`: the Linux and Windows app, a Cargo workspace. `crates/core` (files, processes, queue, lock, config, texts; the counterpart of `TacitoCore` and `TacitoSystem`), `crates/engine` (recording, calls, notebook, menus and agenda behind the `Desktop` trait), `crates/calendar` (ICS and CalDAV), `crates/audio` (PipeWire and WASAPI), `crates/app` (the `tacito` daemon: tray, shortcut, notifications, secrets; never loads a webview), `crates/window` (the `tacito-window` process that Tauri runs only while a window is open), `ui/` (Svelte), `locales/desktop.json` (texts the Mac does not have; the rest are read from `Resources/Localizable.xcstrings`). See `docs/desktop.md`.
 - `pipeline/tacito/`: the Python package, small modules grouped by prefix: `cli*` (entry point and subcommands), `process`, `after*`, `summary`, `transcript_*` (processing a meeting), `transcribe`, `audio`, `engines`, `elevenlabs`, `video`, `recording_import` (audio and transcription), `voice*` (voices), `live*`, `brief*`, `index`, `mcp_*`, `llm*`, `model_reply`, `email_draft`, `config*`, `secrets`, `legacy*`, `migrate*` (config and old formats), `heavy`, `files`, `storage`, `doctor` and helpers; `plugins/` is the plugin runner, `locales/` and `templates/` are data.
 - `pipeline/tests/`, `Tests/TacitoCoreTests/`, `Tests/TacitoSystemTests/`, `scripts/test_*.py`: the tests.
 - `plugins/`: bundled plugins and examples (see `plugins/README.md`).
@@ -21,15 +22,18 @@ Tacito is a macOS menu-bar meeting recorder (Swift app, SwiftPM, macOS 14.4+) pl
 - Python coverage: `pipeline/.venv/bin/python -I -m coverage run --rcfile pipeline/pyproject.toml -m unittest discover -s pipeline/tests` then `pipeline/.venv/bin/python -I -m coverage report --rcfile pipeline/pyproject.toml` (at least 90 %)
 - Swift: `swift build`, `swift build -c release` (the configuration `scripts/build-app.sh` installs), `swift test`; full Xcode 27.2 or later, the Command Line Tools have no XCTest
 - Swift coverage: `swift test --enable-code-coverage`, then CI reads `xcrun llvm-cov report` for the `TacitoCoreTests` and `TacitoSystemTests` bundles (at least 91 % of the lines of `TacitoCore` and `TacitoSystem`; the app target `Tacito` drives audio, windows and permissions and is checked by hand)
+- Desktop, in `desktop/`: `cargo fmt --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cargo build --release --locked`; build the interface first, the binaries embed it
+- Desktop coverage: `cargo llvm-cov --workspace --locked --ignore-filename-regex '(/linux/|/windows/|app/src/(main|desk)|window/src/(main|windows|link))'` (at least 85 % of the lines of the logic; the files left out drive audio, windows and the system and are checked by hand)
+- Desktop interface, in `desktop/ui/`: `npm ci`, `npm run lint`, `npm run check`, `npm test`, `npm run build`
 - Script tests: `pipeline/.venv/bin/python -I -m unittest discover -s scripts -p "test_*.py"`
 - Shell lint: `shellcheck scripts/*.sh` (its settings are in `scripts/.shellcheckrc`)
 - Workflow lint: `actionlint`
 - Secret scan: `gitleaks git --redact --no-banner .`
 - Python lint: `uv run --project pipeline ruff check pipeline plugins scripts` and `uv run --project pipeline ruff format --check pipeline plugins scripts`
 - Swift lint: `swift format lint --strict --recursive Sources Tests Package.swift`
-- Language, definitions: `python3 scripts/check-english.py --definitions Sources Tests pipeline plugins scripts Resources Package.swift config.example.json .swift-format`
-- Language, string literals and log messages: `python3 scripts/check-english.py --literals Sources pipeline/tacito plugins scripts`
-- Language, file names: `git ls-files Sources Tests pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -`
+- Language, definitions: `python3 scripts/check-english.py --definitions Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json .swift-format`
+- Language, string literals and log messages: `python3 scripts/check-english.py --literals Sources desktop pipeline/tacito plugins scripts`
+- Language, file names: `git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -`
 - UI capture without audio or permissions: `TACITO_CAPTURE_PANEL=<dir>` (and `TACITO_CAPTURE_LANG=en|es`) paints the panels to PNG and exits.
 
 ## Rules

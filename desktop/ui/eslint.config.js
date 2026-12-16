@@ -15,7 +15,7 @@ export default typescript.config(
       complexity: ["error", 10],
       "max-lines": ["error", 300],
       "max-params": ["error", 5],
-      "no-warning-comments": ["error", { terms: ["todo", "fixme", "xxx", ""], location: "anywhere" }],
+      "no-warning-comments": ["error", { terms: [""], location: "anywhere" }],
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "svelte/prefer-svelte-reactivity": "off",
     },

@@ -97,9 +97,9 @@ CI runs all of these; a pull request must pass them.
 - Language checks, which keep code, string literals and file names in English:
 
   ```
-  python3 scripts/check-english.py --definitions Sources Tests pipeline plugins scripts Resources Package.swift config.example.json .swift-format
-  python3 scripts/check-english.py --literals Sources pipeline/tacito plugins scripts
-  git ls-files Sources Tests pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -
+  python3 scripts/check-english.py --definitions Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json .swift-format
+  python3 scripts/check-english.py --literals Sources desktop pipeline/tacito plugins scripts
+  git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -
   ```
 
 - Code, identifiers, string literals and log messages are in English. Spanish lives only in the `es` localization, in

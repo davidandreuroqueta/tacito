@@ -94,9 +94,9 @@ jobs:
       - run: pipeline/.venv/bin/python -I -m coverage run --rcfile pipeline/pyproject.toml -m unittest discover -s pipeline/tests
       - run: pipeline/.venv/bin/python -I -m coverage report --rcfile pipeline/pyproject.toml
       - run: pipeline/.venv/bin/python -I -m unittest discover -s scripts -p "test_*.py"
-      - run: pipeline/.venv/bin/python scripts/check-english.py --definitions Sources Tests pipeline plugins scripts Resources Package.swift config.example.json .swift-format
-      - run: pipeline/.venv/bin/python scripts/check-english.py --literals Sources pipeline/tacito plugins scripts
-      - run: git ls-files Sources Tests pipeline plugins scripts Resources Package.swift config.example.json | pipeline/.venv/bin/python scripts/check-english.py --names -
+      - run: pipeline/.venv/bin/python scripts/check-english.py --definitions Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json .swift-format
+      - run: pipeline/.venv/bin/python scripts/check-english.py --literals Sources desktop pipeline/tacito plugins scripts
+      - run: git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | pipeline/.venv/bin/python scripts/check-english.py --names -
   python-elsewhere:
     strategy:
       fail-fast: false

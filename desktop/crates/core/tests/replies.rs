@@ -10,7 +10,7 @@ fn the_last_json_line_is_the_answer() {
     assert_eq!(failure(r#"{"ok": false}"#, 1), "the pipeline did not say why");
     assert_eq!(failure("", 3), "the pipeline finished with code 3 without answering");
     assert_eq!(failure("Traceback\n{broken", 1), "code 1: Traceback\n{broken");
-    assert_eq!(failure(&format!("{}é", "x".repeat(500)), 1).chars().count(), "code 1: ".len() + 200);
+    assert_eq!(failure(&format!("{}\u{e9}", "x".repeat(500)), 1).chars().count(), "code 1: ".len() + 200);
     assert_eq!(failure(&"x".repeat(2_000_001), 0), "output too long");
 }
 

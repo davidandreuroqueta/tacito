@@ -13,7 +13,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--definitions", action="store_true", help="only lines that declare names, without literals")
-    mode.add_argument("--literals", action="store_true", help="only string literals and log messages (Swift, Python)")
+    mode.add_argument("--literals", action="store_true", help="only string literals and log messages")
     mode.add_argument("--names", action="store_true", help="only file names; `-` reads the list from stdin")
     parser.add_argument("paths", nargs="+")
     return parser.parse_args(argv)
