@@ -91,6 +91,19 @@ Tell the people in your meetings that you are recording. The full, row-by-row ac
 
 There is no prebuilt binary: you build the app yourself, which takes a few minutes.
 
+### With an AI agent
+
+Paste this into Claude Code, Codex or any coding agent, and it installs Tácito step by step, stopping for the
+passwords and permissions only you can give:
+
+```
+Read https://raw.githubusercontent.com/davidandreuroqueta/tacito/main/docs/install.md and follow it to install Tácito on this Mac.
+```
+
+The steps it follows are in [docs/install.md](docs/install.md). To do it by hand:
+
+### By hand
+
 1. Clone the repository:
 
    ```

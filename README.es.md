@@ -95,6 +95,20 @@ Avisa a las personas de tus reuniones de que estás grabando. La explicación co
 
 No hay binario ya compilado: compilas la app tú mismo, y tarda unos minutos.
 
+### Con un agente de IA
+
+Pega esto en Claude Code, Codex o cualquier agente de programación, y instalará Tácito paso a paso, parando en las
+contraseñas y permisos que solo puedes dar tú:
+
+```
+Read https://raw.githubusercontent.com/davidandreuroqueta/tacito/main/docs/install.md and follow it to install Tácito on this Mac.
+```
+
+Los pasos que sigue están en [docs/install.md](docs/install.md) (en inglés; el agente te contestará en tu idioma).
+Para hacerlo a mano:
+
+### A mano
+
 1. Clona el repositorio:
 
    ```
