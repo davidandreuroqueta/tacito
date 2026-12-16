@@ -8,7 +8,7 @@ from unittest import mock
 import fake_keyring
 import support
 
-from tacito import cli, cli_settings, config, engines, llm, llm_http, llm_keys
+from tacito import cli, cli_settings, config, engines, llm, llm_http, llm_keys, platforms
 
 CLAUDE = "/opt/tools/claude"
 SECRET_VALUE = "fake-value"
@@ -201,7 +201,7 @@ class Secrets(SettingsCase):
         self.assertEqual(code, 0)
         self.assertTrue(out["settings"]["llm"]["anthropic"]["key_set"])
         self.assertNotIn(SECRET_VALUE, raw)
-        user = os.environ.get("USER", "")
+        user = platforms.account()
         self.assertEqual(self.keychain.values(), {f"tacito/ANTHROPIC_API_KEY|{user}": SECRET_VALUE})
         self.assertFalse(os.path.exists(self.path))
 

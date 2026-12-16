@@ -1,7 +1,6 @@
 import multiprocessing
 import os
 import shutil
-import stat
 import tempfile
 import time
 import unittest
@@ -40,10 +39,10 @@ class AtomicWriteTests(support.IsolatedCase):
     def test_rewriting_keeps_the_mode_of_the_existing_file(self):
         path = os.path.join(self.tmp, "x.md")
         files.write_text_atomic(path, "a")
-        self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), files.NEW_FILE_MODE)
+        support.assert_mode(self, path, files.NEW_FILE_MODE)
         os.chmod(path, 0o600)
         files.write_text_atomic(path, "b")
-        self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o600)
+        support.assert_mode(self, path, 0o600)
 
 
 class FileLockTests(support.IsolatedCase):

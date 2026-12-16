@@ -38,8 +38,11 @@ class HookError(RuntimeError):
 
 
 def process_env(secrets: dict[str, str], state_dir: str) -> dict[str, str]:
-    names = BASE_ENV + WINDOWS_ENV if platforms.current() is platforms.System.WINDOWS else BASE_ENV
+    windows = platforms.current() is platforms.System.WINDOWS
+    names = BASE_ENV + WINDOWS_ENV if windows else BASE_ENV
     env = {k: os.environ[k] for k in names if k in os.environ}
+    if windows:
+        env["PYTHONUTF8"] = "1"
     return {**env, **secrets, STATE_DIR_VAR: state_dir}
 
 
@@ -52,7 +55,7 @@ def timed_out(timeout: float) -> HookError:
 
 
 def expander(p: manifest.Plugin, state_dir: str) -> Callable[[str], str]:
-    data = state_dir.rstrip("/") or "/"
+    data = state_dir.rstrip("/" + os.sep) or "/"
 
     def expand(s: str) -> str:
         return s.replace("${PLUGIN_ROOT}", p.root).replace("${PLUGIN_DATA}", data)

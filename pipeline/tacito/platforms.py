@@ -32,9 +32,13 @@ def _from_env(variable: str, fallback: str) -> str:
     return value if os.path.isabs(value) else fallback
 
 
+def _windows_dir(variable: str, fallback: str, *parts: str) -> str:
+    return os.path.normpath(os.path.join(_from_env(variable, fallback), *parts))
+
+
 def config_dir() -> str:
     if current() is System.WINDOWS:
-        return os.path.join(_from_env("APPDATA", "~/AppData/Roaming"), "Tacito")
+        return _windows_dir("APPDATA", "~/AppData/Roaming", "Tacito")
     if current() is System.LINUX:
         return _from_env("XDG_CONFIG_HOME", "~/.config") + "/tacito"
     return "~/.config/tacito"
@@ -42,7 +46,7 @@ def config_dir() -> str:
 
 def data_dir() -> str:
     if current() is System.WINDOWS:
-        return os.path.join(_from_env("LOCALAPPDATA", "~/AppData/Local"), "Tacito")
+        return _windows_dir("LOCALAPPDATA", "~/AppData/Local", "Tacito")
     if current() is System.LINUX:
         return _from_env("XDG_DATA_HOME", "~/.local/share") + "/tacito"
     return "~/Library/Application Support/Tacito"
@@ -50,7 +54,7 @@ def data_dir() -> str:
 
 def cache_dir() -> str:
     if current() is System.WINDOWS:
-        return os.path.join(_from_env("LOCALAPPDATA", "~/AppData/Local"), "Tacito", "Cache")
+        return _windows_dir("LOCALAPPDATA", "~/AppData/Local", "Tacito", "Cache")
     if current() is System.LINUX:
         return _from_env("XDG_CACHE_HOME", "~/.cache") + "/tacito"
     return "~/Library/Caches/Tacito"
@@ -58,7 +62,7 @@ def cache_dir() -> str:
 
 def other_apps_dir() -> str:
     if current() is System.WINDOWS:
-        return _from_env("APPDATA", "~/AppData/Roaming")
+        return _windows_dir("APPDATA", "~/AppData/Roaming")
     if current() is System.LINUX:
         return _from_env("XDG_CONFIG_HOME", "~/.config")
     return "~/Library/Application Support"
@@ -69,8 +73,8 @@ def tool_dirs() -> tuple[str, ...]:
         return MACOS_TOOL_DIRS
     if current() is System.LINUX:
         return LINUX_TOOL_DIRS
-    local = _from_env("LOCALAPPDATA", "~/AppData/Local")
-    return (*WINDOWS_TOOL_DIRS, os.path.join(local, "Microsoft", "WinGet", "Links"))
+    winget = _windows_dir("LOCALAPPDATA", "~/AppData/Local", "Microsoft", "WinGet", "Links")
+    return (*WINDOWS_TOOL_DIRS, winget)
 
 
 def find_tool(name: str) -> str | None:

@@ -1,6 +1,5 @@
 import hashlib
 import os
-import stat
 import tempfile
 import unittest
 from unittest import mock
@@ -34,7 +33,7 @@ class MeetingIdTests(support.IsolatedCase):
 
     def test_the_key_is_private_to_the_user_and_kept_across_runs(self):
         first = meeting_id.opaque_meeting_id("m", "a")
-        self.assertEqual(stat.S_IMODE(os.stat(self.key).st_mode), 0o600)
+        support.assert_mode(self, self.key, 0o600)
         self.assertEqual(len(meeting_id.meeting_id_key()), meeting_id.MEETING_ID_KEY_BYTES)
         self.assertEqual(meeting_id.opaque_meeting_id("m", "a"), first)
         self.assertEqual([n for n in os.listdir(self.data)], [meeting_id.MEETING_ID_KEY])

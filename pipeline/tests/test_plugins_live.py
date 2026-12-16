@@ -1,6 +1,5 @@
 import contextlib
 import dataclasses
-import fcntl
 import importlib.util
 import io
 import json
@@ -13,7 +12,7 @@ from unittest import mock
 from test_plugins_host import HostCase
 from test_plugins_manifest import write_plugin
 
-from tacito import cli, heavy, live_transcribe
+from tacito import cli, exclusive_lock, heavy, live_transcribe
 from tacito.plugins import child_processes, host, live, manifest, runner
 from tacito.plugins import state as plugin_state
 
@@ -120,7 +119,7 @@ class BatchTests(LiveCase):
         self.add_segment(3.0, "Bob Chen joins")
         live.store_cards(self.d, [{"plugin": "rec", "id": "A", "at_s": 1.0}])
         with open(os.path.join(self.d, "live", ".plugins.lock"), "a+") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
+            self.assertTrue(exclusive_lock.acquire(f, blocking=False))
             out = live.live_cards(self.d, plugins=[p])
         self.assertEqual([c["id"] for c in out["cards"]], ["A"])
         self.assertEqual(self.calls("rec"), [])

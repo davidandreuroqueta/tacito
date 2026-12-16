@@ -12,7 +12,19 @@ import unittest
 import support
 from live_case import append_audio, read_file, wav_recording
 
-from tacito import audio, cli, config, engines, live, live_store, live_transcribe, llm, storage, wav_header
+from tacito import (
+    audio,
+    cli,
+    config,
+    engines,
+    exclusive_lock,
+    live,
+    live_store,
+    live_transcribe,
+    llm,
+    storage,
+    wav_header,
+)
 
 PHRASE = {"me": "propongo revisar la portada", "others": "de acuerdo lo vemos mañana"}
 
@@ -285,13 +297,11 @@ class LiveTests(support.IsolatedCase):
         self.assertEqual((rc, json.loads(out.getvalue())["ok"]), (1, False))
 
     def test_with_another_process_transcribing_answers_with_what_exists(self):
-        import fcntl
-
         live_transcribe.catch_up(self.d, 0, 40)
         self.calls.clear()
         dv = os.path.join(self.d, "live")
         with open(os.path.join(dv, ".lock"), "a+") as other:
-            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.assertTrue(exclusive_lock.acquire(other, blocking=False))
             rc, r = self._cli("--transcribe")
             self.assertEqual((rc, r["busy"]), (0, True))
             rc, r = self._cli("--mode", "summary")

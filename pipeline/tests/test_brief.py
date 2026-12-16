@@ -21,6 +21,7 @@ from tacito import (
     brief_tasks,
     config,
     index,
+    platforms,
 )
 from tacito.plugins import manifest, state
 
@@ -231,7 +232,9 @@ class CommandLine(TemporaryIndex):
         return ruta
 
     def run_line(self, *args):
-        env = {"PATH": os.path.join(self.tmp.name, "bin") + ":/usr/bin:/bin", "HOME": self.tmp.name}
+        programs = os.pathsep.join([os.path.join(self.tmp.name, "bin"), "/usr/bin", "/bin"])
+        env = {"PATH": programs, "HOME": self.tmp.name, "USERPROFILE": self.tmp.name}
+        env |= {name: os.environ[name] for name in ("SYSTEMROOT", "TEMP") if name in os.environ}
         r = subprocess.run(
             [sys.executable, "-I", "-m", "tacito", "brief", *args, "--index", self.index_path],
             capture_output=True,
@@ -241,6 +244,7 @@ class CommandLine(TemporaryIndex):
         )
         return r.returncode, json.loads(r.stdout)
 
+    @unittest.skipIf(support.WINDOWS, "a script without extension is not a program on Windows")
     def test_event_by_command_line_saves_brief_json_with_a_fake_claude(self):
         argv = os.path.join(self.tmp.name, "argv.json")
         self.fake_binary(
@@ -467,12 +471,10 @@ class Agenda(support.IsolatedCase):
         return current, legacy_file
 
     def test_default_agenda_lives_in_the_config_folder(self):
+        expected = [f"{platforms.config_dir()}/today-agenda.json", "~/.config/reuniones/agenda-hoy.json"]
         self.assertEqual(
-            brief_agenda.agenda_files(),
-            [
-                os.path.join(support.TMP_HOME, ".config", "tacito", "today-agenda.json"),
-                os.path.join(support.TMP_HOME, ".config", "reuniones", "agenda-hoy.json"),
-            ],
+            [os.path.normpath(path) for path in brief_agenda.agenda_files()],
+            [os.path.normpath(os.path.expanduser(path)) for path in expected],
         )
         self.assertIsNone(brief.parse_args(["day"]).agenda)
 

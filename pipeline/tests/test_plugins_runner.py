@@ -78,7 +78,7 @@ class CommandHookTests(support.IsolatedCase):
             print()
         """)
         self.assertEqual(out, {"ok": True, "got": "Brief"})
-        self.assertEqual(os.stat(self.state_dir).st_mode & 0o777, 0o700)
+        support.assert_mode(self, self.state_dir, 0o700)
 
     def test_cwd_is_plugin_dir_and_env_is_minimal(self):
         with mock.patch.dict(os.environ, {"LEAK_ME": "x", "TACITO_CONFIG": "/nowhere.json"}):
@@ -255,7 +255,7 @@ class McpToolTests(support.IsolatedCase):
                 secrets={"TOKEN": "t0k"},
             )
         self.assertEqual(results, [{"value": "t0k"}, {"value": None}, {"value": self.state_dir}])
-        self.assertEqual(os.stat(self.state_dir).st_mode & 0o777, 0o700)
+        support.assert_mode(self, self.state_dir, 0o700)
 
     def test_tool_error_becomes_hook_error(self):
         [err, ok] = self.call(self.stdio(), [("fail", {}), ("echo", {"payload": {"n": 1}})])

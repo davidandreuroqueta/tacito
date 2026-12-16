@@ -125,6 +125,7 @@ def run_command(
     if stdin is None or stdout is None:
         _kill_group(proc)
         raise launch.HookError("could not start (no pipes)")
+    stop_the_rest = processes.keep_together(proc.pid)
     writer = threading.Thread(target=_feed, args=(stdin, json.dumps(envelope).encode()), daemon=True)
     writer.start()
     output = _Output(stdout)
@@ -132,6 +133,7 @@ def run_command(
         out = _read_capped(proc, output, timeout)
     finally:
         _kill_group(proc)
+        stop_the_rest()
         writer.join(launch.TERM_GRACE)
         output.reader.join(launch.TERM_GRACE)
         stdout.close()

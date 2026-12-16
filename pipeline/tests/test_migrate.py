@@ -84,7 +84,7 @@ def tree(root: str, skip=()) -> dict[str, str]:
     for folder, dirs, file_names in os.walk(root, followlinks=False):
         for name in dirs + file_names:
             path = j(folder, name)
-            rel = os.path.relpath(path, root)
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
             if rel in skip or name == LOCK_FILE:
                 continue
             if os.path.islink(path):

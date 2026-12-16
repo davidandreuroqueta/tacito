@@ -3,6 +3,7 @@ import unittest
 from datetime import datetime
 from unittest import mock
 
+import support
 from after_case import AfterCase
 
 from tacito import config, email_draft, storage
@@ -91,7 +92,7 @@ class EmailDraftTests(AfterCase):
         self.assertEqual(guide, "### SKILL.md\n\n" + "x" * (40000 - len("### SKILL.md\n\n")))
         self.assertEqual(opened, ["SKILL.md"])
 
-    @unittest.skipIf(os.geteuid() == 0, "root reads files without permission")
+    @unittest.skipIf(support.IGNORES_PERMISSIONS, "this user reads files without permission")
     def test_style_folder_skips_unreadable_files(self):
         base = os.path.join(self.tmp, "skill")
         self._write_style(base, {"SKILL.md": "RAIZ", "roto.md": "NO", "ok.md": "BIEN"})

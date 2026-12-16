@@ -2,6 +2,7 @@ import atexit
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -37,11 +38,19 @@ def with_interpreter(args):
             is_script = f.read(2) == b"#!"
     except OSError:
         is_script = False
-    return [sys.executable, *args] if is_script else args
+    return [sys.executable, "-X", "utf8", *args] if is_script else args
 
 
 if WINDOWS:
     subprocess.Popen = ShebangPopen
+
+IGNORES_PERMISSIONS = WINDOWS or os.geteuid() == 0
+
+
+def assert_mode(test: unittest.TestCase, path: str, mode: int) -> None:
+    if not WINDOWS:
+        test.assertEqual(stat.S_IMODE(os.stat(path).st_mode), mode)
+
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "Tests" / "ContractSamples"
 
