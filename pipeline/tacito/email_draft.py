@@ -56,7 +56,7 @@ def _style_files(entry: str) -> list[tuple[str, str]]:
             relative += [os.path.relpath(os.path.join(root, n), base) for n in names if n.endswith(".md")]
         relative.sort(key=lambda relative_path: (relative_path != "SKILL.md", relative_path))
         return [
-            (os.path.join(base, relative_path), relative_path)
+            (os.path.join(base, relative_path), relative_path.replace(os.sep, "/"))
             for relative_path in relative
             if not os.path.islink(os.path.join(base, relative_path))
         ]

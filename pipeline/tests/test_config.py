@@ -553,7 +553,10 @@ class FirstRunTests(HomeCase):
 
 
 class VoiceLibraryLocationTests(HomeCase):
-    READ = "from tacito import voices; print(sorted(voices.read_library()['people']), voices.library_path())"
+    READ = (
+        "import os; from tacito import voices; "
+        "print(sorted(voices.read_library()['people']), os.path.normpath(voices.library_path()))"
+    )
 
     def test_legacy_library_is_read_while_the_new_one_does_not_exist(self):
         write(self.old, "voces.json", {"version": 1, "personas": {"Bob Chen": [{"huella": [0.1], "voz": "Persona 1"}]}})

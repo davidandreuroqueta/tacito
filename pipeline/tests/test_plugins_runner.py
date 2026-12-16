@@ -393,9 +393,9 @@ class EnvAndTimeoutTests(support.IsolatedCase):
         self.assertEqual(env["HOME"], "/home/you")
         self.assertEqual((env["TOKEN"], env["TACITO_PLUGIN_STATE_DIR"]), ("t", "/tmp/state/"))
         self.assertNotIn("LEAK_ME", env)
-        self.assertLessEqual(
-            set(env), {"HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER", "TOKEN", "TACITO_PLUGIN_STATE_DIR"}
-        )
+        windows = {*launch.WINDOWS_ENV, "PYTHONUTF8"} if os.name == "nt" else set()
+        expected = {"HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER", "TOKEN", "TACITO_PLUGIN_STATE_DIR"}
+        self.assertLessEqual(set(env), expected | windows)
 
 
 if __name__ == "__main__":
