@@ -159,7 +159,10 @@ kept in `plugins.data/.meeting-id-key` (0600), so it cannot be matched against g
 `config` holds your non-sensitive settings. `state_dir` is a private folder for the plugin (`${PLUGIN_DATA}`).
 
 A `command` hook prints a JSON object as its last stdout line; `{"ok": false, "error": "..."}` or a non-zero exit
-code is a failure. An `mcp_tool` hook's `input` is a template (`{{data.text}}`, `{{match}}`); `result` maps the
+code is a failure. A hook that ran but chose to do nothing can say why with `{"ok": true, "skipped": "..."}`; for
+`meeting.processed` Tácito writes the reason to the meeting's `pipeline.log` as `plugins: <name> skipped (<reason>)`,
+on one line and cut to 200 characters. The same log names every plugin with a `meeting.processed` hook that was
+skipped because its files changed since you approved it and it needs approval again. An `mcp_tool` hook's `input` is a template (`{{data.text}}`, `{{match}}`); `result` maps the
 tool's JSON answer to your output. A hook with `match` needs the `segments` scope; without it the manifest is
 rejected.
 

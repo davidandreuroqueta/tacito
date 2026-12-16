@@ -7,7 +7,7 @@ from typing import NotRequired, TypedDict, Unpack
 
 from tacito import after, json_line, storage
 from tacito.json_types import JsonObject
-from tacito.plugins import command_hook, events, launch, manifest, runner, state, templates
+from tacito.plugins import command_hook, events, launch, manifest, runner, skip_log, state, templates
 
 MAX_CALLS_PER_HOOK = 20
 TASK_FIELDS = ("id", "text", "owner", "due", "at_s")
@@ -169,7 +169,11 @@ def _store_cards(folder: str, outcomes: list[HookOutcome]) -> None:
 
 
 def meeting_processed(folder: str, meta: JsonObject) -> None:
+    skip_log.awaiting_approval(manifest.Event.MEETING_PROCESSED)
     try:
-        _store_cards(folder, dispatch(manifest.Event.MEETING_PROCESSED, meeting_dir=folder, data=meeting_data(folder)))
+        outcomes = dispatch(manifest.Event.MEETING_PROCESSED, meeting_dir=folder, data=meeting_data(folder))
+        for o in (o for o in outcomes if o.ok):
+            skip_log.hook_skipped(o.plugin, o.output)
+        _store_cards(folder, outcomes)
     except Exception as e:
         print(f"plugins: {manifest.Event.MEETING_PROCESSED} failed ({type(e).__name__})", file=sys.stderr)

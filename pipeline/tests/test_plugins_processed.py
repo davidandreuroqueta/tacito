@@ -212,3 +212,61 @@ class ProcessedTests(ProcessedCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SKIPPING_HOOK = """
+import json
+print(json.dumps({"ok": True, "skipped": "nothing to write yet\\nsecond line"}))
+"""
+
+
+class SkippedPluginLogTests(ProcessedCase):
+    def processed_log(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            host.meeting_processed(self.d, storage.read_meta(self.d))
+        return err.getvalue()
+
+    def test_plugin_awaiting_approval_is_logged_and_not_run(self):
+        p = self.hook_plugin("notes", CARDS_HOOK)
+        with open(os.path.join(p.root, "hook.py"), "a") as f:
+            f.write("\n")
+        log = self.processed_log()
+        self.assertIn("plugins: notes skipped (needs approval again: its files changed)", log)
+        self.assertEqual(self.runs("notes"), [])
+
+    def test_disabled_plugin_is_not_logged(self):
+        from tacito.plugins import state as plugin_state
+
+        self.hook_plugin("notes", CARDS_HOOK)
+        plugin_state.disable("notes")
+        self.assertNotIn("notes", self.processed_log())
+
+    def test_plugin_awaiting_approval_without_this_event_is_not_logged(self):
+        root = write_plugin(self.dir, "brief", command_ext("brief.daily", ("tasks",)))
+        from tacito.plugins import manifest
+        from tacito.plugins import state as plugin_state
+
+        p = manifest.load_plugin(root)
+        plugin_state.enable(p, p.manifest_hash)
+        with open(os.path.join(root, "extra.txt"), "w") as f:
+            f.write("changed")
+        self.assertNotIn("brief", self.processed_log())
+
+    def test_hook_skip_reason_is_logged_on_one_line(self):
+        self.hook_plugin("notes", SKIPPING_HOOK)
+        log = self.processed_log()
+        self.assertIn("plugins: notes skipped (nothing to write yet second line)", log)
+
+    def test_hook_without_skip_logs_nothing(self):
+        self.hook_plugin("cards", CARDS_HOOK)
+        self.assertNotIn("skipped", self.processed_log())
+
+    def test_failure_listing_awaiting_plugins_still_runs_the_others(self):
+        from tacito.plugins import state as plugin_state
+
+        self.hook_plugin("cards", CARDS_HOOK)
+        with mock.patch.object(plugin_state, "awaiting_approval", side_effect=OSError("x")):
+            log = self.processed_log()
+        self.assertIn("plugins: could not list plugins awaiting approval (OSError)", log)
+        self.assertEqual(len(self.runs("cards")), 1)
