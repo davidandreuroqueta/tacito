@@ -12,7 +12,7 @@ from unittest import mock
 from test_plugins_host import HostCase
 from test_plugins_manifest import write_plugin
 
-from tacito import cli, exclusive_lock, heavy, live_transcribe
+from tacito import cli, exclusive_lock, heavy, live_transcribe, processes
 from tacito.plugins import child_processes, host, live, manifest, runner
 from tacito.plugins import state as plugin_state
 
@@ -345,7 +345,7 @@ class BudgetTests(LiveCase):
         [pids] = server_pids
         self.assertEqual(len(pids), 1)
         for pid in pids:
-            self.assertRaises(ProcessLookupError, os.kill, pid, 0)
+            self.assertTrue(processes.is_gone(pid))
 
 
 @SDK
