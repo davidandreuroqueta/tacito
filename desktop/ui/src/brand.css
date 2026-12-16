@@ -219,3 +219,7 @@ a:focus-visible,
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
+
+[data-corners="square"] {
+  --corners: 0;
+}

@@ -11,3 +11,4 @@ pipeline/.venv/
 desktop/target/
 desktop/ui/node_modules/
 desktop/ui/dist/
+desktop/crates/window/gen/

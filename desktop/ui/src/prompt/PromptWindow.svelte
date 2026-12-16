@@ -17,7 +17,7 @@
   main {
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: calc(14px * var(--corners, 1));
     background: var(--background);
   }
 </style>

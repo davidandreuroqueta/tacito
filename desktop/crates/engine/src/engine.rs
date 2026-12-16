@@ -337,7 +337,7 @@ impl Engine {
         } else if self.active.is_none() || self.machine.phase != Phase::Asking {
             let notice =
                 json!({"kind": "notice", "id": id, "title": title, "body": body, "opens": opens.is_some()});
-            self.desktop.show_window(PROMPT, notice);
+            self.desktop.show_window(PROMPT, notice, None);
         }
     }
 
@@ -370,7 +370,8 @@ impl Engine {
 
     pub fn show(&mut self, window: &str, arguments: Value) {
         self.windows.insert(window.to_owned());
-        self.desktop.show_window(window, arguments);
+        let preferences = self.preferences.get();
+        self.desktop.show_window(window, arguments, preferences.windows.get(window));
     }
 
     pub fn open_meeting(&mut self, folder: &str) {

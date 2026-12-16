@@ -39,6 +39,7 @@ async function capture(name: string): Promise<void> {
 }
 
 async function run(window: string): Promise<void> {
+  document.documentElement.dataset["corners"] = query.get("corners") ?? "round";
   await listenToDesktop();
   const state = fields(await desktop.follow(window));
   await speak(languageOf(state["language"]));

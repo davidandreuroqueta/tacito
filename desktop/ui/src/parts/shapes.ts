@@ -18,3 +18,5 @@ export const WARNING: IconNode = [
   ["path", { d: "M12 9v4", ...CUT }],
   ["path", { d: "M12 17h.01", ...CUT }],
 ];
+
+export const STOP: IconNode = [["rect", { x: "5", y: "5", width: "14", height: "14", rx: "2.5", ...SOLID }]];

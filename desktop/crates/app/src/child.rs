@@ -12,6 +12,7 @@ use tacito_core::log;
 use tacito_core::process::without_console;
 use tacito_engine::Message;
 
+const PLAIN_DRAWING: (&str, &str) = ("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
 const CLOSE_LIMIT: Duration = Duration::from_secs(3);
 
 struct Running {
@@ -40,13 +41,14 @@ impl Windows {
         }
     }
 
-    pub fn show(&mut self, name: &str, arguments: &Value) {
+    pub fn show(&mut self, name: &str, arguments: &Value, place: Option<&Value>) {
         if self.running.is_none() {
             self.launch();
         }
         self.turn += 1;
         self.shown.insert(name.to_owned(), self.turn);
-        self.send(&json!({"window": {"show": name, "arguments": arguments, "turn": self.turn}}));
+        let shown = json!({"show": name, "arguments": arguments, "turn": self.turn, "place": place});
+        self.send(&json!({"window": shown}));
     }
 
     pub fn hide(&mut self, name: &str) {
@@ -92,7 +94,8 @@ impl Windows {
 
     fn launch(&mut self) {
         let mut command = Command::new(&self.program);
-        command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+        command.env(PLAIN_DRAWING.0, PLAIN_DRAWING.1);
+        command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
         without_console(&mut command);
         let started = command.spawn().and_then(|mut process| {
             let ends = process.stdin.take().zip(process.stdout.take());

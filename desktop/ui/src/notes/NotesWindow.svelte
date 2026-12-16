@@ -68,7 +68,7 @@
     height: 100%;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: calc(22px * var(--corners, 1));
     background: var(--background);
     box-shadow: inset 0 0 0 1px rgb(var(--shade) / 14%);
   }
@@ -93,7 +93,7 @@
   footer {
     flex: none;
     padding: 7px 14px 9px;
-    border-radius: 0 0 21px 21px;
+    border-radius: 0 0 calc(21px * var(--corners, 1)) calc(21px * var(--corners, 1));
     margin: 0 1px 1px;
     background: var(--card);
     color: var(--secondary);

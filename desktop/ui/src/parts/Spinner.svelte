@@ -8,7 +8,7 @@
   span {
     display: inline-block;
     flex: none;
-    animation: turn 0.9s linear infinite;
+    animation: turn 0.9s steps(12) infinite;
     border: 1.6px solid color-mix(in srgb, currentcolor 25%, transparent);
     border-top-color: currentcolor;
     border-radius: 50%;

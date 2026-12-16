@@ -48,7 +48,7 @@ impl Desktop for FakeDesktop {
         self.0.borrow_mut().withdrawn.push(id.to_owned());
     }
 
-    fn show_window(&mut self, name: &str, arguments: Value) {
+    fn show_window(&mut self, name: &str, arguments: Value, _place: Option<&Value>) {
         self.0.borrow_mut().windows.push((name.to_owned(), arguments));
     }
 

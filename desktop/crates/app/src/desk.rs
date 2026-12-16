@@ -55,8 +55,8 @@ impl Desktop for Desk {
         self.links.withdraw(id);
     }
 
-    fn show_window(&mut self, name: &str, arguments: Value) {
-        self.windows.show(name, &arguments);
+    fn show_window(&mut self, name: &str, arguments: Value, place: Option<&Value>) {
+        self.windows.show(name, &arguments, place);
     }
 
     fn hide_window(&mut self, name: &str) {

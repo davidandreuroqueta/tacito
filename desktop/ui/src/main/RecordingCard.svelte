@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { Bell, Square, SquarePen } from "lucide";
+  import { Bell, SquarePen } from "lucide";
   import { tell } from "../lib/bridge";
   import { desktop } from "../lib/desktop.svelte";
   import { duration } from "../lib/format";
   import { t } from "../lib/l10n";
   import { flag, text } from "../lib/read";
   import Bars from "../parts/Bars.svelte";
-  import { RECORD } from "../parts/shapes";
+  import { RECORD, STOP } from "../parts/shapes";
   import Icon from "../parts/Icon.svelte";
   import PillButton from "../parts/PillButton.svelte";
 
@@ -37,7 +37,7 @@
       />
       <PillButton
         text={t("Stop")}
-        icon={Square}
+        icon={STOP}
         look="filled"
         size="medium"
         disabled={flag(recording["stopping"])}

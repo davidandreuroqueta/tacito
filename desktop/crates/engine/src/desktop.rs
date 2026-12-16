@@ -60,7 +60,7 @@ pub trait Desktop {
     fn show_tray(&mut self, tray: &Tray);
     fn notify(&mut self, notification: &Notification);
     fn withdraw(&mut self, id: &str);
-    fn show_window(&mut self, name: &str, arguments: Value);
+    fn show_window(&mut self, name: &str, arguments: Value, place: Option<&Value>);
     fn hide_window(&mut self, name: &str);
     fn window_closed(&mut self, name: &str, turn: u64) -> bool;
     fn windows_gone(&mut self);
