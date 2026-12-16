@@ -4,7 +4,9 @@ A plugin connects Tácito to another tool (an issue tracker, a notes app, an int
 plain commands. Everything is disabled by default; you approve each plugin before it runs.
 
 Bundled in this repository: [`plugins/apple-notes`](../plugins/apple-notes/README.md) creates one Apple Notes note
-per meeting, [`plugins/linear`](../plugins/linear/README.md) sends tasks to Linear, and
+per meeting, [`plugins/linear`](../plugins/linear/README.md) sends tasks to Linear,
+[`plugins/sharepoint`](../plugins/sharepoint/README.md) writes raw transcripts into a OneDrive-synced SharePoint
+library, and
 [`plugins/examples`](../plugins/examples) holds two small examples to copy from (`brief-to-file`, `issue-keys`).
 
 ## Format
@@ -132,6 +134,7 @@ no `headers` and does not appear in `plugins list`. A mistake in it is recorded 
 | `live.segments` | during a recording, with each new batch of transcribed segments (10 s limit) | `segments`, or `match` and `segment` for hooks with a `match` regex |
 | `task.send` | when you send a task to the tool (the hook's `label` is the button) | `task` |
 | `meeting.processed` | after a meeting is transcribed and summarised | `summary`, `tasks`, `transcript`, `notes` |
+| `meeting.send` | only when you send the meeting to the tool: from the "Recording finished" notification or the Share section of the meeting (the hook's `label` names the button). If the meeting is not processed yet, it is sent when processing ends | `summary`, `tasks`, `transcript`, `notes` |
 | `brief.daily` | with the daily brief | `text`, `meetings`, `open_tasks` |
 
 Every other event has a 120 s limit. Output is capped at 1 MB.
@@ -139,6 +142,10 @@ Every other event has a 120 s limit. Output is capped at 1 MB.
 A `live.segments` hook that fails gets the same batch again on the next call (up to three failures in a row, which
 silence the plugin for that meeting), so it should be idempotent too. The `segments` scope only covers live batches:
 `meeting.processed` gives the full text only through `transcript`.
+
+Use `meeting.send` instead of `meeting.processed` when the plugin sends a meeting somewhere other people can read it:
+nothing goes unless the user chooses it, meeting by meeting, and the result is shown in the meeting (see `send` in
+[data-format.md](data-format.md)). A `meeting.send` hook needs a `label`, like `task.send`.
 
 `meeting.processed` is delivered at least once: a crash between dispatch and stamping the meeting can dispatch it again, so hooks with side effects should be idempotent.
 

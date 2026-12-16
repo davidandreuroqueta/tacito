@@ -99,8 +99,8 @@ def hook(event: Event, index: int, raw: object, *, servers: dict[str, Server]) -
     if kind not in tuple(HookKind):
         raise PluginError(f"unknown hook type {kind!r} in {event}")
     kind = HookKind(kind)
-    if event == Event.TASK_SEND and not (isinstance(label, str) and label):
-        raise PluginError("task.send hooks need a label")
+    if event in (Event.TASK_SEND, Event.MEETING_SEND) and not (isinstance(label, str) and label):
+        raise PluginError(f"{event} hooks need a label")
     label = label if isinstance(label, str) else None
     base = Hook(event, index, kind, label, None, None, {}, None, _check_match(event, kind, raw.get("match")), ())
     return _command_hook(base, raw) if kind == HookKind.COMMAND else _tool_hook(base, raw, servers)

@@ -3,6 +3,9 @@
 - [`apple-notes/`](apple-notes/README.md): creates one Apple Notes note per meeting with its summary, tasks and
   your notes.
 - [`linear/`](linear/README.md): sends a meeting's tasks to Linear as issues.
+- [`sharepoint/`](sharepoint/README.md): writes the raw transcript of the meetings you send into a SharePoint
+  library that OneDrive syncs, by person and month, for AI agents to read. An agent can set it up for you:
+  [docs/sharepoint-setup.md](../docs/sharepoint-setup.md).
 - [`examples/`](examples): small plugins to copy from. `brief-to-file` writes the daily brief to a file;
   `issue-keys` shows a card in the live panel when someone mentions an issue key such as ACME-12.
 

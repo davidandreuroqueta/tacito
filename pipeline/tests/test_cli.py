@@ -101,6 +101,7 @@ class DispatchTests(support.IsolatedCase):
             "after",
             "task",
             "email",
+            "send",
             "tasks",
             "plugins",
             "brief",

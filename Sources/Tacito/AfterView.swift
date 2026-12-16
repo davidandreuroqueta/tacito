@@ -18,6 +18,7 @@ struct AfterView: View {
                 }
                 .padding(.bottom, 8)
                 if let summary = model.summary { MarkdownLines(markdown: summary) }
+                AfterSendSection(model: model).padding(.top, 18)
                 HStack(spacing: 16) {
                     if model.hasTranscript {
                         LinkText(text: L10n.text("Open transcript"), action: model.onOpenTranscript)

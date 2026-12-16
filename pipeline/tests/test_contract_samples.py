@@ -469,6 +469,25 @@ class SettingsAndPluginSamples(support.IsolatedCase):
         self.cli_json("plugins", "install", "linear")
         self.check("stdout-plugins-list", self.cli_json("plugins", "list", "--json"))
 
+    @unittest.skipUnless(os.path.exists("/usr/bin/python3"), "the sharepoint hook needs the Python of macOS")
+    def test_send(self):
+        library = os.path.join(os.path.dirname(self.plugins), "library")
+        meeting = os.path.join(os.path.dirname(self.plugins), "2026-12-02_1000_Acme quarterly review")
+        os.makedirs(library)
+        os.makedirs(meeting)
+        with open(os.path.join(meeting, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump({**support.sample("meta.processed"), "plugins_processed": "2026-12-02T11:00:00+01:00"}, f)
+        with open(os.path.join(meeting, "transcript.json"), "w", encoding="utf-8") as f:
+            json.dump(support.sample("transcript"), f)
+        self.cli_json("plugins", "install", "sharepoint")
+        for key, value in (("FOLDER", library), ("PERSON", "alice")):
+            with mock.patch("sys.stdin", io.StringIO(value)):
+                self.cli_json("plugins", "config", "sharepoint", key)
+        listed = self.cli_json("plugins", "list", "--json")["plugins"]
+        digest = next(p["hash"] for p in listed if p["name"] == "sharepoint")
+        self.cli_json("plugins", "enable", "sharepoint", "--hash", digest)
+        self.check("stdout-send", self.cli_json("send", meeting, "--plugin", "sharepoint"))
+
 
 class ConnectionsSample(FakeHomeCase):
     def test_connections(self):

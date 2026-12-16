@@ -159,8 +159,8 @@ starting point is [config.example.json](config.example.json).
 
 ## Plugins
 
-Plugins add actions (send tasks to Linear, save the daily brief to a file) and live cards through MCP servers or
-commands. Nothing runs until you review and approve it. The format, scopes and security model are in
+Plugins add actions (send tasks to Linear, send a meeting's transcript to a shared SharePoint library, save the
+daily brief to a file) and live cards through MCP servers or commands. Nothing runs until you review and approve it. The format, scopes and security model are in
 [docs/plugins.md](docs/plugins.md); the bundled ones are in [plugins/](plugins/README.md).
 
 ## Use your meetings from your AI

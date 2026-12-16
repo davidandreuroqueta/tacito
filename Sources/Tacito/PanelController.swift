@@ -33,6 +33,7 @@ final class PanelController {
         model.onStopPlayback = { [weak self] in self?.stopPlayback() }
         model.onMarkTask = { [weak self] id, done in self?.markTask(id, done) }
         model.onSendTasks = { [weak self] action, ids in self?.sendTasks(action, ids) }
+        model.onSendMeeting = { [weak self] action in self?.sendMeeting(action) }
         model.onOpenURL = { NSWorkspace.shared.open($0) }
         model.onWriteEmail = { [weak self] in self?.writeEmail() }
         model.onCopy = { [weak self] in self?.copyEmail() }
@@ -53,6 +54,7 @@ final class PanelController {
         }
         loadBrief(meetingFolder)
         reloadSummary(meetingFolder)
+        model.meetingSends = MeetingSends.read(meta: meta)
         if model.email == nil,
             let text = try? String(
                 contentsOf: MeetingFiles.url(After.emailFileName, in: meetingFolder), encoding: .utf8),

@@ -6,11 +6,12 @@ struct PluginsCoordinator {
     let commands: PipelineCommands
     let main: MainModel
     let notebook: Notebook
+    let prompts: Prompts
 
     func refresh() {
         commands.decoded(
             PluginsResponse.self, "plugins list", Plugins.listArguments, queue: .read, timeout: PipelineBudget.plugins
-        ) { [main, notebook] listed in
+        ) { [main, notebook, prompts] listed in
             switch listed {
             case .success(let response):
                 if main.plugins != response.plugins { main.plugins = response.plugins }
@@ -18,7 +19,14 @@ struct PluginsCoordinator {
                 if main.pluginsSDK != response.sdk { main.pluginsSDK = response.sdk }
                 if !main.pluginsError.isEmpty { main.pluginsError = "" }
                 let actions = Plugins.taskActions(response.plugins)
-                if actions != notebook.model.taskActions { notebook.model.taskActions = actions }
+                for model in [notebook.model, main.meeting.panel] where model.taskActions != actions {
+                    model.taskActions = actions
+                }
+                let sends = Plugins.meetingActions(response.plugins)
+                for model in [notebook.model, main.meeting.panel] where model.meetingActions != sends {
+                    model.meetingActions = sends
+                }
+                prompts.meetingActions = sends
             case .failure(let failure):
                 main.pluginsError = L10n.text("I could not read the plugins: %@", failure.message)
             }

@@ -19,6 +19,7 @@ public enum PipelineBudget {
     public static let list: Double = 60
     public static let pending: Double = 60
     public static let plugins: Double = 20
+    public static let meetingSend: Double = 180
     public static let notes: Double = 120
     public static let index: Double = 300
     public static let nameVoices: Double = 900
