@@ -63,6 +63,7 @@ as they arrive and aligned by the clock of the audio server. A gap becomes silen
 | `scripts/build-app.sh` builds the Python environment in the clone | Settings, Permissions, **Set it up** (or `tacito --set-up`) copies the pipeline to the data folder and runs `uv sync --locked` there |
 | The panels hide from screen sharing | The same on Windows 10 2004 or later. Linux has no such thing, so the button is not shown |
 | MLX Whisper and Parakeet | whisper.cpp or ElevenLabs |
+| The Apple Notes plugin | Not offered. Linear, SharePoint and the examples are the same; on Linux the SharePoint folder needs a sync program, because Microsoft has no OneDrive app for it |
 
 The command line of `tacito`: `--background` starts without a window, `--notes` opens the notes, `--set-up` prepares the
 pipeline, `--quit` closes the app and the recording with it, `--version`. A second `tacito` hands its order to the first

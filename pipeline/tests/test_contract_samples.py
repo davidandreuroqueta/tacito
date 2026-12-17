@@ -469,9 +469,8 @@ class SettingsAndPluginSamples(support.IsolatedCase):
         self.cli_json("plugins", "install", "linear")
         self.check("stdout-plugins-list", self.cli_json("plugins", "list", "--json"))
 
-    @unittest.skipUnless(os.path.exists("/usr/bin/python3"), "the sharepoint hook needs the Python of macOS")
     def test_send(self):
-        library = os.path.join(os.path.dirname(self.plugins), "library")
+        library = os.path.join(os.path.dirname(self.plugins), "Contoso", "Reunión semanal")
         meeting = os.path.join(os.path.dirname(self.plugins), "2026-12-02_1000_Acme quarterly review")
         os.makedirs(library)
         os.makedirs(meeting)
@@ -487,6 +486,9 @@ class SettingsAndPluginSamples(support.IsolatedCase):
         digest = next(p["hash"] for p in listed if p["name"] == "sharepoint")
         self.cli_json("plugins", "enable", "sharepoint", "--hash", digest)
         self.check("stdout-send", self.cli_json("send", meeting, "--plugin", "sharepoint"))
+        written = os.path.join(library, *support.sample("stdout-send")["detail"].split("/"))
+        with open(written, encoding="utf-8") as f:
+            self.assertIn('title: "Acme quarterly review"', f.read())
 
 
 class ConnectionsSample(FakeHomeCase):
