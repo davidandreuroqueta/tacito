@@ -3,11 +3,10 @@ from __future__ import annotations
 import array
 import os
 import re
-import shutil
 import subprocess
 import wave
 
-from tacito import config, legacy, storage, wav_header
+from tacito import config, legacy, platforms, storage, wav_header
 
 TRACKS = ("me", "others", "room")
 _RECOVERED = ".recovered"
@@ -17,7 +16,6 @@ _RECOVERED_NAMES = {
     for ext in ("wav", "m4a")
     for name in (f"{track}{_RECOVERED}.{ext}", legacy.FILE_NAMES[f"{track}{_RECOVERED}.{ext}"])
 }
-DEFAULT_FFMPEG = "/opt/homebrew/bin/ffmpeg"
 CONVERT_TIMEOUT_S = 3600
 CHUNK_TIMEOUT_S = 300
 RECORDING_QUIET_S = 120
@@ -30,11 +28,11 @@ MODEL_SECONDS_PER_AUDIO_SECOND = 4
 
 
 def ffmpeg() -> str:
-    return shutil.which("ffmpeg") or DEFAULT_FFMPEG
+    return platforms.tool("ffmpeg")
 
 
 def _ffprobe() -> str:
-    return shutil.which("ffprobe") or os.path.join(os.path.dirname(ffmpeg()), "ffprobe")
+    return platforms.tool("ffprobe")
 
 
 def _to_16k_mono(*, source: list[str], dst: str) -> list[str]:
@@ -50,6 +48,8 @@ def mean_volume(path: str) -> float:
         [ffmpeg(), "-v", "info", "-i", path, "-af", "volumedetect", "-f", "null", "-"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=CONVERT_TIMEOUT_S,
     )
     match = re.search(r"mean_volume:\s*(-?[\d.]+) dB", completed.stderr or "")
@@ -76,6 +76,8 @@ def track_duration(src: str) -> float:
         [_ffprobe(), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=PROBE_TIMEOUT_S,
     )
     try:
@@ -125,6 +127,8 @@ def _compress_track(wav: str) -> str | None:
         [ffmpeg(), "-y", "-v", "error", "-i", wav, "-c:a", "aac", "-b:a", config.current()["audio"]["bitrate"], m4a],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=CONVERT_TIMEOUT_S,
     )
     if completed.returncode == 0 and os.path.exists(m4a) and os.path.getsize(m4a) > MIN_M4A_BYTES:

@@ -6,11 +6,12 @@ import tempfile
 from pathlib import Path
 
 import tacito
-from tacito import config
+from tacito import config, platforms
 from tacito.json_types import JsonObject
 from tacito.plugins import display, manifest, state
 
 MANIFEST = "plugin.json"
+MACOS_ONLY = frozenset({"apple-notes"})
 LEFT_OUT = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", ".mypy_cache", ".pytest_cache", ".ruff_cache")
 
 
@@ -33,6 +34,10 @@ def _has_manifest(path: str) -> bool:
     return os.path.isfile(os.path.join(path, MANIFEST))
 
 
+def _runs_here(name: str) -> bool:
+    return name not in MACOS_ONLY or platforms.current() is platforms.System.MACOS
+
+
 def bundled_folders() -> list[str]:
     found: list[str] = []
     for path in _subfolders(bundled_dir()):
@@ -40,7 +45,7 @@ def bundled_folders() -> list[str]:
             found.append(path)
         else:
             found += [sub for sub in _subfolders(path) if _has_manifest(sub)]
-    return found
+    return [path for path in found if _runs_here(os.path.basename(path))]
 
 
 def bundled_names() -> frozenset[str]:

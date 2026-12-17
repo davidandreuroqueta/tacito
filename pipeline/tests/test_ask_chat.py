@@ -2,7 +2,6 @@ import contextlib
 import io
 import json
 import os
-import stat
 import subprocess
 import time
 import unittest
@@ -96,8 +95,7 @@ class ClaudeSessions(ChatCase):
         self.assertEqual(self.fake.calls[0]["cwd"], llm_claude.workdir())
         self.assertIn("### Seguimiento QA", self.fake.calls[0]["input"])
         self.assertIn("OPEN TASKS:", self.fake.calls[0]["input"])
-        mode = stat.S_IMODE(os.stat(ask_session.path("chat-0001")).st_mode)
-        self.assertEqual(mode, 0o600)
+        support.assert_mode(self, ask_session.path("chat-0001"), 0o600)
 
         code, second = run_ask("¿Y quién las tiene?", "--folder", QA, "--session", "chat-0001")
         self.assertEqual(code, 0, second)

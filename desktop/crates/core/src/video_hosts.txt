@@ -1,0 +1,7 @@
+teams.microsoft.com
+teams.live.com
+meet.google.com
+zoom.us/
+webex.com
+slack.com/huddle
+whereby.com

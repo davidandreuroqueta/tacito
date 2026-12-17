@@ -5,15 +5,14 @@ import contextlib
 import importlib
 import json
 import os
-import signal
-import subprocess
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
-from contextlib import AbstractAsyncContextManager, AsyncExitStack
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import AsyncExitStack
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TextIO, TypeVar
+from typing import TYPE_CHECKING, TextIO
 
+from tacito import processes
 from tacito.json_types import JsonObject
-from tacito.plugins import launch, manifest, templates, tool_result
+from tacito.plugins import child_processes, launch, manifest, templates, tool_result
 from tacito.plugins.launch import HookError
 
 if TYPE_CHECKING:
@@ -27,7 +26,6 @@ __all__ = ["HookError"]
 
 LIVE_TIMEOUT_S = 10.0
 DEFAULT_TIMEOUT_S = 120.0
-T = TypeVar("T")
 ToolCall = tuple[str, JsonObject]
 ToolOutcome = JsonObject | launch.HookError
 ClientFactory = Callable[[AsyncExitStack], Awaitable["Client"]]
@@ -64,24 +62,6 @@ async def _call_one(client: Client, call: ToolCall, timeout: float) -> ToolOutco
     return tool_result.parse(result)
 
 
-def _child_pids() -> set[int]:
-    try:
-        out = subprocess.run(
-            ["pgrep", "-P", str(os.getpid())], capture_output=True, text=True, timeout=launch.TERM_GRACE, check=False
-        )
-    except (OSError, subprocess.SubprocessError):
-        return set()
-    return {int(pid) for pid in out.stdout.split() if pid.isdigit()}
-
-
-@contextlib.asynccontextmanager
-async def _tracked(transport: AbstractAsyncContextManager[T], server_pids: set[int]) -> AsyncIterator[T]:
-    before = _child_pids()
-    async with transport as streams:
-        server_pids |= _child_pids() - before
-        yield streams
-
-
 async def _run_calls(
     make_client: ClientFactory, calls: list[ToolCall], *, timeout: float, results: list[ToolOutcome]
 ) -> None:
@@ -93,10 +73,10 @@ async def _run_calls(
 
 
 async def _stop(task: asyncio.Task[None], server_pids: set[int]) -> None:
-    for sig in (signal.SIGTERM, signal.SIGKILL):
+    for force in (False, True):
         task.cancel()
         for pid in server_pids:
-            launch.signal_group(pid, sig)
+            processes.stop_group(pid, force=force)
         await asyncio.wait({task}, timeout=launch.TERM_GRACE)
 
 
@@ -123,7 +103,7 @@ async def _session(
         done, _ = await asyncio.wait({task}, timeout=total)
     except BaseException:
         for pid in server_pids:
-            launch.signal_group(pid, signal.SIGKILL)
+            processes.stop_group(pid, force=True)
         raise
     if not done:
         await _stop(task, server_pids)
@@ -161,7 +141,7 @@ def _client_factory(
                 cwd=p.root,
             )
             errlog = stack.enter_context(_devnull())
-            return Client(_tracked(stdio_client(params, errlog=errlog), server_pids))
+            return Client(child_processes.tracked(stdio_client(params, errlog=errlog), server_pids))
         rendered = templates.render_object(server.headers, {"config": options.config | options.secrets})
         headers = {k: v if isinstance(v, str) else json.dumps(v) for k, v in rendered.items()}
         http = await stack.enter_async_context(httpx2.AsyncClient(headers=headers, timeout=options.timeout))

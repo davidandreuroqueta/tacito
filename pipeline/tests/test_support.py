@@ -1,5 +1,4 @@
 import os
-import pwd
 import unittest
 
 import support
@@ -23,7 +22,7 @@ class ConfigRestoreTests(support.IsolatedCase):
 
 class HomeIsolationTests(support.IsolatedCase):
     def test_tests_cannot_reach_the_real_home(self):
-        real_home = pwd.getpwuid(os.getuid()).pw_dir
+        real_home = support.REAL_HOME
         self.assertNotEqual(os.path.expanduser("~"), real_home)
         home = os.path.expanduser("~")
         self.assertEqual(home, support.TMP_HOME)

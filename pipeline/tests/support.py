@@ -2,6 +2,9 @@ import atexit
 import json
 import os
 import shutil
+import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,12 +12,45 @@ from pathlib import Path
 _TMP_DIR = os.path.realpath(tempfile.mkdtemp(prefix="tacito-test-config-"))
 atexit.register(shutil.rmtree, _TMP_DIR, ignore_errors=True)
 
+REAL_HOME = os.path.expanduser("~")
 TMP_HOME = os.path.join(_TMP_DIR, "home")
 os.makedirs(TMP_HOME)
 os.environ["HOME"] = TMP_HOME
+os.environ["USERPROFILE"] = TMP_HOME
+for variable in ("APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
+    os.environ.pop(variable, None)
+os.environ["PYTHON_KEYRING_BACKEND"] = "keyring.backends.null.Keyring"
 
 TMP_CONFIG = os.path.join(TMP_HOME, "config.json")
 os.environ["TACITO_CONFIG"] = TMP_CONFIG
+
+WINDOWS = sys.platform == "win32"
+
+
+class ShebangPopen(subprocess.Popen):
+    def __init__(self, args, *rest, **options) -> None:
+        super().__init__(with_interpreter(args), *rest, **options)
+
+
+def with_interpreter(args):
+    try:
+        with open(args[0], "rb") as f:
+            is_script = f.read(2) == b"#!"
+    except OSError:
+        is_script = False
+    return [sys.executable, "-X", "utf8", *args] if is_script else args
+
+
+if WINDOWS:
+    subprocess.Popen = ShebangPopen
+
+IGNORES_PERMISSIONS = WINDOWS or os.geteuid() == 0
+
+
+def assert_mode(test: unittest.TestCase, path: str, mode: int) -> None:
+    if not WINDOWS:
+        test.assertEqual(stat.S_IMODE(os.stat(path).st_mode), mode)
+
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "Tests" / "ContractSamples"
 

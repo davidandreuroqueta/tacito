@@ -1,6 +1,5 @@
 import contextlib
 import dataclasses
-import fcntl
 import importlib.util
 import io
 import json
@@ -13,8 +12,8 @@ from unittest import mock
 from test_plugins_host import HostCase
 from test_plugins_manifest import write_plugin
 
-from tacito import cli, heavy, live_transcribe
-from tacito.plugins import host, live, manifest, runner
+from tacito import cli, exclusive_lock, heavy, live_transcribe, processes
+from tacito.plugins import child_processes, host, live, manifest, runner
 from tacito.plugins import state as plugin_state
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,7 +119,7 @@ class BatchTests(LiveCase):
         self.add_segment(3.0, "Bob Chen joins")
         live.store_cards(self.d, [{"plugin": "rec", "id": "A", "at_s": 1.0}])
         with open(os.path.join(self.d, "live", ".plugins.lock"), "a+") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
+            self.assertTrue(exclusive_lock.acquire(f, blocking=False))
             out = live.live_cards(self.d, plugins=[p])
         self.assertEqual([c["id"] for c in out["cards"]], ["A"])
         self.assertEqual(self.calls("rec"), [])
@@ -328,7 +327,7 @@ class BudgetTests(LiveCase):
         p = manifest.load_plugin(root)
         plugin_state.enable(p, p.manifest_hash)
         self.add_segment(3.0, "Bob Chen joins")
-        server_pids, real = [], runner._tracked
+        server_pids, real = [], child_processes.tracked
 
         def recording(transport, pids):
             server_pids.append(pids)
@@ -338,7 +337,7 @@ class BudgetTests(LiveCase):
         with (
             mock.patch.object(live, "BUDGET_S", 2.5),
             mock.patch.object(runner, "timeout_for", return_value=1.0),
-            mock.patch.object(runner, "_tracked", recording),
+            mock.patch.object(child_processes, "tracked", recording),
         ):
             out = live.live_cards(self.d, plugins=[p])
         self.assertLess(time.monotonic() - start, 2.5 + 2)
@@ -346,7 +345,7 @@ class BudgetTests(LiveCase):
         [pids] = server_pids
         self.assertEqual(len(pids), 1)
         for pid in pids:
-            self.assertRaises(ProcessLookupError, os.kill, pid, 0)
+            self.assertTrue(processes.is_gone(pid))
 
 
 @SDK

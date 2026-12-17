@@ -9,10 +9,10 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tacito import files
+from tacito import files, platforms
 from tacito.json_types import JsonObject
 
-CHATS_DIR = "~/Library/Caches/Tacito/chats"
+CHATS_DIR = "chats"
 SESSION_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 MAX_CONTEXT_CHARS = 150_000
 MAX_TURNS = 20
@@ -27,8 +27,12 @@ def check_id(session_id: str) -> str:
     return session_id
 
 
+def chats_dir() -> str:
+    return os.path.join(os.path.expanduser(platforms.cache_dir()), CHATS_DIR)
+
+
 def path(session_id: str) -> str:
-    return os.path.join(os.path.expanduser(CHATS_DIR), f"{check_id(session_id)}.json")
+    return os.path.join(chats_dir(), f"{check_id(session_id)}.json")
 
 
 @dataclass
@@ -113,7 +117,7 @@ def sent_folders(session_id: str) -> list[str]:
 
 
 def remove_idle(now: float) -> None:
-    for chat in Path(os.path.expanduser(CHATS_DIR)).glob("*.json"):
+    for chat in Path(chats_dir()).glob("*.json"):
         with contextlib.suppress(OSError):
             if now - chat.stat().st_mtime > MAX_IDLE_S:
                 chat.unlink()

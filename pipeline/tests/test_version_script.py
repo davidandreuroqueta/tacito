@@ -28,6 +28,7 @@ def run(repo: str) -> str:
     return subprocess.run(["bash", str(SCRIPT), repo], check=True, capture_output=True, text=True).stdout.strip()
 
 
+@unittest.skipIf(support.WINDOWS, "the script only builds the macOS app")
 class VersionScriptTests(support.IsolatedCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

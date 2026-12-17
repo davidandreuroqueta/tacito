@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tácito
+Comment={{comment}}
+Comment[es]=Graba, transcribe y resume tus reuniones en tu ordenador
+Exec={{exec}}
+Icon={{icon}}
+Categories={{categories}}
+Terminal=false
+StartupNotify=false

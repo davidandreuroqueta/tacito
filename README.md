@@ -1,6 +1,6 @@
 # Tácito
 
-A menu-bar app for macOS that records your meetings, transcribes them on your Mac and turns them into notes, tasks and follow-ups.
+An app for macOS, Linux and Windows that records your meetings, transcribes them on your computer and turns them into notes, tasks and follow-ups.
 
 [Español](README.es.md)
 
@@ -8,13 +8,15 @@ A menu-bar app for macOS that records your meetings, transcribes them on your Ma
 [![Release](https://img.shields.io/github/v/release/davidandreuroqueta/tacito)](https://github.com/davidandreuroqueta/tacito/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-lightgrey)
+![Linux](https://img.shields.io/badge/Linux-PipeWire-lightgrey)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-lightgrey)
 
 <img src="docs/images/tour.gif" alt="Tour of Tácito: live panel, Home, Ask Tácito, transcript, AI settings, plugins and Connect your AI" width="800">
 
 See [what is new](https://github.com/davidandreuroqueta/tacito/releases/latest) in the latest release.
 
 Tácito notices when a meeting starts, asks before it records, and keeps everything in plain files in a folder you
-own. Transcription runs on your Mac. The only thing that has to leave it is the text you send to a language model for
+own. Transcription runs on your computer. The only thing that has to leave it is the text you send to a language model for
 summaries, and you choose which model (or run one locally).
 
 ## Features
@@ -43,6 +45,21 @@ summaries, and you choose which model (or run one locally).
 <img src="docs/images/settings-ai.png" alt="AI settings: where the model runs, connection, models and usage" width="460">
 <img src="docs/images/plugins.png" alt="Plugin gallery with bundled and custom plugins" width="460">
 
+## Linux and Windows
+
+The same app, with the same panels and the same files, lives in the tray of Linux and Windows. It has its own
+installers: a `.deb` and an AppImage for Linux, and a `.exe` for Windows, in the
+[latest release](https://github.com/davidandreuroqueta/tacito/releases/latest).
+
+- [Install it on Linux](docs/install-linux.md)
+- [Install it on Windows](docs/install-windows.md)
+- [How it is made, what it costs and what differs from the Mac](docs/desktop.md)
+
+It waits in the tray with less than 20 MB of memory and no CPU. The rest of this page is about the Mac app; features,
+privacy, configuration and plugins are the same in the three systems.
+
+<img src="docs/images/desktop/dark.webp" alt="Tácito on Linux in dark mode: Home, a meeting, the AI settings and the panels" width="720">
+
 ## Privacy
 
 Recording, transcription, voices, notes and search happen on your Mac, and nothing is sent anywhere by Tácito itself:
@@ -59,7 +76,7 @@ there is no telemetry, no analytics and no update check. What can leave your Mac
 Tell the people in your meetings that you are recording. The full, row-by-row account is in
 [docs/privacy.md](docs/privacy.md).
 
-## Requirements
+## Requirements on a Mac
 
 - macOS 14.4 or later. Apple Silicon is the reference platform; Intel is untested.
 - Xcode 27.2 or later (Swift 6.4), the full app from the App Store, selected with `sudo xcode-select -s
@@ -87,9 +104,9 @@ Tell the people in your meetings that you are recording. The full, row-by-row ac
 
   After that it runs offline. Without the model, voices are simply not separated.
 
-## Install from source
+## Install from source on a Mac
 
-There is no prebuilt binary: you build the app yourself, which takes a few minutes.
+There is no prebuilt binary for macOS: you build the app yourself, which takes a few minutes.
 
 ### With an AI agent
 
@@ -180,7 +197,7 @@ The server runs on your Mac and only reads; what your AI reads goes to that AI's
 
 ## Architecture
 
-A Swift menu-bar app detects and records; a Python pipeline (`python -m tacito`) transcribes, summarizes, indexes and
+A menu-bar app in Swift (on Linux and Windows, a tray app in Rust) detects and records; a Python pipeline (`python -m tacito`) transcribes, summarizes, indexes and
 serves search. They talk through the meeting folder and one-line JSON, with no server and no open port. See
 [docs/architecture.md](docs/architecture.md) and [docs/data-format.md](docs/data-format.md).
 

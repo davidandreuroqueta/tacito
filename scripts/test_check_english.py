@@ -72,6 +72,30 @@ class LiteralTests(unittest.TestCase):
         hits = self.literal_hits("A.swift", source)
         self.assertEqual(hits, ["1: sin", "4: titulo", "4: í"])
 
+    def test_rust_strings_outside_the_tests_are_read(self):
+        source = (
+            "const QUOTE: char = '\"';\n"
+            'log!("la carpeta {carpeta}");\n'
+            'let text = r#"una "carpeta""#;\n'
+            "fn carpeta<'a>() {}\n"
+            '#[cfg(test)]\nmod tests {\n    const TITLE: &str = "Reunión";\n}\n'
+        )
+        self.assertEqual(self.literal_hits("a.rs", source), ["2: carpeta", "3: carpeta", "3: una"])
+
+    def test_interface_strings_and_templates_are_read(self):
+        source = (
+            'const address = "https://example.org/x";\nconst text = `la ${carpeta} carpeta`;\n<p>{t("Sesión")}</p>\n'
+        )
+        self.assertEqual(self.literal_hits("a.svelte", source), ["2: carpeta", "3: sesion", "3: ó"])
+
+    def test_rust_and_interface_names_are_definitions(self):
+        self.write("desktop/a.rs", 'fn carpeta() {}\nrun("carpeta");\n')
+        self.write("desktop/b.svelte", "<p>carpeta</p>\n<style>\n  .carpeta {\n")
+        self.write("desktop/target/c.rs", "fn carpeta() {}\n")
+        status, lines = self.run_main("--definitions", str(self.root))
+        self.assertEqual(status, 1)
+        self.assertEqual([line.rsplit("/", 1)[1] for line in lines], ["a.rs:1: carpeta", "b.svelte:3: carpeta"])
+
     def test_whole_literals_from_the_legacy_table_pass_only_in_legacy_readers(self):
         tokens = frozenset({"resumen.json", "vivo/estado.json", "vivo", "tareas"})
         source = 'A = ["resumen.json", "tareas"]\nB = "vivo/estado.json"\nC = "las tareas de hoy"\n'

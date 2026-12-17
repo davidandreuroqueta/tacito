@@ -3,7 +3,7 @@ from __future__ import annotations
 from tacito import config, engines, llm, llm_http
 from tacito.json_types import JsonObject
 
-ENGINES = [e.value for e in engines.Engine]
+ENGINES = [e.value for e in engines.available()]
 PROVIDERS = [p.value for p in llm.Provider]
 ROLES = ("summary", "after", "email", "live", "brief")
 MODEL_KEYS = ("default", *ROLES)

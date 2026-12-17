@@ -1,0 +1,228 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-ext-opsz-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --gutter: 9px;
+  color-scheme: light;
+  --ink: #16161d;
+  --secondary: #6b6b78;
+  --tertiary: rgb(22 22 29 / 28%);
+  --background: #f6f6fa;
+  --card: #ffffff;
+  --muted: #eeeef3;
+  --border: #e8e8ef;
+  --pink: #ff2d55;
+  --pink-text: #d81f4a;
+  --soft: #fff0f2;
+  --pulse-to: #e8961e;
+  --error: #dc2626;
+  --orange: #ff9500;
+  --green: #15803d;
+  --green-dot: #34c759;
+  --blue: #007aff;
+  --gray: #8e8e93;
+  --sidebar: #f7f7f8;
+  --hairline: #ececef;
+  --chip: #f3f3f5;
+  --selection: #ebebee;
+  --avatar: #ecedf2;
+  --strong: #16161d;
+  --on-strong: #ffffff;
+  --warning: #b45309;
+  --warning-fill: #fff7ed;
+  --warning-stroke: #fed7aa;
+  --shade: 22 22 29;
+  --shadow: 0 2px 10px rgb(22 22 29 / 4%);
+  --speaker-0: #ff2d55;
+  --speaker-1: #7c9a3e;
+  --speaker-2: #8e8cb8;
+  --speaker-3: #e0a84e;
+  --speaker-4: #4f9bd9;
+  --speaker-5: #c07ab8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #f2f2f6;
+    --secondary: #a0a0ae;
+    --tertiary: rgb(242 242 246 / 32%);
+    --background: #202028;
+    --card: #17171d;
+    --muted: #2b2b35;
+    --border: #30303b;
+    --pink-text: #ff7a94;
+    --soft: #3b1b24;
+    --error: #f87171;
+    --orange: #ff9f0a;
+    --green: #4ade80;
+    --green-dot: #30d158;
+    --blue: #0a84ff;
+    --gray: #98989d;
+    --sidebar: #1c1c23;
+    --hairline: #2a2a33;
+    --chip: #262630;
+    --selection: #31313c;
+    --avatar: #32323d;
+    --strong: #f2f2f6;
+    --on-strong: #16161d;
+    --warning: #fbbf24;
+    --warning-fill: #2e2314;
+    --warning-stroke: #5a4019;
+    --shade: 242 242 246;
+    --shadow: none;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: transparent;
+  color: var(--ink);
+  cursor: default;
+  font-family: "Inter", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-size: 13.5px;
+  font-weight: 430;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+}
+
+#app {
+  height: 100%;
+}
+
+p,
+h1,
+h2,
+h3,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+input,
+textarea {
+  min-width: 0;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--secondary);
+  font-weight: 430;
+  opacity: 0.8;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(255 45 85 / 22%);
+}
+
+::-webkit-scrollbar {
+  width: var(--gutter);
+  height: var(--gutter);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: rgb(var(--shade) / 18%);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--shade) / 34%);
+  background-clip: content-box;
+}
+
+.digits {
+  font-variant-numeric: tabular-nums;
+}
+
+.selectable {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+[data-corners="square"] {
+  --corners: 0;
+}

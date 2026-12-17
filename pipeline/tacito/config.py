@@ -6,7 +6,7 @@ import os
 import shutil
 from collections.abc import Callable
 
-from tacito import files, legacy
+from tacito import files, legacy, platforms
 from tacito.config_defaults import DEFAULTS as DEFAULTS
 from tacito.config_types import ConfigError as ConfigError
 from tacito.config_types import check_types
@@ -14,7 +14,7 @@ from tacito.json_types import JsonObject
 from tacito.legacy_config import LEGACY_CONFIG_DIR as LEGACY_CONFIG_DIR
 from tacito.legacy_config import LEGACY_DEFAULTS as LEGACY_DEFAULTS
 
-CONFIG_DIR = "~/.config/tacito"
+CONFIG_DIR = platforms.config_dir()
 
 
 def config_path() -> str:

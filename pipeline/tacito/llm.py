@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from enum import StrEnum
 
-from tacito import config, llm_claude, llm_http, llm_usage
+from tacito import config, llm_claude, llm_http, llm_usage, platforms
 from tacito.llm_types import ClaudeSession, LLMError, Reply, Request, Usage
 
 __all__ = ["ClaudeSession", "LLMError", "Reply", "Request", "Usage"]
@@ -41,16 +41,7 @@ NO_BINARY = "claude-code: the claude binary was not found"
 
 
 def claude_bin() -> str | None:
-    for candidate in (
-        shutil.which("claude"),
-        os.path.expanduser("~/.local/bin/claude"),
-        os.path.expanduser("~/.claude/local/claude"),
-        "/opt/homebrew/bin/claude",
-        "/usr/local/bin/claude",
-    ):
-        if candidate and os.path.exists(candidate):
-            return candidate
-    return None
+    return platforms.find_tool("claude") or shutil.which("claude", path=os.path.expanduser("~/.claude/local"))
 
 
 def provider() -> str:

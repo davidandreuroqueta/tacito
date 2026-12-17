@@ -1,8 +1,6 @@
-import contextlib
 import dataclasses
 import importlib.util
 import os
-import select
 import sys
 import tempfile
 import textwrap
@@ -15,7 +13,8 @@ from unittest import mock
 import support
 from test_plugins_host import start_http_fake
 
-from tacito.plugins import command_hook, launch, manifest, runner, tool_result
+from tacito import processes
+from tacito.plugins import child_processes, command_hook, launch, manifest, runner, tool_result
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLES = os.path.join(os.path.dirname(os.path.dirname(HERE)), "plugins", "examples")
@@ -34,19 +33,16 @@ def make_plugin(root, servers=None):
 
 
 def exits_within(pid, timeout):
-    with contextlib.closing(select.kqueue()) as kq:
-        exit_event = select.kevent(
-            pid, select.KQ_FILTER_PROC, select.KQ_EV_ADD | select.KQ_EV_ONESHOT, select.KQ_NOTE_EXIT
-        )
-        return bool(kq.control([exit_event], 1, timeout))
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not pid_alive(pid):
+            return True
+        time.sleep(0.02)
+    return False
 
 
 def pid_alive(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    return True
+    return not processes.is_gone(pid)
 
 
 class CommandHookTests(support.IsolatedCase):
@@ -82,7 +78,7 @@ class CommandHookTests(support.IsolatedCase):
             print()
         """)
         self.assertEqual(out, {"ok": True, "got": "Brief"})
-        self.assertEqual(os.stat(self.state_dir).st_mode & 0o777, 0o700)
+        support.assert_mode(self, self.state_dir, 0o700)
 
     def test_cwd_is_plugin_dir_and_env_is_minimal(self):
         with mock.patch.dict(os.environ, {"LEAK_ME": "x", "TACITO_CONFIG": "/nowhere.json"}):
@@ -259,7 +255,7 @@ class McpToolTests(support.IsolatedCase):
                 secrets={"TOKEN": "t0k"},
             )
         self.assertEqual(results, [{"value": "t0k"}, {"value": None}, {"value": self.state_dir}])
-        self.assertEqual(os.stat(self.state_dir).st_mode & 0o777, 0o700)
+        support.assert_mode(self, self.state_dir, 0o700)
 
     def test_tool_error_becomes_hook_error(self):
         [err, ok] = self.call(self.stdio(), [("fail", {}), ("echo", {"payload": {"n": 1}})])
@@ -287,14 +283,14 @@ class McpToolTests(support.IsolatedCase):
         self.assertLess(time.monotonic() - start, 5)
 
     def slow_call(self, *, timeout, total):
-        server_pids, real = [], runner._tracked
+        server_pids, real = [], child_processes.tracked
 
         def recording(transport, pids):
             server_pids.append(pids)
             return real(transport, pids)
 
         start = time.monotonic()
-        with mock.patch.object(runner, "_tracked", recording):
+        with mock.patch.object(child_processes, "tracked", recording):
             results = self.call(self.stdio(), [("slow", {"seconds": 30})], timeout=timeout, total=total)
         self.assertLess(time.monotonic() - start, total + 2)
         [pids] = server_pids
@@ -397,9 +393,9 @@ class EnvAndTimeoutTests(support.IsolatedCase):
         self.assertEqual(env["HOME"], "/home/you")
         self.assertEqual((env["TOKEN"], env["TACITO_PLUGIN_STATE_DIR"]), ("t", "/tmp/state/"))
         self.assertNotIn("LEAK_ME", env)
-        self.assertLessEqual(
-            set(env), {"HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER", "TOKEN", "TACITO_PLUGIN_STATE_DIR"}
-        )
+        windows = {*launch.WINDOWS_ENV, "PYTHONUTF8"} if os.name == "nt" else set()
+        expected = {"HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER", "TOKEN", "TACITO_PLUGIN_STATE_DIR"}
+        self.assertLessEqual(set(env), expected | windows)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import os
 import tomllib
 from collections.abc import Callable, Iterator
 
+from tacito import platforms
 from tacito.json_types import JsonObject
 
 SERVER_NAME = "tacito"
@@ -19,7 +20,7 @@ def _home(*parts: str) -> str:
 
 
 def _support(*parts: str) -> str:
-    return _home("Library", "Application Support", *parts)
+    return os.path.join(os.path.expanduser(platforms.other_apps_dir()), *parts)
 
 
 def _json(path: str) -> JsonObject:

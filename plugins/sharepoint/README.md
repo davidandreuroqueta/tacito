@@ -1,18 +1,19 @@
 # SharePoint plugin
 
 Writes the raw transcript of the meetings you send into a SharePoint document library that OneDrive syncs to your
-Mac. When everyone on a team uses it with the same library, the library holds the team's meetings, one Markdown file
+computer. When everyone on a team uses it with the same library, the library holds the team's meetings, one Markdown file
 each, ready for an AI agent (Claude Code, Codex and similar) to search and read.
 
 The plugin only writes files into a local folder; the OneDrive app uploads them. It makes no network call itself and
-needs no account, key or token.
+needs no account, key or token. It works the same on macOS, Windows and Linux; Linux has no OneDrive app from
+Microsoft, so there another program has to sync the folder.
 
 ## Set it up with an AI agent
 
 Paste this into Claude Code, Codex or any coding agent:
 
 ```
-Read https://raw.githubusercontent.com/davidandreuroqueta/tacito/main/docs/sharepoint-setup.md and follow it to set up the SharePoint plugin of Tácito on this Mac.
+Read https://raw.githubusercontent.com/davidandreuroqueta/tacito/main/docs/sharepoint-setup.md and follow it to set up the SharePoint plugin of Tácito on this computer.
 ```
 
 The steps it follows are in [docs/sharepoint-setup.md](../../docs/sharepoint-setup.md).
@@ -65,11 +66,12 @@ participants of the meeting, and its full transcript.
 
 | Key | Required | Meaning |
 |---|---|---|
-| `FOLDER` | yes | The synced library folder on this Mac, for example `~/Library/CloudStorage/OneDrive-Contoso/Meetings` |
+| `FOLDER` | yes | The synced library folder on this computer, for example `~/Library/CloudStorage/OneDrive-Contoso/Meetings` on a Mac or `C:\Users\alice\Contoso\Team - Documents\Meetings` on Windows |
 | `PERSON` | yes | The name of your folder inside it |
 
-Set each one with `<clone>/pipeline/.venv/bin/python -I -m tacito plugins config sharepoint <KEY>`, reading the value
-on standard input, or in Settings, Plugins in the app.
+Set each one in the app, in Settings, Plugins, or with `<python> -I -m tacito plugins config sharepoint <KEY>`, which
+reads the value on standard input. `<python>` is the one of Tácito, and
+[docs/sharepoint-setup.md](../../docs/sharepoint-setup.md) says where it is on each system.
 
 ## Behaviour
 
@@ -83,6 +85,6 @@ on standard input, or in Settings, Plugins in the app.
 
 ## Known limitations
 
-- If OneDrive is closed, paused or signed out, files wait on the Mac and Tácito cannot tell.
+- If OneDrive is closed, paused or signed out, files wait on the computer and Tácito cannot tell.
 - When two people send the same meeting, the library holds two transcripts of it, one in each person's folder.
 - Deleting or renaming a file in SharePoint does not reach Tácito. Sending the meeting again writes it back.

@@ -3,10 +3,10 @@ import tempfile
 import unittest
 from unittest import mock
 
+import fake_keyring
 import support
 from test_plugins_cli import CliCase
 from test_plugins_manifest import write_plugin
-from test_plugins_state import Run
 
 from tacito.plugins import display, gallery, manifest, state
 
@@ -17,9 +17,10 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
 class GalleryCase(CliCase):
     def setUp(self):
         super().setUp()
-        keychain = mock.patch("subprocess.run", Run(code=44))
-        keychain.start()
-        self.addCleanup(keychain.stop)
+        fake_keyring.install(self)
+        every_system = mock.patch.object(gallery, "MACOS_ONLY", frozenset())
+        every_system.start()
+        self.addCleanup(every_system.stop)
 
 
 class Catalog(GalleryCase):
@@ -210,6 +211,7 @@ class DisplayFields(support.IsolatedCase):
         with self.assertRaises(manifest.PluginError):
             manifest.load_plugin(root)
 
+    @mock.patch.object(gallery, "MACOS_ONLY", frozenset())
     def test_bundled_manifests_parse(self):
         for path in gallery.bundled_folders():
             with self.subTest(path=path):

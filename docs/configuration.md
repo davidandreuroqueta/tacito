@@ -16,7 +16,10 @@ Tácito does not know are kept and not checked.
   folder. A useful way to try settings without touching the real file.
 - `scripts/build-app.sh` creates the file from `config.example.json` if no config exists yet, and points its `python`
   key at the interpreter of `pipeline/.venv` (the only one that can import `tacito`). If the file already exists it
-  only updates `python`, keeping the previous file as `config.json.bak`.
+  only updates `python`, keeping the previous file as `config.json.bak`. On Linux and Windows, **Set it up** in
+  Settings, Permissions does the same with the environment it prepares in the data folder, and that one replaces
+  `<clone>/pipeline/.venv` in the commands of this page (see [install-linux.md](install-linux.md) and
+  [install-windows.md](install-windows.md)).
 - Run `<clone>/pipeline/.venv/bin/python -I -m tacito doctor` after editing (`<clone>` is the folder of your clone; the
   system `python3` cannot import `tacito`): it checks the engine, the model provider, the voices model and the
   plugins, and transcribes nothing.
@@ -25,15 +28,26 @@ Tácito does not know are kept and not checked.
   Keychain with `settings secret`, never to this file.
 - Paths accept `~`. Keys are `snake_case`.
 
+The paths in this page and in the other documents are the ones of macOS. On Linux and Windows the same files live
+here; `config.json`, the voice library and the plugins are in the configuration folder:
+
+| Folder | macOS | Linux | Windows |
+|---|---|---|---|
+| Configuration | `~/.config/tacito` | `$XDG_CONFIG_HOME/tacito`, else `~/.config/tacito` | `%APPDATA%\Tacito` |
+| Data (usage log, MCP activity, plugin data, backups) | `~/Library/Application Support/Tacito` | `$XDG_DATA_HOME/tacito`, else `~/.local/share/tacito` | `%LOCALAPPDATA%\Tacito` |
+| Cache (chat sessions, heavy slots) | `~/Library/Caches/Tacito` | `$XDG_CACHE_HOME/tacito`, else `~/.cache/tacito` | `%LOCALAPPDATA%\Tacito\Cache` |
+| Secrets | Keychain | The system keyring (Secret Service: GNOME Keyring, KWallet) | Windows Credential Manager |
+
 Types below: string, number, boolean, list, object; `null` means "not set".
 
 ## Recording and detection (read by the app)
 
-These keys are only read by the Swift app (`Sources/TacitoCore/Config.swift`); the pipeline ignores them.
+These keys are only read by the app (`Sources/TacitoCore/Config.swift` on macOS, `desktop/crates/core/src/config.rs` on
+Linux and Windows); the pipeline ignores them.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `apps` | list of objects | Teams, Zoom, Slack, Webex, FaceTime and a browser entry | Meeting apps to watch: `{"name", "bundles": [bundle ID prefixes], "browser": bool}`. A browser needs one more clue than an open microphone (a calendar event, or a window titled Meet, Teams or Zoom) |
+| `apps` | list of objects | Teams, Zoom, Slack, Webex, FaceTime and a browser entry | Meeting apps to watch: `{"name", "bundles": [bundle ID prefixes], "browser": bool}`. On Linux and Windows `bundles` holds the beginnings of program names, such as `zoom` or `ms-teams`. A browser needs one more clue than an open microphone (a calendar event, or a window titled Meet, Teams or Zoom) |
 | `detect_after_s` | number | `5` | Seconds in a row with the microphone open by the meeting app before asking to record |
 | `end_after_s` | number | `20` | Seconds in a row without microphone (or with the app closed) before the meeting counts as over |
 | `min_seconds` | number | `30` | Shorter recordings are discarded |
@@ -44,7 +58,7 @@ These keys are only read by the Swift app (`Sources/TacitoCore/Config.swift`); t
 | `use_calendar` | boolean | `true` | Use the calendar for title and participants and as a hint that a meeting is on |
 | `calendar_margin_min` | number | `10` | Minutes around an event during which it counts as in progress |
 | `ignored_calendars` | list | `["birthdays", "holidays"]` | Calendars to ignore (substring, case-insensitive). Also read by the pipeline |
-| `python` | string | empty | The interpreter that launches the pipeline (`<clone>/pipeline/.venv/bin/python`); filled in by `scripts/build-app.sh` |
+| `python` | string | empty | The interpreter that launches the pipeline (`<clone>/pipeline/.venv/bin/python`); filled in by `scripts/build-app.sh`, or by **Set it up** on Linux and Windows |
 | `live.background_transcription` | boolean | `true` | Keep the live transcript up to date every minute while recording (the live panel summary refreshes every 3 minutes), so live questions answer faster |
 
 ## Names, language and folders (`meetings_dir`, `me`, `others`, `room`, `language`)
@@ -59,13 +73,14 @@ These keys are only read by the Swift app (`Sources/TacitoCore/Config.swift`); t
 
 ## Transcription engines (`engine`, `whisper_cpp`, `mlx_whisper`, `parakeet`, `elevenlabs`)
 
-`engine` is `whisper_cpp` (default), `mlx_whisper`, `parakeet` or `elevenlabs`. The first three run on your Mac;
+`engine` is `whisper_cpp` (default), `mlx_whisper`, `parakeet` or `elevenlabs`. The first three run on your computer;
 `elevenlabs` uploads the audio (see [privacy.md](privacy.md)). Only the settings of the chosen engine are used.
+`mlx_whisper` and `parakeet` need a Mac with Apple Silicon; everywhere else only `whisper_cpp` and `elevenlabs` are offered.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `engine` | string | `"whisper_cpp"` | The engine of the final pipeline |
-| `whisper_cpp.bin` | string | `"whisper-cli"` | The whisper.cpp binary (looked up on `PATH`, then `/opt/homebrew/bin/whisper-cli`) |
+| `whisper_cpp.bin` | string | `"whisper-cli"` | The whisper.cpp binary (looked up on `PATH`, then in the usual folders of the system: `/opt/homebrew/bin` and `/usr/local/bin` on macOS, `~/.local/bin`, `/usr/local/bin` and `/usr/bin` on Linux, the WinGet and Scoop folders on Windows) |
 | `whisper_cpp.models` | list | `["~/.local/share/whisper-models/ggml-large-v3-turbo.bin", "~/.local/share/whisper-models/ggml-large-v3-turbo-q5_0.bin", "~/.local/share/whisper-models/ggml-medium.bin"]` | Model files in order of preference; the first one that exists is used |
 | `whisper_cpp.vad` | list | `["~/.local/share/whisper-models/ggml-silero-vad.bin"]` | Optional voice-activity model; without it silences are more likely to cause loops |
 | `whisper_cpp.threads` | number | `6` | Threads for whisper.cpp |
@@ -91,7 +106,7 @@ and later meetings recognise it when the cosine similarity reaches `voices.thres
 | `voices.enabled` | boolean | `true` | Separate the others (or the room) into people |
 | `voices.package` | string | `"pyannote.audio==4.1.1"` | The package `uv` adds to run pyannote |
 | `voices.model` | string | `"pyannote/speaker-diarization-community-1"` | The Hugging Face model; it must already be in the local cache |
-| `voices.device` | string | `"mps"` | `mps` uses the Apple GPU when available; any other value runs on the CPU |
+| `voices.device` | string | `"mps"` on macOS, `"cuda"` elsewhere | `mps` uses the Apple GPU and `cuda` an NVIDIA one when available; otherwise, and with any other value, it runs on the CPU |
 | `voices.threshold` | number | `0.6` | Minimum cosine similarity to recognise a known voice |
 | `voices.min_seconds_recognize` | number | `4` | A voice with less speech than this is not matched against the library |
 | `voices.min_seconds_learn` | number | `15` | A named voice with less speech than this is not added to the library |
@@ -169,7 +184,9 @@ Keys never go in `config.json`. Every `*_secret` setting holds only the name of 
 up in this order:
 
 1. An environment variable with that name.
-2. The macOS Keychain, as a generic password with service `<prefix><NAME>` and your user as account.
+2. The secret store of the system, through the `keyring` library, with service `<prefix><NAME>` and your user as
+   account. On macOS it is the Keychain, read and written with the `security` tool as generic passwords, so the entries
+   of earlier versions keep working and no program has to ask for permission again.
 
 To store one:
 
@@ -180,6 +197,9 @@ security add-generic-password -s tacito/ANTHROPIC_API_KEY -a "$USER" -w
 `-w` as the last option makes `security` prompt for the value, so it never lands in your shell history. The app
 launches the pipeline from the Dock or at login, where your shell variables do not exist, so use the Keychain for
 anything the app should use.
+
+On Linux and Windows, store it with the pipeline, which asks for the value on its standard input:
+`python -I -m tacito settings secret anthropic`.
 
 ## Heavy work (`heavy`)
 
@@ -193,7 +213,7 @@ understood too, and a slot with no owner is removed after 60 s.
 |---|---|---|---|
 | `heavy.locks` | string | `"~/Library/Caches/Tacito/locks"` | Folder of the semaphore slots |
 | `heavy.max` | number | `3` | How many heavy jobs may run at once |
-| `heavy.min_free_memory_pct` | number | `25` | Percentage of free memory (from `memory_pressure`) required before a job starts; below it the job waits |
+| `heavy.min_free_memory_pct` | number | `25` | Percentage of free memory (from `memory_pressure` on macOS, `/proc/meminfo` on Linux and `GlobalMemoryStatusEx` on Windows) required before a job starts; below it the job waits |
 
 ## Daily brief
 

@@ -7,18 +7,18 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
 
-from tacito import files
+from tacito import files, platforms
 from tacito.json_types import JsonObject
 from tacito.llm_types import Usage
 
-LOG = "~/Library/Application Support/Tacito/usage.jsonl"
+LOG = "usage.jsonl"
 KEEP_LINES = 5_000
 TRIM_ABOVE_BYTES = 2_000_000
 LOCK_TIMEOUT_S = 2.0
 
 
 def log_path() -> str:
-    return os.path.expanduser(LOG)
+    return os.path.join(os.path.expanduser(platforms.data_dir()), LOG)
 
 
 @dataclass(frozen=True)

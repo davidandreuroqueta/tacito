@@ -1,0 +1,14 @@
+{
+  "productName": "tacito",
+  "bundle": {
+    "resources": { "../../target/package/resources/": "./" },
+    "linux": {
+      "deb": {
+        "desktopTemplate": "tacito.desktop",
+        "section": "sound",
+        "depends": ["libpipewire-0.3-0t64 | libpipewire-0.3-0"],
+        "recommends": ["ffmpeg", "pipewire-pulse", "whisper.cpp"]
+      }
+    }
+  }
+}

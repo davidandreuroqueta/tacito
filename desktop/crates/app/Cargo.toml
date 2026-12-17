@@ -1,0 +1,49 @@
+[package]
+name = "tacito-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tacito"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-winres = "0.3"
+
+[dependencies]
+serde_json.workspace = true
+tacito-audio.workspace = true
+tacito-core.workspace = true
+tacito-engine.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3", default-features = false, features = ["async-io", "ayatana", "blocking"] }
+signal-hook = "0.3"
+x11rb = { version = "0.14", default-features = false, features = ["randr"] }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = [
+    "Data_Xml_Dom",
+    "Foundation",
+    "Foundation_Collections",
+    "UI_Notifications",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security_Credentials",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry = "0.101"
+
+[dev-dependencies]
+tempfile.workspace = true

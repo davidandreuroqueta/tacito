@@ -146,7 +146,8 @@ class DispatchTests(support.IsolatedCase):
         with mock.patch.object(process, "process", return_value={"state": "transcribed", "title": "T"}):
             code, out, _ = run("process", "/tmp/some-folder", "--json")
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out), {"folder": "/tmp/some-folder", "state": "transcribed", "title": "T"})
+        folder = os.path.abspath("/tmp/some-folder")
+        self.assertEqual(json.loads(out), {"folder": folder, "state": "transcribed", "title": "T"})
 
     def test_a_failed_transcription_counts_a_retry_and_reports_it(self):
         with tempfile.TemporaryDirectory() as d:

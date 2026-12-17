@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import contextlib
 import json
 import os
-import shutil
-import signal
 import subprocess
 from dataclasses import dataclass
 
+from tacito import platforms, processes
 from tacito.json_types import JsonObject
 
 
@@ -19,7 +17,7 @@ class Script:
 
 
 def _uv() -> str:
-    return shutil.which("uv") or os.path.expanduser("~/.local/bin/uv")
+    return platforms.tool("uv")
 
 
 def _run(script: Script, *, args: list[str], tmp: str) -> object:
@@ -29,13 +27,19 @@ def _run(script: Script, *, args: list[str], tmp: str) -> object:
     out = os.path.join(tmp, "segs.json")
     command = [_uv(), "run", "--quiet", "--with", script.package, "python", "-I", script_path, args[0], out, *args[1:]]
     with subprocess.Popen(
-        command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, cwd=tmp, start_new_session=True
+        command,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=tmp,
+        **processes.own_group(),
     ) as proc:
         try:
             _, stderr = proc.communicate(timeout=script.timeout)
         except subprocess.TimeoutExpired as e:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(proc.pid, signal.SIGKILL)
+            processes.stop_group(proc.pid, force=True)
             proc.communicate()
             raise RuntimeError(f"{script.package} did not finish in {script.timeout:.0f} s") from e
     if proc.returncode != 0 or not os.path.exists(out):

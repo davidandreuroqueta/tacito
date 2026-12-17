@@ -9,7 +9,7 @@ from unittest import mock
 
 import support
 
-from tacito import config, heavy
+from tacito import config, free_memory, heavy
 
 
 def _contend(locks, holders, signals):
@@ -84,16 +84,12 @@ class HeavySlotTests(support.IsolatedCase):
 
     def test_low_memory_waits_and_then_times_out(self):
         with (
-            mock.patch.object(heavy, "free_memory", return_value=3),
+            mock.patch.object(free_memory, "percentage", return_value=3),
             mock.patch.dict(heavy.config.current()["heavy"], {"min_free_memory_pct": 25}),
             self.assertRaises(TimeoutError),
             heavy.heavy_slot("job", max_wait=0.1),
         ):
             self.fail("must not get a slot")
-
-    def test_free_memory_is_none_when_the_tool_is_missing(self):
-        with mock.patch.object(heavy.subprocess, "run", side_effect=FileNotFoundError):
-            self.assertIsNone(heavy.free_memory())
 
 
 if __name__ == "__main__":

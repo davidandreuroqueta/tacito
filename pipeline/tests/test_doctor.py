@@ -90,10 +90,10 @@ class EngineDoctorTests(support.IsolatedCase):
 
     def test_mlx_engines_need_uv(self):
         self.quiet("parakeet")
-        with mock.patch.object(doctor.shutil, "which", return_value=None):
+        with mock.patch.object(doctor.platforms, "find_tool", return_value=None):
             rc, out = self.run_doctor()
         self.assertEqual(rc, 1)
-        self.assertIn("✗ uv (for mlx)", out)
+        self.assertIn("✗ uv not found", out)
 
     def test_elevenlabs_reports_a_missing_key_without_failing_the_rest(self):
         self.quiet("elevenlabs")

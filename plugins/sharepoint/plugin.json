@@ -15,7 +15,7 @@
       "tint": "#038387",
       "scopes": ["meeting.meta", "transcript"],
       "userConfig": {
-        "FOLDER": {"type": "string", "title": "Synced SharePoint folder on this Mac", "required": true},
+        "FOLDER": {"type": "string", "title": "Synced SharePoint folder on this computer", "required": true},
         "PERSON": {"type": "string", "title": "Your folder name inside it", "required": true}
       },
       "hooks": {

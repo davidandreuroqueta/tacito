@@ -18,6 +18,11 @@
       "path": "Sources/TacitoCore/After.swift",
       "literal": "Asunto:",
       "why": "Subject label of an email the model drafts in Spanish"
+    },
+    {
+      "path": "desktop/ui/src/lib/email.ts",
+      "literal": "Asunto:",
+      "why": "Subject label of an email the model drafts in Spanish"
     }
   ]
 }

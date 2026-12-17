@@ -13,7 +13,7 @@ from unittest import mock
 
 import support
 
-from tacito import cli, config, config_migration, voices
+from tacito import cli, config, config_migration, platforms, voices
 
 
 def write(folder: str, name: str, doc) -> None:
@@ -73,7 +73,7 @@ class DefaultsTests(support.IsolatedCase):
         self.assertEqual(config.DEFAULTS["glossary"], [])
         self.assertEqual(config.DEFAULTS["internal_domains"], [])
         self.assertIsNone(config.DEFAULTS["email"]["style"])
-        self.assertEqual(config.DEFAULTS["heavy"]["locks"], "~/Library/Caches/Tacito/locks")
+        self.assertEqual(config.DEFAULTS["heavy"]["locks"], f"{platforms.cache_dir()}/locks")
 
     def test_new_defaults(self):
         d = config.DEFAULTS
@@ -81,7 +81,7 @@ class DefaultsTests(support.IsolatedCase):
             (d["meetings_dir"], d["me"], d["others"], d["room"], d["language"]),
             ("~/Documents/Tacito", "Me", "Others", "Room", "en"),
         )
-        self.assertEqual(d["voices"]["library"], "~/.config/tacito/voices.json")
+        self.assertEqual(d["voices"]["library"], f"{platforms.config_dir()}/voices.json")
 
     def test_defaults_use_no_legacy_key(self):
         from tacito import legacy
@@ -116,7 +116,7 @@ class MergeTests(support.IsolatedCase):
         support.use_config(self, {"me": "Zed", "meetings_dir": "/tmp/tacito-meetings"})
         self.assertEqual(config.current()["me"], "Zed")
         self.assertEqual(config.meetings_dir(), "/tmp/tacito-meetings")
-        self.assertEqual(config.index_path(), "/tmp/tacito-meetings/index.sqlite")
+        self.assertEqual(config.index_path(), os.path.join("/tmp/tacito-meetings", "index.sqlite"))
 
 
 class ConfigPathTests(support.IsolatedCase):
@@ -128,7 +128,7 @@ class ConfigPathTests(support.IsolatedCase):
             code = "from tacito import config; print(config.current()['me'], config.current()['plugins']['dir'])"
             env = dict(os.environ, TACITO_CONFIG=cfg)
             out = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
-            self.assertEqual(out.stdout.strip(), "Zed ~/.config/tacito/plugins", out.stderr)
+            self.assertEqual(out.stdout.strip(), f"Zed {platforms.config_dir()}/plugins", out.stderr)
 
     def test_missing_config_falls_back_to_defaults(self):
         self.assertFalse(os.path.exists(config.config_path()))
@@ -138,9 +138,8 @@ class ConfigPathTests(support.IsolatedCase):
         code = "from tacito import config; print(config.config_path())"
         env = {k: v for k, v in os.environ.items() if k != "TACITO_CONFIG"}
         out = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
-        self.assertEqual(
-            out.stdout.strip(), os.path.join(support.TMP_HOME, ".config", "tacito", "config.json"), out.stderr
-        )
+        expected = os.path.expanduser(f"{platforms.config_dir()}/config.json")
+        self.assertEqual(os.path.normpath(out.stdout.strip()), os.path.normpath(expected), out.stderr)
 
     def test_legacy_config_file_is_understood(self):
         cfg = load_from({"carpeta": "/x", "yo": "Sam", "voces": {"umbral": 0.7}, "vivo": {"tope_s": 90}})
@@ -248,11 +247,11 @@ class HomeCase(support.IsolatedCase):
         self.home = os.path.realpath(tempfile.mkdtemp(prefix="tacito-home-"))
         self.addCleanup(shutil.rmtree, self.home, ignore_errors=True)
         self.old = os.path.join(self.home, ".config", "reuniones")
-        self.new = os.path.join(self.home, ".config", "tacito")
+        self.new = os.path.normpath(platforms.config_dir().replace("~", self.home))
 
     def run_python(self, code: str, *args: str) -> subprocess.CompletedProcess:
         env = {k: v for k, v in os.environ.items() if k != "TACITO_CONFIG"}
-        env["HOME"] = self.home
+        env["HOME"] = env["USERPROFILE"] = self.home
         return subprocess.run([sys.executable, "-I", "-c", code, *args], env=env, capture_output=True, text=True)
 
 
@@ -379,7 +378,9 @@ class MigrationTests(HomeCase):
         write(self.old, "config.json", {})
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            self.assertFalse(config_migration.migrate_config_dir(self.old, "/dev/null/tacito"))
+            self.assertFalse(
+                config_migration.migrate_config_dir(self.old, os.path.join(self.old, "config.json", "tacito"))
+            )
         self.assertIn("config migration", err.getvalue())
 
     def test_a_broken_legacy_config_is_left_alone(self):
@@ -503,7 +504,7 @@ class FirstRunTests(HomeCase):
             mock.patch.object(config_migration, "migrate_config_dir", return_value=False) as m,
         ):
             cli.main(["pending", "--json"])
-        m.assert_called_once_with("~/.config/reuniones", "~/.config/tacito")
+        m.assert_called_once_with("~/.config/reuniones", platforms.config_dir())
 
     def test_importing_the_config_never_migrates(self):
         write(self.old, "config.json", {"yo": "Sam"})
@@ -552,7 +553,10 @@ class FirstRunTests(HomeCase):
 
 
 class VoiceLibraryLocationTests(HomeCase):
-    READ = "from tacito import voices; print(sorted(voices.read_library()['people']), voices.library_path())"
+    READ = (
+        "import os; from tacito import voices; "
+        "print(sorted(voices.read_library()['people']), os.path.normpath(voices.library_path()))"
+    )
 
     def test_legacy_library_is_read_while_the_new_one_does_not_exist(self):
         write(self.old, "voces.json", {"version": 1, "personas": {"Bob Chen": [{"huella": [0.1], "voz": "Persona 1"}]}})

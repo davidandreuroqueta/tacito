@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-from tacito import config, keychain
+from tacito import config, keychain, platforms
 
 
 def secret(name: str) -> str:
@@ -12,5 +12,8 @@ def secret(name: str) -> str:
     service = f"{config.current()['secrets']['keychain_service_prefix']}{name}"
     found = keychain.find(service)
     if found is None:
-        raise RuntimeError(f"missing secret {name}: neither an environment variable nor a Keychain entry ({service})")
+        store = platforms.secret_store_name()
+        raise RuntimeError(
+            f"missing secret {name}: neither an environment variable nor an entry in the {store} ({service})"
+        )
     return found

@@ -9,8 +9,9 @@ from unittest import mock
 import support
 from test_mcp_activity import clear_activity
 
-from tacito import cli, cli_connections, mcp_activity, mcp_client_config
+from tacito import cli, cli_connections, mcp_activity, mcp_client_config, platforms
 
+OTHER_APPS = os.path.relpath(os.path.expanduser(platforms.other_apps_dir()), os.path.expanduser("~"))
 IDS = ["claude-code", "claude-desktop", "codex", "cursor", "vscode", "gemini", "devin", "opencode"]
 TACITO_ENTRY = {"command": "/path/to/python", "args": ["-I", "-m", "tacito", "mcp"]}
 OTHER_ENTRY = {"command": "npx", "args": ["other-server"]}
@@ -66,7 +67,7 @@ class ConfiguredTests(FakeHomeCase):
             self.assertEqual((c["config_path"], c["connected"], c["sessions"], c["calls"]), (None, False, 0, 0))
 
     def test_each_tool_config_with_the_tacito_entry_is_found(self):
-        support_dir = os.path.join("Library", "Application Support")
+        support_dir = OTHER_APPS
         paths = {
             "claude-code": self.put(".claude.json", {"mcpServers": {"tacito": TACITO_ENTRY}}),
             "claude-desktop": self.put(
@@ -83,7 +84,7 @@ class ConfiguredTests(FakeHomeCase):
             self.assertEqual((clients[ident]["configured"], clients[ident]["config_path"]), (True, path), ident)
 
     def test_entries_for_other_servers_or_invalid_files_are_not_configured(self):
-        support_dir = os.path.join("Library", "Application Support")
+        support_dir = OTHER_APPS
         self.put(".claude.json", {"mcpServers": {"other": OTHER_ENTRY, "odd": "x"}, "projects": {"/p": "x"}})
         self.put(os.path.join(support_dir, "Claude", "claude_desktop_config.json"), "{ not json")
         self.put(os.path.join(".codex", "config.toml"), "[mcp_servers\n")
@@ -104,7 +105,7 @@ class ConfiguredTests(FakeHomeCase):
         self.assertEqual(self.by_id()["claude-code"]["config_path"], custom)
 
     def test_vscode_settings_json_is_also_read(self):
-        path = os.path.join("Library", "Application Support", "Code", "User", "settings.json")
+        path = os.path.join(OTHER_APPS, "Code", "User", "settings.json")
         found = self.put(path, {"mcp.servers": {"t": TACITO_ENTRY}})
         self.assertEqual(self.by_id()["vscode"]["config_path"], found)
 

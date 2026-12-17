@@ -67,7 +67,7 @@ when each recording ends.
                                       rewrites the JSON of meetings recorded before version 3 with today's keys, after
                                       a verified backup outside the meetings folder; renames and deletes nothing
                                       (DIR must not exist yet; default: a dated folder under
-                                      ~/Library/Application Support/Tacito/backups)
+                                      backups in the data folder of Tácito)
 
 Configuration: ~/.config/tacito/config.json (shared with the app; see config.example.json).
 Each meeting folder: <meetings dir>/<YYYY-MM-DD_HHMM>_<Title>/ with meta.json (the contract with the app).

@@ -12,7 +12,7 @@ from unittest import mock
 import support
 from support import key_paths, sample
 
-from tacito import cli, files, index, legacy, migrate, migrate_plan
+from tacito import cli, files, index, legacy, migrate, migrate_plan, platforms
 
 LEGACY_FILES = {
     "meta.processed": "meta.json",
@@ -84,7 +84,7 @@ def tree(root: str, skip=()) -> dict[str, str]:
     for folder, dirs, file_names in os.walk(root, followlinks=False):
         for name in dirs + file_names:
             path = j(folder, name)
-            rel = os.path.relpath(path, root)
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
             if rel in skip or name == LOCK_FILE:
                 continue
             if os.path.islink(path):
@@ -616,7 +616,7 @@ class MigrateCommandTests(MigrateCase):
         code, out = self.command("--json")
         backup = json.loads(out)["backup"]
         self.assertEqual(code, 0)
-        self.assertTrue(backup.startswith(j(support.TMP_HOME, "Library/Application Support/Tacito/backups/migrate-")))
+        self.assertTrue(backup.startswith(j(os.path.expanduser(platforms.data_dir()), "backups", "migrate-")))
         self.assertTrue(os.path.isfile(j(backup, "manifest.json")))
 
     def test_failure_and_bad_usage_exit_codes(self):

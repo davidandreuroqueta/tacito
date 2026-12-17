@@ -32,6 +32,8 @@ def _to_room_wav(file: str, wav: str) -> None:
         [audio.ffmpeg(), "-y", "-v", "error", "-i", file, "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", wav],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=audio.CONVERT_TIMEOUT_S,
     )
     if completed.returncode != 0 or not os.path.exists(wav) or os.path.getsize(wav) < MIN_WAV_BYTES:

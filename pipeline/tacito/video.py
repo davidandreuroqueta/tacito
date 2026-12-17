@@ -57,7 +57,12 @@ def choose_instants(
 
 def video_duration(video: str) -> float:
     completed = subprocess.run(
-        [audio.ffmpeg(), "-hide_banner", "-i", video], capture_output=True, text=True, timeout=audio.PROBE_TIMEOUT_S
+        [audio.ffmpeg(), "-hide_banner", "-i", video],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=audio.PROBE_TIMEOUT_S,
     )
     match = re.search(r"Duration:\s*(\d+):(\d+):([\d.]+)", completed.stderr or "")
     return int(match.group(1)) * 3600 + int(match.group(2)) * 60 + float(match.group(3)) if match else 0.0
@@ -69,6 +74,8 @@ def scene_changes(video: str, threshold: float = SCENE_THRESHOLD) -> list[float]
         [audio.ffmpeg(), "-hide_banner", "-nostats", "-i", video, "-an", "-vf", scale, "-f", "null", "-"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=SCENE_TIMEOUT_S,
     )
     return [float(x) for x in re.findall(r"pts_time:([\d.]+)", completed.stderr or "")]

@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from unittest import mock
@@ -73,7 +74,7 @@ class EnvelopeTest(PluginCase):
         self.assertEqual(env["data"], {"tasks": [1]})
         self.assertEqual(env["meeting"], {"id": MEETING})
         self.assertEqual((env["v"], env["event"], env["config"]), (1, "task.send", {"k": "v"}))
-        self.assertEqual(env["state_dir"], "/tmp/tacito-data/demo/")
+        self.assertEqual(env["state_dir"], os.path.join("/tmp/tacito-data", "demo", ""))
 
     def test_envelope_aliases(self):
         p = self.make(["segments", "summary"])

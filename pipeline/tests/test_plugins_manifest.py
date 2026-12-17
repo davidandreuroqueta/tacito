@@ -210,10 +210,11 @@ class ManifestCase(support.IsolatedCase):
         self.assertNotEqual(edited, first)
         os.chmod(os.path.join(root, "bin", "hook.py"), 0o755)
         executable = plugin_manifest.load_plugin(root).manifest_hash
-        self.assertNotEqual(executable, edited)
+        self.assertEqual(executable == edited, support.WINDOWS)
         os.symlink("/bin/sh", os.path.join(root, "bin", "run"))
         self.assertNotEqual(plugin_manifest.load_plugin(root).manifest_hash, executable)
 
+    @unittest.skipIf(support.IGNORES_PERMISSIONS, "this user reads files without permission")
     def test_an_unreadable_file_is_a_plugin_error(self):
         root = write_plugin(self.base, "demo", {"api": 1})
         os.symlink("missing", os.path.join(root, "dangling"))
@@ -272,6 +273,7 @@ class ManifestCase(support.IsolatedCase):
         self.assertEqual([p.name for p in plugins], ["good"])
         self.assertEqual(set(errors), set(bad) | {"bad-url", "deep"})
 
+    @unittest.skipIf(support.WINDOWS, "Windows has no named pipes in folders")
     def test_rejects_fifo_without_hanging(self):
         root = os.path.join(self.base, "fifo")
         os.makedirs(root)

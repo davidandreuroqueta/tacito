@@ -1,61 +1,105 @@
 from __future__ import annotations
 
 import os
-import subprocess
+import threading
+from collections.abc import Callable
+from typing import TYPE_CHECKING, TypeVar
 
-KEYCHAIN_TIMEOUT_S = 10.0
-KEYCHAIN_TIMED_OUT = -1
-KEYCHAIN_NOT_FOUND = 44
-MAX_INTERACTIVE_LINE_BYTES = 4000
+from tacito import keychain_linux, platforms
+
+if TYPE_CHECKING:
+    from keyring.backend import KeyringBackend
+
+BACKEND_VARIABLE = "PYTHON_KEYRING_BACKEND"
+STORE_TIMEOUT_S = 60.0
+T = TypeVar("T")
 
 
 class KeychainError(RuntimeError):
     pass
 
 
-def _account() -> str:
-    return os.environ.get("USER", "")
+def backend() -> KeyringBackend:
+    if platforms.current() is platforms.System.MACOS and BACKEND_VARIABLE not in os.environ:
+        from tacito.keychain_macos import SecurityCommandKeyring
+
+        return SecurityCommandKeyring()
+    import keyring
+
+    return keyring.get_keyring()
 
 
-def _security(args: list[str], *, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
-    try:
-        return subprocess.run(
-            ["security", *args],
-            input=stdin,
-            capture_output=True,
-            text=True,
-            timeout=KEYCHAIN_TIMEOUT_S,
-            start_new_session=True,
-        )
-    except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(["security"], KEYCHAIN_TIMED_OUT, "", "")
+def _bounded(call: Callable[[], T]) -> T:
+    results: list[T] = []
+    errors: list[Exception] = []
+
+    def run() -> None:
+        try:
+            results.append(call())
+        except Exception as e:
+            errors.append(e)
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(STORE_TIMEOUT_S)
+    if errors:
+        raise errors[0]
+    if not results:
+        raise KeychainError(f"the {platforms.secret_store_name()} did not answer in {STORE_TIMEOUT_S:g} s")
+    return results[0]
 
 
-def _quoted(word: str) -> str:
-    return '"' + word.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def _refusal(error: Exception, action: str) -> KeychainError:
+    from keyring.errors import KeyringError, NoKeyringError
+
+    if isinstance(error, KeychainError):
+        return error
+    if isinstance(error, NoKeyringError):
+        return KeychainError("there is no secret store on this system: use an environment variable")
+    if isinstance(error, KeyringError) and str(error).startswith("the "):
+        return KeychainError(str(error))
+    return KeychainError(f"the {platforms.secret_store_name()} refused to {action} the value ({type(error).__name__})")
+
+
+def _read(service: str) -> str | None:
+    current, account = backend(), platforms.account()
+    if keychain_linux.lacks(current, service, account):
+        return None
+    return current.get_password(service, account)
 
 
 def find(service: str) -> str | None:
-    result = _security(["find-generic-password", "-s", service, "-a", _account(), "-w"])
-    value = result.stdout.removesuffix("\n")
-    return value if result.returncode == 0 and value.strip() else None
+    try:
+        value = _bounded(lambda: _read(service))
+    except Exception:
+        return None
+    return value if value and value.strip() else None
 
 
 def store(service: str, value: str) -> None:
     if any(char in value for char in "\r\n\0"):
         raise KeychainError("the value must be one line")
-    words = ["add-generic-password", "-U", "-s", service, "-a", _account(), "-w", value]
-    line = " ".join(_quoted(w) for w in words)
-    if len(line.encode("utf-8")) > MAX_INTERACTIVE_LINE_BYTES:
-        raise KeychainError("the value is too long for the Keychain command line")
-    stored = _security(["-i"], stdin=line + "\n")
-    if stored.returncode != 0:
-        raise KeychainError("the Keychain refused the value")
+    try:
+        _bounded(lambda: backend().set_password(service, platforms.account(), value))
+    except Exception as e:
+        raise _refusal(e, "store") from None
     if find(service) != value:
-        raise KeychainError("the Keychain kept a different value than the one given")
+        raise KeychainError(f"the {platforms.secret_store_name()} kept a different value than the one given")
 
 
 def delete(service: str) -> None:
-    result = _security(["delete-generic-password", "-s", service, "-a", _account()])
-    if result.returncode not in (0, KEYCHAIN_NOT_FOUND):
-        raise KeychainError("the Keychain refused to delete the value")
+    try:
+        _bounded(lambda: _delete(service))
+    except Exception as e:
+        raise _refusal(e, "delete") from None
+
+
+def _delete(service: str) -> None:
+    from keyring.errors import PasswordDeleteError
+
+    current, account = backend(), platforms.account()
+    try:
+        current.delete_password(service, account)
+    except PasswordDeleteError:
+        if current.get_password(service, account) is not None:
+            raise

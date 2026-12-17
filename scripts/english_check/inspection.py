@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from pathlib import Path
 
+from english_check.code_literals import code_literals
 from english_check.python_literals import STRING, python_literals
 from english_check.swift_literals import swift_literals
 from english_check.vocabulary import BRAND, SCRIPTS, spanish_in_literal, spanish_words
@@ -12,8 +14,16 @@ ACCENTED = re.compile("[áéíóúñÁÉÍÓÚÑ¿¡«»]")
 LINE_COMMENT = re.compile(r"\s(#|//).*$")
 PY_DEFINITION = re.compile(r"^\s*(async\s+def|def|class)\s|^[A-Za-z_]\w*\s*(:[^=]+)?=[^=]")
 SWIFT_DEFINITION = re.compile(r"\b(func|var|let|struct|enum|class|case|protocol|typealias)\b")
-SUFFIXES = {".py", ".swift", ".sh", ".m", ".h"}
-LITERAL_SUFFIXES = {".py", ".swift"}
+RUST_DEFINITION = re.compile(r"\b(fn|let|const|static|struct|enum|trait|mod|type|impl|macro_rules)\b")
+WEB_DEFINITION = re.compile(r"\b(function|let|const|class|type|interface|enum|import)\b|^\s*(\.|--)[a-z]")
+DEFINITIONS = {
+    ".py": PY_DEFINITION,
+    ".rs": RUST_DEFINITION,
+    **dict.fromkeys((".ts", ".js", ".svelte", ".css"), WEB_DEFINITION),
+}
+WEB_SUFFIXES = {".ts", ".js", ".svelte"}
+LITERAL_SUFFIXES = {".py", ".swift", ".rs"} | WEB_SUFFIXES
+SUFFIXES = LITERAL_SUFFIXES | {".css", ".sh", ".m", ".h"}
 ALLOWED = (
     "Localizable.xcstrings",
     "Fixtures.xcstrings",
@@ -22,12 +32,25 @@ ALLOWED = (
     "pipeline/tacito/legacy_keys.json",
     "Sources/TacitoCore/LegacyKeys.swift",
     "Tests/ContractSamples/legacy-v2/",
+    "desktop/locales/desktop.json",
     "scripts/english-words.json",
     "scripts/english_check/",
     "scripts/check-english.py",
     "scripts/test_check_english.py",
 )
-VENDORED = {".venv", "venv", "site-packages", ".build", "node_modules", "__pycache__", ".git", ".locks"}
+VENDORED = {
+    ".venv",
+    "venv",
+    "site-packages",
+    ".build",
+    "node_modules",
+    "target",
+    "dist",
+    "gen",
+    "__pycache__",
+    ".git",
+    ".locks",
+}
 ALLOWLIST = SCRIPTS / "english-allowlist.json"
 
 
@@ -49,9 +72,15 @@ def allowed_literal(path: Path, text: str) -> bool:
 
 
 def is_definition(path: Path, line: str) -> bool:
+    return bool(DEFINITIONS.get(path.suffix, SWIFT_DEFINITION).search(line))
+
+
+def literals_of(path: Path, source: str) -> Iterable[tuple[int, str]]:
     if path.suffix == ".py":
-        return bool(PY_DEFINITION.search(line))
-    return bool(SWIFT_DEFINITION.search(line))
+        return python_literals(source)
+    if path.suffix == ".swift":
+        return swift_literals(source)
+    return code_literals(source, path.suffix)
 
 
 def inspect(path: Path, definitions_only: bool) -> list[str]:
@@ -71,9 +100,8 @@ def inspect_literals(path: Path) -> list[str]:
     if path.suffix not in LITERAL_SUFFIXES:
         return []
     source = path.read_text(encoding="utf-8", errors="replace")
-    literals = python_literals(source) if path.suffix == ".py" else swift_literals(source)
     found: dict[tuple[int, str], None] = {}
-    for number, text in literals:
+    for number, text in literals_of(path, source):
         if not allowed_literal(path, text):
             found.update(dict.fromkeys((number, word) for word in spanish_in_literal(text, path)))
     return [f"{path}:{number}: {word}" for number, word in sorted(found)]

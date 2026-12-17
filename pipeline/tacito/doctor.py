@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import importlib.metadata
 import os
-import shutil
 
-from tacito import audio, config, engines, heavy, llm, secrets, voices
+from tacito import advice, audio, config, engines, free_memory, llm, platforms, secrets, voices
 from tacito.engines import Engine
 
 
@@ -37,11 +36,17 @@ def plugins_check() -> tuple[bool, str]:
 def _whisper_cpp(report: _Report) -> None:
     settings = config.current()["whisper_cpp"]
     binary = engines.whisper_cli()
-    report.check(os.path.exists(binary), f"whisper-cli: {binary}")
+    found = os.path.exists(binary)
+    report.check(found, f"whisper-cli: {binary}" if found else advice.missing("whisper-cli"))
     model = engines.first_existing(settings["models"])
     report.check(model is not None, f"model: {model or 'none of ' + str(settings['models'])}")
     vad = engines.first_existing(settings["vad"])
     report.note(bool(vad), f"VAD silero: {vad or 'no (optional; without it, silences are more likely to cause loops)'}")
+
+
+def _uv(report: _Report) -> None:
+    found = platforms.find_tool("uv")
+    report.check(found is not None, f"uv: {found}" if found else advice.missing("uv"))
 
 
 def _engine(report: _Report) -> None:
@@ -49,9 +54,10 @@ def _engine(report: _Report) -> None:
     report.check(engine in engines.ENGINES, f"engine: {engine}")
     if engine == Engine.WHISPER_CPP:
         _whisper_cpp(report)
-    elif engine in (Engine.MLX_WHISPER, Engine.PARAKEET):
-        uv = shutil.which("uv") is not None or os.path.exists(os.path.expanduser("~/.local/bin/uv"))
-        report.check(uv, "uv (for mlx)")
+    elif engine in engines.APPLE_SILICON_ONLY:
+        if engine not in engines.available():
+            report.check(False, f"{engine} needs a Mac with Apple Silicon: set `engine` to {Engine.WHISPER_CPP}")
+        _uv(report)
     elif engine == Engine.ELEVENLABS:
         try:
             secrets.secret(config.current()["elevenlabs"]["secret"])
@@ -96,7 +102,9 @@ def doctor() -> int:
         return 1
     cfg = config.current()
     print(f"Meetings folder: {config.meetings_dir()}")
-    report.check(os.path.exists(audio.ffmpeg()), f"ffmpeg: {audio.ffmpeg()}")
+    ffmpeg = audio.ffmpeg()
+    found = os.path.exists(ffmpeg)
+    report.check(found, f"ffmpeg: {ffmpeg}" if found else advice.missing("ffmpeg"))
     _engine(report)
     if cfg["summary"]["enabled"]:
         _model_provider(report)
@@ -105,5 +113,7 @@ def doctor() -> int:
     if cfg["voices"]["enabled"]:
         _voices()
     report.check(*plugins_check())
-    print(f"  · free memory: {heavy.free_memory()}% (minimum to transcribe {cfg['heavy']['min_free_memory_pct']}%)")
+    print(
+        f"  · free memory: {free_memory.percentage()}% (minimum to transcribe {cfg['heavy']['min_free_memory_pct']}%)"
+    )
     return 0 if report.ok else 1

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from tacito import platforms
 from tacito.json_types import JsonObject
 
 DEFAULTS: JsonObject = {
@@ -27,12 +28,12 @@ DEFAULTS: JsonObject = {
         "enabled": True,
         "package": "pyannote.audio==4.1.1",
         "model": "pyannote/speaker-diarization-community-1",
-        "device": "mps",
+        "device": "mps" if platforms.current() is platforms.System.MACOS else "cuda",
         "threshold": 0.6,
         "min_seconds_recognize": 4,
         "min_seconds_learn": 15,
         "embeddings_per_person": 12,
-        "library": "~/.config/tacito/voices.json",
+        "library": f"{platforms.config_dir()}/voices.json",
     },
     "glossary": [],
     "extra_glossary": [],
@@ -41,7 +42,7 @@ DEFAULTS: JsonObject = {
     "internal_domains": [],
     "email": {"model": "haiku", "style": None, "my_email": None},
     "audio": {"bitrate": "64k", "keep_wav": False},
-    "heavy": {"locks": "~/Library/Caches/Tacito/locks", "max": 3, "min_free_memory_pct": 25},
+    "heavy": {"locks": f"{platforms.cache_dir()}/locks", "max": 3, "min_free_memory_pct": 25},
     "live": {
         "background_transcription": True,
         "model": "haiku",
@@ -56,9 +57,9 @@ DEFAULTS: JsonObject = {
     },
     "secrets": {"keychain_service_prefix": "tacito/"},
     "plugins": {
-        "dir": "~/.config/tacito/plugins",
-        "state": "~/.config/tacito/plugins-state.json",
-        "data": "~/Library/Application Support/Tacito/plugins",
+        "dir": f"{platforms.config_dir()}/plugins",
+        "state": f"{platforms.config_dir()}/plugins-state.json",
+        "data": f"{platforms.data_dir()}/plugins",
         "secrets": {},
         "inline": None,
     },
