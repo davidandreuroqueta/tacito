@@ -10,10 +10,10 @@ from tacito.json_types import JsonList, JsonObject
 
 
 def parse_model_json(out: str) -> JsonObject:
-    start, end = out.find("{"), out.rfind("}")
-    if start < 0 or end <= start:
+    start = out.find("{")
+    if start < 0:
         raise ValueError("the model did not return JSON")
-    reply = json.loads(out[start : end + 1])
+    reply, _ = json.JSONDecoder().raw_decode(out, start)
     if not isinstance(reply, dict):
         raise ValueError("the model did not return a JSON object")
     return reply
