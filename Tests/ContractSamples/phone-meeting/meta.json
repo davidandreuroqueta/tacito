@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "kind": "meeting",
+  "title": "Visit to the Acme plant",
+  "start": "2026-12-03T09:05:00+01:00",
+  "end": "2026-12-03T09:47:00+01:00",
+  "duration_s": 2520,
+  "state": "transcribed",
+  "app": "In person",
+  "project": "Acme",
+  "participants": [],
+  "audio": [
+    "room.m4a"
+  ],
+  "warnings": [],
+  "incidents": [],
+  "phone": {
+    "id": "6f1f2a52-53c1-4b7b-9d0b-0d6f5f0b7a11",
+    "system": "ios"
+  },
+  "engine": "parakeet-tdt-0.6b-v3-q4_0",
+  "transcribed_at": "2026-12-03T09:52:10+01:00",
+  "turns": 2,
+  "words": 27,
+  "sends": {
+    "sharepoint": {
+      "hook": 0,
+      "state": "sent",
+      "at": "2026-12-03T09:55:00+01:00",
+      "detail": "Acme/Sam Taylor/2026-12/2026-12-03 0905 Visit to the Acme plant.md"
+    }
+  }
+}

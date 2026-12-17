@@ -95,3 +95,21 @@ jobs:
       - run: pipeline/.venv/bin/python scripts/check-english.py --definitions Sources Tests pipeline plugins scripts Resources Package.swift config.example.json .swift-format
       - run: pipeline/.venv/bin/python scripts/check-english.py --literals Sources pipeline/tacito plugins scripts
       - run: git ls-files Sources Tests pipeline plugins scripts Resources Package.swift config.example.json | pipeline/.venv/bin/python scripts/check-english.py --names -
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run coverage
+      - run: npx expo export --platform android --platform ios

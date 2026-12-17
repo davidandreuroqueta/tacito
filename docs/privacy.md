@@ -104,6 +104,19 @@ Share section of the meeting; nothing is sent on its own), the full transcript w
 participants into the folder you configure. It makes no network call itself; when that folder is a SharePoint library
 synced by OneDrive, OneDrive uploads the file to SharePoint, where everyone with access to the library can read it.
 
+## Phone app
+
+The [phone app](mobile.md) keeps recordings, transcripts and notes in its own storage on the phone and transcribes
+there. It has no telemetry and no server of its own. It uses the network for two things:
+
+- It downloads the transcriber from Hugging Face once, when you ask for it.
+- If your organisation registered the app and you sign in, it sends the transcript of a meeting, with your name, its
+  title, start time and app, to the SharePoint folder of the project you chose, only when you press Send. Your notes
+  and the audio are never sent there. The sign-in is kept in the phone's secure storage.
+
+Sharing a meeting with your computer goes through the share sheet of the phone: the app or service you pick there
+receives the file, with the transcript, your notes and, unless you turn it off, the audio.
+
 ## MCP server
 
 `python -m tacito mcp` is a read-only server that talks JSON-RPC over stdin and stdout; it opens no port. It can

@@ -38,7 +38,7 @@ def _to_room_wav(file: str, wav: str) -> None:
         raise RuntimeError("ffmpeg could not read the audio: " + (completed.stderr or "")[-300:].strip())
 
 
-def _free_folder(base: str) -> str:
+def free_folder(base: str) -> str:
     folder, n = os.path.join(config.meetings_dir(), base), 2
     while os.path.exists(folder):
         folder, n = os.path.join(config.meetings_dir(), f"{base}-{n}"), n + 1
@@ -56,10 +56,20 @@ def _new_meeting(file: str, *, title: str, start: str | None) -> tuple[str, date
         else:
             began = datetime.fromtimestamp(os.path.getmtime(file) - duration).astimezone()
         began = began.replace(microsecond=0)
-        folder = _free_folder(f"{began:%Y-%m-%d_%H%M}_{clean_title(title)}")
+        folder = free_folder(f"{began:%Y-%m-%d_%H%M}_{clean_title(title)}")
         os.makedirs(folder)
         shutil.move(wav, os.path.join(folder, "room.wav"))
     return folder, began, duration
+
+
+def process_imported(folder: str) -> JsonObject:
+    try:
+        return process.process(folder)
+    except process.TranscriptionFailed:
+        return process.count_retry(folder)
+    except Exception as e:
+        storage.log(f"ERROR: processing {os.path.basename(folder)} failed: {type(e).__name__}: {e}")
+        return storage.read_meta(folder)
 
 
 @dataclass(frozen=True)
@@ -96,12 +106,4 @@ def import_recording(recording: Recording, *, process_now: bool = False) -> tupl
     storage.save_meta(folder, meta)
     storage.log(f"imported {os.path.basename(file)} -> {folder} ({duration / 60:.1f} min)")
     index.index_one(folder)
-    if process_now:
-        try:
-            meta = process.process(folder)
-        except process.TranscriptionFailed:
-            meta = process.count_retry(folder)
-        except Exception as e:
-            storage.log(f"ERROR: processing {os.path.basename(folder)} failed: {type(e).__name__}: {e}")
-            meta = storage.read_meta(folder)
-    return folder, meta
+    return folder, process_imported(folder) if process_now else meta
