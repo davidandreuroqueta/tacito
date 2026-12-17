@@ -45,6 +45,7 @@ export default function ProjectEditor() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={[layout.page, { paddingTop: 16 }]}
       keyboardShouldPersistTaps="handled"
     >

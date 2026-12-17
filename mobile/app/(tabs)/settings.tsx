@@ -1,7 +1,6 @@
 import Constants from "expo-constants";
 import { useState, useSyncExternalStore } from "react";
 import { Alert, ScrollView, Switch } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { megabytes, t } from "@/i18n/texts";
 import { ModelCard } from "@/screens/ModelCard";
 import { canSignIn, onAccountChange, signedInAs, signIn, signOut } from "@/sharepoint/account";
@@ -10,6 +9,7 @@ import { useModel, useSettings } from "@/state/hooks";
 import { removeModel } from "@/transcription/download";
 import { MODEL } from "@/transcription/model";
 import { Field } from "@/ui/field";
+import { useTabPageTop } from "@/ui/insets";
 import { Group, layout, Notice, Row, Words } from "@/ui/parts";
 import { useColors } from "@/ui/theme";
 
@@ -56,13 +56,14 @@ function Account() {
 
 export default function SettingsScreen() {
   const colors = useColors();
-  const { top } = useSafeAreaInsets();
+  const paddingTop = useTabPageTop();
   const { name, shareAudio } = useSettings();
   const [typed, setTyped] = useState(name);
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[layout.page, { paddingTop: top + 24 }]}
+      contentContainerStyle={[layout.page, { paddingTop }]}
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
     >

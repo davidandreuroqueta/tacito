@@ -90,6 +90,19 @@ describe("recording session", () => {
     expect(library.meeting(folder)?.warnings).toEqual(["gap"]);
   });
 
+  it("shows the recording again when the system resumes the microphone by itself after a call", async () => {
+    const { session, device } = setUp();
+    await session.start(VISIT);
+    device.pause();
+    session.tick();
+    expect(session.current().phase).toBe("interrupted");
+    session.tick();
+    expect(session.current().phase).toBe("interrupted");
+    device.now = { recording: true, seconds: 30, level: SPEECH };
+    session.tick();
+    expect(session.current()).toMatchObject({ phase: "recording", seconds: 30, silent: false });
+  });
+
   it("tells when nothing has been heard for a while", async () => {
     const { session, device } = setUp();
     await session.start(VISIT);

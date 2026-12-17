@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import type { ColorValue } from "react-native";
+import { View, type ColorValue } from "react-native";
 
 const ICONS = {
   add: { ios: "plus", android: "add", web: "add" },
@@ -34,6 +34,8 @@ export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, color, size = 20 }: { name: IconName; color: ColorValue; size?: number }) {
   return (
-    <SymbolView name={ICONS[name]} tintColor={color} size={size} style={{ width: size, height: size }} />
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <SymbolView name={ICONS[name]} tintColor={color} size={size} style={{ width: size, height: size }} />
+    </View>
   );
 }

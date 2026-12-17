@@ -83,6 +83,10 @@ export class RecordingSession {
   }
 
   tick(): void {
+    if (this.state.phase === "interrupted") {
+      this.noticeSystemResume();
+      return;
+    }
     if (this.state.phase !== "recording") return;
     const { recording, seconds, level } = this.device.status();
     if (!recording) {
@@ -108,6 +112,13 @@ export class RecordingSession {
       this.set(IDLE);
     }
     return folder;
+  }
+
+  private noticeSystemResume(): void {
+    const { recording, seconds } = this.device.status();
+    if (!recording) return;
+    this.heardAt = seconds;
+    this.set({ ...this.state, phase: "recording", seconds, silent: false });
   }
 
   private set(state: SessionState): void {

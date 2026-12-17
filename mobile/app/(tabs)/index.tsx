@@ -1,11 +1,11 @@
 import { SectionList, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dayTitle, greeting, longDay, t } from "@/i18n/texts";
 import type { Meeting } from "@/meetings/meta";
 import { MeetingRow } from "@/screens/MeetingRow";
 import { RecordButton } from "@/screens/RecordButton";
 import { useMeetings, useSettings } from "@/state/hooks";
 import { Words } from "@/ui/parts";
+import { useTabPageTop } from "@/ui/insets";
 import { GUTTER, useColors } from "@/ui/theme";
 
 type Day = { title: string; data: Meeting[] };
@@ -23,9 +23,9 @@ function byDay(meetings: Meeting[]): Day[] {
 
 function Header() {
   const { name } = useSettings();
-  const { top } = useSafeAreaInsets();
+  const paddingTop = useTabPageTop();
   return (
-    <View style={[styles.header, { paddingTop: top + 24 }]}>
+    <View style={[styles.header, { paddingTop }]}>
       <View>
         <Words as="display">{greeting(name)}</Words>
         <Words as="detail">{longDay(new Date())}</Words>
@@ -49,6 +49,7 @@ export default function Meetings() {
   const meetings = useMeetings().filter((meeting) => meeting.state !== "recording");
   return (
     <SectionList
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.list}
       sections={byDay(meetings)}

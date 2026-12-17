@@ -7,11 +7,13 @@ import type { Meeting } from "@/meetings/meta";
 import { sendToComputer } from "@/sharing/share";
 import { Button } from "@/ui/parts";
 import { GUTTER, useColors } from "@/ui/theme";
+import { useKeyboardShown } from "@/ui/useKeyboardShown";
 
 export function SendBar({ meeting }: { meeting: Meeting }) {
   const router = useRouter();
   const colors = useColors();
   const { bottom } = useSafeAreaInsets();
+  const typing = useKeyboardShown();
   const [preparing, setPreparing] = useState(false);
 
   const computer = async (): Promise<void> => {
@@ -25,6 +27,7 @@ export function SendBar({ meeting }: { meeting: Meeting }) {
     }
   };
 
+  if (typing) return null;
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(bottom, 16), borderTopColor: colors.hairline }]}>
       <Button

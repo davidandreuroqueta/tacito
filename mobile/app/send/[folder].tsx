@@ -101,6 +101,7 @@ export default function SendToSharePoint() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={[layout.page, { paddingTop: 16 }]}
       keyboardShouldPersistTaps="handled"
     >

@@ -192,7 +192,7 @@ export function Progress({ share }: { share: number }) {
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
-  grow: { flex: 1 },
+  grow: { flex: 1, paddingHorizontal: 12 },
   display: { fontSize: 32, lineHeight: 38, fontWeight: "700", letterSpacing: -0.6 },
   title: { fontSize: 28, lineHeight: 34, fontWeight: "700", letterSpacing: -0.4 },
   heading: { fontSize: 20, lineHeight: 26, fontWeight: "600" },

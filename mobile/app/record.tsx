@@ -11,6 +11,7 @@ import { library, session } from "@/state/app";
 import { useMeeting, useSession } from "@/state/hooks";
 import { Button, Chip, IconButton, layout, Notice, Words } from "@/ui/parts";
 import { GUTTER, useColors } from "@/ui/theme";
+import { useKeyboardShown } from "@/ui/useKeyboardShown";
 import { Wave } from "@/ui/wave";
 
 const STATE_TEXT: Partial<Record<Phase, TextKey>> = {
@@ -61,6 +62,7 @@ function Controls() {
   const router = useRouter();
   const colors = useColors();
   const { bottom } = useSafeAreaInsets();
+  const typing = useKeyboardShown();
   const phase = useSession((state) => state.phase);
   const paused = phase === "paused";
 
@@ -71,8 +73,13 @@ function Controls() {
   };
 
   return (
-    <View style={[styles.controls, { paddingBottom: Math.max(bottom, 16), borderTopColor: colors.hairline }]}>
-      <Wave />
+    <View
+      style={[
+        styles.controls,
+        { paddingBottom: typing ? 12 : Math.max(bottom, 16), borderTopColor: colors.hairline },
+      ]}
+    >
+      {!typing && <Wave />}
       <View style={layout.across}>
         <Button
           grow

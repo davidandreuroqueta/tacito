@@ -1,9 +1,9 @@
 import { useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { t } from "@/i18n/texts";
 import { isFolderLink, type Project } from "@/projects/projects";
 import { useMeetings, useProjects } from "@/state/hooks";
+import { useTabPageTop } from "@/ui/insets";
 import { Button, Group, layout, Row, Words } from "@/ui/parts";
 import { useColors } from "@/ui/theme";
 
@@ -22,14 +22,15 @@ export default function ProjectsScreen() {
   const router = useRouter();
   const projects = useProjects();
   const detail = useDetail();
-  const { top } = useSafeAreaInsets();
+  const paddingTop = useTabPageTop();
   const open = (id: string): void => {
     router.push({ pathname: "/project/[id]", params: { id } });
   };
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[layout.page, { paddingTop: top + 24 }]}
+      contentContainerStyle={[layout.page, { paddingTop }]}
     >
       <Words as="display">{t("projects")}</Words>
       {projects.length > 0 ? (
