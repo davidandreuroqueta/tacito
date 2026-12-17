@@ -102,8 +102,7 @@ with Xcode 27.2 or an EAS build; `eas.json` holds the profiles, and no EAS proje
 | SharePoint from the phone | Written and tested against a fake Graph; needs the registration above to try it for real |
 | iOS build and interface | Builds in Debug and Release with Xcode 27.2; checked in the simulator in Spanish and English, light and dark, on iOS 27.2 and on a small screen with iOS 18.6 |
 | iOS download, transcription, pause in the background, playback, notes, sharing | Works in the simulator with an invented recording; the `.tacito` file made there imports on the computer |
-| iOS recovery after the app is killed | Works in the simulator from a raw recording placed on disk |
-| iOS recording with the microphone, pause, recording with the screen locked | Not tried |
+| iOS recording with the microphone, pause, recording with another app in front, recovery after the app is killed | Works in the simulator; the locked screen is not tried |
 | Real phones, calls that interrupt, battery | Not tried |
 | Opening a `.tacito` file with a double click on the computer | Not done; today it is the `import` command |
 

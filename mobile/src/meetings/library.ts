@@ -24,6 +24,7 @@ export class Library {
   readonly meetings = (): Meeting[] => {
     this.cached ??= this.files
       .list(MEETINGS)
+      .map((folder) => folder.normalize("NFC"))
       .map((folder) => meetingOf(folder, this.meta(folder)))
       .filter((meeting) => meeting !== undefined)
       .sort((one, other) => Date.parse(other.start) - Date.parse(one.start));

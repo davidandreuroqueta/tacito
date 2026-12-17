@@ -96,6 +96,18 @@ describe("library", () => {
     expect(changed).toHaveBeenCalled();
   });
 
+  it("finds a meeting with accents when the phone lists its folder with the accents apart", () => {
+    const files = memoryFiles();
+    const lib = new Library({
+      ...files,
+      list: (path) => files.list(path).map((name) => name.normalize("NFD")),
+    });
+    const folder = lib.begin(START, { ...VISIT, title: "Reunión presencial" });
+    expect(lib.meeting(folder)?.title).toBe("Reunión presencial");
+    lib.recorded(folder, 60);
+    expect(lib.meta(folder).end).toBe(isoLocal(new Date(START.getTime() + 60_000)));
+  });
+
   it("gives two meetings of the same minute different folders", () => {
     const meetings = library();
     expect(meetings.begin(START, VISIT)).toBe("2026-12-03_0905_Visit-to-Acme");
