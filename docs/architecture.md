@@ -74,7 +74,7 @@ flowchart LR
 |---|---|
 | `cli`, `__main__` | The commands (`cli.COMMANDS`); see [data-format.md](data-format.md) |
 | `config`, `secrets`, `strings`, `locales/` | Defaults and loading; environment then Keychain; the pipeline's own texts (`en`, `es`) |
-| `process`, `transcribe`, `audio`, `video` | Orchestration, the transcription engines and cleaning, audio conversion, frames from the screen video |
+| `process`, `progress`, `transcribe`, `audio`, `video` | Orchestration, what is left of a meeting that failed or was cut short, the transcription engines and cleaning, audio conversion, frames from the screen video |
 | `voices` | Speaker separation with pyannote and the voice library |
 | `summary`, `after`, `email_draft`, `templates/` | The model-written outputs and the four summary templates |
 | `live`, `live_panel` | Live transcription, answers and the passive panel during a recording |
@@ -153,7 +153,8 @@ flowchart LR
   transcription and answers `terminateLater` while a recording is starting, stopping or running. It waits for it, closes
   the WAV files, the video and `meta.json`, flushes the log and quits. If closing takes longer than `Deadline.quit`
   (15 s) the app quits anyway and the pipeline closes the recording. The meeting is transcribed on the next launch
-  (`pending`).
+  (`pending`). Closing the app in the middle of a transcription or a summary ends the model too, and the next launch
+  goes on from there.
 - **Every process has a time limit.** `ProcessRunner` sends SIGTERM when the limit or a cancellation arrives and
   SIGKILL after a grace period, because Python's SIGTERM handler does not run while native code (whisper, MLX) holds
   the interpreter. Output is read through pipes with a size cap and a bounded drain, so a child that leaves a

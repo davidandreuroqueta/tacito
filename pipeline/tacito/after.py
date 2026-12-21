@@ -97,13 +97,17 @@ def _system_prompt(meta: JsonObject, template: Template) -> str:
     )
 
 
+class TranscriptTooShortError(ValueError):
+    pass
+
+
 def generate_after(folder: str, meta: JsonObject) -> JsonObject:
     turns = storage.read_turns(folder)
     if not isinstance(turns, list):
         raise FileNotFoundError("transcript.json")
     body = "\n".join(f"[{text.hms(t['start'])}] {t['speaker']}: {t['text']}" for t in turns)
     if len(body) < 200:
-        raise ValueError("transcript too short to summarize")
+        raise TranscriptTooShortError("transcript too short to summarize")
     template = choose_template(meta)
     notes, goals = note_lines(folder), brief_goals(folder)
     raw = parse_model_json(

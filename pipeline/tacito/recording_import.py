@@ -8,7 +8,7 @@ import tempfile
 from dataclasses import dataclass
 from datetime import datetime
 
-from tacito import audio, config, index, process, storage, strings
+from tacito import audio, config, index, process, progress, storage, strings
 from tacito.json_types import JsonObject
 from tacito.storage import State
 
@@ -68,7 +68,7 @@ def process_imported(folder: str) -> JsonObject:
     try:
         return process.process(folder)
     except process.TranscriptionFailed:
-        return process.count_retry(folder)
+        return progress.count_retry(folder)
     except Exception as e:
         storage.log(f"ERROR: processing {os.path.basename(folder)} failed: {type(e).__name__}: {e}")
         return storage.read_meta(folder)

@@ -15,8 +15,8 @@ without `--json`, `index`, `doctor` and `migrate` without `--json`, which print 
 stderr. Failure: the `after`, `task`, `email`, `ask`, `glossary`, `usage` and `models` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
 `name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` for `import`) and exit 1; `process`
 prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, logs the same on stderr and exits 1, and
-bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
-up a retry); wrong usage: exit 2. SIGTERM ends a command and the programs it started, with exit 143, and leaves the
+bumps `retries` in `meta.json` when the transcription failed (a later failure, such as the index, does not use
+up a retry; a failed summary does, but it is not an error of `process`: the transcript is there and it exits 0); wrong usage: exit 2. SIGTERM ends a command and the programs it started, with exit 143, and leaves the
 meeting in the state it had. An invalid `config.json`
 stops every command except `doctor` with `{"ok": false, "error": "invalid config: ..."}` and exit 2. `TACITO_CONFIG`
 points to another `config.json` and disables the automatic config migration. Output is UTF-8 with `\n` line ends on every system.
@@ -25,8 +25,8 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 
 | Command | Usage | Result (stdout) |
 |---|---|---|
-| `process` | `process <folder> [--force]` | `{folder, state, title}` |
-| `pending` | `pending [--json]` | recorded meetings not yet transcribed |
+| `process` | `process <folder> [--force]` | `{folder, state, title}`; see "Meetings left halfway" |
+| `pending` | `pending [--json]` | the folders whose processing has not ended; see "Meetings left halfway" |
 | `index` | `index [<folder>]` | rebuilds `index.sqlite` and `INDEX.md`; with a folder, only its entry, which it removes when the folder is no longer there (the app calls it after deleting an empty note) |
 | `search` | `search <text> [--json] [-n N]` | rows `{folder, date, title, app, duration_min, participants, state, project, snippet}` |
 | `list` | `list [-n N] [--json]` | the same rows |
@@ -274,7 +274,7 @@ put in an error.
 
 | File | Content |
 |---|---|
-| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), `project` (the project name, or `null` for "no project") with `project_source` (`you`: chosen by the user, `suggested`: preselected by the app and left as it was, `auto`: assigned by the app alone, `imported`: `import --project`; without `project_source` the meeting is undecided, and a `project` string without it reads as `imported`), ... Written by the app and the pipeline; unknown keys are kept |
+| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `unfinished` and `summary_error` (see "Meetings left halfway"), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), `project` (the project name, or `null` for "no project") with `project_source` (`you`: chosen by the user, `suggested`: preselected by the app and left as it was, `auto`: assigned by the app alone, `imported`: `import --project`; without `project_source` the meeting is undecided, and a `project` string without it reads as `imported`), ... Written by the app and the pipeline; unknown keys are kept |
 | `me.wav/m4a`, `others.wav/m4a`, `room.wav/m4a`, `<track>.recovered.*` | audio tracks (`me`, `others`, or `room` for in-person) |
 | `screen.mp4`, `screenshots/` | screen video and captures |
 | `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
@@ -288,6 +288,23 @@ put in an error.
 | `brief.json` | the saved "Before" brief |
 | `live/` | `state.json`, `segments.jsonl`, `answers.jsonl`, `mentions.jsonl`, `panel.json`, `cards.json`, `plugins.json` (see "Live") |
 | `pipeline.log` | pipeline log (no secrets, prompts or transcript text; it can mention meeting titles and speaker names) |
+
+### Meetings left halfway
+
+- While it works, `process` keeps in `unfinished` what would be left to do if it were cut short: `summary`, or
+  `delivery` (the index and the plugins). It removes the key when it ends, also when a transcription fails, which is
+  `state: "error"`.
+- When the model fails, the meeting keeps the state it had reached and `summary_error` says why (sample
+  `meta.summary-failed.json`). A later run writes only the part of the summary that is missing, removes the key and,
+  because the plugins had the meeting without its summary, dispatches `meeting.processed` again. A transcript too
+  short to summarize is not a failure.
+- `retries` counts the runs in which the transcription or the summary failed. A success removes it.
+- `pending` lists the meetings in `recorded` or `error` with audio, the ones in `recording` whose audio has not changed
+  for two minutes (the app went down), and the ones transcribed with `unfinished` or `summary_error`. A meeting with
+  three `retries` is no longer listed. The app asks on launch, and once more two minutes later for a recording that was
+  cut short just before.
+- `process --force` starts again from the audio and forgets `retries`, `summary_error` and `plugins_processed`. Without
+  audio it starts from the transcript. The app runs it for "Process again".
 
 Name resolution (`storage.path` in Python, `MeetingFiles.url` in Swift): the current name if it exists; otherwise the
 legacy Spanish name if it exists; otherwise the current name (for writing). Inside `live/` the same rule applies to
@@ -710,7 +727,7 @@ file contract:
   runs, so the id is stable per meeting and plugin but cannot be matched against guessed folder names. Deleting the
   key changes every id.
 - `meeting.processed` is dispatched once per meeting: `process` stamps `plugins_processed` (an ISO date) in
-  `meta.json` afterwards, and `process --force` clears it. Delivery is at least once, so hooks with side effects must
+  `meta.json` afterwards. `process --force` clears it, and so does a summary that arrives after having failed. Delivery is at least once, so hooks with side effects must
   be idempotent.
 - Cards from `output.cards` are sanitised and stored in `live/cards.json` with `event: "meeting.processed"` (see
   "Live"). A plugin failure goes to `last_error` and never changes the meeting. Plugin output never enters a model

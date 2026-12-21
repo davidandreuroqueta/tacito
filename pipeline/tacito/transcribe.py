@@ -155,6 +155,7 @@ def transcribe(folder: str, meta: JsonObject) -> JsonObject:
         meta = storage.read_meta(folder)
         meta.update(changes)
         meta.pop("error", None)
+        meta.pop("retries", None)
         _save_voices(folder, meta, found)
         storage.save_meta(folder, meta)
         transcript_md.write_transcript(folder, meta, merged)
