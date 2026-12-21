@@ -1,17 +1,14 @@
 from __future__ import annotations
 
-import contextlib
 import json
 import os
-import signal
 import sys
 import time
 from dataclasses import dataclass
 from enum import StrEnum
-from types import FrameType
-from typing import NoReturn, TextIO
+from typing import TextIO
 
-from tacito import json_line, live, live_panel, live_transcribe
+from tacito import json_line, live, live_panel, live_transcribe, termination
 from tacito.json_types import JsonObject
 
 
@@ -40,27 +37,14 @@ class LiveArgs:
     since: str | None
 
 
-class _Terminated(BaseException):
-    pass
-
-
-def _raise_terminated(signum: int, frame: FrameType | None) -> NoReturn:
-    raise _Terminated
-
-
 def main_live(args: list[str]) -> int:
     out = sys.stdout
-    previous = None
-    with contextlib.suppress(ValueError):
-        previous = signal.signal(signal.SIGTERM, _raise_terminated)
     try:
-        return _run_live_cli(args, out)
-    except _Terminated:
+        with termination.exit_on_sigterm():
+            return _run_live_cli(args, out)
+    except SystemExit:
         print(json.dumps({"ok": False, "error": "cancelled"}, ensure_ascii=False), file=out)
-        return 143
-    finally:
-        if previous is not None:
-            signal.signal(signal.SIGTERM, previous)
+        return termination.SIGTERM_EXIT_CODE
 
 
 def _seconds_since(value: str | None) -> float:

@@ -16,7 +16,8 @@ stderr. Failure: the `after`, `task`, `email`, `ask`, `glossary`, `usage` and `m
 `name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` for `import`) and exit 1; `process`
 prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, logs the same on stderr and exits 1, and
 bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
-up a retry); wrong usage: exit 2. An invalid `config.json`
+up a retry); wrong usage: exit 2. SIGTERM ends a command and the programs it started, with exit 143, and leaves the
+meeting in the state it had. An invalid `config.json`
 stops every command except `doctor` with `{"ok": false, "error": "invalid config: ..."}` and exit 2. `TACITO_CONFIG`
 points to another `config.json` and disables the automatic config migration. Output is UTF-8 with `\n` line ends on every system.
 

@@ -83,7 +83,7 @@ flowchart LR
 | `plugins/` | Manifest loading and approval, the host, the command and MCP runner, state, live cards |
 | `heavy` | The semaphore for heavy work |
 | `storage`, `legacy`, `legacy_keys.json`, `migrate` | Reading and writing meeting files; the old format; `migrate` |
-| `uvscript` | Runs a small script in an isolated `uv` environment with one extra package |
+| `uvscript`, `termination` | Runs a small script in an isolated `uv` environment with one extra package; SIGTERM ends a command through its own cleanup, so no model outlives it |
 | `doctor` | The `doctor` command |
 
 ## Why it is built this way

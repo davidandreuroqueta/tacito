@@ -1,13 +1,15 @@
 import os
 import shutil
+import signal
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
 import support
 
-from tacito import uvscript
+from tacito import termination, uvscript
 
 FAKE_UV = f"""#!{sys.executable}
 import subprocess, sys
@@ -20,6 +22,7 @@ WRITES_LIST = "import json, sys\njson.dump([{'n': sys.argv[3]}], open(sys.argv[2
 WRITES_OBJECT = "import json, sys\njson.dump({'n': sys.argv[3]}, open(sys.argv[2], 'w'))\n"
 FAILS = "import sys\nsys.stderr.write('model missing')\nsys.exit(3)\n"
 HANGS = "import os\nreader, writer = os.pipe()\nos.read(reader, 1)\n"
+WRITES_ITS_PID_AND_HANGS = "import os, sys\nopen(sys.argv[3], 'w').write(str(os.getpid()))\n" + HANGS
 
 
 class UvScriptTests(support.IsolatedCase):
@@ -54,6 +57,20 @@ class UvScriptTests(support.IsolatedCase):
     def test_a_script_that_does_not_finish_in_time_is_stopped(self):
         with self.assertRaisesRegex(RuntimeError, "did not finish in 1 s"):
             uvscript.run_list(self.script(HANGS, timeout=1.0), args=["in"], tmp=self.tmp)
+
+    @unittest.skipIf(support.WINDOWS, "Windows ends a process without a signal")
+    def test_a_script_does_not_outlive_the_process_that_is_told_to_end(self):
+        pid_file = os.path.join(self.tmp, "pid")
+
+        def end_when_it_runs():
+            support.pid_written_to(pid_file)
+            os.kill(os.getpid(), signal.SIGTERM)
+
+        threading.Thread(target=end_when_it_runs, daemon=True).start()
+        with self.assertRaises(SystemExit) as ended, termination.exit_on_sigterm():
+            uvscript.run_list(self.script(WRITES_ITS_PID_AND_HANGS), args=["in", pid_file], tmp=self.tmp)
+        self.assertEqual(ended.exception.code, 143)
+        self.assertTrue(support.exits_within(support.pid_written_to(pid_file), 5))
 
 
 if __name__ == "__main__":

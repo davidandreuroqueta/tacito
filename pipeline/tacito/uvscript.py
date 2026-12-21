@@ -39,9 +39,10 @@ def _run(script: Script, *, args: list[str], tmp: str) -> object:
         try:
             _, stderr = proc.communicate(timeout=script.timeout)
         except subprocess.TimeoutExpired as e:
-            processes.stop_group(proc.pid, force=True)
-            proc.communicate()
             raise RuntimeError(f"{script.package} did not finish in {script.timeout:.0f} s") from e
+        finally:
+            if proc.returncode is None:
+                processes.stop_group(proc.pid, force=True)
     if proc.returncode != 0 or not os.path.exists(out):
         raise RuntimeError(f"{script.package} failed: " + (stderr or "")[-400:])
     with open(out, encoding="utf-8") as f:
