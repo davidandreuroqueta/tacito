@@ -89,8 +89,15 @@ final class AfterTests: XCTestCase {
         XCTAssertNil(After.audio(files: ["yo.m4a"]))
     }
 
+    func testTextsOfTheChosenTasks() throws {
+        let summary = try XCTUnwrap(After.read(Data(Self.summary.utf8)))
+        XCTAssertEqual(summary.texts(of: [3, 1, 9]), ["Enviar el plan", "Confirmar TER"])
+    }
+
     func testArguments() {
-        XCTAssertEqual(After.taskArguments(folder: "/c", id: 2, done: true), ["task", "/c", "2", "--done", "true"])
+        XCTAssertEqual(
+            After.taskArguments(folder: "/c", id: 2, text: "Send it", done: true),
+            ["task", "/c", "2", "--done", "true", "--text", "Send it"])
         XCTAssertEqual(After.emailArguments(folder: "/c"), ["email", "/c"])
     }
 

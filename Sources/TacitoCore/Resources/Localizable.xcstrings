@@ -7610,6 +7610,16 @@
           }
         }
       }
+    },
+    "The summary was just redone. Check the tasks and send them again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen se acaba de rehacer. Revisa las tareas y vuelve a enviarlas."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

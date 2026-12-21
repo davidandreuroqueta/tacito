@@ -7,17 +7,19 @@ extension PanelController {
         guard let folder, let commands,
             let index = model.meetingSummary?.tasks.firstIndex(where: { $0.id == id })
         else { return }
+        let text = model.meetingSummary?.tasks[index].text ?? ""
         model.meetingSummary?.tasks[index].done = done
         model.busyActions.insert("task-\(id)")
-        commands.decoded(TaskResponse.self, "task", After.taskArguments(folder: folder.path, id: id, done: done)) {
-            [weak self] result in
+        let arguments = After.taskArguments(folder: folder.path, id: id, text: text, done: done)
+        commands.decoded(TaskResponse.self, "task", arguments) { [weak self] result in
             guard let self, self.folder == folder else { return }
             self.model.busyActions.remove("task-\(id)")
             switch result {
-            case .success(let response):
+            case .success(let response) where response.task.id == id:
                 if let updated = self.model.meetingSummary?.tasks.firstIndex(where: { $0.id == id }) {
                     self.model.meetingSummary?.tasks[updated] = response.task
                 }
+            case .success: self.reloadSummary(folder)
             case .failure(let failure):
                 self.reloadSummary(folder)
                 self.model.afterError = L10n.text("I could not mark the task: %@", failure.message)
@@ -27,6 +29,12 @@ extension PanelController {
 
     func sendTasks(_ action: TaskSendAction, _ ids: [Int]) {
         guard let folder, let commands, !ids.isEmpty else { return }
+        let shown = model.meetingSummary?.texts(of: ids)
+        reloadSummary(folder)
+        guard model.meetingSummary?.texts(of: ids) == shown else {
+            model.afterError = L10n.text("The summary was just redone. Check the tasks and send them again.")
+            return
+        }
         let key = ids.count == 1 ? "\(action.key)-\(ids[0])" : action.key
         model.busyActions.insert(key)
         model.afterError = nil

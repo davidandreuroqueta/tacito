@@ -41,7 +41,7 @@ when each recording ends.
   python -m tacito live <folder> --cards          plugin cards (live.segments) for the new segments
   python -m tacito after <folder>         summary.json by template (client, internal, one-on-one, committee):
                                       sections, tasks
-  python -m tacito task <folder> <id> --done true|false     marks a task of summary.json
+  python -m tacito task <folder> <id> --done true|false [--text T]     marks a task of summary.json
   python -m tacito email <folder>         draft of the follow-up email (email.md); sends nothing
   python -m tacito tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]
                                       tasks to a plugin (task.send) without duplicates

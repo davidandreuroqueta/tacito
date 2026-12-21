@@ -36,7 +36,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `doctor` | `doctor` | checks tools, models and config; transcribes nothing |
 | `live` | `live <folder> --transcribe`, `--mode summary\|minute\|five\|questions\|free [--question T]`, `--mode panel`, `--segments [--since SEC]`, `--cards` | see "Live" |
 | `after` | `after <folder>` | `{ok, folder, template, sections, tasks, untouched_goals}` |
-| `task` | `task <folder> <id> --done true\|false` | `{ok, task}` |
+| `task` | `task <folder> <id> --done true\|false [--text T]` | `{ok, task}` |
 | `email` | `email <folder>` | `{ok, subject, body, to}` and writes `email.md` |
 | `tasks` | `tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]` | see "`tasks send`" below |
 | `send` | `send <folder> --plugin NAME [--hook N]` | see "`send`" below |
@@ -513,9 +513,11 @@ coexist in practice, nothing reads the old lock).
   the end. Ids are renumbered 1..n. Open tasks are `summary.json` > `tasks` with `done == false`; if it is missing
   the readers try the old `tareas.json`, then `summary.md`.
 
-### `task <folder> <id> --done true|false`
+### `task <folder> <id> --done true|false [--text T]`
 
-`{"ok": true, "task": {...}}`. Unknown id or no `summary.json`: `ok: false`.
+`{"ok": true, "task": {...}}`. Unknown id or no `summary.json`: `ok: false`. The ids change when the summary is
+regenerated, so the app also sends the text it shows: `--text` marks the task with that text (the one with `<id>` when
+several have it), and answers `ok: false` when none has it.
 
 ### `email <folder>`
 
@@ -536,8 +538,9 @@ nothing.
 Sends tasks of `summary.json` to the `task.send` hook (index `--hook`, 0 by default) of an enabled plugin. Without
 `--ids`, every task not done. Two sends of one meeting never overlap (`flock` on `<folder>/.tasks-send.lock`, held
 while the plugin runs). The `summary.json` lock is taken only to read the tasks and, after each task, to re-read the
-file and add its link, so `task --done` and `after` never wait for a plugin; a task that disappeared meanwhile is
-reported in `errors` (`sent, but the task is no longer in summary.json`).
+file and add its link, so `task --done` and `after` never wait for a plugin. The link goes to the task with the text
+that was sent, whatever its id is by then; a task that disappeared meanwhile is reported in `errors` (`sent, but the
+task is no longer in summary.json`).
 
 - A task with `links.<plugin>` is not sent again: it goes to `already`.
 - Envelope of each task: `{"id", "text", "owner", "due", "at_s"}`. `mcp_tool` hook: one call per task; the `result`

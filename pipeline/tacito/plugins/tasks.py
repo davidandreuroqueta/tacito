@@ -107,10 +107,10 @@ def _pending(
     return pending
 
 
-def _save_link(folder: str, task_id: object, *, plugin_name: str, link: JsonObject) -> bool:
+def _save_link(folder: str, sent: JsonObject, *, plugin_name: str, link: JsonObject) -> bool:
     with after.summary_lock(folder):
         summary = after.read_summary(folder)
-        task = next((t for t in summary.get("tasks") or [] if isinstance(t, dict) and t.get("id") == task_id), None)
+        task = after.find_task(summary, sent["id"], str(sent.get("text", "")))
         if task is None:
             return False
         task["links"] = after.task_links(task) | {plugin_name: link}
@@ -125,7 +125,7 @@ def _deliver(folder: str, sender: Sender, *, pending: list[JsonObject], report: 
         result = batch[t["id"]] if command else _send_one(sender, t)
         if isinstance(result, str):
             report.errors.append({"id": t["id"], "error": result})
-        elif _save_link(folder, t["id"], plugin_name=sender.plugin.name, link=result):
+        elif _save_link(folder, t, plugin_name=sender.plugin.name, link=result):
             report.sent.append({"id": t["id"], **result})
         else:
             report.errors.append({"id": t["id"], "error": "sent, but the task is no longer in summary.json"})

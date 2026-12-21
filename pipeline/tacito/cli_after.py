@@ -9,7 +9,7 @@ from tacito.cli_args import CommandParser, glue_values
 from tacito.json_types import JsonObject
 
 AFTER_USAGE = "after <folder>"
-TASK_USAGE = "task <folder> <id> --done true|false"
+TASK_USAGE = "task <folder> <id> --done true|false [--text T]"
 EMAIL_USAGE = "email <folder>"
 
 
@@ -44,10 +44,12 @@ def cmd_task(args: list[str]) -> JsonObject:
     parser.add_argument("folder")
     parser.add_argument("id")
     parser.add_argument("--done", choices=("true", "false"), required=True)
-    parsed = parser.parse_args(glue_values(args, ("--done",)))
+    parser.add_argument("--text")
+    parsed = parser.parse_args(glue_values(args, ("--done", "--text")))
     if not parsed.id.isdigit():
         raise ValueError(f"usage: {TASK_USAGE}")
-    task = after.mark_task(folder_of(parsed.folder, TASK_USAGE), int(parsed.id), parsed.done == "true")
+    folder = folder_of(parsed.folder, TASK_USAGE)
+    task = after.mark_task(folder, int(parsed.id), parsed.done == "true", text=parsed.text)
     return {"ok": True, "task": task}
 
 
