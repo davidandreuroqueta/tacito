@@ -67,29 +67,35 @@
     {#if notebook.thinking}
       <ThinkingCard asking={notebook.thinking} seconds={notebook.seconds} />
     {/if}
-    {#if notebook.liveError}
-      <WarningCard title={notebook.liveError.title} text={notebook.liveError.text} />
-    {/if}
-    {#each panel.answers as answer (answerKey(answer))}
-      <LiveAnswerCard {notebook} {answer} />
-    {/each}
-    {#if idle}
-      <Empty
-        title={notebook.recording ? t("Ask whenever you need") : t("No answers")}
-        text={t("Answers come from what was said up to that moment. Nothing appears on its own.")}
-      />
-    {/if}
+    <div class="answers" role="log" aria-label={t("Answers")}>
+      {#if notebook.liveError}
+        <WarningCard title={notebook.liveError.title} text={notebook.liveError.text} />
+      {/if}
+      {#each panel.answers as answer (answerKey(answer))}
+        <LiveAnswerCard {notebook} {answer} />
+      {/each}
+      {#if idle}
+        <Empty
+          title={notebook.recording ? t("Ask whenever you need") : t("No answers")}
+          text={t("Answers come from what was said up to that moment. Nothing appears on its own.")}
+        />
+      {/if}
+    </div>
   </div>
   {#if notebook.recording}
     <form onsubmit={send}>
-      <fieldset disabled={notebook.thinking !== undefined}>
+      <fieldset class="field">
         <input
           type="text"
           bind:value={notebook.question}
           placeholder={t("Ask about what was said so far…")}
           aria-label={t("Free question")}
         />
-        <button class="send" aria-label={t("Ask")} disabled={!notebook.question.trim()}>
+        <button
+          class="send"
+          aria-label={t("Ask")}
+          disabled={!notebook.question.trim() || notebook.thinking !== undefined}
+        >
           <Icon icon={ArrowUp} size={16} weight={2.6} />
         </button>
       </fieldset>
@@ -116,6 +122,12 @@
 
   .scroll > :global(*) {
     flex: none;
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .grid {
@@ -172,12 +184,6 @@
     background: var(--card);
     box-shadow:
       inset 0 0 0 1px var(--border),
-      0 4px 14px rgb(22 22 29 / 7%);
-  }
-
-  fieldset:focus-within {
-    box-shadow:
-      inset 0 0 0 1.5px var(--ink),
       0 4px 14px rgb(22 22 29 / 7%);
   }
 

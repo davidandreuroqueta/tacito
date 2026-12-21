@@ -1,6 +1,7 @@
 <script lang="ts">
   import { AudioLines, Calendar, ChevronRight, Clock, Ellipsis, SquarePen, Video } from "lucide";
   import { tell } from "../lib/bridge";
+  import { rove } from "../lib/keys";
   import { t } from "../lib/l10n";
   import AfterView from "../notes/AfterView.svelte";
   import AvatarStack from "../parts/AvatarStack.svelte";
@@ -57,15 +58,23 @@
         <PillButton text={t("Voices")} icon={AudioLines} size="medium" act={voices} />
       {/if}
     </p>
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" aria-label={header.title}>
       {#each tabs as tab (tab)}
-        <button role="tab" aria-selected={workspace.tab === tab} onclick={() => (workspace.tab = tab)}>
+        <button
+          role="tab"
+          id="meeting-tab-{tab}"
+          aria-controls="meeting-panel"
+          aria-selected={workspace.tab === tab}
+          tabindex={workspace.tab === tab ? 0 : -1}
+          onkeydown={rove}
+          onclick={() => (workspace.tab = tab)}
+        >
           {titles[tab]}
         </button>
       {/each}
     </div>
   </header>
-  <div class="content">
+  <div class="content" id="meeting-panel" role="tabpanel" aria-labelledby="meeting-tab-{workspace.tab}">
     {#if workspace.tab === "notes"}
       <MeetingNotes {edit} />
     {:else if workspace.tab === "transcript"}

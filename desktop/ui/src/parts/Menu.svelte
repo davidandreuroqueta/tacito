@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { IconNode } from "lucide";
+  import { tick } from "svelte";
+  import { rove } from "../lib/keys";
   import IconButton from "./IconButton.svelte";
 
   type Choice = { text: string; act: () => void };
@@ -10,7 +12,14 @@
 
   function toggle(): void {
     open = !open;
-    if (open) opened?.();
+    if (!open) return;
+    opened?.();
+    void tick().then(() => root?.querySelector<HTMLElement>('[role="menuitem"]')?.focus());
+  }
+
+  function leave(): void {
+    open = false;
+    root?.querySelector("button")?.focus();
   }
 
   function choose(choice: Choice): void {
@@ -21,17 +30,26 @@
   function outside(event: Event): void {
     if (open && !root?.contains(event.target as Node)) open = false;
   }
+
+  function keys(event: KeyboardEvent): void {
+    if (event.key === "Tab") leave();
+    else rove(event);
+  }
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={(event) => event.key === "Escape" && (open = false)} />
+<svelte:window onpointerdown={outside} onkeydown={(event) => event.key === "Escape" && open && leave()} />
 
 <span bind:this={root}>
-  <IconButton {icon} {help} pressed={open} act={toggle} />
+  <IconButton {icon} {help} expanded={open} act={toggle} />
   {#if open}
-    <ul role="menu">
-      {#if note}<li class="note">{note}</li>{/if}
+    <ul role="menu" aria-label={help}>
+      {#if note}<li class="note" role="none">{note}</li>{/if}
       {#each choices as choice, index (index)}
-        <li><button role="menuitem" onclick={() => choose(choice)}>{choice.text}</button></li>
+        <li role="none">
+          <button type="button" role="menuitem" tabindex="-1" onkeydown={keys} onclick={() => choose(choice)}>
+            {choice.text}
+          </button>
+        </li>
       {/each}
     </ul>
   {/if}
@@ -76,6 +94,6 @@
   button:hover,
   button:focus-visible {
     background: var(--selection);
-    outline: none;
+    outline-offset: -2px;
   }
 </style>

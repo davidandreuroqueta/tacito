@@ -6,6 +6,7 @@
   import Bars from "../parts/Bars.svelte";
   import Page from "../parts/Page.svelte";
   import PillButton from "../parts/PillButton.svelte";
+  import Problem from "../parts/Problem.svelte";
   import SectionHeading from "../parts/SectionHeading.svelte";
   import MeetingRow from "./MeetingRow.svelte";
   import { sectionTitle } from "./sections";
@@ -15,7 +16,6 @@
   const now = new Date();
 
   function found(results: Meeting[]): string {
-    if (workspace.searchError) return workspace.searchError;
     if (results.length === 0) return t("No results for “%@”", workspace.searched);
     return t("%lld results", results.length);
   }
@@ -31,7 +31,11 @@
   {#if workspace.results}
     <section>
       <div class="found">
-        <SectionHeading title={found(workspace.results)} trailing="“{workspace.searched}”" />
+        {#if workspace.searchError}
+          <Problem text={workspace.searchError} />
+        {:else}
+          <SectionHeading title={found(workspace.results)} trailing="“{workspace.searched}”" />
+        {/if}
         <button onclick={() => workspace.clearSearch()}>{t("Clear")}</button>
       </div>
       {#each workspace.results as meeting (meeting.folder)}<MeetingRow {meeting} dated />{/each}

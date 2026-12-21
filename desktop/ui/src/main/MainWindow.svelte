@@ -6,6 +6,7 @@
   import { tell } from "../lib/bridge";
   import { desktop } from "../lib/desktop.svelte";
   import { t } from "../lib/l10n";
+  import { lasting } from "../lib/motion";
   import { flag } from "../lib/read";
   import NoticeBanner from "../parts/NoticeBanner.svelte";
   import Page from "../parts/Page.svelte";
@@ -55,7 +56,7 @@
     <div class="row">
       <main>
         {#if desktop.error}
-          <div class="error" transition:slide={{ duration: 180 }}>
+          <div class="error" transition:slide={{ duration: lasting(180) }}>
             <NoticeBanner text={desktop.error} dismiss={() => tell("error.dismiss")} />
           </div>
         {/if}

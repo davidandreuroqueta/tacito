@@ -93,7 +93,6 @@
   small {
     padding-left: 3px;
     font-size: inherit;
-    opacity: 0.7;
   }
 
   div {

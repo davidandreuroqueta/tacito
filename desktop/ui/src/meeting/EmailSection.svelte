@@ -2,6 +2,7 @@
   import { Check, Copy, Mail } from "lucide";
   import { t } from "../lib/l10n";
   import BrandButton from "../parts/BrandButton.svelte";
+  import Problem from "../parts/Problem.svelte";
   import SectionTitle from "../parts/SectionTitle.svelte";
   import type { MeetingPanel } from "./panel.svelte";
 
@@ -41,13 +42,14 @@
     <div class="buttons">
       <BrandButton text={t("Open in your mail")} icon={Mail} act={() => panel.openEmail()} />
       <BrandButton
-        text={panel.copied ? t("Copied") : t("Copy")}
-        icon={panel.copied ? Check : Copy}
+        text={panel.clipboard.copied ? t("Copied") : t("Copy")}
+        icon={panel.clipboard.copied ? Check : Copy}
         look="secondary"
-        act={() => void panel.copyEmail()}
+        act={() => panel.copyEmail()}
       />
       <BrandButton text={t("Regenerate")} look="plain" busy={writing} act={write} />
     </div>
+    {#if panel.clipboard.error}<div class="problem"><Problem text={panel.clipboard.error} /></div>{/if}
     <p class="note">
       {t("Written in your voice from the summary. Nothing is sent until you send it from your mail.")}
     </p>
@@ -108,6 +110,10 @@
     flex-wrap: wrap;
     gap: 7px;
     padding-top: 10px;
+  }
+
+  .problem {
+    padding-top: 8px;
   }
 
   .note {

@@ -63,6 +63,7 @@
 
   function choose(next: Kind): void {
     kind = next;
+    secret = "";
     problem = "";
     found = undefined;
   }
@@ -114,9 +115,9 @@
   <footer>
     <PillButton text={t("Cancel")} act={done} />
     {#if kind === "account"}
-      <PillButton text={t("Find calendars")} look="filled" {busy} disabled={!ready} act={() => void find()} />
+      <PillButton text={t("Find calendars")} look="filled" {busy} disabled={!ready} submit />
     {:else}
-      <PillButton text={t("Add")} look="filled" {busy} disabled={!ready} act={() => void add({})} />
+      <PillButton text={t("Add")} look="filled" {busy} disabled={!ready} submit />
     {/if}
   </footer>
 </form>
@@ -137,14 +138,9 @@
   input {
     height: 30px;
     padding: 0 9px;
-    border: 1px solid transparent;
     border-radius: 7px;
     background: var(--chip);
     font-size: 13px;
-  }
-
-  input:focus {
-    border-color: color-mix(in srgb, var(--ink) 30%, transparent);
   }
 
   li {

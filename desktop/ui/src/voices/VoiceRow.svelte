@@ -72,10 +72,6 @@
     font-size: 13px;
   }
 
-  input:focus {
-    border-color: color-mix(in srgb, var(--ink) 30%, transparent);
-  }
-
   small {
     display: block;
     padding-top: 4px;

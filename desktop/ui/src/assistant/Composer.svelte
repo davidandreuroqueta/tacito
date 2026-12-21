@@ -25,7 +25,7 @@
       <span class="ellipsis">{chat.scoped ? t("About: %@", meeting) : t("About: all meetings")}</span>
     </button>
   {/if}
-  <label>
+  <label class="field">
     <textarea
       rows="1"
       bind:value={chat.input}
@@ -74,10 +74,6 @@
     border: 1px solid var(--hairline);
     border-radius: 18px;
     background: var(--card);
-  }
-
-  label:focus-within {
-    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
   }
 
   textarea {

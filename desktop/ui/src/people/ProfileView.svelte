@@ -14,7 +14,7 @@
   import Problem from "../parts/Problem.svelte";
   import { alsoKnownAs, firstName, people } from "./people.svelte";
 
-  let { person }: { person: Person } = $props();
+  let { person, back }: { person: Person; back: () => void } = $props();
   const profile = $derived(people.profile);
   const open = $derived(people.tasks.filter((task) => !task.done).length);
   const voice = $derived.by(() => {
@@ -28,14 +28,14 @@
 </script>
 
 <div class="profile">
-  <button class="back" onclick={() => people.back()}>
+  <button class="back" onclick={back}>
     <Icon icon={ChevronLeft} size={14} weight={2.4} />
     {t("People")}
   </button>
   <header>
     <Avatar name={person.name} large />
     <div>
-      <h2 class="ellipsis">{person.name}</h2>
+      <h2 class="ellipsis" tabindex="-1" {@attach (heading) => heading.focus()}>{person.name}</h2>
       <p class="selectable">{alsoKnownAs(person, profile)}</p>
     </div>
   </header>

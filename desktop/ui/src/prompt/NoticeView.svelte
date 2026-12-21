@@ -8,9 +8,11 @@
 
   let { notice }: { notice: Fields } = $props();
   const SHOWN_MS = 8000;
+  let hovered = $state(false);
+  let focused = $state(false);
 
   $effect(() => {
-    if (!notice["id"]) return;
+    if (!notice["id"] || hovered || focused) return;
     const close = setTimeout(closeWindow, SHOWN_MS);
     return () => clearTimeout(close);
   });
@@ -21,14 +23,21 @@
   }
 </script>
 
-<section role="status">
+<section
+  role="status"
+  onpointerenter={() => (hovered = true)}
+  onpointerleave={() => (hovered = false)}
+  onfocusin={() => (focused = true)}
+  onfocusout={() => (focused = false)}
+>
   <span><Icon icon={AudioLines} size={26} /></span>
   <div>
     <h1 class="ellipsis">{text(notice["title"])}</h1>
     <p class="selectable">{text(notice["body"])}</p>
-    {#if flag(notice["opens"])}
-      <footer><PromptButton text={t("Open")} act={open} /></footer>
-    {/if}
+    <footer>
+      <PromptButton text={t("Close")} act={closeWindow} />
+      {#if flag(notice["opens"])}<PromptButton text={t("Open")} act={open} />{/if}
+    </footer>
   </div>
 </section>
 
@@ -68,6 +77,7 @@
   footer {
     display: flex;
     justify-content: flex-end;
+    gap: 6px;
     padding-top: 8px;
   }
 </style>
