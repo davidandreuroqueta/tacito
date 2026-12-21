@@ -42,7 +42,19 @@ def _spoken_text(turns: object) -> str:
     return " ".join(t["text"] for t in turns if isinstance(t, dict) and isinstance(t.get("text"), str))
 
 
+def _same_folder(a: str, b: str) -> bool:
+    return os.path.normcase(os.path.normpath(a)) == os.path.normcase(os.path.normpath(b))
+
+
+def _forget(connection: sqlite3.Connection, folder: str) -> None:
+    stored = [row[0] for row in connection.execute("SELECT folder FROM meetings UNION SELECT folder FROM texts")]
+    for spelling in [s for s in stored if isinstance(s, str) and _same_folder(s, folder)]:
+        connection.execute("DELETE FROM meetings WHERE folder = ?", (spelling,))
+        connection.execute("DELETE FROM texts WHERE folder = ?", (spelling,))
+
+
 def _index_into(connection: sqlite3.Connection, folder: str) -> bool:
+    folder = os.path.normpath(os.path.abspath(folder))
     try:
         meta = storage.read_meta(folder)
     except (OSError, ValueError):
@@ -60,8 +72,8 @@ def _index_into(connection: sqlite3.Connection, folder: str) -> bool:
         as_text(meta.get("state")),
         as_text(meta.get("project")),
     )
-    connection.execute(f"INSERT OR REPLACE INTO meetings ({MEETING_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)", row)
-    connection.execute("DELETE FROM texts WHERE folder = ?", (folder,))
+    _forget(connection, folder)
+    connection.execute(f"INSERT INTO meetings ({MEETING_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)", row)
     notes = text.notes_for_model(_read_text(folder, "notes.md"))
     connection.execute(
         "INSERT INTO texts VALUES (?,?,?,?,?,?)",
