@@ -292,7 +292,8 @@ Name resolution (`storage.path` in Python, `MeetingFiles.url` in Swift): the cur
 legacy Spanish name if it exists; otherwise the current name (for writing). Inside `live/` the same rule applies to
 each file, and to the folder itself (`vivo/`). Writers always use the current names and the current keys. `tacito migrate`
 never renames a file of a meeting (it only rewrites keys inside JSON). The pipeline may delete files it
-derived itself: `voices.json` when a meeting is reprocessed without voices, and the `wav` once compressed to `m4a`.
+derived itself: `voices.json` when a meeting is reprocessed with `voices.enabled` off (a separation that fails keeps
+it, with the names given by hand), and the `wav` once compressed to `m4a`.
 Nothing else renames or deletes a file of a meeting.
 
 The user's project list lives in `<meetings_dir>/projects.json` (`{"version": 1, "projects": ["Acme", ...]}`, in
