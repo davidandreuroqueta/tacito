@@ -192,6 +192,22 @@ class BriefEvent(TemporaryIndex):
         )
         self.assertIn("Quedó pendiente que Ana confirme", calls[0])
 
+    def answered(self, reply):
+        meetings = brief_meetings.indexed_meetings(self.index_path)
+        return brief.brief_event(self.event(), meetings, lambda system, body: reply)
+
+    def test_text_after_the_json_is_not_part_of_the_brief(self):
+        r = self.answered('{"brief_md": "**Con quién:** Ana", "goals": ["Cerrar"]}\n\nNote: {nothing} else.')
+        self.assertEqual((r["ai"], r["brief_md"], r["goals"]), (True, "**Con quién:** Ana", ["Cerrar"]))
+
+    def test_an_answer_that_is_not_the_json_gives_the_brief_without_ai(self):
+        for reply in ('{"brief_md": "**Con quién:** An', "Sorry, no.", '{"goals": []}', '{"brief_md": " "}'):
+            with self.subTest(reply=reply):
+                r = self.answered(reply)
+                self.assertEqual((r["ai"], r["goals"]), (False, []))
+                self.assertIn("**La última vez:** 25 nov, Seguimiento QA", r["brief_md"])
+                self.assertIn("warning", r)
+
     def test_without_matches_the_model_is_not_called(self):
         def fake_model(system, body):
             raise AssertionError("no debía llamarse")

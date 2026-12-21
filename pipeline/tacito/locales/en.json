@@ -39,7 +39,7 @@
     "no_previous": "There are no earlier meetings with these people in Tácito.",
     "last_time": "**Last time:** {date}, {title}",
     "open_tasks": "**Open tasks:**",
-    "no_ai_warning": "the model did not respond: brief without AI",
+    "no_ai_warning": "the model gave no usable answer: brief without AI",
     "day_greeting": "Good morning. Today, {date}: {meetings}",
     "day_no_meetings": "no meetings",
     "day_one_meeting": "1 meeting",
