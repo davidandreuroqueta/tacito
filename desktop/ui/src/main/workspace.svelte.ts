@@ -1,3 +1,4 @@
+import { untrack } from "svelte";
 import { Chat } from "../assistant/chat.svelte";
 import { call, on, reason, tell } from "../lib/bridge";
 import { type Client, clients } from "../lib/clients";
@@ -54,9 +55,11 @@ export class Workspace {
   }
 
   arrive(opened: Record<string, unknown>): void {
-    const meeting = text(opened["meeting"]);
-    if (meeting) void this.open(meeting);
-    if (opened["section"] === "settings") this.openSettings((text(opened["page"]) ?? "general") as Page);
+    untrack(() => {
+      const meeting = text(opened["meeting"]);
+      if (meeting) void this.open(meeting);
+      if (opened["section"] === "settings") this.openSettings((text(opened["page"]) ?? "general") as Page);
+    });
   }
 
   go(section: Section): void {

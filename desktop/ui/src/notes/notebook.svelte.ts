@@ -78,6 +78,7 @@ export class Notebook {
   );
 
   private editor: Editor | undefined;
+  private loaded = 0;
   private readingSegments = false;
   private forgetMention: ReturnType<typeof setTimeout> | undefined;
 
@@ -151,6 +152,7 @@ export class Notebook {
     if (!this.editor || !this.generation) return;
     const read = fields(await call("notes.read"));
     if (number(read["generation"]) !== this.generation) return;
+    this.loaded = this.generation;
     this.editor.load(text(read["text"]) ?? "", list(read["times"]) as number[]);
   }
 
@@ -169,7 +171,7 @@ export class Notebook {
   }
 
   async changed(content: string): Promise<number[] | undefined> {
-    const written = await call("notes.write", { generation: this.generation, text: content });
+    const written = await call("notes.write", { generation: this.loaded, text: content });
     const times = fields(written)["times"];
     return Array.isArray(times) ? (times as number[]) : undefined;
   }

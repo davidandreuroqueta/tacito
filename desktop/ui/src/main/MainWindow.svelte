@@ -6,6 +6,7 @@
   import { tell } from "../lib/bridge";
   import { desktop } from "../lib/desktop.svelte";
   import { t } from "../lib/l10n";
+  import { flag } from "../lib/read";
   import NoticeBanner from "../parts/NoticeBanner.svelte";
   import Page from "../parts/Page.svelte";
   import PeopleView from "../people/PeopleView.svelte";
@@ -23,6 +24,9 @@
 
   onMount(() => workspace.follow());
   $effect(() => workspace.arrive(desktop.opened));
+  $effect(() => {
+    if (flag(desktop.opened["search"])) bar?.focusSearch();
+  });
 
   function shortcuts(event: KeyboardEvent): void {
     if (!event.ctrlKey || event.altKey) return;
