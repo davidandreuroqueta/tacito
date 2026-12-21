@@ -24,9 +24,8 @@ gtk = "0.18"
 webkit2gtk = { version = "2.0", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
-base64 = "0.22"
+base64 = "0.23"
 webview2-com = "0.39"
-windows = { version = "0.62", default-features = false }
 
 [features]
 default = ["custom-protocol"]
