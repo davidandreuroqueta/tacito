@@ -7670,6 +7670,16 @@
           }
         }
       }
+    },
+    " The audio is gone, but the folder stays because it has other files.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " El audio se ha borrado, pero la carpeta se queda porque tiene otros archivos."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

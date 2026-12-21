@@ -9,13 +9,12 @@ extension RecordingCoordinator {
         let inNotebook = notebook.folder == outcome.folder
         if inNotebook { notebook.notesStore?.saveNow() }
         if discard || outcome.duration < context.config.minSeconds {
-            let keptAsNote = await reset(outcome.folder, duration: outcome.duration)
-            if inNotebook { notebook.recordingFinished(remainsAsNote: keptAsNote) }
-            let extra = keptAsNote ? L10n.text(" Your notes are kept.") : ""
+            let discarded = await reset(outcome.folder, duration: outcome.duration)
+            if inNotebook { notebook.recordingFinished(remainsAsNote: discarded.folderRemains) }
             context.prompts.notify(
                 discard ? L10n.text("Recording discarded") : L10n.text("Recording too short"),
                 (discard ? title : L10n.text("Less than %lld s: not saving it.", Int(context.config.minSeconds)))
-                    + extra)
+                    + discarded.explanation.text)
         } else {
             await close(outcome)
             if inNotebook { notebook.recordingFinished() }
@@ -41,12 +40,12 @@ extension RecordingCoordinator {
         }
     }
 
-    func reset(_ folder: URL, duration: Double) async -> Bool {
+    func reset(_ folder: URL, duration: Double) async -> DiscardedRecording {
         do {
             return try await cleanup.reset(folder, duration: duration)
         } catch {
             context.fail(L10n.phrase("I could not close %@: %@", folder.lastPathComponent, PhraseArgument(error)))
-            return true
+            return .keptNotes
         }
     }
 }
