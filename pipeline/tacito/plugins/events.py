@@ -52,7 +52,16 @@ def meeting_block(folder: str, meta: JsonObject, *, scopes: tuple[Scope, ...], p
         "date": start[:10] if isinstance(start, str) else None,
         "app": meta.get("app"),
         "participants": meta.get("participants"),
+        "project": project_of(meta),
     }
+
+
+def project_of(meta: JsonObject) -> str | None:
+    project = meta.get("project")
+    if not isinstance(project, str):
+        return None
+    name = " ".join(project.split())
+    return name or None
 
 
 def state_dir(name: str) -> str:

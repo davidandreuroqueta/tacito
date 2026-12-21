@@ -45,6 +45,7 @@ title: "Weekly sync"
 start: "2030-01-02T10:30:00+01:00"
 app: "Teams"
 participants: ["Alice Martin", "alice.martin@globex.example", "Bob Chen"]
+project: "Acme"
 recorded_by: "alice"
 meeting_id: "2030-01-02_1030_Weekly sync"
 ---
@@ -53,14 +54,17 @@ meeting_id: "2030-01-02_1030_Weekly sync"
 [00:00:09] Bob Chen: Yes, first the budget.
 ```
 
+`project` is the meeting's project in Tácito, or `null` when it has none or you have not chosen one yet. It never
+decides whether a meeting is sent.
+
 The turns are the transcript as Tácito keeps it in `transcript.json`: no model rewrites them. Tácito only removes the
 echo of your speakers in the microphone and the phrases Whisper repeats in a loop, applies your `corrections`, and
 joins the fragments of one speaker into turns. The summary, tasks, notes, email and audio are never written.
 
 ## What it can see
 
-The `meeting.meta` and `transcript` scopes, and only for the meetings you send: the title, start time, app and
-participants of the meeting, and its full transcript.
+The `meeting.meta` and `transcript` scopes, and only for the meetings you send: the title, start time, app,
+participants and project of the meeting, and its full transcript.
 
 ## Settings
 

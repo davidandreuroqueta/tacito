@@ -66,6 +66,7 @@ final class Workspace {
         if turns != detail.turns { detail.turns = turns }
         summary.commands = context.commands
         summary.me = context.config.me
+        summary.chooseProject = { [weak self] folder, choice in self?.context.projects.choose(folder, choice) }
         summary.load(folder, fresh: fresh || summary.folder != folder)
         let markdown =
             (try? String(contentsOf: MeetingFiles.url(MeetingFiles.summaryMarkdown, in: folder), encoding: .utf8))?

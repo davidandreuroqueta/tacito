@@ -25,8 +25,11 @@ enum PromptCapture {
         panel.showFinished(
             title: L10n.text("Recording finished: %@", L10n.fixture("Acme product committee")),
             body: L10n.text("%lld min · %@. Transcribing in the background…", 32, StopReason.byHand.description),
-            sends: ["SharePoint"]
-        ) { _ in }
+            sends: ["SharePoint"],
+            project: ProjectState(
+                decision: ProjectDecision(project: "Acme", source: .auto), names: ["Acme", "Northwind"],
+                reason: .series(3)),
+            onSend: { _ in }, onProject: { _ in })
         defer { panel.close() }
         return paint(panel, "prompt-finished-send.png", in: destination)
     }

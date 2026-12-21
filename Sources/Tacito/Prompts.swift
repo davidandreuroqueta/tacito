@@ -16,6 +16,8 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
     var onOpen: ((String) -> Void)?
     var onChoose: ((Int) -> Void)?
     var onSendMeeting: ((String, MeetingSendAction) -> Void)?
+    var onProject: ((String, ProjectChoice) -> Void)?
+    var finishedFolder: String?
     var meetingActions: [MeetingSendAction] = [] {
         didSet { if meetingActions != oldValue { registerCategories() } }
     }

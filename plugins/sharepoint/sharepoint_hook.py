@@ -73,6 +73,7 @@ def render(meeting: dict[str, object], turns: list[dict[str, object]], person: s
         ("start", _quoted(_text(meeting.get("start")))),
         ("app", _quoted(_text(meeting.get("app")))),
         ("participants", _quoted(_strings(meeting.get("participants")))),
+        ("project", _quoted(_text(meeting.get("project")) or None)),
         ("recorded_by", _quoted(person)),
         ("meeting_id", _quoted(_text(meeting.get("id")))),
     ]

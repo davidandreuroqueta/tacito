@@ -99,8 +99,19 @@ class EnvelopeTest(PluginCase):
                 "date": "2026-12-02",
                 "app": "Teams",
                 "participants": ["Alice Martin"],
+                "project": None,
             },
         )
+
+    def test_the_project_is_cleaned_and_only_a_name_counts(self):
+        def project(value: object) -> object:
+            block = events.meeting_block(MEETING, {"project": value}, scopes=("meeting.meta",), plugin="demo")
+            return block["project"]
+
+        self.assertEqual(project("  Acme   Labs "), "Acme Labs")
+        self.assertIsNone(project("   "))
+        self.assertIsNone(project(None))
+        self.assertIsNone(project(["Acme"]))
 
     def test_without_meeting_meta_the_id_does_not_reveal_the_title_or_the_date(self):
         block = events.meeting_block(f"/meetings/{MEETING}/", {"title": "Comite"}, scopes=("tasks",), plugin="demo")

@@ -88,6 +88,7 @@ def import_recording(recording: Recording, *, process_now: bool = False) -> tupl
         "duration_s": int(round(duration)),
         "app": "In person",
         "project": project,
+        "project_source": "imported",
         "state": State.RECORDED,
         "participants": [p.strip() for p in recording.participants if p.strip()],
         "audio": ["room.wav"],

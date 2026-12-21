@@ -7,6 +7,7 @@ final class PanelController {
     let model: PanelModel
     var commands: PipelineCommands?
     var me = Config.default.me
+    var chooseProject: ((URL, ProjectChoice) -> Void)?
     private(set) var folder: URL?
     private var twoThirdsNotice = TwoThirdsNotice()
     private let player = AudioClipPlayer()
@@ -34,6 +35,10 @@ final class PanelController {
         model.onMarkTask = { [weak self] id, done in self?.markTask(id, done) }
         model.onSendTasks = { [weak self] action, ids in self?.sendTasks(action, ids) }
         model.onSendMeeting = { [weak self] action in self?.sendMeeting(action) }
+        model.onProject = { [weak self] choice in
+            guard let self, let folder = self.folder else { return }
+            self.chooseProject?(folder, choice)
+        }
         model.onOpenURL = { NSWorkspace.shared.open($0) }
         model.onWriteEmail = { [weak self] in self?.writeEmail() }
         model.onCopy = { [weak self] in self?.copyEmail() }
@@ -55,6 +60,7 @@ final class PanelController {
         loadBrief(meetingFolder)
         reloadSummary(meetingFolder)
         model.meetingSends = MeetingSends.read(meta: meta)
+        loadProject(meetingFolder, meta: meta, fresh: fresh)
         if model.email == nil,
             let text = try? String(
                 contentsOf: MeetingFiles.url(After.emailFileName, in: meetingFolder), encoding: .utf8),

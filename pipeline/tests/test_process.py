@@ -298,6 +298,7 @@ class ImportTests(MeetingCase):
         self.assertEqual(res["title"], "Visita: cliente Globex")
         m = storage.read_meta(d)
         self.assertEqual((m["app"], m["project"], m["participants"]), ("In person", "Acme", ["Ana", "Luis"]))
+        self.assertEqual(m["project_source"], "imported")
         self.assertEqual(m["duration_s"], 3)
         md = self.read("transcript.md", d)
         self.assertIn("**[00:00:00] Sala:** revisamos el proyecto en la sala", md)

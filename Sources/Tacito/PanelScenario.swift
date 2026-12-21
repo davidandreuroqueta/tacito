@@ -101,6 +101,9 @@ extension PanelScenario {
                             state: .sent, detail: "alice/2026-12/2026-12-02 1000 Acme quarterly review.md"),
                         "archive": MeetingSend(state: .error, error: "the folder of the library does not exist"),
                     ]
+                    model.project = ProjectState(
+                        decision: ProjectDecision(project: "Acme", source: .suggested), names: ["Acme", "Northwind"],
+                        reason: .attendees)
                 }),
             PanelScenario(
                 name: "14-after-email", recording: false, notes: Samples.notes, tab: .after, event: (60, -2),

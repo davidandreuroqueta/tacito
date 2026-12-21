@@ -24,34 +24,44 @@ extension Prompts {
         ])
     }
 
-    func notifyFinished(_ title: String, _ body: String, folder: String) {
-        guard !meetingActions.isEmpty else {
+    func notifyFinished(_ title: String, _ body: String, folder: String, project: ProjectState?) {
+        let actions = meetingActions
+        guard !actions.isEmpty || (project != nil && usePanel) else {
             notify(title, body)
             return
         }
-        let actions = meetingActions
         let identifier = UUID().uuidString
         let inNotification = hasBundle && useNotification
         Log.write(
             "notice shown with \(actions.count) send actions (panel=\(usePanel) notification=\(inNotification))")
         if usePanel {
-            noticePanel.showFinished(title: title, body: body, sends: actions.map(\.label)) { [weak self] index in
-                guard let self else { return }
-                if inNotification {
-                    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [identifier])
-                }
-                Log.write("panel: send \(folder.split(separator: "/").last ?? "") to \(actions[index].plugin)")
-                onSendMeeting?(folder, actions[index])
-            }
+            finishedFolder = folder
+            noticePanel.showFinished(
+                title: title, body: body, sends: actions.map(\.label), project: project,
+                onSend: { [weak self] index in
+                    guard let self else { return }
+                    if inNotification {
+                        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [identifier])
+                    }
+                    Log.write("panel: send \(folder.split(separator: "/").last ?? "") to \(actions[index].plugin)")
+                    onSendMeeting?(folder, actions[index])
+                },
+                onProject: { [weak self] choice in self?.onProject?(folder, choice) })
         }
         guard inNotification else { return }
         let content = UNMutableNotificationContent()
         content.title = title
-        content.body = body
+        content.body = [body, project?.decision.map { _ in L10n.text("Project: %@", project?.title ?? "") }]
+            .compactMap { $0 }.joined(separator: "\n")
         content.userInfo = ["folder": folder]
-        content.categoryIdentifier = Prompts.finishedCategory
+        content.categoryIdentifier = actions.isEmpty ? "" : Prompts.finishedCategory
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+    }
+
+    func updateProject(_ state: ProjectState, folder: String) {
+        guard finishedFolder == folder else { return }
+        noticePanel.updateProject(state)
     }
 
     func sendFromNotification(folder: String, plugin: String, hook: Int) {

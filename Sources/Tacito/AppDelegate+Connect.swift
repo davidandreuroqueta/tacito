@@ -15,7 +15,23 @@ extension AppDelegate {
         prompts.onChoose = { [weak self] index in self?.recording.chooseQuestionEvent(index) }
         prompts.onOpen = { NSWorkspace.shared.open(URL(fileURLWithPath: $0)) }
         prompts.onSendMeeting = { [weak self] folder, action in self?.sendMeeting(folder, action) }
+        prompts.onProject = { [weak self] folder, choice in
+            self?.context.projects.choose(URL(fileURLWithPath: folder), choice)
+        }
         prompts.prepare()
+        connectProjects()
+    }
+
+    func connectProjects() {
+        let projects = context.projects
+        projects.me = { [weak self] in [self?.context.config.me].compactMap { $0 } }
+        projects.onChanged = { [weak self] folder, state in
+            guard let self else { return }
+            self.context.prompts.updateProject(state, folder: folder.path)
+            if self.context.notebook.folder == folder { self.context.notebook.controller.load(folder, fresh: false) }
+            self.workspace.reloadOpened()
+        }
+        projects.onError = { [weak self] message in self?.context.prompts.notify(message, "") }
     }
 
     func connectNotebook() {
@@ -26,6 +42,9 @@ extension AppDelegate {
         notebook.showTranscript = Preferences.showLiveTranscript
         notebook.controller.commands = context.commands
         notebook.controller.me = context.config.me
+        notebook.controller.chooseProject = { [weak self] folder, choice in
+            self?.context.projects.choose(folder, choice)
+        }
     }
 
     func connectSettings() {

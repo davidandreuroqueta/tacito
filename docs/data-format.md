@@ -272,7 +272,7 @@ put in an error.
 
 | File | Content |
 |---|---|
-| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), ... Written by the app and the pipeline; unknown keys are kept |
+| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), `project` (the project name, or `null` for "no project") with `project_source` (`you`: chosen by the user, `suggested`: preselected by the app and left as it was, `auto`: assigned by the app alone, `imported`: `import --project`; without `project_source` the meeting is undecided, and a `project` string without it reads as `imported`), ... Written by the app and the pipeline; unknown keys are kept |
 | `me.wav/m4a`, `others.wav/m4a`, `room.wav/m4a`, `<track>.recovered.*` | audio tracks (`me`, `others`, or `room` for in-person) |
 | `screen.mp4`, `screenshots/` | screen video and captures |
 | `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
@@ -293,6 +293,13 @@ each file, and to the folder itself (`vivo/`). Writers always use the current na
 never renames a file of a meeting (it only rewrites keys inside JSON). The pipeline may delete files it
 derived itself: `voices.json` when a meeting is reprocessed without voices, and the `wav` once compressed to `m4a`.
 Nothing else renames or deletes a file of a meeting.
+
+The user's project list lives in `<meetings_dir>/projects.json` (`{"version": 1, "projects": ["Acme", ...]}`, in
+creation order, names unique ignoring case; sample `Tests/ContractSamples/projects.json`). The app appends to it when
+the user creates a project and offers these names plus every `project` found in the meetings. When a recording ends,
+the app scores the earlier meetings that have a `project_source` (same calendar series `event.id`, shared
+participants, similar title words) and writes `project` with `auto` or `suggested`, or nothing when it has no clue;
+any change by the user writes `you`. The project never decides whether a meeting is sent.
 
 The index lives in `<meetings_dir>/index.sqlite` (table `meetings`: `folder, date, title, app, duration_min,
 participants, state, project`; FTS5 table `texts`: `folder, title, participants, summary, text, notes`) plus
