@@ -19,7 +19,7 @@ fn calendar_file(world: &World, title: &str) -> String {
         "VERSION:2.0".into(),
         "BEGIN:VEVENT".into(),
         "UID:1".into(),
-        format!("DTSTART:{}", stamp(10)),
+        format!("DTSTART:{}", stamp(0)),
         format!("DTEND:{}", stamp(40)),
         format!("SUMMARY:{title}"),
         "END:VEVENT".into(),
