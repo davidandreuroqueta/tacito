@@ -25,7 +25,7 @@ struct Frame {
 pub fn capture(home: &Path) -> Result<Vec<u8>, Phrase> {
     let display = Display::open().ok_or_else(|| phrase!("The graphical session does not answer"))?;
     let area = select(&display).map_err(|error| failed(error.to_string()))?;
-    let area = area.ok_or_else(|| Phrase::verbatim(""))?;
+    let Some(area) = area else { return Ok(Vec::new()) };
     picture(home, &x11::grab(area))
 }
 

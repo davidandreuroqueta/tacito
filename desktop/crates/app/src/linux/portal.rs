@@ -54,9 +54,9 @@ pub fn screenshot(connection: &Connection) -> Result<Vec<u8>, Phrase> {
         Proxy::new(connection, SERVICE, PATH, "org.freedesktop.portal.Screenshot")?
             .call("Screenshot", &("", options))
     });
-    let results = taken
-        .map_err(|error| phrase!("The desktop could not take the screenshot: %@", error.to_string()))?
-        .ok_or_else(|| Phrase::verbatim(""))?;
+    let taken =
+        taken.map_err(|error| phrase!("The desktop could not take the screenshot: %@", error.to_string()))?;
+    let Some(results) = taken else { return Ok(Vec::new()) };
     let address = results.get("uri").and_then(|uri| uri.downcast_ref::<String>().ok()).unwrap_or_default();
     let path = local_path(&address);
     let image = fs::read(&path)

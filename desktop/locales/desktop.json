@@ -5,6 +5,9 @@
   "%@.wav: could not write (%@)": {
     "es": "%@.wav: no se pudo escribir (%@)"
   },
+  "%lld min · %@. %@": {
+    "es": "%lld min · %@. %@"
+  },
   "%lld samples learned · stays on this computer": {
     "es": "%lld muestras aprendidas · se queda en este ordenador"
   },
@@ -235,6 +238,9 @@
   },
   "The pipeline files are missing from the installation": {
     "es": "Faltan los ficheros del pipeline en la instalación"
+  },
+  "The pipeline is from another version of Tácito: set it up again": {
+    "es": "El pipeline es de otra versión de Tácito: vuelve a prepararlo"
   },
   "The screen can only be recorded in an X11 session, not in Wayland": {
     "es": "La pantalla solo se puede grabar en una sesión X11, no en Wayland"

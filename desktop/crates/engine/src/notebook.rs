@@ -16,6 +16,7 @@ use tacito_core::process::Cancellation;
 use tacito_core::{files, log, phrase, text};
 
 const SAVE_AFTER: Duration = Duration::from_secs(1);
+const RETRY_AFTER: Duration = Duration::from_secs(10);
 
 pub struct Notebook {
     pub store: NotesStore,
@@ -83,6 +84,10 @@ impl Engine {
     }
 
     pub fn new_note(&mut self) {
+        if !self.can_leave_notes() {
+            self.reveal_notes();
+            return;
+        }
         let now = Local::now();
         let event = self.candidates(None, None).into_iter().next();
         let title = event.as_ref().map_or_else(|| text!("Note %@", events::time(now)), |e| e.title.clone());
@@ -113,6 +118,9 @@ impl Engine {
 
     pub fn open_notebook(&mut self, folder: &Path, title: &str, recording: bool, loose: bool) {
         if !self.is_open(folder) {
+            if !self.can_leave_notes() {
+                return;
+            }
             self.close_notebook();
             let store = NotesStore::open(folder, start_of(folder));
             log!("notes: opening {}{}", files::name_of(folder), if loose { " (loose note)" } else { "" });
@@ -199,9 +207,17 @@ impl Engine {
         let Some(notebook) = &mut self.notebook else { return };
         notebook.save_at = None;
         if let Err(problem) = notebook.store.save() {
+            notebook.save_at = Some(Instant::now() + RETRY_AFTER);
             log!("notes: could not save: {}", problem.english);
             self.last_error = problem.text;
         }
+    }
+
+    fn can_leave_notes(&mut self) -> bool {
+        self.save_notes();
+        self.notebook
+            .as_ref()
+            .is_none_or(|notebook| !notebook.store.has_unsaved_text() || !notebook.store.folder.exists())
     }
 
     pub fn save_due_notes(&mut self, now: Instant) {

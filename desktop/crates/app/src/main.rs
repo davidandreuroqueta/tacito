@@ -64,7 +64,7 @@ fn capture_panels() -> ExitCode {
 
 fn set_up(folders: &Folders) -> ExitCode {
     log::open(&folders.log_file());
-    let Err(problem) = tacito_engine::set_up(folders) else { return ExitCode::SUCCESS };
+    let Err(problem) = tacito_engine::set_up(folders, VERSION) else { return ExitCode::SUCCESS };
     log!("setup: {}", problem.english);
     eprintln!("{}", problem.english);
     ExitCode::FAILURE

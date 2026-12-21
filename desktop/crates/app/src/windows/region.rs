@@ -35,7 +35,7 @@ thread_local! {
 
 pub fn capture(home: &Path) -> std::result::Result<Vec<u8>, Phrase> {
     let area = select().map_err(|error| failed(error.message()))?;
-    let area = area.ok_or_else(|| Phrase::verbatim(""))?;
+    let Some(area) = area else { return Ok(Vec::new()) };
     picture(home, &screens::grab(area))
 }
 

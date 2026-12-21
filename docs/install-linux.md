@@ -69,7 +69,8 @@ at login" points at it. Install `ffmpeg` with the package manager of your distri
 
 Open Tácito and press **Set it up** in Settings, Permissions. From a terminal, `tacito --set-up` does the same. It
 creates the Python environment in `~/.local/share/tacito/runtime` and, if there is none, the configuration in
-`~/.config/tacito/config.json`. Do it again after every update of the app.
+`~/.config/tacito/config.json`. Do it again after every update of the app: until then the same page says that the
+pipeline is from another version.
 
 Then check it. It transcribes nothing:
 
