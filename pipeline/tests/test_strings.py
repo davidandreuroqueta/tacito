@@ -73,6 +73,16 @@ class StringsTests(support.IsolatedCase):
         self.assertIn("Acme", prompt)
         self.assertNotIn("English", prompt)
 
+    def test_whisper_prompt_does_not_suggest_a_subject(self):
+        for language in ("en", "es"):
+            use_config(self, {"language": language, "glossary": ["Acme"], "extra_glossary": []})
+            for word in ("financ", "finanz", "technolog", "tecnolog", "work", "trabajo"):
+                self.assertNotIn(word, engines.glossary_prompt().lower())
+
+    def test_there_is_no_whisper_prompt_without_terms(self):
+        use_config(self, {"glossary": [], "extra_glossary": []})
+        self.assertEqual(engines.glossary_prompt(), "")
+
     def test_patterns_compile_in_every_language(self):
         for key in {k.split(".", 1)[1] for k in flat(load("en")) if k.startswith("patterns.")}:
             self.assertEqual(len(strings.patterns(key)), 2, key)

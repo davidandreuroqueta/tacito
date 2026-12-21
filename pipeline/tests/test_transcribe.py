@@ -154,12 +154,12 @@ class WhisperInvocationTests(support.IsolatedCase):
             f.write(b"0" * 200_000)
         return path
 
-    def run_engine(self, **whisper_cpp):
+    def run_engine(self, glossary=("Acme Data", "duración modificada"), **whisper_cpp):
         support.use_config(
             self,
             {
                 "whisper_cpp": {"models": [self.model], "vad": [self.vad], **whisper_cpp},
-                "glossary": ["Acme Data", "duración modificada"],
+                "glossary": list(glossary),
                 "extra_glossary": [],
             },
         )
@@ -184,6 +184,11 @@ class WhisperInvocationTests(support.IsolatedCase):
         self.assertIn("Acme Data, duración modificada", prompt)
         self.assertEqual(segments, [{"start": 0.0, "end": 1.5, "text": "hola"}])
         self.assertTrue(label.endswith("VAD"))
+
+    def test_no_prompt_without_glossary(self):
+        args, _, _ = self.run_engine(glossary=())
+        self.assertNotIn("--prompt", args)
+        self.assertNotIn("--carry-initial-prompt", args)
 
     def test_configured_max_context_is_passed(self):
         args, _, _ = self.run_engine(max_context=64)

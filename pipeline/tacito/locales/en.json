@@ -20,7 +20,7 @@
     "notes_heading": "Your notes",
     "screenshots_heading": "Screenshots",
     "transcript_heading": "Transcript",
-    "whisper_prompt": "Work meeting about finance and technology. Terms: {terms}."
+    "whisper_prompt": "Meeting. Terms: {terms}."
   },
   "index": {
     "heading": "Meetings",

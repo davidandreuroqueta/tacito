@@ -11,7 +11,7 @@
     "notes_heading": "Tus notas",
     "screenshots_heading": "Capturas de pantalla",
     "transcript_heading": "Transcripción",
-    "whisper_prompt": "Reunión de trabajo en español sobre finanzas y tecnología. Términos: {terms}."
+    "whisper_prompt": "Reunión en español. Términos: {terms}."
   },
   "index": {
     "heading": "Reuniones",

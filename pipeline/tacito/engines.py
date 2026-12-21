@@ -46,7 +46,7 @@ def first_existing(paths: list[str]) -> str | None:
 
 def glossary_prompt() -> str:
     terms = list(dict.fromkeys(config.current()["glossary"] + config.current().get("extra_glossary", [])))
-    return strings.t("transcript.whisper_prompt", terms=", ".join(terms))
+    return strings.t("transcript.whisper_prompt", terms=", ".join(terms)) if terms else ""
 
 
 def whisper_cli() -> str:
@@ -56,8 +56,9 @@ def whisper_cli() -> str:
 def _whisper_cpp_args(wav16: str, *, model: str, base: str, vad: str | None) -> list[str]:
     settings = config.current()["whisper_cpp"]
     args = [whisper_cli(), "-m", model, "-f", wav16, "-l", config.current()["language"], "-t", str(settings["threads"])]
-    args += ["-oj", "-of", base, "-mc", str(settings.get("max_context", 0)), "--carry-initial-prompt"]
-    args += ["--prompt", glossary_prompt(), "-sns"]
+    args += ["-oj", "-of", base, "-mc", str(settings.get("max_context", 0)), "-sns"]
+    prompt = glossary_prompt()
+    args += ["--carry-initial-prompt", "--prompt", prompt] if prompt else []
     return args + (["--vad", "-vm", vad] if vad else [])
 
 
@@ -86,8 +87,9 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
 
 _MLX_SCRIPT = r"""
 import json, sys, mlx_whisper
-r = mlx_whisper.transcribe(sys.argv[1], path_or_hf_repo=sys.argv[3], language=sys.argv[4], initial_prompt=sys.argv[5],
-                           condition_on_previous_text=False, word_timestamps=True, hallucination_silence_threshold=2.0)
+r = mlx_whisper.transcribe(sys.argv[1], path_or_hf_repo=sys.argv[3], language=sys.argv[4],
+                           initial_prompt=sys.argv[5] or None, condition_on_previous_text=False,
+                           word_timestamps=True, hallucination_silence_threshold=2.0)
 segments = [{"start": s["start"], "end": s["end"], "text": s["text"].strip()}
             for s in r["segments"] if s["text"].strip()]
 json.dump(segments, open(sys.argv[2], "w"))
