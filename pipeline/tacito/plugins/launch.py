@@ -37,6 +37,10 @@ class HookError(RuntimeError):
     pass
 
 
+class AnswerError(HookError):
+    pass
+
+
 def process_env(secrets: dict[str, str], state_dir: str) -> dict[str, str]:
     windows = platforms.current() is platforms.System.WINDOWS
     names = BASE_ENV + WINDOWS_ENV if windows else BASE_ENV

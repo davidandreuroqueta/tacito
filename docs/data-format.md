@@ -657,7 +657,11 @@ semaphore.
 - Budget: 45 s per call for all hooks (10 s each). A hook that no longer fits gets its batch on the next call. On
   timeout the hook's MCP server gets SIGTERM, then SIGKILL. Three failed runs in a row silence the plugin for that
   meeting; a success resets the counter. Failures go to the plugin's last error and never fail `--cards`.
-- A failing hook keeps its batch: segments stay in `deferred` and its matches do not go to `seen`.
+- A failing hook keeps its batch: segments stay in `deferred` and its matches do not go to `seen`. In a hook with
+  `match` each call stands on its own: the cards of the good ones are kept and their matches go to `seen`; a call with
+  no answer (time limit, lost connection) leaves its segment in `deferred`; a call the tool answers with an error, such
+  as an issue that does not exist, is dropped until someone says it again. The run counts as failed only when no call
+  worked and one had no answer.
 - Cards are sanitised (at most 20 per answer; `url` http/https only; texts up to 300 characters; `state` `ok`,
   `pending`, `error`; `at_s` in seconds, by default the `start` of the originating segment; a plugin card that says
   `minute` is read as `at_s`). They are stored in `live/cards.json` replacing the same `plugin` + `event` +

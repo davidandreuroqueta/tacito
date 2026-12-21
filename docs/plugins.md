@@ -142,8 +142,10 @@ no `headers` and does not appear in `plugins list`. A mistake in it is recorded 
 Every other event has a 120 s limit. Output is capped at 1 MB.
 
 A `live.segments` hook that fails gets the same batch again on the next call (up to three failures in a row, which
-silence the plugin for that meeting), so it should be idempotent too. The `segments` scope only covers live batches:
-`meeting.processed` gives the full text only through `transcript`.
+silence the plugin for that meeting), so it should be idempotent too. With `match`, each call counts on its own: one
+that the tool answers with an error does not lose the cards of the others and does not silence the plugin.
+
+The `segments` scope only covers live batches: `meeting.processed` gives the full text only through `transcript`.
 
 Use `meeting.send` instead of `meeting.processed` when the plugin sends a meeting somewhere other people can read it:
 nothing goes unless the user chooses it, meeting by meeting, and the result is shown in the meeting (see `send` in

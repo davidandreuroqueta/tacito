@@ -88,15 +88,26 @@ class _Dispatch:
     def match_contexts(self, hid: str, hook: manifest.Hook, batch: list[JsonObject]) -> list[JsonObject]:
         seen = self.state["seen"].get(hid, [])
         contexts = [card for card in host.match_contexts(hook, batch) if card["match"] not in seen]
-        leftover = {_segment_key(card["segment"]) for card in contexts[host.MAX_CALLS_PER_HOOK :]}
-        if leftover:
-            self.state["deferred"][hid] = sorted(leftover)
+        self.defer(hid, [card["segment"] for card in contexts[host.MAX_CALLS_PER_HOOK :]])
         return contexts[: host.MAX_CALLS_PER_HOOK]
 
-    def mark_seen(self, hid: str, contexts: list[JsonObject]) -> None:
-        seen = self.state["seen"].setdefault(hid, [])
-        seen.extend(card["match"] for card in contexts)
-        del seen[:-MAX_SEEN_MATCHES]
+    def mark_seen(self, hid: str, matches: list[str]) -> None:
+        if matches:
+            self.state["seen"][hid] = [*self.state["seen"].get(hid, []), *matches][-MAX_SEEN_MATCHES:]
+
+    def defer(self, hid: str, segments: list[JsonObject]) -> None:
+        if segments:
+            waiting = {*self.state["deferred"].get(hid, []), *map(_segment_key, segments)}
+            self.state["deferred"][hid] = sorted(waiting)
+
+    def unanswered(
+        self, hid: str, *, batch: list[JsonObject], contexts: list[JsonObject] | None, outcomes: list[host.HookOutcome]
+    ) -> list[JsonObject]:
+        if contexts is None or len(outcomes) < len(contexts):
+            return [] if all(o.ok for o in outcomes) else batch
+        calls = list(zip(contexts, outcomes, strict=True))
+        self.mark_seen(hid, [context["match"] for context, o in calls if o.ok])
+        return [context["segment"] for context, o in calls if not o.answered]
 
     def run(self, p: manifest.Plugin, hook: manifest.Hook) -> None:
         hid = _hook_id(p, hook)
@@ -105,7 +116,7 @@ class _Dispatch:
             return
         remaining = self.deadline - self.clock()
         if remaining < runner.timeout_for(EVENT):
-            self.state["deferred"][hid] = [_segment_key(s) for s in batch]
+            self.defer(hid, batch)
             return
         contexts = self.match_contexts(hid, hook, batch) if hook.match else None
         if contexts == []:
@@ -119,14 +130,11 @@ class _Dispatch:
             extra_contexts=contexts,
             budget=remaining,
         )
-        failed = any(not o.ok for o in outcomes)
-        self.state["failures"][p.name] = self.state["failures"].get(p.name, 0) + 1 if failed else 0
         host.record_outcomes(p.name, EVENT, outcomes)
-        if failed:
-            self.state["deferred"][hid] = [_segment_key(s) for s in batch]
-            return
-        if contexts:
-            self.mark_seen(hid, contexts)
+        waiting = self.unanswered(hid, batch=batch, contexts=contexts, outcomes=outcomes)
+        self.defer(hid, waiting)
+        failed = bool(waiting) and not any(o.ok for o in outcomes)
+        self.state["failures"][p.name] = self.state["failures"].get(p.name, 0) + 1 if failed else 0
         for outcome, start in zip(outcomes, starts, strict=False):
             if outcome.ok:
                 self.cards += events.clean_cards(

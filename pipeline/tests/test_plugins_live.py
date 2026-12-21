@@ -13,7 +13,7 @@ from test_plugins_host import HostCase
 from test_plugins_manifest import write_plugin
 
 from tacito import cli, exclusive_lock, heavy, live_transcribe, processes
-from tacito.plugins import child_processes, host, live, manifest, runner
+from tacito.plugins import child_processes, host, launch, live, manifest, runner
 from tacito.plugins import state as plugin_state
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -237,7 +237,7 @@ class FailureTests(LiveCase):
         self.assertEqual(len(self.calls("bad")), live.MAX_FAILURES)
         self.assertEqual((self.state()["failures"], self.state()["deferred"]), ({"bad": live.MAX_FAILURES}, {}))
 
-    def test_failed_match_hook_keeps_its_matches_unseen(self):
+    def match_plugin(self):
         ext = {
             "api": 1,
             "scopes": ["segments"],
@@ -256,6 +256,55 @@ class FailureTests(LiveCase):
         root = write_plugin(self.dir, "m", ext, servers={"s": {"command": sys.executable, "args": ["-I", "server.py"]}})
         p = manifest.load_plugin(root)
         plugin_state.enable(p, p.manifest_hash)
+        return p
+
+    def test_a_reference_that_does_not_exist_keeps_the_other_cards(self):
+        p = self.match_plugin()
+        self.add_segment(3.0, "ACME-1 and ACME-404")
+        answers = [{"cards": [{"id": "ACME-1"}]}, launch.AnswerError("tool error: not found")]
+        with mock.patch.object(runner, "call_tools", return_value=answers) as call:
+            out = live.live_cards(self.d, plugins=[p])
+            live.live_cards(self.d, plugins=[p])
+        call.assert_called_once()
+        self.assertEqual([c["id"] for c in out["cards"]], ["ACME-1"])
+        self.assertEqual((self.state()["seen"], self.state()["deferred"]), ({"m#0": ["ACME-1"]}, {}))
+        self.assertEqual(plugin_state.last_error("m")["error"], "tool error: not found")
+
+    def test_references_that_do_not_exist_never_silence_the_plugin(self):
+        p = self.match_plugin()
+        answers = [[launch.AnswerError("tool error: not found")]] * (live.MAX_FAILURES + 1)
+        with mock.patch.object(runner, "call_tools", side_effect=answers) as call:
+            for n in range(live.MAX_FAILURES + 1):
+                self.add_segment(n * 10.0, f"ACME-{n}")
+                live.live_cards(self.d, plugins=[p])
+        self.assertEqual((call.call_count, self.state()["failures"]), (live.MAX_FAILURES + 1, {"m": 0}))
+
+    def test_only_the_calls_without_an_answer_are_repeated(self):
+        p = self.match_plugin()
+        self.add_segment(3.0, "ACME-1")
+        self.add_segment(9.0, "ACME-2")
+        answers = [
+            [{"cards": [{"id": "ACME-1"}]}, runner.HookError("timed out after 10 s")],
+            [{"cards": [{"id": "ACME-2"}]}],
+        ]
+        with mock.patch.object(runner, "call_tools", side_effect=answers) as call:
+            live.live_cards(self.d, plugins=[p])
+            self.assertEqual((self.state()["failures"], self.state()["deferred"]), ({"m": 0}, {"m#0": ["9.0|others"]}))
+            out = live.live_cards(self.d, plugins=[p])
+        self.assertEqual([c[1] for c in call.call_args.args[2]], [{"key": "ACME-2"}])
+        self.assertEqual([c["id"] for c in out["cards"]], ["ACME-1", "ACME-2"])
+
+    def test_a_server_that_never_answers_is_silenced_even_with_wrong_references(self):
+        p = self.match_plugin()
+        self.add_segment(3.0, "ACME-404 and ACME-1")
+        answers = [launch.AnswerError("tool error: not found"), runner.HookError("timed out after 10 s")]
+        with mock.patch.object(runner, "call_tools", return_value=answers) as call:
+            for _ in range(live.MAX_FAILURES + 2):
+                live.live_cards(self.d, plugins=[p])
+        self.assertEqual((call.call_count, self.state()["failures"]), (live.MAX_FAILURES, {"m": live.MAX_FAILURES}))
+
+    def test_failed_match_hook_keeps_its_matches_unseen(self):
+        p = self.match_plugin()
         self.add_segment(3.0, "ACME-1 and ACME-2")
         answers = [
             [runner.HookError("timed out after 10 s")] * 2,

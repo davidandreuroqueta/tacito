@@ -73,13 +73,17 @@ def _answer_link(answer: JsonObject | None) -> TaskResult:
         return str(e)
 
 
+def _by_task_id(answers: object) -> dict[int, JsonObject]:
+    rows = [a for a in answers if isinstance(a, dict)] if isinstance(answers, list) else []
+    return {row["id"]: row for row in rows if type(row.get("id")) is int}
+
+
 def _send_batch(sender: Sender, pending: list[JsonObject]) -> dict[object, TaskResult]:
     tasks = [host.envelope_task(t) for t in pending]
     [outcome] = host.run_safely(sender.plugin, sender.hook, meeting=sender.meeting, data={"tasks": tasks})
     if not outcome.ok:
         return {t["id"]: outcome.error or "failed" for t in pending}
-    answers = outcome.output.get("results")
-    by_id = {a.get("id"): a for a in answers if isinstance(a, dict)} if isinstance(answers, list) else {}
+    by_id = _by_task_id(outcome.output.get("results"))
     return {t["id"]: _answer_link(by_id.get(t["id"])) for t in pending}
 
 
