@@ -10,10 +10,14 @@ struct ProcessingFeedback {
     func finished(_ folder: URL, _ result: Result<ProcessOutput, CommandFailure>) {
         let meta = Archive.read(folder)
         let title = meta["title"] as? String ?? folder.lastPathComponent
-        let state = (meta["state"] as? String).flatMap(MeetingMeta.State.init)
+        let processing = MeetingProcessing(meta: meta)
         switch result {
-        case .success where state?.isProcessed == true:
-            announceTranscript(folder, title: title)
+        case .success where processing.state?.isProcessed == true:
+            if case .summary(let reason) = processing.problem {
+                reportFailedSummary(title, reason)
+            } else {
+                announceTranscript(folder, title: title)
+            }
         case .success(let output):
             reportFailure(
                 title, (meta["error"] as? String).map { Phrase(verbatim: $0) } ?? L10n.phrase("code %d", output.code))
@@ -39,6 +43,13 @@ struct ProcessingFeedback {
         context.prompts.notify(
             L10n.text("Transcript ready: %@", title), L10n.text("Tap to open it.") + extra,
             open: folder.appendingPathComponent(MeetingFiles.transcriptMarkdown).path)
+    }
+
+    private func reportFailedSummary(_ title: String, _ reason: String) {
+        context.fail(
+            L10n.phrase(
+                "The transcript of “%@” is ready, but the summary failed: %@. Open the meeting to try again.", title,
+                Phrase(verbatim: reason).argument))
     }
 
     private func reportFailure(_ title: String, _ reason: Phrase) {

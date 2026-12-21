@@ -55,7 +55,7 @@ final class Workspace {
                 ?? (meta["duration_s"] as? Int).map { Int((Double($0) / 60).rounded()) },
             app: meta["app"] as? String, participants: participants,
             hasVoices: FileManager.default.fileExists(atPath: MeetingFiles.url(Voices.fileName, in: folder).path),
-            state: meta["state"] as? String)
+            processing: MeetingProcessing(meta: meta), busy: context.pipeline.contains(folder))
         if header != detail.header { detail.header = header }
         let notes = (try? String(contentsOf: MeetingFiles.url(Notes.markdownFile, in: folder), encoding: .utf8)) ?? ""
         if notes != detail.notes { detail.notes = notes }
@@ -101,6 +101,11 @@ final class Workspace {
             } else {
                 self.summary.play(turn, key)
             }
+        }
+        detail.onProcess = { [weak self] again in
+            guard let self, let path = self.main.opened else { return }
+            self.context.pipeline.enqueue(URL(fileURLWithPath: path), again: again)
+            self.reloadOpened()
         }
         detail.panel.onOpenFolder = detail.onOpenFolder
         detail.panel.onOpenTranscript = { [weak self] in self?.detail.tab = .transcript }

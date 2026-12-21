@@ -7630,6 +7630,46 @@
           }
         }
       }
+    },
+    "Process again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesar otra vez"
+          }
+        }
+      }
+    },
+    "The summary failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen ha fallado"
+          }
+        }
+      }
+    },
+    "The transcription failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción ha fallado"
+          }
+        }
+      }
+    },
+    "The transcript of “%@” is ready, but the summary failed: %@. Open the meeting to try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción de «%@» está lista, pero el resumen ha fallado: %@. Abre la reunión para reintentarlo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
