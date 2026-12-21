@@ -255,6 +255,11 @@ A key belongs to one server. When `llm.openai_compatible.base_url` changes to an
 `llm.openai_compatible.api_key_secret` to that server's name if a key is stored for it, else to `null`, so a key is
 never sent to a server it was not saved for. `models --base-url` with another host sends no key.
 
+A model name belongs to one provider. When `llm.provider` changes, or `llm.openai_compatible.base_url` changes to another
+host or port while `openai-compatible` is the provider, the same write sets every chosen `llm.models.*` to `null`.
+`openai-compatible` has no default model, so the apps then ask `models` for the list. With Ollama and LM Studio they save
+`suggested` as `llm.models.default`; with any other server they ask you to choose.
+
 `settings secret <anthropic|openai-compatible> [--unset]` reads the key as one line on stdin and stores it in the
 Keychain under `<secrets.keychain_service_prefix><name>`, where `<name>` is `llm.anthropic.api_key_secret` or
 `llm.openai_compatible.api_key_secret`. For `openai-compatible` with no secret name, it first sets

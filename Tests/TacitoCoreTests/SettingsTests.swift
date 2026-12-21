@@ -62,6 +62,20 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(ProviderPreset.all.filter { $0.place == .local }.map(\.id), ["ollama", "lmstudio"])
     }
 
+    func testOnlyAFreeLocalServerGetsAModelWithoutAsking() {
+        let offered = ModelList(
+            provider: "openai-compatible", models: ["llama3.1", "qwen3"], suggested: "llama3.1", error: nil)
+        let local = llm("openai-compatible", base: "http://localhost:11434/v1")
+        let paid = llm("openai-compatible", base: "https://api.openai.com/v1")
+        XCTAssertTrue(local.needsModel)
+        XCTAssertEqual(offered.firstModel(for: local), "llama3.1")
+        XCTAssertNil(offered.firstModel(for: paid))
+        var chosen = local
+        chosen.effective = ["summary": "qwen3"]
+        XCTAssertFalse(chosen.needsModel)
+        XCTAssertNil(offered.firstModel(for: chosen))
+    }
+
     func testSetArgumentsCarryAJSONValue() {
         XCTAssertEqual(SettingsCommand.set("me", json: "Sam \"S\""), ["settings", "set", "me", #""Sam \"S\"""#])
         XCTAssertEqual(

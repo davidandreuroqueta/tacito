@@ -123,6 +123,10 @@ Example: a cheap model for everything and a stronger one for the summary:
 
 The older per-feature models are Claude Code aliases, so they are ignored by the HTTP providers.
 
+Changing the provider, or the server of `openai-compatible`, in Settings clears `llm.models`: a model name of one provider
+means nothing to another. With Ollama and LM Studio, Tácito then takes the first model they offer; with any other
+server, it asks you to choose one. If you edit `config.json` by hand, change the models too.
+
 ## Chat sessions
 
 Ask Tácito keeps one session per chat (`ask --session ID`): the meetings are sent once, and a follow-up question

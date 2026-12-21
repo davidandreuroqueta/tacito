@@ -7660,6 +7660,16 @@
           }
         }
       }
+    },
+    "Choose a model: this provider has no default one": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un modelo: este proveedor no tiene uno por defecto"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

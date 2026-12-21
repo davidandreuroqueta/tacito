@@ -7,6 +7,7 @@ import {
   type Settings,
   type Trial,
   type Usage,
+  firstModel,
   presetOf,
   readModels,
   readSettings,
@@ -72,8 +73,13 @@ export class SettingsState {
     return this.save(key, "settings.set", { key, value });
   }
 
-  setSecret(provider: string, value: string | undefined): Promise<boolean> {
-    return this.save(`secret-${provider}`, "settings.secret", { provider, ...(value ? { value } : {}) });
+  async setServer(key: string, url: string): Promise<void> {
+    if (await this.set(key, url)) await this.listModels();
+  }
+
+  async setSecret(provider: string, value: string | undefined): Promise<void> {
+    const given = { provider, ...(value ? { value } : {}) };
+    if (await this.save(`secret-${provider}`, "settings.secret", given)) await this.listModels();
   }
 
   async choose(preset: Preset): Promise<void> {
@@ -81,7 +87,7 @@ export class SettingsState {
     this.models = undefined;
     const compatible = preset.provider === "openai-compatible";
     if (compatible && preset.url && !(await this.set("llm.openai_compatible.base_url", preset.url))) return;
-    await this.set("llm.provider", preset.provider);
+    if (await this.set("llm.provider", preset.provider)) await this.listModels();
   }
 
   async tryModel(): Promise<void> {
@@ -98,16 +104,20 @@ export class SettingsState {
 
   async listModels(): Promise<void> {
     const model = this.model;
-    if (!model || this.listing) return;
+    if (!model) return;
     this.listing = true;
     const compatible = model.provider === "openai-compatible";
     const given = { provider: model.provider, ...(compatible ? { base_url: model.compatible.url } : {}) };
-    try {
-      this.models = readModels(await call("settings.models", given));
-    } catch (problem) {
-      this.models = { names: [], error: reason(problem) };
-    }
+    const offered = await call("settings.models", given).then(readModels, (problem: unknown) => ({
+      names: [],
+      error: reason(problem),
+    }));
+    const now = this.model;
+    if (!now || now.provider !== model.provider || now.compatible.url !== model.compatible.url) return;
+    this.models = offered;
     this.listing = false;
+    const first = firstModel(now, offered);
+    if (first) await this.set("llm.models.default", first);
   }
 
   async readUsage(): Promise<void> {

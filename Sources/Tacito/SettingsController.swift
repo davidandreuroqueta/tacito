@@ -15,7 +15,9 @@ final class SettingsController {
         self.commands = commands
         self.model = model
         model.onLoad = { [weak self] in self?.load() }
-        model.onSet = { [weak self] key, value in self?.set(key, value) }
+        model.onSet = { [weak self] key, value in
+            self?.set(key, value) { if key.hasSuffix(".base_url") { self?.listModels() } }
+        }
         model.onSecret = { [weak self] provider, value in self?.secret(provider, value) }
         model.onPreset = { [weak self] preset in self?.apply(preset) }
         model.onTest = { [weak self] in self?.testModel() }
@@ -51,13 +53,18 @@ final class SettingsController {
             "settings secret", SettingsCommand.secret(provider, unset: value == nil), queue: .read, timeout: 30,
             input: value.map { Data(($0 + "\n").utf8) },
             interpret: { PipelineCommand.parse(SettingsResponse.self, output: $0.output, code: $0.code) },
-            then: { [weak self] result in self?.apply(result, key: key) })
+            then: { [weak self] result in
+                self?.apply(result, key: key)
+                if case .success = result { self?.listModels() }
+            })
     }
 
     private func apply(_ preset: ProviderPreset) {
         model.test = nil
         model.models = nil
-        let provider = { [weak self] in self?.set("llm.provider", preset.provider) }
+        let provider = { [weak self] in
+            self?.set("llm.provider", preset.provider) { self?.listModels() }
+        }
         if let base = preset.baseURL, preset.provider == "openai-compatible" {
             set("llm.openai_compatible.base_url", base) { provider() }
         } else {
@@ -100,15 +107,14 @@ final class SettingsController {
     private func listModels() {
         guard let llm = model.llm else { return }
         model.loadingModels = true
-        let base = llm.provider == "openai-compatible" ? llm.openaiCompatible.baseURL : nil
-        commands.decoded(
-            ModelList.self, "models", SettingsCommand.models(provider: llm.provider, baseURL: base), queue: .read,
-            timeout: 30
-        ) { [weak self] result in
-            guard let self else { return }
+        let asked = SettingsCommand.models(for: llm)
+        commands.decoded(ModelList.self, "models", asked, queue: .ask, timeout: 30) { [weak self] result in
+            guard let self, let now = self.model.llm, SettingsCommand.models(for: now) == asked else { return }
             self.model.loadingModels = false
             switch result {
-            case .success(let list): self.model.models = list
+            case .success(let list):
+                self.model.models = list
+                if let first = list.firstModel(for: now) { self.set("llm.models.default", first) }
             case .failure(let failure):
                 self.model.models = ModelList(
                     provider: llm.provider, models: [], suggested: nil, error: failure.message)

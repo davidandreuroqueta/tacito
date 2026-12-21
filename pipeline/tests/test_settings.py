@@ -151,6 +151,39 @@ class Setting(SettingsCase):
         self.assertEqual((code, out["settings"]["me"]), (0, "Sam Taylor"))
         self.assertEqual(self.read_config(), {"me": "Sam Taylor"})
 
+    def with_models(self, provider, url="http://localhost:11434/v1"):
+        models = {"default": "some-model", "live": "small-model", "brief": None}
+        self.write_config({"llm": {"provider": provider, "models": models, "openai_compatible": {"base_url": url}}})
+        config.reset()
+        return models
+
+    def test_another_provider_forgets_the_models_of_the_previous_one(self):
+        for provider in ("anthropic", "openai-compatible"):
+            with self.subTest(provider=provider):
+                self.with_models("claude-code")
+                code, out, _ = run_settings("set", "llm.provider", json.dumps(provider))
+                self.assertEqual(code, 0)
+                self.assertEqual(set(out["settings"]["llm"]["models"].values()), {None})
+                self.assertEqual(self.read_config()["llm"]["provider"], provider)
+
+    def test_another_server_forgets_the_models_of_the_previous_one(self):
+        self.with_models("openai-compatible", "https://api.openai.com/v1")
+        out = run_settings("set", "llm.openai_compatible.base_url", '"http://localhost:11434/v1"')[1]
+        self.assertEqual(set(out["settings"]["llm"]["models"].values()), {None})
+
+    def test_the_models_stay_when_the_provider_and_the_server_are_the_same(self):
+        cases = [
+            ("openai-compatible", "llm.provider", "openai-compatible"),
+            ("openai-compatible", "llm.openai_compatible.base_url", "http://localhost:11434/v2"),
+            ("claude-code", "llm.openai_compatible.base_url", "https://api.openai.com/v1"),
+            ("anthropic", "llm.anthropic.base_url", "https://llm.acme.example"),
+        ]
+        for provider, key, value in cases:
+            with self.subTest(provider=provider, key=key):
+                models = self.with_models(provider)
+                self.assertEqual(run_settings("set", key, json.dumps(value))[0], 0)
+                self.assertEqual(self.read_config()["llm"]["models"], models)
+
     def test_nothing_changes_nothing_is_written(self):
         self.write_config({"language": "es"})
         before = os.stat(self.path).st_mtime_ns

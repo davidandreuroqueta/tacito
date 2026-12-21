@@ -47,7 +47,7 @@
         text={t("https://…")}
         value={endpoint.url}
         width={280}
-        commit={(url) => void settings.set(address, url)}
+        commit={(url) => void settings.setServer(address, url)}
       />
     </Row>
     <Row title={t("API key")} subtitle={key}>
