@@ -1,13 +1,14 @@
 use crate::l10n::Phrase;
 use crate::phrase;
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
-use std::sync::{Arc, Mutex};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -68,7 +69,7 @@ impl Failure {
 #[derive(Clone, Default)]
 pub struct Cancellation {
     cancelled: Arc<AtomicBool>,
-    wake: Arc<Mutex<Option<mpsc::Sender<Finished>>>>,
+    running: Arc<Mutex<BTreeMap<u32, Sender<Finished>>>>,
 }
 
 enum Finished {
@@ -79,9 +80,13 @@ enum Finished {
 impl Cancellation {
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
-        if let Some(sender) = self.wake.lock().ok().and_then(|mut wake| wake.take()) {
+        for sender in self.running().values() {
             let _ = sender.send(Finished::Cancelled);
         }
+    }
+
+    fn running(&self) -> MutexGuard<'_, BTreeMap<u32, Sender<Finished>>> {
+        self.running.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     pub fn is_cancelled(&self) -> bool {
@@ -145,15 +150,14 @@ fn collect(stream: Option<impl Read + Send + 'static>) -> Receiver<String> {
 fn wait(mut child: Child, request: &Request, cancellation: &Cancellation) -> Result<ExitStatus, Failure> {
     let pid = child.id();
     let (sender, finished) = mpsc::channel();
-    if let Ok(mut wake) = cancellation.wake.lock() {
-        *wake = Some(sender.clone());
-    }
+    cancellation.running().insert(pid, sender.clone());
     thread::spawn(move || sender.send(Finished::Exited(child.wait())));
     let outcome = if cancellation.is_cancelled() {
         Ok(Finished::Cancelled)
     } else {
         finished.recv_timeout(request.timeout)
     };
+    cancellation.running().remove(&pid);
     let failure = match outcome {
         Ok(Finished::Exited(status)) if !cancellation.is_cancelled() => {
             return status.map_err(|error| Failure::CannotStart(error.to_string()));
