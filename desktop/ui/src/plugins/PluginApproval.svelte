@@ -15,14 +15,14 @@
   <dl class="selectable">
     {#each installed.approval as line, index (index)}
       <dt>{line.title}</dt>
-      <dd>{line.detail}</dd>
+      <dd class:code={line.isCode}>{line.detail}</dd>
     {/each}
   </dl>
   <div class="warning">
     <Icon icon={WARNING} size={13} weight={2.4} />
     <p>
       {t("This plugin runs as your user and can do whatever you can. Tácito does not isolate it.")}
-      <small>{t("The approval covers plugin.json and mcp.json, not the scripts they launch.")}</small>
+      <small>{t("The approval covers every file of the plugin. If one changes, it asks you again.")}</small>
     </p>
   </div>
   <footer>
@@ -68,9 +68,13 @@
 
   dd {
     padding-top: 3px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .code {
     font-family: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace;
     letter-spacing: 0;
-    overflow-wrap: anywhere;
   }
 
   dd + dt {

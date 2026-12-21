@@ -3321,12 +3321,12 @@
         }
       }
     },
-    "The approval covers plugin.json and mcp.json, not the scripts they launch.": {
+    "The approval covers every file of the plugin. If one changes, it asks you again.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La aprobación cubre plugin.json y mcp.json, no los scripts que lanzan."
+            "value": "La aprobación cubre todos los ficheros del plugin. Si alguno cambia, te la volverá a pedir."
           }
         }
       }
@@ -7607,6 +7607,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre del proyecto"
+          }
+        }
+      }
+    },
+    "When you send a meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando envías una reunión"
+          }
+        }
+      }
+    },
+    "Gets these environment variables": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibe estas variables de entorno"
+          }
+        }
+      }
+    },
+    "Sends these headers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía estas cabeceras"
+          }
+        }
+      }
+    },
+    "Calls": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llama a"
+          }
+        }
+      }
+    },
+    "When someone says": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando alguien dice"
           }
         }
       }

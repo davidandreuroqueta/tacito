@@ -1,15 +1,5 @@
 import Foundation
 
-public struct ApprovalLine: Equatable, Sendable {
-    public var title: String
-    public var detail: String
-
-    public init(title: String, detail: String) {
-        self.title = title
-        self.detail = detail
-    }
-}
-
 public enum Plugins {
     public static let listArguments = ["plugins", "list", "--json"]
     public static let sendTimePerTask: Double = 130
@@ -69,21 +59,5 @@ public enum Plugins {
                     }
             }
             .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
-    }
-
-    public static func approvalLines(_ plugin: PluginInfo) -> [ApprovalLine] {
-        var commands: [String] = plugin.servers.filter { $0.kind == "stdio" }.compactMap(\.command)
-        commands += plugin.hooks.filter { $0.kind == "command" }.compactMap(\.command)
-        var lines = commands.map { ApprovalLine(title: L10n.text("Runs"), detail: $0) }
-        lines += plugin.servers.compactMap(\.url).map { ApprovalLine(title: L10n.text("Connects to"), detail: $0) }
-        if !plugin.scopes.isEmpty {
-            lines.append(ApprovalLine(title: L10n.text("Receives"), detail: plugin.scopes.joined(separator: ", ")))
-        }
-        var events: [String] = []
-        for hook in plugin.hooks where !events.contains(hook.event) { events.append(hook.event) }
-        if !events.isEmpty {
-            lines.append(ApprovalLine(title: L10n.text("When"), detail: events.joined(separator: ", ")))
-        }
-        return lines
     }
 }

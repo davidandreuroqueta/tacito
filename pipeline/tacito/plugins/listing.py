@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import importlib.util
 import shlex
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
+from tacito import files
 from tacito.json_types import JsonObject
 from tacito.plugins import display, events, gallery, launch, manifest, state
 
@@ -19,6 +20,10 @@ def _command_line(expand: Callable[[str], str], argv: list[str]) -> str:
     return shlex.join(expand(a) for a in argv)
 
 
+def _variables(p: manifest.Plugin, declared: Iterable[str] = ()) -> list[str]:
+    return sorted({*declared, *(f.key for f in p.user_config if f.sensitive)})
+
+
 def _servers(p: manifest.Plugin, expand: Callable[[str], str]) -> list[JsonObject]:
     return [
         {
@@ -28,6 +33,8 @@ def _servers(p: manifest.Plugin, expand: Callable[[str], str]) -> list[JsonObjec
             "command": _command_line(expand, [s.command or "", *s.args])
             if s.kind == manifest.ServerKind.STDIO
             else None,
+            "env": _variables(p, s.env) if s.kind == manifest.ServerKind.STDIO else [],
+            "headers": sorted(s.headers),
         }
         for s in p.servers.values()
     ]
@@ -42,7 +49,10 @@ def _hooks(p: manifest.Plugin, expand: Callable[[str], str]) -> list[JsonObject]
             "label": h.label,
             "server": h.server,
             "tool": h.tool,
+            "input": files.json_text(h.input, indent=2) if h.input else None,
+            "match": h.match,
             "command": _command_line(expand, list(h.command)) if h.kind == manifest.HookKind.COMMAND else None,
+            "env": _variables(p) if h.kind == manifest.HookKind.COMMAND else [],
         }
         for h in p.hooks
     ]

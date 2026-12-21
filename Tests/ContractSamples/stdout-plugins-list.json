@@ -28,7 +28,11 @@
           "name": "linear",
           "kind": "http",
           "url": "https://mcp.linear.app/mcp",
-          "command": null
+          "command": null,
+          "env": [],
+          "headers": [
+            "Authorization"
+          ]
         }
       ],
       "hooks": [
@@ -39,7 +43,10 @@
           "label": "Linear",
           "server": "linear",
           "tool": "save_issue",
-          "command": null
+          "input": "{\n  \"title\": \"{{task.text}}\",\n  \"team\": \"{{config.TEAM}}\",\n  \"dueDate\": \"{{task.due}}\",\n  \"description\": \"From the meeting \\\"{{meeting.title}}\\\" ({{meeting.date}})\"\n}",
+          "match": null,
+          "command": null,
+          "env": []
         }
       ],
       "user_config": [

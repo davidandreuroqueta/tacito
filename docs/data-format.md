@@ -681,6 +681,11 @@ file contract:
   `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when a plugin
   of that name ships in the repository's `plugins/`, else `custom`) and `dir` (its folder). Sample:
   `Tests/ContractSamples/stdout-plugins-list.json`.
+- What the approval screen shows comes from the same list. Each item of `servers` has `name`, `kind`, `url`, `command`,
+  `env` (the names of the environment variables its process gets: those it declares and the sensitive settings) and
+  `headers` (the names of the HTTP headers it sends). Each item of `hooks` has `event`, `index`, `kind`, `label`,
+  `server`, `tool`, `input` (the template of the call as JSON text, or `null`), `match` (or `null`), `command` and
+  `env`. Values of variables and headers never appear.
 - `plugins catalog --json` lists the plugins shipped in the repository (`apple-notes` only on macOS): `{"ok": true, "dir": "<repo>/plugins",
   "plugins": [...], "invalid": [...]}`, from the folders with a `plugin.json` right under `<repo>/plugins/` or one
   level deeper (`plugins/examples/*`), where `<repo>` is two levels above the installed `tacito` package. Each item

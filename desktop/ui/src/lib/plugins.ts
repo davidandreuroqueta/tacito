@@ -22,11 +22,12 @@ export type ConfigField = {
   set: boolean;
   value: string;
 };
+export type ApprovalLine = { title: string; detail: string; isCode: boolean };
 export type Installed = {
   status: Status;
   hash: string;
   fields: ConfigField[];
-  approval: { title: string; detail: string }[];
+  approval: ApprovalLine[];
   lastError?: { event: string; error: string } | undefined;
 };
 export type Plugin = {
@@ -85,23 +86,50 @@ function events(row: Fields): string[] {
   return [...new Set(rows(row["hooks"]).flatMap((hook) => text(hook["event"]) ?? []))];
 }
 
-function approval(row: Fields): Installed["approval"] {
+function together(title: string, items: string[], isCode: boolean): ApprovalLine[] {
+  const detail = [...new Set(items)].join(isCode ? ", " : "\n");
+  return detail ? [{ title, detail, isCode }] : [];
+}
+
+function each(title: string, items: string[]): ApprovalLine[] {
+  return items.map((detail) => ({ title, detail, isCode: true }));
+}
+
+function approval(row: Fields): ApprovalLine[] {
   const servers = rows(row["servers"]);
+  const hooks = rows(row["hooks"]);
   const commands = [
     ...servers.filter((server) => server["kind"] === "stdio"),
-    ...rows(row["hooks"]).filter((hook) => hook["kind"] === "command"),
+    ...hooks.filter((hook) => hook["kind"] === "command"),
   ].flatMap((source) => text(source["command"]) ?? []);
-  const scopes = texts(row["scopes"]).join(", ");
-  const lines = [
-    ...commands.map((detail) => ({ title: t("Runs"), detail })),
-    ...servers.flatMap((server) => {
-      const detail = text(server["url"]);
-      return detail === undefined ? [] : [{ title: t("Connects to"), detail }];
-    }),
-    { title: t("Receives"), detail: scopes },
-    { title: t("When"), detail: events(row).join(", ") },
+  const calls = hooks.flatMap((hook) => {
+    const tool = text(hook["tool"]);
+    return tool ? [[tool, text(hook["input"])].filter(Boolean).join("\n")] : [];
+  });
+  return [
+    ...each(t("Runs"), commands),
+    ...each(
+      t("Connects to"),
+      servers.flatMap((server) => text(server["url"]) ?? []),
+    ),
+    ...together(
+      t("Gets these environment variables"),
+      [...servers, ...hooks].flatMap((source) => texts(source["env"])),
+      true,
+    ),
+    ...together(
+      t("Sends these headers"),
+      servers.flatMap((server) => texts(server["headers"])),
+      true,
+    ),
+    ...each(t("Calls"), calls),
+    ...each(
+      t("When someone says"),
+      hooks.flatMap((hook) => text(hook["match"]) ?? []),
+    ),
+    ...together(t("Receives"), texts(row["scopes"]).map(scopeText), false),
+    ...together(t("When"), events(row).map(eventText), false),
   ];
-  return lines.filter((line) => line.detail);
 }
 
 function readInstalled(row: Fields): Installed {

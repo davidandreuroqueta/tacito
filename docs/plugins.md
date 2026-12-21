@@ -100,8 +100,10 @@ cannot import `tacito`.
    Without `--hash` it does not enable and prints the approval to review.
 6. Try it: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins test <name> <event>`.
 
-In the app, Settings lists each plugin and shows the same approval before you enable it (here the bundled-style
-example `issue-keys`):
+In the app, Settings lists each plugin and shows the same approval before you enable it: the commands it runs, the
+servers it connects to, the names of the environment variables and headers it gets, the tools it calls with the input
+it sends them, the words a live hook looks for, what it receives and when. Here is the bundled-style example
+`issue-keys`:
 
 <img src="images/plugin-approval.png" alt="Settings, Plugins section: the approval shown before enabling the issue-keys example" width="360">
 

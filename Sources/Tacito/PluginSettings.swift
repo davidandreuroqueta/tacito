@@ -18,7 +18,8 @@ struct PluginApproval: View {
                 ForEach(Array(Plugins.approvalLines(plugin).enumerated()), id: \.offset) { _, line in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(line.title).font(.text(12)).foregroundStyle(Color.secondary)
-                        Text(line.detail).font(.system(size: 12, design: .monospaced)).foregroundStyle(Color.ink)
+                        Text(line.detail).font(line.isCode ? .system(size: 12, design: .monospaced) : .text(12.5))
+                            .foregroundStyle(Color.ink)
                             .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -34,7 +35,7 @@ struct PluginApproval: View {
                             "This plugin runs as your user and can do whatever you can. Tácito does not isolate it.")
                     )
                     .font(.text(12.5, .medium)).foregroundStyle(Color.pinkText)
-                    Text(L10n.text("The approval covers plugin.json and mcp.json, not the scripts they launch."))
+                    Text(L10n.text("The approval covers every file of the plugin. If one changes, it asks you again."))
                         .font(.text(12)).foregroundStyle(Color.secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)

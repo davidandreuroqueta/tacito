@@ -76,8 +76,14 @@ export function installed(): Fields[] {
       description: fixture("Send meeting tasks to Linear"),
       status: "enabled",
       hash: "h1",
-      servers: [{ name: "linear", kind: "http", url: "https://mcp.linear.app/mcp" }],
-      hooks: hook("task.send", "mcp_tool", { label: "Linear" }),
+      servers: [
+        { name: "linear", kind: "http", url: "https://mcp.linear.app/mcp", headers: ["Authorization"] },
+      ],
+      hooks: hook("task.send", "mcp_tool", {
+        label: "Linear",
+        tool: "save_issue",
+        input: '{\n  "title": "{{task.text}}"\n}',
+      }),
       user_config: [
         { key: "LINEAR_API_KEY", title: "Linear API key", sensitive: true, set: true },
         { key: "TEAM", title: fixture("Team name or key for new issues"), set: true, value: "ACME" },
@@ -89,7 +95,11 @@ export function installed(): Fields[] {
       status: "disabled",
       hash: "h2",
       servers: [{ name: "keys", kind: "stdio", command: "uv run --script ${PLUGIN_ROOT}/server.py" }],
-      hooks: hook("live.segments", "mcp_tool"),
+      hooks: hook("live.segments", "mcp_tool", {
+        tool: "card_for_key",
+        input: '{\n  "key": "{{match}}"\n}',
+        match: String.raw`\b[A-Z][A-Z0-9]{1,9}-\d{1,6}\b`,
+      }),
     },
     {
       ...FILE,
