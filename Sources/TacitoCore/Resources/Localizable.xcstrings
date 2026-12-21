@@ -7620,6 +7620,16 @@
           }
         }
       }
+    },
+    "I cannot read meta.json, so I left it as it was": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no puedo leer meta.json, así que lo he dejado como estaba"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
