@@ -26,7 +26,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 |---|---|---|
 | `process` | `process <folder> [--force]` | `{folder, state, title}` |
 | `pending` | `pending [--json]` | recorded meetings not yet transcribed |
-| `index` | `index` | rebuilds `index.sqlite` and `INDEX.md` |
+| `index` | `index [<folder>]` | rebuilds `index.sqlite` and `INDEX.md`; with a folder, only its entry, which it removes when the folder is no longer there (the app calls it after deleting an empty note) |
 | `search` | `search <text> [--json] [-n N]` | rows `{folder, date, title, app, duration_min, participants, state, project, snippet}` |
 | `list` | `list [-n N] [--json]` | the same rows |
 | `import` | `import <audio> --title T --project P [--start ISO] [--participants "a,b"] [--process]` | last line `{folder, state, title}` |
@@ -324,7 +324,8 @@ The index lives in `<meetings_dir>/index.sqlite` (table `meetings`: `folder, dat
 participants, state, project`; FTS5 table `texts`: `folder, title, participants, summary, text, notes`) plus
 `INDEX.md` (its notes link uses the resolved file name). `index` rebuilds it from scratch in one transaction (a
 failed rebuild leaves the previous index); the first `list` or `search` on an empty index builds it the same way;
-`process`, `notes` and `name-voices` update their own meeting. An old `indice.sqlite` is left alone.
+`process`, `notes`, `name-voices` and `index <folder>` update their own meeting, and wait up to a minute for a rebuild
+in progress. `INDEX.md` is replaced whole. An old `indice.sqlite` is left alone.
 
 ## Brief "Before", daily brief and MCP (`brief.py`, `mcp_server.py`)
 

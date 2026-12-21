@@ -63,7 +63,7 @@ final class NotesCoordinator {
         }
         try? FileManager.default.removeItem(at: folder)
         Log.write("empty note deleted: \(folder.lastPathComponent)")
-        context.commands.reindex("index", ["index"], timeout: PipelineBudget.index) { [weak self] done in
+        context.commands.reindex("index", ["index", folder.path], timeout: PipelineBudget.index) { [weak self] done in
             self?.report(done)
         }
     }

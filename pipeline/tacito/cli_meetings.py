@@ -141,7 +141,11 @@ def run_pending(args: list[str]) -> int:
 
 
 def run_index(args: list[str]) -> int:
-    print(f"{index.index_all()} meetings indexed in {config.index_path()}")
+    parser = CommandParser("index [folder]")
+    parser.add_argument("folder", nargs="?")
+    folder = parser.parse_args(args).folder
+    indexed = int(index.index_one(os.path.abspath(folder))) if folder else index.index_all()
+    print(f"{indexed} meetings indexed in {config.index_path()}")
     return 0
 
 

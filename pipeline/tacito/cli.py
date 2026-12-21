@@ -22,7 +22,7 @@ when each recording ends.
   python -m tacito process <folder> [--force]   transcribes me.wav and others.wav, writes transcript.md /
                                       transcript.json, compresses the audio to m4a, optional short summary, and indexes
   python -m tacito pending [--json]       recorded meetings not yet transcribed (the app retries them on launch)
-  python -m tacito index                  rebuilds the index (index.sqlite + INDEX.md)
+  python -m tacito index [folder]         rebuilds the index (index.sqlite + INDEX.md), or only that meeting's entry
   python -m tacito search <text> [--json] [-n N]   full-text search (title, participants, summary, transcript)
   python -m tacito list [-n N] [--json]   latest meetings
   python -m tacito import <audio> --title T --project P [--start ISO8601] [--participants "a,b"] [--process]
