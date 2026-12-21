@@ -84,12 +84,17 @@ class Render(unittest.TestCase):
         self.assertIn('start: "2030-01-02T10:30:00+01:00"', head)
         self.assertIn('app: "Teams"', head)
         self.assertIn('participants: ["Alice Martin", "alice.martin@globex.example", "Bob Chen"]', head)
+        self.assertIn("project: null", head)
         self.assertIn('recorded_by: "alice"', head)
         self.assertIn('meeting_id: "2030-01-02_1030_Weekly sync"', head)
         self.assertEqual(
             body,
             "[00:00:04] Alice Martin: Good morning, shall we start?\n[01:02:05] Bob Chen: Yes, first the budget.\n",
         )
+
+    def test_writes_the_project_when_there_is_one(self):
+        text = hook.render({**MEETING, "project": "Acme"}, TURNS, "alice")
+        self.assertIn('project: "Acme"', text)
 
     def test_quotes_values_yaml_would_misread(self):
         text = hook.render({**MEETING, "title": 'Re: "yes" # no'}, TURNS, "alice")

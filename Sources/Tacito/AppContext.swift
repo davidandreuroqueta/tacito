@@ -11,6 +11,7 @@ final class AppContext {
     let prompts = Prompts()
     let calendar = MeetingCalendar()
     let notebook = Notebook()
+    let projects = MeetingProjects()
     let pipeline: ProcessingQueue
     private(set) lazy var commands = PipelineCommands { [unowned self] in self.pipeline.invocation }
     private(set) lazy var live = LiveProcess { [unowned self] in self.pipeline.invocation }

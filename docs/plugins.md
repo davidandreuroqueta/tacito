@@ -158,7 +158,8 @@ Each hook receives one JSON object (on stdin for `command` hooks; as template co
 ```
 
 `data` only keeps the keys your scopes allow. With `meeting.meta`, `meeting` carries `id` (the meeting folder name,
-which holds its date and title), `title`, `start`, `date`, `app` and `participants`. Without it, `meeting` has only
+which holds its date and title), `title`, `start`, `date`, `app`, `participants` and `project` (a name, or `null` for
+no project or an undecided meeting). Without it, `meeting` has only
 `id`, an opaque 32-character hex value that is stable for the same meeting and plugin (so an idempotent hook can key on
 it) but reveals neither the date nor the title, and differs between plugins. It is an HMAC keyed with 32 random bytes
 kept in `plugins.data/.meeting-id-key` (0600), so it cannot be matched against guessed folder names. The `meeting_title` of each open task in
@@ -212,7 +213,7 @@ For what each scope sends to a plugin, and where a plugin may send it, see [priv
 - Tácito cannot see where a plugin sends the data it receives: a plugin that talks to the network sends what its
   scopes allow wherever its code says.
 - What each scope gives the plugin:
-  - `meeting.meta`: title, start time, app and participants.
+  - `meeting.meta`: title, start time, app, participants and project.
   - `segments`: live transcript segments (speaker, times, text).
   - `summary`: the summary sections, and the daily brief text.
   - `tasks`: the meeting's tasks and your open tasks.

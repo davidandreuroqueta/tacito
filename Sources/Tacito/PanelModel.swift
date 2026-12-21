@@ -55,6 +55,7 @@ final class PanelModel: ObservableObject {
     @Published var taskActions: [TaskSendAction] = []
     @Published var meetingActions: [MeetingSendAction] = []
     @Published var meetingSends: [String: MeetingSend] = [:]
+    @Published var project: ProjectState?
 
     var onTab: ((NotesTab) -> Void)?
     var onCapture: () -> Void = {}
@@ -72,6 +73,7 @@ final class PanelModel: ObservableObject {
     var onMarkTask: (Int, Bool) -> Void = { _, _ in }
     var onSendTasks: (TaskSendAction, [Int]) -> Void = { _, _ in }
     var onSendMeeting: (MeetingSendAction) -> Void = { _ in }
+    var onProject: (ProjectChoice) -> Void = { _ in }
     var onOpenURL: (URL) -> Void = { _ in }
     var onWriteEmail: () -> Void = {}
     var onCopy: () -> Void = {}

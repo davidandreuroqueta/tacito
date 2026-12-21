@@ -6,16 +6,19 @@ final class PromptPanel {
     var onRecord: ((Bool) -> Void)?
     var onIgnore: (() -> Void)?
     var onChoose: ((Int) -> Void)?
-    private var window: NSPanel?
+    var window: NSPanel?
     private var subtitleLabel: NSTextField?
     private var detailLabel: NSTextField?
     private var choicePopUp: NSPopUpButton?
     private var timer: Timer?
     private var openAction: (() -> Void)?
+    var sendAction: ((Int) -> Void)?
+    var finished = FinishedParts()
+    var afterFinished: (() -> Void)?
     private let below: Bool
     init(below: Bool = false) { self.below = below }
 
-    private func base(height: CGFloat) -> (NSPanel, NSView) {
+    func base(height: CGFloat) -> (NSPanel, NSView) {
         close()
         let width: CGFloat = 360
         let panel = NSPanel(
@@ -44,7 +47,7 @@ final class PromptPanel {
         return (panel, background)
     }
 
-    private func label(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor = .labelColor)
+    func label(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor = .labelColor)
         -> NSTextField
     {
         let field = NSTextField(labelWithString: text)
@@ -55,7 +58,7 @@ final class PromptPanel {
         return field
     }
 
-    private func icon(_ symbol: String, color: NSColor) -> NSImageView {
+    func icon(_ symbol: String, color: NSColor) -> NSImageView {
         let imageView = NSImageView()
         imageView.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 22, weight: .medium))
@@ -63,7 +66,7 @@ final class PromptPanel {
         return imageView
     }
 
-    private func show(_ panel: NSPanel) {
+    func show(_ panel: NSPanel) {
         panel.alphaValue = 0
         panel.orderFrontRegardless()
         NSAnimationContext.runAnimationGroup { context in
@@ -180,6 +183,8 @@ final class PromptPanel {
         timer?.invalidate()
         timer = nil
         openAction = nil
+        sendAction = nil
+        finished = FinishedParts()
         subtitleLabel = nil
         detailLabel = nil
         choicePopUp = nil

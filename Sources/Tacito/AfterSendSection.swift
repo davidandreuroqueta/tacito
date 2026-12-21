@@ -5,10 +5,13 @@ struct AfterSendSection: View {
     @ObservedObject var model: PanelModel
 
     var body: some View {
-        if !model.meetingActions.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                SectionTitle(title: L10n.text("Share"))
-                ForEach(model.meetingActions, id: \.key) { action in row(action) }
+        VStack(alignment: .leading, spacing: 22) {
+            if let project = model.project { AfterProjectRow(state: project, choose: model.onProject) }
+            if !model.meetingActions.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionTitle(title: L10n.text("Share"))
+                    ForEach(model.meetingActions, id: \.key) { action in row(action) }
+                }
             }
         }
     }

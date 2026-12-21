@@ -16,13 +16,16 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
     var onOpen: ((String) -> Void)?
     var onChoose: ((Int) -> Void)?
     var onSendMeeting: ((String, MeetingSendAction) -> Void)?
+    var onProject: ((String, ProjectChoice) -> Void)?
+    var finishedFolder: String?
+    var deferredNotice: (title: String, body: String, open: String?)?
     var meetingActions: [MeetingSendAction] = [] {
         didSet { if meetingActions != oldValue { registerCategories() } }
     }
     var mode = PromptMode.auto
 
     private let questionPanel = PromptPanel()
-    private let noticePanel = PromptPanel(below: true)
+    let noticePanel = PromptPanel(below: true)
     private(set) var allowed = false
     static var inApp: Bool { Bundle.main.bundlePath.hasSuffix(".app") }
     var hasBundle: Bool { Prompts.inApp }
@@ -65,13 +68,13 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    private var useNotification: Bool {
+    var useNotification: Bool {
         switch mode {
         case .notification, .both, .auto: return allowed
         case .panel: return false
         }
     }
-    private var usePanel: Bool {
+    var usePanel: Bool {
         switch mode {
         case .panel, .both, .auto: return true
         case .notification: return !allowed
@@ -118,24 +121,6 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         guard hasBundle else { return }
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Prompts.questionID])
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Prompts.questionID])
-    }
-
-    func notify(_ title: String, _ body: String, open: String? = nil) {
-        Log.write("notice shown" + (open == nil ? "" : " with a link"))
-        if hasBundle && allowed {
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            if let open {
-                content.userInfo = ["open": open]
-                content.categoryIdentifier = Prompts.noticeCategory
-            }
-            UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
-        } else {
-            noticePanel.showNotice(
-                title: title, body: body, open: open.map { path in { [weak self] in self?.onOpen?(path) } })
-        }
     }
 
     nonisolated func userNotificationCenter(
