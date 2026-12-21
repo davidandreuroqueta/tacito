@@ -3936,7 +3936,7 @@ dependencies = [
 
 [[package]]
 name = "tacito-app"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "ksni",
  "serde_json",
@@ -3954,7 +3954,7 @@ dependencies = [
 
 [[package]]
 name = "tacito-audio"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "pipewire",
  "rustix",
@@ -3967,7 +3967,7 @@ dependencies = [
 
 [[package]]
 name = "tacito-calendar"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3982,7 +3982,7 @@ dependencies = [
 
 [[package]]
 name = "tacito-core"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "rustix",
@@ -3995,7 +3995,7 @@ dependencies = [
 
 [[package]]
 name = "tacito-engine"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4009,7 +4009,7 @@ dependencies = [
 
 [[package]]
 name = "tacito-window"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "gtk",
