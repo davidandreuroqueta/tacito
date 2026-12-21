@@ -12,6 +12,7 @@ final class PromptPanel {
     private var choicePopUp: NSPopUpButton?
     private var timer: Timer?
     private var openAction: (() -> Void)?
+    private var sendAction: ((Int) -> Void)?
     private let below: Bool
     init(below: Bool = false) { self.below = below }
 
@@ -156,6 +157,61 @@ final class PromptPanel {
         }
     }
 
+    func showFinished(title: String, body: String, sends: [String], onSend: @escaping (Int) -> Void) {
+        let rows = finishedRows(sends)
+        let (panel, content) = base(height: 66 + CGFloat(rows.count) * 32)
+        let height = content.frame.height
+        let iconView = icon("waveform", color: .controlAccentColor)
+        iconView.frame = NSRect(x: 16, y: height - 44, width: 28, height: 28)
+        let titleLabel = label(title, size: 13, weight: .semibold)
+        titleLabel.frame = NSRect(x: 54, y: height - 32, width: 290, height: 18)
+        let bodyLabel = label(body, size: 11.5, weight: .regular, color: .secondaryLabelColor)
+        bodyLabel.frame = NSRect(x: 54, y: height - 50, width: 290, height: 16)
+        for view in [iconView, titleLabel, bodyLabel] { content.addSubview(view) }
+        sendAction = onSend
+        for (row, buttons) in rows.enumerated() {
+            var right: CGFloat = 346
+            for button in buttons.reversed() {
+                button.frame = NSRect(
+                    x: right - button.frame.width, y: 10 + CGFloat(rows.count - 1 - row) * 32,
+                    width: button.frame.width, height: 26)
+                right -= button.frame.width + 6
+                content.addSubview(button)
+            }
+        }
+        show(panel)
+    }
+
+    private func finishedRows(_ sends: [String]) -> [[NSButton]] {
+        var buttons = sends.enumerated().map { index, label in
+            let button = NSButton(
+                title: L10n.text("Send to %@", label), target: self, action: #selector(pressSend(_:)))
+            button.tag = index
+            return button
+        }
+        buttons.append(NSButton(title: L10n.text("Close"), target: self, action: #selector(pressClose)))
+        var rows: [[NSButton]] = [[]]
+        var used: CGFloat = 0
+        for button in buttons {
+            button.bezelStyle = .rounded
+            button.sizeToFit()
+            button.frame.size.width = max(80, button.frame.width + 8)
+            if used > 0 && used + button.frame.width > 292, let last = rows.last, !last.isEmpty {
+                rows.append([])
+                used = 0
+            }
+            rows[rows.count - 1].append(button)
+            used += button.frame.width + 6
+        }
+        return rows
+    }
+
+    @objc private func pressSend(_ button: NSButton) {
+        let action = sendAction
+        close()
+        action?(button.tag)
+    }
+    @objc private func pressClose() { close() }
     @objc private func pickChoice(_ popUp: NSPopUpButton) { onChoose?(popUp.selectedTag()) }
     @objc private func setNotes(_ checkbox: NSButton) { Preferences.openNotes = checkbox.state == .on }
     @objc private func pressAudio() {
@@ -180,6 +236,7 @@ final class PromptPanel {
         timer?.invalidate()
         timer = nil
         openAction = nil
+        sendAction = nil
         subtitleLabel = nil
         detailLabel = nil
         choicePopUp = nil

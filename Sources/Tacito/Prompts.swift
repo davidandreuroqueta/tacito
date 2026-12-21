@@ -22,7 +22,7 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
     var mode = PromptMode.auto
 
     private let questionPanel = PromptPanel()
-    private let noticePanel = PromptPanel(below: true)
+    let noticePanel = PromptPanel(below: true)
     private(set) var allowed = false
     static var inApp: Bool { Bundle.main.bundlePath.hasSuffix(".app") }
     var hasBundle: Bool { Prompts.inApp }
@@ -65,13 +65,13 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    private var useNotification: Bool {
+    var useNotification: Bool {
         switch mode {
         case .notification, .both, .auto: return allowed
         case .panel: return false
         }
     }
-    private var usePanel: Bool {
+    var usePanel: Bool {
         switch mode {
         case .panel, .both, .auto: return true
         case .notification: return !allowed

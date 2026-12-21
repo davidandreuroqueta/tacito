@@ -25,18 +25,33 @@ extension Prompts {
     }
 
     func notifyFinished(_ title: String, _ body: String, folder: String) {
-        guard hasBundle && allowed && !meetingActions.isEmpty else {
+        guard !meetingActions.isEmpty else {
             notify(title, body)
             return
         }
-        Log.write("notice shown with \(meetingActions.count) send actions")
+        let actions = meetingActions
+        let identifier = UUID().uuidString
+        let inNotification = hasBundle && useNotification
+        Log.write(
+            "notice shown with \(actions.count) send actions (panel=\(usePanel) notification=\(inNotification))")
+        if usePanel {
+            noticePanel.showFinished(title: title, body: body, sends: actions.map(\.label)) { [weak self] index in
+                guard let self else { return }
+                if inNotification {
+                    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [identifier])
+                }
+                Log.write("panel: send \(folder.split(separator: "/").last ?? "") to \(actions[index].plugin)")
+                onSendMeeting?(folder, actions[index])
+            }
+        }
+        guard inNotification else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.userInfo = ["folder": folder]
         content.categoryIdentifier = Prompts.finishedCategory
         UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+            UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
     }
 
     func sendFromNotification(folder: String, plugin: String, hook: Int) {
@@ -44,6 +59,7 @@ extension Prompts {
             meetingActions.first { $0.plugin == plugin && $0.hook == hook }
             ?? MeetingSendAction(plugin: plugin, hook: hook, label: plugin)
         Log.write("notification: send \(folder.split(separator: "/").last ?? "") to \(plugin)")
+        noticePanel.close()
         onSendMeeting?(folder, action)
     }
 }
