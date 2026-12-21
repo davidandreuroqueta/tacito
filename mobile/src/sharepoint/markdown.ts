@@ -48,6 +48,7 @@ export function markdownOf(meeting: Meeting, turns: Turn[], person: string): str
     `start: ${quoted(meeting.start)}`,
     `app: ${quoted("In person")}`,
     `participants: [${meeting.participants.map(quoted).join(", ")}]`,
+    `project: ${meeting.project ? quoted(meeting.project) : "null"}`,
     `recorded_by: ${quoted(person)}`,
     `meeting_id: ${quoted(meeting.folder)}`,
   ];

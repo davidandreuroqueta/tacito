@@ -3,6 +3,7 @@ title: "Visit to the Acme plant"
 start: "2026-12-03T09:05:00+01:00"
 app: "In person"
 participants: []
+project: "Acme"
 recorded_by: "Sam Taylor"
 meeting_id: "2026-12-03_0905_Visit-to-the-Acme-plant"
 ---
