@@ -14,6 +14,7 @@ final class PromptPanel {
     private var openAction: (() -> Void)?
     var sendAction: ((Int) -> Void)?
     var finished = FinishedParts()
+    var afterFinished: (() -> Void)?
     private let below: Bool
     init(below: Bool = false) { self.below = below }
 

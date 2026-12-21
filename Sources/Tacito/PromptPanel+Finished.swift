@@ -2,7 +2,9 @@ import AppKit
 import TacitoCore
 
 struct FinishedParts {
+    var open = false
     var state: ProjectState?
+    var confirmed: ProjectState?
     var popUp: NSPopUpButton?
     var status: NSTextField?
     var onProject: ((ProjectChoice) -> Void)?
@@ -27,6 +29,7 @@ extension PromptPanel {
         bodyLabel.frame = NSRect(x: 54, y: height - 50, width: 290, height: 16)
         for view in [iconView, titleLabel, bodyLabel] { content.addSubview(view) }
         sendAction = onSend
+        finished.open = true
         if let project { addProjectRow(project, top: height - 58, in: content, onProject: onProject) }
         for (row, buttons) in rows.enumerated() {
             var right: CGFloat = 346
@@ -42,10 +45,21 @@ extension PromptPanel {
     }
 
     func updateProject(_ state: ProjectState) {
+        finished.confirmed = state
+        show(state, status: state.status ?? "", failed: false)
+    }
+
+    func failProject(_ message: String) {
+        guard let confirmed = finished.confirmed else { return }
+        show(confirmed, status: message, failed: true)
+    }
+
+    private func show(_ state: ProjectState, status: String, failed: Bool) {
         finished.state = state
         guard let popUp = finished.popUp else { return }
         fill(popUp, state)
-        finished.status?.stringValue = state.status ?? ""
+        finished.status?.stringValue = status
+        finished.status?.textColor = failed ? .systemRed : .tertiaryLabelColor
     }
 
     private func addProjectRow(
@@ -61,7 +75,8 @@ extension PromptPanel {
         popUp.action = #selector(pickProject(_:))
         let status = label(state.status ?? "", size: 10.5, weight: .regular, color: .tertiaryLabelColor)
         status.frame = NSRect(x: 54, y: top - 42, width: 292, height: 14)
-        finished = FinishedParts(state: state, popUp: popUp, status: status, onProject: onProject)
+        finished = FinishedParts(
+            open: true, state: state, confirmed: state, popUp: popUp, status: status, onProject: onProject)
         fill(popUp, state)
         for view in [caption, popUp, status] { content.addSubview(view) }
     }
@@ -113,15 +128,21 @@ extension PromptPanel {
         guard let state = finished.state, let index = popUp.selectedItem?.tag, state.choices.indices.contains(index)
         else { return }
         let choice = state.choices[index]
-        if choice != .new { updateProject(state.choosing(choice)) } else { updateProject(state) }
+        show(choice == .new ? state : state.choosing(choice), status: "", failed: false)
         finished.onProject?(choice)
     }
 
     @objc private func pressSend(_ button: NSButton) {
         let action = sendAction
+        let after = afterFinished
         close()
         action?(button.tag)
+        after?()
     }
 
-    @objc private func pressClose() { close() }
+    @objc private func pressClose() {
+        let after = afterFinished
+        close()
+        after?()
+    }
 }

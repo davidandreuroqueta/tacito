@@ -54,15 +54,15 @@ public struct ProjectGuess: Equatable, Sendable {
             let key = sample.project.map { canonical[$0.lowercased()] ?? $0 }
             best = max(best, similarity)
             votes[key, default: 0] += similarity * similarity * sample.source.weight
-            if similarity >= evidenceSimilarity { evidence[key, default: 0] += 1 }
+            if similarity >= evidenceSimilarity && sample.source.weight >= 1 { evidence[key, default: 0] += 1 }
             if sameSeries { seriesCount[key, default: 0] += 1 }
             let previous = signal[key] ?? (0, 0)
             signal[key] = (max(previous.people, people), max(previous.words, words))
         }
         let total = votes.values.reduce(0, +)
         let ordered = ranking(votes: votes, history: recent, names: names)
-        guard let winner = votes.max(by: { $0.value < $1.value || ($0.value == $1.value && $0.key == nil) }),
-            total > 0
+        let leaders = votes.sorted { $0.value > $1.value }
+        guard let winner = leaders.first, total > 0, leaders.dropFirst().first?.value != winner.value
         else { return ProjectGuess(level: .ask, project: nil, ranked: ordered, reason: nil) }
         let confidence = winner.value / total
         let level: Level =

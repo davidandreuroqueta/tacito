@@ -103,6 +103,10 @@ class EnvelopeTest(PluginCase):
             },
         )
 
+    def test_the_project_of_the_contract_sample_reaches_plugins(self):
+        block = events.meeting_block(MEETING, support.sample("meta.project"), scopes=("meeting.meta",), plugin="demo")
+        self.assertEqual(block["project"], "Acme")
+
     def test_the_project_is_cleaned_and_only_a_name_counts(self):
         def project(value: object) -> object:
             block = events.meeting_block(MEETING, {"project": value}, scopes=("meeting.meta",), plugin="demo")

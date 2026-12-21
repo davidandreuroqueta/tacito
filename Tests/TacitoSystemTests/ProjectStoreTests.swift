@@ -45,6 +45,8 @@ final class ProjectStoreTests: XCTestCase {
         _ = try meeting("a", weekly(1, project: "Acme"))
         XCTAssertEqual(ProjectStore.known(base: base), ["Initech"])
         XCTAssertEqual(ProjectStore.names(base: base), ["Acme", "Initech"])
+        XCTAssertEqual(try ProjectStore.add(" acme", base: base), "Acme")
+        XCTAssertEqual(ProjectStore.known(base: base), ["Initech", "Acme"])
     }
 
     func testGuessLearnsFromTheSeriesAndAssignWritesMeta() throws {

@@ -30,7 +30,9 @@ public enum ProjectStore {
     @discardableResult
     public static func add(_ name: String, base: URL) throws -> String {
         let url = base.appendingPathComponent(ProjectList.fileName)
-        guard let added = ProjectList.adding(name, to: try? Data(contentsOf: url)) else {
+        let clean = MeetingProject.name(name) ?? ""
+        let existing = names(base: base).first { $0.caseInsensitiveCompare(clean) == .orderedSame }
+        guard let added = ProjectList.adding(existing ?? name, to: try? Data(contentsOf: url)) else {
             throw EmptyName()
         }
         try added.data.write(to: url, options: .atomic)

@@ -299,7 +299,9 @@ creation order, names unique ignoring case; sample `Tests/ContractSamples/projec
 the user creates a project and offers these names plus every `project` found in the meetings. When a recording ends,
 the app scores the earlier meetings that have a `project_source` (same calendar series `event.id`, shared
 participants, similar title words) and writes `project` with `auto` or `suggested`, or nothing when it has no clue;
-any change by the user writes `you`. The project never decides whether a meeting is sent.
+any change by the user writes `you` and runs `notes <folder>`, so `transcript.md` and the index carry the new project
+(sample `Tests/ContractSamples/meta.project.json`). A meeting the user or `import` already filed is never guessed again.
+The project never decides whether a meeting is sent.
 
 The index lives in `<meetings_dir>/index.sqlite` (table `meetings`: `folder, date, title, app, duration_min,
 participants, state, project`; FTS5 table `texts`: `folder, title, participants, summary, text, notes`) plus

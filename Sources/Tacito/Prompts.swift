@@ -18,6 +18,7 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
     var onSendMeeting: ((String, MeetingSendAction) -> Void)?
     var onProject: ((String, ProjectChoice) -> Void)?
     var finishedFolder: String?
+    var deferredNotice: (title: String, body: String, open: String?)?
     var meetingActions: [MeetingSendAction] = [] {
         didSet { if meetingActions != oldValue { registerCategories() } }
     }
@@ -120,24 +121,6 @@ final class Prompts: NSObject, UNUserNotificationCenterDelegate {
         guard hasBundle else { return }
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Prompts.questionID])
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Prompts.questionID])
-    }
-
-    func notify(_ title: String, _ body: String, open: String? = nil) {
-        Log.write("notice shown" + (open == nil ? "" : " with a link"))
-        if hasBundle && allowed {
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            if let open {
-                content.userInfo = ["open": open]
-                content.categoryIdentifier = Prompts.noticeCategory
-            }
-            UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
-        } else {
-            noticePanel.showNotice(
-                title: title, body: body, open: open.map { path in { [weak self] in self?.onOpen?(path) } })
-        }
     }
 
     nonisolated func userNotificationCenter(

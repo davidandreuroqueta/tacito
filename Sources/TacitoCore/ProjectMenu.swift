@@ -51,14 +51,14 @@ public struct ProjectState: Equatable, Sendable {
 
     public var choices: [ProjectChoice] {
         var names = self.names
-        if let current = decision?.project, !names.contains(current) { names.insert(current, at: 0) }
+        if let current = decision?.project, !Self.contains(names, current) { names.insert(current, at: 0) }
         return names.map(ProjectChoice.project) + [.none, .new]
     }
 
     public func isSelected(_ choice: ProjectChoice) -> Bool {
         guard let decision else { return false }
         switch choice {
-        case .project(let name): return decision.project == name
+        case .project(let name): return decision.project.map { Self.same($0, name) } ?? false
         case .none: return decision.project == nil
         case .new: return false
         }
@@ -73,9 +73,19 @@ public struct ProjectState: Equatable, Sendable {
     }
 
     public func choosing(_ choice: ProjectChoice) -> ProjectState {
-        guard let decision = choice.decision else { return self }
+        guard var decision = choice.decision else { return self }
         var names = self.names
-        if let name = decision.project, !names.contains(name) { names.insert(name, at: 0) }
+        if let name = decision.project {
+            if let existing = names.first(where: { Self.same($0, name) }) {
+                decision.project = existing
+            } else {
+                names.insert(name, at: 0)
+            }
+        }
         return ProjectState(decision: decision, names: names)
     }
+
+    static func same(_ left: String, _ right: String) -> Bool { left.caseInsensitiveCompare(right) == .orderedSame }
+
+    static func contains(_ names: [String], _ name: String) -> Bool { names.contains { same($0, name) } }
 }

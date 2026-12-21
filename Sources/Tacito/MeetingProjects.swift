@@ -6,17 +6,22 @@ import TacitoSystem
 final class MeetingProjects {
     var me: () -> [String] = { [] }
     var onChanged: (URL, ProjectState) -> Void = { _, _ in }
-    var onError: (String) -> Void = { _ in }
+    var onError: (URL, String) -> Void = { _, _ in }
 
     func guess(_ folder: URL) async -> ProjectState {
         let me = me()
         return await Task.detached(priority: .userInitiated) {
-            let guess = ProjectStore.guess(folder: folder, base: folder.deletingLastPathComponent(), me: me)
+            let base = folder.deletingLastPathComponent()
+            if let decided = MeetingProject.decision(Archive.read(folder)), decided.source.weight >= 1 {
+                return ProjectState(decision: decided, names: ProjectStore.names(base: base))
+            }
+            let guess = ProjectStore.guess(folder: folder, base: base, me: me)
             if let decision = guess.decision {
                 do {
                     try ProjectStore.assign(decision, to: folder)
                 } catch {
                     Log.write("project: not saving the guess: \(PhraseArgument.english(of: error))")
+                    return ProjectState(decision: nil, names: guess.ranked)
                 }
             }
             Log.write("project: \(guess.level.rawValue) from \(guess.ranked.count) known projects")
@@ -24,35 +29,32 @@ final class MeetingProjects {
         }.value
     }
 
-    func state(_ folder: URL) -> ProjectState {
-        ProjectState(
-            decision: MeetingProject.decision(Archive.read(folder)),
-            names: ProjectStore.names(base: folder.deletingLastPathComponent()))
-    }
-
     func choose(_ folder: URL, _ choice: ProjectChoice) {
         let base = folder.deletingLastPathComponent()
-        var decision = choice.decision
+        let newName: String?
         if choice == .new {
             guard let name = askName() else { return }
-            do {
-                decision = ProjectDecision(project: try ProjectStore.add(name, base: base), source: .you)
-            } catch {
-                onError(L10n.text("I could not save the project: %@", error.localizedDescription))
-                return
-            }
+            newName = name
+        } else {
+            newName = nil
         }
-        guard let decision else { return }
         Task { [weak self] in
             do {
                 let state = try await Task.detached(priority: .userInitiated) {
+                    var decision = choice.decision
+                    if let newName {
+                        decision = ProjectDecision(project: try ProjectStore.add(newName, base: base), source: .you)
+                    }
+                    guard let decision else { return ProjectState?.none }
                     try ProjectStore.assign(decision, to: folder)
                     return ProjectState(decision: decision, names: ProjectStore.names(base: base))
                 }.value
+                guard let state else { return }
                 Log.write("project: chosen by the user")
                 self?.onChanged(folder, state)
             } catch {
-                self?.onError(L10n.text("I could not save the project: %@", error.localizedDescription))
+                Log.write("project: not saving the choice: \(PhraseArgument.english(of: error))")
+                self?.onError(folder, L10n.text("I could not save the project: %@", error.localizedDescription))
             }
         }
     }

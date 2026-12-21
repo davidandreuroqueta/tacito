@@ -66,4 +66,12 @@ final class MeetingProjectTests: XCTestCase {
             .appendingPathComponent("ContractSamples/projects.json")
         XCTAssertEqual(ProjectList.read(try Data(contentsOf: sample)), ["Acme", "Northwind"])
     }
+
+    func testContractSampleMetaReads() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("ContractSamples/meta.project.json")
+        let meta = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        XCTAssertEqual(MeetingProject.decision(meta), ProjectDecision(project: "Acme", source: .you))
+        XCTAssertEqual(MeetingProject.sample(meta)?.series, "8F2C1D4E-0001")
+    }
 }

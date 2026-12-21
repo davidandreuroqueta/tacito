@@ -52,6 +52,25 @@ final class ProjectGuessTests: XCTestCase {
         XCTAssertEqual(guess.reason, .title)
     }
 
+    func testATieBetweenTwoProjectsAsks() {
+        let history = [
+            sample("Sync", acme, "Acme", series: "S", day: 1), sample("Sync", acme, "Northwind", series: "S", day: 2),
+        ]
+        for _ in 0..<5 {
+            let guess = ProjectGuess.make(title: "Sync", participants: acme, series: "S", history: history)
+            XCTAssertEqual(guess.level, .ask)
+        }
+    }
+
+    func testItsOwnGuessesNeverMakeItAssignAlone() {
+        for source in [ProjectSource.suggested, .auto] {
+            let history = (1...5).map { sample("Weekly sync", acme, "Acme", source: source, series: "S", day: $0) }
+            let guess = ProjectGuess.make(title: "Weekly sync", participants: acme, series: "S", history: history)
+            XCTAssertEqual(guess.level, .suggest)
+            XCTAssertEqual(guess.project, "Acme")
+        }
+    }
+
     func testSplitHistoryAsks() {
         let history = [
             sample("Sync", acme, "Acme", day: 1), sample("Sync", acme, "Globex", day: 2),

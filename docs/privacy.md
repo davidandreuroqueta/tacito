@@ -78,7 +78,7 @@ server it talks to cannot recover the date or title by guessing folder names:
 
 | Scope | What the plugin can receive |
 |---|---|
-| `meeting.meta` | Title, start time, app and participants, the meeting folder name (which holds its date and title), the day's meetings for `brief.daily` and the meeting title of each open task |
+| `meeting.meta` | Title, start time, app, participants and project, the meeting folder name (which holds its date and title), the day's meetings for `brief.daily` and the meeting title of each open task |
 | `segments` | Live transcript segments (speaker, times, text) |
 | `summary` | The summary sections, and the text of the daily brief |
 | `tasks` | The meeting's tasks and your open tasks |

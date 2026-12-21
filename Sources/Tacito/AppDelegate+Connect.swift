@@ -1,5 +1,6 @@
 import AppKit
 import TacitoCore
+import TacitoSystem
 
 extension AppDelegate {
     func connectPrompts() {
@@ -30,8 +31,13 @@ extension AppDelegate {
             self.context.prompts.updateProject(state, folder: folder.path)
             if self.context.notebook.folder == folder { self.context.notebook.controller.load(folder, fresh: false) }
             self.workspace.reloadOpened()
+            self.context.commands.reindex("notes", ["notes", folder.path], timeout: PipelineBudget.notes) { result in
+                if case .failure(let failure) = result { Log.write("project: reindex failed: \(failure.message)") }
+            }
         }
-        projects.onError = { [weak self] message in self?.context.prompts.notify(message, "") }
+        projects.onError = { [weak self] folder, message in
+            self?.context.prompts.projectFailed(message, folder: folder.path)
+        }
     }
 
     func connectNotebook() {
