@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Foundation
 import TacitoCore
 
@@ -8,6 +9,7 @@ struct InstallResponse: Decodable {}
 final class SettingsController {
     private let commands: PipelineCommands
     private let model: SettingsModel
+    private var waiting: AnyCancellable?
     var pluginsChanged: () -> Void = {}
     var configChanged: () -> Void = {}
 
@@ -20,7 +22,7 @@ final class SettingsController {
         }
         model.onSecret = { [weak self] provider, value in self?.secret(provider, value) }
         model.onPreset = { [weak self] preset in self?.apply(preset) }
-        model.onTest = { [weak self] in self?.testModel() }
+        model.onTest = { [weak self] in self?.saveThenTest() }
         model.onModels = { [weak self] in self?.listModels() }
         model.onUsage = { [weak self] in self?.loadUsage() }
         model.onCatalog = { [weak self] in self?.loadCatalog() }
@@ -89,9 +91,31 @@ final class SettingsController {
         }
     }
 
-    private func testModel() {
+    private func saveThenTest() {
         model.testing = true
         model.test = nil
+        model.error = ""
+        NotificationCenter.default.post(name: .saveFields, object: nil)
+        whenSaved { [weak self] in
+            guard let self else { return }
+            guard self.model.error.isEmpty else {
+                self.model.testing = false
+                self.model.test = LLMTest(working: false, detail: self.model.error, seconds: 0)
+                return
+            }
+            self.testModel()
+        }
+    }
+
+    private func whenSaved(_ act: @escaping () -> Void) {
+        let idle = model.$saving.combineLatest(model.$loadingModels).first { $0.isEmpty && !$1 }
+        waiting = idle.receive(on: DispatchQueue.main).sink { [weak self] _ in
+            guard let self else { return }
+            if self.model.saving.isEmpty && !self.model.loadingModels { act() } else { self.whenSaved(act) }
+        }
+    }
+
+    private func testModel() {
         commands.decoded(LLMTest.self, "settings test-llm", SettingsCommand.test, queue: .ask, timeout: 90) {
             [weak self] result in
             guard let self else { return }
@@ -109,7 +133,8 @@ final class SettingsController {
         model.loadingModels = true
         let asked = SettingsCommand.models(for: llm)
         commands.decoded(ModelList.self, "models", asked, queue: .ask, timeout: 30) { [weak self] result in
-            guard let self, let now = self.model.llm, SettingsCommand.models(for: now) == asked else { return }
+            guard let self, let now = self.model.llm else { return }
+            guard SettingsCommand.models(for: now) == asked else { return self.listModels() }
             self.model.loadingModels = false
             switch result {
             case .success(let list):

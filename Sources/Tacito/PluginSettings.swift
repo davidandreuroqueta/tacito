@@ -59,32 +59,24 @@ struct PluginConfigRow: View {
     @ObservedObject var model: MainModel
     let plugin: String
     let field: PluginConfigField
-    @State private var text = ""
+    var divider = true
     @State private var confirmingDelete = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
-                Text(field.title).font(.caption).frame(width: 110, alignment: .leading)
-                if field.sensitive {
-                    SecureField(text: $text, prompt: Text(field.set ? L10n.text("Saved") : "")) { EmptyView() }
-                        .onSubmit(save)
-                } else {
-                    TextField(text: $text) { EmptyView() }.onSubmit(save)
-                }
-            }
-            .labelsHidden().textFieldStyle(.roundedBorder).controlSize(.small)
+        SettingsRow(
+            title: field.title, subtitle: field.description.isEmpty ? nil : field.description, divider: divider
+        ) {
             HStack(spacing: 6) {
-                if !field.description.isEmpty {
-                    Text(field.description).font(.caption2).foregroundStyle(.secondary).fixedSize(
-                        horizontal: false, vertical: true)
+                CommitField(
+                    placeholder: field.sensitive && field.set ? L10n.text("Saved") : "",
+                    value: field.sensitive ? "" : field.value ?? "", width: 200, secure: field.sensitive
+                ) { typed in
+                    model.setPluginConfig(
+                        plugin, field.key, Plugins.configValue(typed, sensitive: field.sensitive))
                 }
-                Spacer(minLength: 4)
                 if field.set { deleteControl }
             }
         }
-        .onAppear { if !field.sensitive { text = field.value ?? "" } }
-        .onChange(of: field.value) { _, newValue in if !field.sensitive { text = newValue ?? "" } }
     }
 
     @ViewBuilder private var deleteControl: some View {
@@ -101,11 +93,5 @@ struct PluginConfigRow: View {
             }
             .controlSize(.mini)
         }
-    }
-
-    private func save() {
-        guard let value = Plugins.configValue(text, sensitive: field.sensitive) else { return }
-        model.setPluginConfig(plugin, field.key, value)
-        if field.sensitive { text = "" }
     }
 }

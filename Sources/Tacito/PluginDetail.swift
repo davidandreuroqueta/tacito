@@ -28,8 +28,9 @@ struct PluginDetail: View {
                 if let plugin = entry.installed, !plugin.userConfig.isEmpty {
                     SettingsGroup(title: L10n.text("Configuration")) {
                         ForEach(plugin.userConfig, id: \.key) { field in
-                            PluginConfigRow(model: main, plugin: plugin.name, field: field)
-                                .padding(.horizontal, 14).padding(.vertical, 10)
+                            PluginConfigRow(
+                                model: main, plugin: plugin.name, field: field,
+                                divider: field.key != plugin.userConfig.last?.key)
                         }
                     }
                 }

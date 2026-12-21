@@ -39,6 +39,7 @@ export class SettingsState {
   models = $state.raw<Models>();
   listing = $state(false);
   usage = $state.raw<Usage>();
+  private work: Promise<unknown> = Promise.resolve();
   model = $derived(this.values?.model);
   preset = $derived(this.model ? presetOf(this.model) : undefined);
 
@@ -69,17 +70,26 @@ export class SettingsState {
     }
   }
 
+  private tracked<T>(action: Promise<T>): Promise<T> {
+    this.work = Promise.allSettled([this.work, action]);
+    return action;
+  }
+
+  private async listAfter(saved: Promise<boolean>): Promise<void> {
+    if (await saved) await this.listModels();
+  }
+
   set(key: string, value: string | boolean | null): Promise<boolean> {
-    return this.save(key, "settings.set", { key, value });
+    return this.tracked(this.save(key, "settings.set", { key, value }));
   }
 
-  async setServer(key: string, url: string): Promise<void> {
-    if (await this.set(key, url)) await this.listModels();
+  setServer(key: string, url: string): Promise<void> {
+    return this.tracked(this.listAfter(this.set(key, url)));
   }
 
-  async setSecret(provider: string, value: string | undefined): Promise<void> {
+  setSecret(provider: string, value: string | undefined): Promise<void> {
     const given = { provider, ...(value ? { value } : {}) };
-    if (await this.save(`secret-${provider}`, "settings.secret", given)) await this.listModels();
+    return this.tracked(this.listAfter(this.save(`secret-${provider}`, "settings.secret", given)));
   }
 
   async choose(preset: Preset): Promise<void> {
@@ -87,17 +97,20 @@ export class SettingsState {
     this.models = undefined;
     const compatible = preset.provider === "openai-compatible";
     if (compatible && preset.url && !(await this.set("llm.openai_compatible.base_url", preset.url))) return;
-    if (await this.set("llm.provider", preset.provider)) await this.listModels();
+    await this.listAfter(this.set("llm.provider", preset.provider));
   }
 
   async tryModel(): Promise<void> {
     this.trying = true;
     this.trial = undefined;
-    try {
-      this.trial = readTrial(await call("settings.test"));
-    } catch (problem) {
-      this.trial = { works: false, detail: reason(problem), seconds: 0 };
-    }
+    await this.work;
+    this.trial = this.error
+      ? { works: false, detail: this.error, seconds: 0 }
+      : await call("settings.test").then(readTrial, (problem: unknown) => ({
+          works: false,
+          detail: reason(problem),
+          seconds: 0,
+        }));
     this.trying = false;
     await this.readUsage();
   }
@@ -113,7 +126,9 @@ export class SettingsState {
       error: reason(problem),
     }));
     const now = this.model;
-    if (!now || now.provider !== model.provider || now.compatible.url !== model.compatible.url) return;
+    if (!now) return;
+    if (now.provider !== model.provider || now.compatible.url !== model.compatible.url)
+      return this.listModels();
     this.models = offered;
     this.listing = false;
     const first = firstModel(now, offered);
