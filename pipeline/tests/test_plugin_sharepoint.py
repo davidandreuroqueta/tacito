@@ -57,6 +57,18 @@ class SafeName(unittest.TestCase):
         self.assertEqual(hook.safe_name(" . "), "")
 
 
+class PhoneSample(unittest.TestCase):
+    def test_renders_the_same_file_as_the_phone_app(self):
+        folder = support.SAMPLES_DIR / "phone-meeting"
+        meta = support.sample("phone-meeting/meta")
+        meeting = {**meta, "id": "2026-12-03_0905_Visit-to-the-Acme-plant"}
+        turns = support.sample("phone-meeting/transcript")
+        self.assertEqual(
+            hook.render(meeting, turns, "Sam Taylor"), (folder / "sharepoint.md").read_text(encoding="utf-8")
+        )
+        self.assertEqual(f"Acme/{hook.relative_path(meeting, 'Sam Taylor')}", meta["sends"]["sharepoint"]["detail"])
+
+
 class RelativePath(unittest.TestCase):
     def test_person_month_and_dated_title(self):
         self.assertEqual(hook.relative_path(MEETING, "alice"), "alice/2030-01/2030-01-02 1030 Weekly sync.md")

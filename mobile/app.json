@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "Tácito",
+    "slug": "tacito",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "tacito",
+    "locales": { "es": "./locales/es.json" },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "io.github.davidandreuroqueta.tacito.mobile",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "CFBundleLocalizations": ["en", "es"],
+        "UTExportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "io.github.davidandreuroqueta.tacito.meeting",
+            "UTTypeDescription": "Tácito meeting",
+            "UTTypeConformsTo": ["public.data"],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": ["tacito"],
+              "public.mime-type": ["application/vnd.tacito.meeting+zip"]
+            }
+          }
+        ]
+      },
+      "entitlements": { "com.apple.developer.kernel.increased-memory-limit": true }
+    },
+    "android": {
+      "package": "io.github.davidandreuroqueta.tacito.mobile",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-sharing",
+      "expo-web-browser",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Tácito records the conversation when you press Record. The audio stays on this phone until you share it.",
+          "enableBackgroundRecording": true,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#F6F6FA",
+          "dark": { "image": "./assets/splash-icon-dark.png", "backgroundColor": "#17171D" }
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29,
+            "extraProguardRules": "-keep class com.rnwhisper.** { *; }"
+          }
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true },
+    "extra": { "microsoft": { "clientId": "", "tenantId": "organizations" } }
+  }
+}
