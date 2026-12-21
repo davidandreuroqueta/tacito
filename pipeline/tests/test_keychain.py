@@ -60,6 +60,20 @@ class StoreTests(support.IsolatedCase):
         ):
             keychain.delete(SERVICE)
 
+    def test_a_blank_value_is_refused(self):
+        with self.assertRaisesRegex(keychain.KeychainError, "the value is empty"):
+            keychain.store(SERVICE, "  ")
+        self.assertEqual(self.fake.values(), {})
+
+    def test_an_entry_exists_only_after_it_is_stored(self):
+        self.assertFalse(keychain.exists(SERVICE))
+        keychain.store(SERVICE, "v")
+        self.assertTrue(keychain.exists(SERVICE))
+
+    def test_a_store_that_fails_counts_as_having_no_entry(self):
+        with mock.patch.object(keychain, "backend", side_effect=OSError("locked")):
+            self.assertFalse(keychain.exists(SERVICE))
+
     def test_without_a_secret_store_the_advice_is_an_environment_variable(self):
         with (
             mock.patch.object(keychain, "backend", return_value=keyring.backends.fail.Keyring()),
@@ -101,6 +115,12 @@ class SecretServiceTests(support.IsolatedCase):
         self.entries[SERVICE] = "v"
         self.assertEqual(keychain.find(SERVICE), "v")
 
+    def test_checking_for_an_entry_never_reads_it(self):
+        self.assertFalse(keychain.exists(SERVICE))
+        self.entries[SERVICE] = "v"
+        self.assertTrue(keychain.exists(SERVICE))
+        self.reading.assert_not_called()
+
 
 @POSIX_ONLY
 class SecurityCommandTests(support.IsolatedCase):
@@ -139,6 +159,23 @@ class SecurityCommandTests(support.IsolatedCase):
         keychain.store(SERVICE, "v")
         keychain.delete(SERVICE)
         self.assertIsNone(keychain.find(SERVICE))
+
+    def test_checking_for_an_entry_never_asks_for_its_value(self):
+        self.assertFalse(keychain.exists(SERVICE))
+        keychain.store(SERVICE, "s3cr3t-value")
+        before = len(self.fake.argv_seen())
+        self.assertTrue(keychain.exists(SERVICE))
+        self.assertEqual(
+            self.fake.argv_seen()[before:], [["find-generic-password", "-s", SERVICE, "-a", platforms.account()]]
+        )
+
+    def test_a_secret_is_found_by_name_in_the_environment_or_the_keychain(self):
+        support.use_config(self, {"secrets": {"keychain_service_prefix": "tacito/test/"}})
+        self.assertFalse(secrets.exists("TOKEN"))
+        with mock.patch.dict(keychain.os.environ, {"TOKEN": "v"}):
+            self.assertTrue(secrets.exists("TOKEN"))
+        keychain.store(SERVICE, "v")
+        self.assertTrue(secrets.exists("TOKEN"))
 
     def test_secrets_read_through_the_same_lookup(self):
         support.use_config(self, {"secrets": {"keychain_service_prefix": "tacito/test/"}})

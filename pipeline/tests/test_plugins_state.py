@@ -136,6 +136,19 @@ class StateCase(support.IsolatedCase):
         self.assertEqual(secrets, {"TOKEN": "v"})
         backend.assert_not_called()
 
+    def test_describing_the_settings_never_reads_a_secret(self):
+        fake = fake_keyring.install(self)
+        fake.set_password("tacito/plugin/demo/TOKEN", platforms.account(), "kc-value")
+        config.current()["plugins"]["secrets"] = {"other": {"TOKEN": "MY_TOKEN"}}
+        with (
+            mock.patch.object(keychain, "find", side_effect=AssertionError("read a secret")),
+            mock.patch.dict(os.environ, {"MY_TOKEN": "v"}),
+        ):
+            described = {f["key"]: f["set"] for f in state.describe_config(self.p)}
+            other = manifest.load_plugin(write_plugin(self.dir, "other", EXT))
+            overridden = {f["key"]: f["set"] for f in state.describe_config(other)}
+        self.assertEqual((described["TOKEN"], overridden["TOKEN"]), (True, True))
+
     def test_missing_required_names_key_not_value(self):
         state.set_config(self.p, "TEAM", None)
         with self.assertRaises(manifest.PluginError) as cm:

@@ -8,7 +8,7 @@ from unittest import mock
 import fake_keyring
 import support
 
-from tacito import cli, cli_settings, config, engines, llm, llm_http, llm_keys, platforms
+from tacito import cli, cli_settings, config, engines, keychain, llm, llm_http, llm_keys, platforms
 
 CLAUDE = "/opt/tools/claude"
 SECRET_VALUE = "fake-value"
@@ -87,6 +87,12 @@ class Getting(SettingsCase):
             {"base_url": "http://localhost:11434/v1", "key_set": True, "key_required": True},
         )
         self.assertNotIn(SECRET_VALUE, raw)
+
+    def test_showing_the_settings_never_reads_a_key(self):
+        run_settings("secret", "anthropic", stdin=SECRET_VALUE + "\n")
+        with mock.patch.object(keychain, "find", side_effect=AssertionError("read a secret")):
+            code, out, _ = run_settings("get")
+        self.assertEqual((code, out["settings"]["llm"]["anthropic"]["key_set"]), (0, True))
 
     def test_effective_model_is_null_when_it_cannot_be_resolved(self):
         self.write_config({"llm": {"provider": "openai-compatible", "models": {"live": "llama3.1:8b"}}})

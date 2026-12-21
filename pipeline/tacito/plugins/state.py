@@ -96,8 +96,18 @@ def set_config(p: manifest.Plugin, key: str, value: str | None) -> None:
             values[key] = typed
 
 
+def _secret_override(p: manifest.Plugin, key: str) -> str | None:
+    name: str | None = (_cfg().get("secrets") or {}).get(p.name, {}).get(key)
+    return name
+
+
+def _secret_is_set(p: manifest.Plugin, key: str) -> bool:
+    override = _secret_override(p, key)
+    return secrets.exists(override) if override else keychain.exists(p, key)
+
+
 def _secret(p: manifest.Plugin, key: str) -> str | None:
-    override = (_cfg().get("secrets") or {}).get(p.name, {}).get(key)
+    override = _secret_override(p, key)
     if override:
         try:
             return secrets.secret(override)
@@ -129,7 +139,7 @@ def describe_config(p: manifest.Plugin) -> list[JsonObject]:
     fields = []
     for f in p.user_config:
         value = None if f.sensitive else config_values.display(stored.get(f.key, f.default))
-        is_set = _secret(p, f.key) is not None if f.sensitive else value is not None
+        is_set = _secret_is_set(p, f.key) if f.sensitive else value is not None
         fields.append(
             {
                 "key": f.key,

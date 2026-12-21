@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import threading
 from collections.abc import Callable
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Protocol, TypeVar, runtime_checkable
 
 from tacito import keychain_linux, platforms
 
@@ -17,6 +17,11 @@ T = TypeVar("T")
 
 class KeychainError(RuntimeError):
     pass
+
+
+@runtime_checkable
+class EntryLookup(Protocol):
+    def has_password(self, service: str, username: str) -> bool: ...
 
 
 def backend() -> KeyringBackend:
@@ -76,9 +81,27 @@ def find(service: str) -> str | None:
     return value if value and value.strip() else None
 
 
+def _has_entry(service: str) -> bool:
+    current, account = backend(), platforms.account()
+    if isinstance(current, EntryLookup):
+        return current.has_password(service, account)
+    if keychain_linux.handles(current):
+        return not keychain_linux.lacks(current, service, account)
+    return current.get_password(service, account) is not None
+
+
+def exists(service: str) -> bool:
+    try:
+        return _bounded(lambda: _has_entry(service))
+    except Exception:
+        return False
+
+
 def store(service: str, value: str) -> None:
     if any(char in value for char in "\r\n\0"):
         raise KeychainError("the value must be one line")
+    if not value.strip():
+        raise KeychainError("the value is empty")
     try:
         _bounded(lambda: backend().set_password(service, platforms.account(), value))
     except Exception as e:

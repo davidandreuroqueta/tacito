@@ -19,5 +19,9 @@ def store(plugin: manifest.Plugin, key: str, value: str | None) -> None:
         raise manifest.PluginError(f"could not {action} the {platforms.secret_store_name()}: {e}") from None
 
 
+def exists(plugin: manifest.Plugin, key: str) -> bool:
+    return keychain.exists(_service(plugin, key))
+
+
 def find(plugin: manifest.Plugin, key: str) -> str | None:
     return keychain.find(_service(plugin, key))

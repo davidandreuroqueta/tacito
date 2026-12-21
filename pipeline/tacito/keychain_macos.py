@@ -40,6 +40,9 @@ class SecurityCommandKeyring(keyring.backend.KeyringBackend):
         result = _security(["find-generic-password", "-s", service, "-a", username, "-w"])
         return result.stdout.removesuffix("\n") if result.returncode == 0 else None
 
+    def has_password(self, service: str, username: str) -> bool:
+        return _security(["find-generic-password", "-s", service, "-a", username]).returncode == 0
+
     def set_password(self, service: str, username: str, password: str) -> None:
         words = ["add-generic-password", "-U", "-s", service, "-a", username, "-w", password]
         line = " ".join(_quoted(w) for w in words)
