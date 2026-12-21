@@ -19,7 +19,7 @@ final class CardTests: XCTestCase {
         let first = response.cards[0]
         XCTAssertNil(first.link)
         XCTAssertEqual(first.state, .ok)
-        XCTAssertEqual(first.key, "issue-keys/ACME-12")
+        XCTAssertEqual(first.key, "issue-keys/live.segments/ACME-12")
         XCTAssertEqual(first.fields, [CardField(label: "Estado", value: "En curso")])
         XCTAssertEqual(first.atSeconds, 12)
         let second = response.cards[1]
@@ -31,10 +31,16 @@ final class CardTests: XCTestCase {
 
     func testCardTolerantDecoding() throws {
         let card = try JSONDecoder().decode(Card.self, from: Data("{}".utf8))
-        XCTAssertEqual(card.key, "/")
+        XCTAssertEqual(card.key, "//")
         XCTAssertEqual(card.state, .ok)
         XCTAssertNil(
             PipelineCommand.read([Card].self, Data(#"[{"id": "a", "url": "javascript:alert(1)"}]"#.utf8))?.first?.link)
+    }
+
+    func testTheSameIdInAnotherEventIsAnotherCard() {
+        XCTAssertNotEqual(
+            Card(plugin: "issue-keys", event: "live.segments", id: "ACME-12").key,
+            Card(plugin: "issue-keys", event: "meeting.processed", id: "ACME-12").key)
     }
 
     func testCardsArguments() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readCards } from "../src/lib/cards";
+import { cardKey, readCards } from "../src/lib/cards";
 import { emailText, mailto, readEmail, recipients } from "../src/lib/email";
 import { insertion, nextPanel, panelSummary, quoteAnswer, readAnswers, readPanel } from "../src/lib/live";
 import { lines } from "../src/lib/markdown";
@@ -61,6 +61,12 @@ describe("the summary", () => {
   it("shows plugin cards without addresses that are not web pages", () => {
     const [card] = readCards([{ plugin: "crm", id: "7", url: "file:///etc/hosts", state: "odd" }]);
     expect([card?.url, card?.state]).toEqual([undefined, "ok"]);
+  });
+
+  it("tells a live card from the one with the same id after the meeting", () => {
+    const events = ["live.segments", "meeting.processed", "meeting.processed"];
+    const cards = readCards(events.map((event) => ({ plugin: "crm", event, id: "7" })));
+    expect(new Set(cards.map(cardKey)).size).toBe(2);
   });
 });
 

@@ -180,7 +180,8 @@ An output may carry `"cards": [...]`, shown in the meeting panel. Each card:
 `{"id", "title", "subtitle", "fields": [{"label", "value"}], "url", "state": "ok" | "pending" | "error", "at_s"}`.
 `at_s` is the second of the meeting the card belongs to (by default, the start of the segment that triggered it); a
 card that still says `minute` is read as `at_s`. Tácito keeps at most 20 cards, trims long texts and drops URLs that
-are not `http(s)`.
+are not `http(s)`. A card replaces the one with the same `id` from the same event, so a `meeting.processed` card never
+takes the place of the one shown while recording.
 
 ## Commands
 

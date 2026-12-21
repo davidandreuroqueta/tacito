@@ -142,6 +142,13 @@ class CardTests(LiveCase):
         )
         self.assertEqual(live.read_cards(self.d), out["cards"])
 
+    def test_the_card_of_another_event_does_not_replace_the_live_one(self):
+        live_card = {"plugin": "a", "event": "live.segments", "id": "ACME-1", "at_s": 5.0}
+        later = {"plugin": "a", "event": "meeting.processed", "id": "ACME-1", "at_s": 5.0}
+        live.store_cards(self.d, [live_card])
+        self.assertEqual(live.store_cards(self.d, [later]), [live_card, later])
+        self.assertEqual(live.store_cards(self.d, [{**later, "title": "x"}]), [live_card, {**later, "title": "x"}])
+
     def test_store_cards_orders_by_at_s_and_caps(self):
         live.store_cards(
             self.d, [{"plugin": "a", "id": "late", "at_s": 90.0}, {"plugin": "a", "id": "none", "at_s": None}]

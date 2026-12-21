@@ -40,5 +40,5 @@ export function readCards(value: unknown): Card[] {
 }
 
 export function cardKey(card: Card): string {
-  return `${card.plugin}/${card.id}`;
+  return `${card.plugin}/${card.event}/${card.id}`;
 }

@@ -28,6 +28,10 @@ def _hook_id(p: manifest.Plugin, hook: manifest.Hook) -> str:
     return f"{p.name}#{hook.index}"
 
 
+def _card_key(card: JsonObject) -> tuple[object, object, object]:
+    return card.get("plugin"), card.get("event"), card.get("id")
+
+
 def read_cards(folder: str) -> list[JsonObject]:
     cards = legacy.upgrade("live_cards", storage.read_json(live_store.live_file(folder, "cards.json"), []))
     return [card for card in cards if isinstance(card, dict)] if isinstance(cards, list) else []
@@ -36,8 +40,7 @@ def read_cards(folder: str) -> list[JsonObject]:
 def store_cards(folder: str, cards: list[JsonObject]) -> list[JsonObject]:
     dv = live_store.live_dir(folder)
     with files.file_lock(os.path.join(dv, ".cards.lock")):
-        merged = {(card.get("plugin"), card.get("id")): card for card in read_cards(folder)}
-        merged.update({(card["plugin"], card["id"]): card for card in cards})
+        merged = {_card_key(card): card for card in [*read_cards(folder), *cards]}
         ordered = sorted(merged.values(), key=lambda card: (card.get("at_s") is None, card.get("at_s") or 0.0))
         kept = ordered[-MAX_STORED_CARDS:]
         files.write_json_atomic(live_store.live_file(folder, "cards.json"), kept)

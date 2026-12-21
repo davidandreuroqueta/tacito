@@ -660,8 +660,8 @@ semaphore.
 - A failing hook keeps its batch: segments stay in `deferred` and its matches do not go to `seen`.
 - Cards are sanitised (at most 20 per answer; `url` http/https only; texts up to 300 characters; `state` `ok`,
   `pending`, `error`; `at_s` in seconds, by default the `start` of the originating segment; a plugin card that says
-  `minute` is read as `at_s`). They are stored in `live/cards.json` replacing the same `plugin` + `id`, sorted by
-  `at_s`, at most 200. A `cards.json` written before the rename keeps `minute` until it is rewritten or `migrate`
+  `minute` is read as `at_s`). They are stored in `live/cards.json` replacing the same `plugin` + `event` +
+  `id`, sorted by `at_s`, at most 200. A `cards.json` written before the rename keeps `minute` until it is rewritten or `migrate`
   runs; readers (`legacy.upgrade("live_cards", ...)`, `LegacyKeys.upgrade(.liveCards, ...)`) take it as `at_s`. Never
   enter a model prompt.
 - State in `live/plugins.json`: `{"dispatched": [...], "seen": {"<plugin>#<hook>": [...]}, "failures": {"<plugin>": n},
