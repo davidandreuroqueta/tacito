@@ -283,6 +283,11 @@ impl World {
         serde_json::from_slice(&fs::read(folder.join("meta.json")).unwrap()).unwrap()
     }
 
+    pub fn notice(&self) -> Option<Value> {
+        let seen = self.seen.borrow();
+        seen.windows.iter().rfind(|(name, _)| name == "notice").map(|(_, arguments)| arguments.clone())
+    }
+
     pub fn labels(&self) -> Vec<String> {
         let seen = self.seen.borrow();
         let entries = &seen.tray.as_ref().unwrap().entries;

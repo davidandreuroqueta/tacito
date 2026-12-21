@@ -162,7 +162,7 @@ function question(): Scene {
 function notice(): Scene {
   return {
     name: "prompt-notice",
-    window: "prompt",
+    window: "notice",
     width: 360,
     height: 100,
     state: {},
@@ -173,6 +173,27 @@ function notice(): Scene {
       title: fixture("Acme product committee"),
       body: t("Saved. The transcript now has the names."),
       opens: true,
+    },
+  };
+}
+
+function finished(): Scene {
+  const names = ["Acme", "Northwind"];
+  return {
+    name: "prompt-finished-send",
+    window: "notice",
+    width: 360,
+    height: 172,
+    state: {},
+    answers: {},
+    opened: {
+      kind: "finished",
+      id: "finished:/missing/meeting/a",
+      folder: FIRST,
+      title: t("Recording finished: %@", fixture("Acme product committee")),
+      body: t("%lld min · %@. Transcribing in the background…", 32, t("stopped by hand")),
+      actions: [{ id: "0:sharepoint", label: t("Send to %@", "SharePoint") }],
+      project: { decision: { project: "Acme", source: "auto" }, names, reason: "series" },
     },
   };
 }
@@ -227,6 +248,7 @@ export function windows(): Scene[] {
     }),
     question(),
     notice(),
+    finished(),
     voices(),
   ];
 }

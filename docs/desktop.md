@@ -13,7 +13,7 @@ An app that waits all day for a meeting must cost nothing. So the part that wait
 | Process | What it does | When it is alive |
 |---|---|---|
 | `tacito` | Tray, shortcut, notifications, detection, recording, calendar, secrets, the queue of the pipeline | Always |
-| `tacito-window` | Tauri 2 and the Svelte interface: the main window, the notes, the question and the voices | Only while one of its windows is open |
+| `tacito-window` | Tauri 2 and the Svelte interface: the main window, the notes, the question, the notices and the voices | Only while one of its windows is open |
 
 They talk with one JSON line per message over the standard input and output of `tacito-window`. `tacito` decides which
 windows exist and answers what they ask; `tacito-window` keeps no state. When the last window closes the process ends,

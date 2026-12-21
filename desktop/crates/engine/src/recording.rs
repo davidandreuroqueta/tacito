@@ -207,9 +207,13 @@ impl Engine {
             self.close(outcome, move |engine, folder| {
                 engine.recording_notes_finished(folder, false);
                 let body = text!("%lld min · %@. Transcribing in the background…", minutes, &reason.phrase());
-                engine.announce_finished(text!("Recording finished: %@", title), body, folder);
-                engine.process(folder);
-                engine.closed();
+                let title = text!("Recording finished: %@", title);
+                let finished = folder.to_path_buf();
+                engine.guess_project(folder, move |engine, project| {
+                    engine.announce_finished(title, body, finished.clone(), project);
+                    engine.process(&finished);
+                    engine.closed();
+                });
             });
             return;
         }

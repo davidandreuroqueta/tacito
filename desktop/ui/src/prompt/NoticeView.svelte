@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { AudioLines } from "lucide";
   import { closeWindow, tell } from "../lib/bridge";
   import { t } from "../lib/l10n";
-  import { type Fields, flag, text } from "../lib/read";
-  import Icon from "../parts/Icon.svelte";
+  import { type Fields, flag } from "../lib/read";
+  import NoticeFrame from "./NoticeFrame.svelte";
   import PromptButton from "./PromptButton.svelte";
 
   let { notice }: { notice: Fields } = $props();
@@ -16,55 +15,18 @@
   });
 
   function open(): void {
-    tell("notice.open", { id: notice["id"] });
+    tell("notice.answer", { id: notice["id"], action: "open" });
     closeWindow();
   }
 </script>
 
-<section role="status">
-  <span><Icon icon={AudioLines} size={26} /></span>
-  <div>
-    <h1 class="ellipsis">{text(notice["title"])}</h1>
-    <p class="selectable">{text(notice["body"])}</p>
-    {#if flag(notice["opens"])}
-      <footer><PromptButton text={t("Open")} act={open} /></footer>
-    {/if}
-  </div>
-</section>
+<NoticeFrame {notice}>
+  {#if flag(notice["opens"])}
+    <footer><PromptButton text={t("Open")} act={open} /></footer>
+  {/if}
+</NoticeFrame>
 
 <style>
-  section {
-    display: flex;
-    gap: 12px;
-    padding: 16px 14px 14px;
-  }
-
-  span {
-    flex: none;
-    color: var(--pink);
-  }
-
-  div {
-    min-width: 0;
-    flex: 1;
-  }
-
-  h1 {
-    font-size: 13px;
-    font-weight: 650;
-  }
-
-  p {
-    display: -webkit-box;
-    overflow: hidden;
-    padding-top: 3px;
-    color: var(--secondary);
-    font-size: 11.5px;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-
   footer {
     display: flex;
     justify-content: flex-end;

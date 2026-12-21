@@ -32,6 +32,7 @@ import {
   lineAt,
   readLines,
 } from "../lib/transcript";
+import { type ProjectPicker, pickerOf } from "./project.svelte";
 
 export type Jump = "summary" | "tasks" | "email";
 const COPIED_MS = 2000;
@@ -65,6 +66,7 @@ export class MeetingPanel {
   taskActions = $state.raw<SendAction[]>([]);
   meetingActions = $state.raw<SendAction[]>([]);
   sends = $state.raw<Record<string, MeetingSend>>({});
+  project = $state.raw<ProjectPicker>();
   me = "";
 
   pendingGoals = $derived(this.goals.filter((goal) => !goal.covered && goal.text.trim()));
@@ -101,6 +103,7 @@ export class MeetingPanel {
     this.cards = readCards(read["live_cards"]);
     this.livePanelFile = read["live_panel"];
     this.sends = readSends(this.meta);
+    this.project = pickerOf(this.project, read);
     this.receiveBrief(readBrief(read["brief"]));
     const draft = this.email ? undefined : readEmail(text(read["email"]) ?? "");
     if (draft) this.email = { ...draft, to: recipients(event["attendees"], this.me) };

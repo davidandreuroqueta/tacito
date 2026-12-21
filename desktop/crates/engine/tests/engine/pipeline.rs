@@ -47,6 +47,27 @@ fn a_finished_recording_is_processed_and_announced() {
 }
 
 #[test]
+fn the_panel_of_a_finished_recording_sends_it_and_indexes_its_project() {
+    let hook = r#"{"event": "meeting.send", "label": "CRM", "index": 2}"#;
+    let listed = format!(r#"{{"plugins": [{{"name": "crm", "status": "enabled", "hooks": [{hook}]}}]}}"#);
+    let script = SCRIPT.replace("  pending)", &format!("  plugins) echo '{listed}' ;;\n  pending)"));
+    let mut world = World::with_pipeline(json!({}), Some(&script));
+    record(&mut world);
+    world.menu(MenuAction::Stop);
+    world.until("announced", |world| world.notice().is_some());
+    let shown = world.notice().unwrap();
+    assert_eq!(shown["actions"], json!([{"id": "2:crm", "label": "Send to CRM"}]));
+    let folder = shown["folder"].as_str().unwrap().to_owned();
+    world.call("project.create", json!({"folder": folder, "name": "Acme"}));
+    world.until("indexed", |world| calls(world).contains(&format!("notes {folder}")));
+    world.call("notice.answer", json!({"id": shown["id"], "action": "2:crm"}));
+    world.until("sent", |world| calls(world).contains(&format!("send {folder} --plugin crm --hook 2")));
+    let seen = world.seen.borrow();
+    assert!(seen.hidden.contains(&"notice".to_owned()));
+    assert!(seen.withdrawn.contains(&shown["id"].as_str().unwrap().to_owned()));
+}
+
+#[test]
 fn a_failed_meeting_keeps_its_reason() {
     let script = SCRIPT.replace("process) echo '{\"version\": 3, \"title\": \"Review\", \"state\": \"summarized\"}' > \"$2/meta.json\" ;;", "process) exit 4 ;;");
     let mut world = World::with_pipeline(json!({}), Some(&script));

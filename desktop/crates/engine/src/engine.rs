@@ -1,6 +1,7 @@
 use crate::agenda::Agenda;
 use crate::background::Background;
 use crate::checks;
+use crate::deliveries::Announced;
 use crate::desktop::{Desktop, Notification, Recorder, Screen, Secrets};
 use crate::menu::{self, MenuAction, Tray};
 use crate::notebook::Notebook;
@@ -37,6 +38,7 @@ const RECENT: i64 = 150;
 pub const MAIN: &str = "main";
 pub const NOTES: &str = "notes";
 pub const PROMPT: &str = "prompt";
+pub const NOTICE: &str = "notice";
 
 pub type Continuation = Box<dyn FnOnce(&mut Engine) + Send>;
 
@@ -93,6 +95,7 @@ pub struct Engine {
     pub last_incident: String,
     pub windows: BTreeSet<String>,
     pub notice_targets: BTreeMap<String, String>,
+    pub announced: Option<Announced>,
     pub setup: Option<Cancellation>,
     pub quitting: Option<Instant>,
     pub finished: bool,
@@ -149,6 +152,7 @@ impl Engine {
             last_incident: String::new(),
             windows: BTreeSet::new(),
             notice_targets: BTreeMap::new(),
+            announced: None,
             setup: None,
             quitting: None,
             finished: false,
@@ -334,10 +338,10 @@ impl Engine {
         if checks::notifications_work(&self.desktop.facts()) {
             let (title, body) = (title.to_owned(), body.to_owned());
             self.desktop.notify(&Notification { id, title, body, actions, urgent: false });
-        } else if self.active.is_none() || self.machine.phase != Phase::Asking {
-            let notice =
-                json!({"kind": "notice", "id": id, "title": title, "body": body, "opens": opens.is_some()});
-            self.desktop.show_window(PROMPT, notice, None);
+        } else {
+            let opens = opens.is_some();
+            let notice = json!({"kind": "notice", "id": id, "title": title, "body": body, "opens": opens});
+            self.show_notice(notice);
         }
     }
 
@@ -346,13 +350,12 @@ impl Engine {
             self.question_notification(action);
             return;
         }
-        if self.deliver_from_notification(id, action) {
+        if self.deliver_finished(id, action) {
             return;
         }
         if let Some(target) = self.notice_targets.remove(id) {
             self.open_meeting(&target);
         }
-        self.desktop.hide_window(PROMPT);
     }
 
     pub fn tell(&mut self, event: &str, data: Value) {
@@ -384,6 +387,7 @@ impl Engine {
         self.shown_state = Value::Null;
         self.recorder.stop_playback();
         self.hide_notebook();
+        self.notice_closed();
     }
 
     pub fn publish(&mut self) {

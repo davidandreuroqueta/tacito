@@ -10,6 +10,7 @@ const windows: Record<string, () => Promise<{ default: Window }>> = {
   main: () => import("./main/MainWindow.svelte"),
   notes: () => import("./notes/NotesWindow.svelte"),
   prompt: () => import("./prompt/PromptWindow.svelte"),
+  notice: () => import("./prompt/PromptWindow.svelte"),
   voices: () => import("./voices/VoicesWindow.svelte"),
 };
 
@@ -40,10 +41,10 @@ async function capture(name: string): Promise<void> {
 
 async function run(window: string): Promise<void> {
   document.documentElement.dataset["corners"] = query.get("corners") ?? "round";
+  desktop.opened = JSON.parse(query.get("opened") ?? "{}") as Fields;
   await listenToDesktop();
   const state = fields(await desktop.follow(window));
   await speak(languageOf(state["language"]));
-  desktop.opened = JSON.parse(query.get("opened") ?? "{}") as Fields;
   await open(window);
 }
 

@@ -38,6 +38,14 @@ impl Look {
             floating: true,
             resizable: true,
         };
+        let uninvited = |top: f64| Look {
+            size: (360.0, 150.0),
+            smallest: (360.0, 60.0),
+            anchor: Anchor::TopRight { right: 12.0, top },
+            remembered: false,
+            resizable: false,
+            ..floating
+        };
         let framed = Look {
             size: (1280.0, 820.0),
             smallest: (980.0, 620.0),
@@ -48,14 +56,8 @@ impl Look {
         match window {
             "main" => Some(framed),
             "notes" => Some(floating),
-            "prompt" => Some(Look {
-                size: (360.0, 150.0),
-                smallest: (360.0, 60.0),
-                anchor: Anchor::TopRight { right: 12.0, top: 10.0 },
-                remembered: false,
-                resizable: false,
-                ..floating
-            }),
+            "prompt" => Some(uninvited(10.0)),
+            "notice" => Some(uninvited(172.0)),
             "voices" => Some(Look {
                 size: (480.0, 360.0),
                 smallest: (480.0, 260.0),
@@ -112,6 +114,7 @@ mod tests {
     fn each_window_opens_where_the_mac_opens_it() {
         assert_eq!(look("notes").place(None, &[SCREEN]), Some(at(1508.0, 170.0, 400.0, 600.0)));
         assert_eq!(look("prompt").place(None, &[SCREEN]), Some(at(1548.0, 40.0, 360.0, 150.0)));
+        assert_eq!(look("notice").place(None, &[SCREEN]), Some(at(1548.0, 202.0, 360.0, 150.0)));
         assert_eq!(look("main").place(None, &[SCREEN]), Some(at(320.0, 145.0, 1280.0, 820.0)));
         assert!(Look::of("other").is_none());
     }
@@ -129,7 +132,9 @@ mod tests {
     #[test]
     fn the_notices_forget_where_they_were() {
         let moved = at(5.0, 100.0, 360.0, 150.0);
-        assert_eq!(look("prompt").place(Some(moved), &[SCREEN]), look("prompt").place(None, &[SCREEN]));
+        for name in ["prompt", "notice"] {
+            assert_eq!(look(name).place(Some(moved), &[SCREEN]), look(name).place(None, &[SCREEN]));
+        }
     }
 
     #[test]
