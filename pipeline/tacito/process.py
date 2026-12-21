@@ -45,7 +45,7 @@ def _reset(folder: str) -> JsonObject:
 
 
 def _close_unfinished_recording(folder: str) -> JsonObject:
-    duration = int(max((audio.wav_duration(wav) for wav in _recorded_wavs(folder, ("me", "others"))), default=0))
+    duration = int(max((audio.track_duration(wav) for wav in _recorded_wavs(folder)), default=0))
 
     def close(meta: JsonObject) -> None:
         meta["duration_s"] = duration
@@ -119,8 +119,8 @@ def _recorded_m4as(folder: str) -> list[str]:
     return [m4a for track in audio.TRACKS if (m4a := audio.recorded_file(folder, track, "m4a"))]
 
 
-def _recorded_wavs(folder: str, tracks: tuple[str, ...] = audio.TRACKS) -> list[str]:
-    return [wav for track in tracks if (wav := audio.recorded_file(folder, track, "wav"))]
+def _recorded_wavs(folder: str) -> list[str]:
+    return [wav for track in audio.TRACKS if (wav := audio.recorded_file(folder, track, "wav"))]
 
 
 def _is_pending(folder: str, meta: JsonObject) -> bool:

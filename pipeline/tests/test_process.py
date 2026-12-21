@@ -10,6 +10,7 @@ from datetime import datetime
 from unittest import mock
 
 import support
+from live_case import wav_recording
 from meeting_case import MeetingCase
 
 from tacito import audio, cli, files, index, process, recording_import, storage, transcribe, transcript_md, video
@@ -159,11 +160,12 @@ class ProcessTests(MeetingCase):
         self.assertTrue(os.path.exists(os.path.join(self.d, "others.m4a")))
 
     def test_recording_left_open_by_the_app_gets_its_duration_from_the_wav(self):
+        wav_recording(os.path.join(self.d, "me.wav"), 5)
         m = storage.read_meta(self.d)
         m.update(state="recording", duration_s=0)
         storage.save_meta(self.d, m)
         m = process.process(self.d)
-        self.assertEqual(m["duration_s"], 2)
+        self.assertEqual(m["duration_s"], 5)
         self.assertIn("la app no cerró la grabación (¿se cerró o se apagó el Mac?)", m["warnings"])
 
     def test_a_legacy_index_file_does_not_stop_the_new_index_from_being_built(self):
