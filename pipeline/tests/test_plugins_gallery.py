@@ -8,6 +8,7 @@ import support
 from test_plugins_cli import CliCase
 from test_plugins_manifest import write_plugin
 
+from tacito import keychain
 from tacito.plugins import display, gallery, manifest, state
 
 BUNDLED = {"apple-notes", "linear", "sharepoint", "brief-to-file", "issue-keys"}
@@ -103,6 +104,41 @@ class Uninstalling(GalleryCase):
         self.assertEqual((code, out), (0, {"ok": True, "name": "apple-notes", "status": "disabled"}))
         self.assertFalse(os.path.exists(os.path.join(self.dir, "apple-notes")))
         self.assertTrue(os.path.isdir(data))
+        self.assertEqual(state.status(p), state.Status.DISABLED)
+
+    def test_uninstall_deletes_the_keys_of_the_plugin_and_no_others(self):
+        keyring = fake_keyring.install(self)
+        self.cli("install", "linear")
+        self.cli("config", "linear", "LINEAR_API_KEY", stdin="fake-value\n")
+        token = {"type": "string", "title": "Token", "sensitive": True}
+        write_plugin(self.dir, "tracker", {"api": 1, "userConfig": {"TOKEN": token}})
+        self.assertEqual(self.cli("config", "tracker", "TOKEN", stdin="other-value\n")[0], 0)
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertEqual(list(keyring.values().values()), ["other-value"])
+
+    def test_uninstall_deletes_the_keys_an_edited_copy_declares(self):
+        keyring = fake_keyring.install(self)
+        extra = {"type": "string", "title": "Extra", "sensitive": True}
+        write_plugin(self.dir, "linear", {"api": 1, "userConfig": {"EXTRA": extra}})
+        self.assertEqual(self.cli("config", "linear", "EXTRA", stdin="fake-value\n")[0], 0)
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertEqual(keyring.values(), {})
+
+    def test_a_copy_that_cannot_be_read_is_still_uninstalled(self):
+        write_plugin(self.dir, "linear", {"api": 1, "tint": "red"})
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "linear")))
+
+    def test_a_key_that_cannot_be_deleted_leaves_the_plugin_there_and_off(self):
+        self.cli("install", "linear")
+        p = manifest.load_plugin(os.path.join(self.dir, "linear"))
+        state.enable(p, p.manifest_hash)
+        self.cli("config", "linear", "LINEAR_API_KEY", stdin="fake-value\n")
+        with mock.patch.object(keychain, "delete", side_effect=keychain.KeychainError("it is locked")):
+            code, out, _ = self.cli("uninstall", "linear")
+        self.assertEqual(code, 1)
+        self.assertIn("could not delete LINEAR_API_KEY", out["error"])
+        self.assertTrue(os.path.isdir(p.root))
         self.assertEqual(state.status(p), state.Status.DISABLED)
 
     def test_a_symlinked_plugin_loses_only_the_link(self):

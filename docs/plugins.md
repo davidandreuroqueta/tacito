@@ -78,12 +78,14 @@ Plugins shows them with their icon, summary and README, and installs them with o
 ```
 
 `install` copies the folder into `plugins.dir`; the copy is still disabled and goes through the same approval below.
-`uninstall` removes that copy (only the link, if you linked the folder), disables it and keeps its data folder.
+`uninstall` disables the plugin, deletes the keys you saved for it, removes that copy (only the link, if you linked the
+folder) and keeps its data folder.
 
 ### Custom plugins
 
 Any other folder in `plugins.dir` is a custom plugin: the app lists it apart, with the same approval, and you remove it
-by deleting its folder (`uninstall` refuses it).
+by deleting its folder (`uninstall` refuses it). Delete its keys first, with Delete in its page or
+`plugins config <name> <KEY> --unset`: they stay in the Keychain, and another plugin with the same name would get them.
 
 Pipeline commands run with the interpreter of the pipeline's own environment,
 `<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`

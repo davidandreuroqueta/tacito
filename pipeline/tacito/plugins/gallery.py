@@ -108,15 +108,25 @@ def install(name: str) -> JsonObject:
     return {"ok": True, "name": plugin.name, "status": state.status(manifest.load_plugin(target))}
 
 
+def _installed_copy(path: str) -> list[manifest.Plugin]:
+    try:
+        return [manifest.load_plugin(path)]
+    except (manifest.PluginError, OSError):
+        return []
+
+
 def uninstall(name: str) -> JsonObject:
-    if name not in {p.name for p in bundled()[0]}:
+    original = next((p for p in bundled()[0] if p.name == name), None)
+    if original is None:
         raise manifest.PluginError(
             f"{name} is not a bundled plugin: custom plugins are removed by deleting their folder"
         )
     target = os.path.join(user_dir(), name)
+    state.disable(name)
+    for plugin in (*_installed_copy(target), original):
+        state.forget_secrets(plugin)
     if os.path.islink(target):
         os.unlink(target)
     elif os.path.isdir(target):
         shutil.rmtree(target)
-    state.disable(name)
     return {"ok": True, "name": name, "status": state.Status.DISABLED}

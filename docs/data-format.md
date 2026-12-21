@@ -704,8 +704,9 @@ file contract:
 - `plugins install <name>` copies a bundled plugin into `plugins.dir` (created if missing) and prints
   `{"ok": true, "name": ..., "status": "disabled"}`; it never carries an earlier approval, so it still has to be
   enabled with `--hash`. A name already in `plugins.dir` or not in the catalog is exit 1.
-- `plugins uninstall <name>` only takes bundled names: it removes `plugins.dir/<name>` (only the link, if it is a
-  symlink), disables it and keeps its data folder; it prints `{"ok": true, "name": ..., "status": "disabled"}`. A
+- `plugins uninstall <name>` only takes bundled names: it disables the plugin, deletes its sensitive settings from the
+  Keychain (those of the installed copy and those of the bundled one), removes `plugins.dir/<name>` (only the link, if
+  it is a symlink) and keeps its data folder; it prints `{"ok": true, "name": ..., "status": "disabled"}`. A
   custom plugin is exit 1: remove its folder by hand.
 - A plugin's state (enabled, non-sensitive config, last error) is `plugins.state`; its data folder is
   `plugins.data/<name>/`; both are set in [configuration.md](configuration.md).

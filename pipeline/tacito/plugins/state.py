@@ -96,6 +96,12 @@ def set_config(p: manifest.Plugin, key: str, value: str | None) -> None:
             values[key] = typed
 
 
+def forget_secrets(p: manifest.Plugin) -> None:
+    for field in p.user_config:
+        if field.sensitive and keychain.exists(p, field.key):
+            keychain.store(p, field.key, None)
+
+
 def _secret_override(p: manifest.Plugin, key: str) -> str | None:
     name: str | None = (_cfg().get("secrets") or {}).get(p.name, {}).get(key)
     return name
