@@ -1,0 +1,109 @@
+# The phone app
+
+`mobile/` is a native iOS and Android app made with Expo. It records an in-person conversation, transcribes it on the
+phone and hands it to Tácito on your computer. It has no account, no server and no telemetry: a meeting leaves the
+phone only when you share it or send it.
+
+![Home, recording, transcript and sending on Android](images/mobile-android.png)
+
+## The path of a meeting
+
+1. **Record.** Press Record, put the phone on the table and write notes; each line keeps its minute. Nothing records
+   until you press Record. The screen can be locked.
+2. **Transcribe.** When you finish, the phone transcribes the audio itself. The first time it downloads the
+   transcriber (356 MB).
+3. **Send it.** "To computer" shares one `.tacito` file through the share sheet (AirDrop, OneDrive, mail...).
+   "SharePoint" writes the transcript in the folder of the project you choose, for one meeting at a time.
+4. **On the computer**, `python -m tacito import <meeting.tacito> --process` turns the file into a meeting like any
+   other. With the audio, it transcribes again and separates the voices. Importing the same file twice gives the same
+   meeting.
+
+A file, and not pasted text, because it keeps the date, the project, the notes with their minutes and the audio, and
+because the voices can then be separated on the computer. "Copy text" remains for pasting the transcript anywhere.
+
+## Why it does not record Teams calls
+
+A phone does not let one app record the call of another:
+
+- **Android** lets an app capture only sounds marked as media, game or unknown. Call audio is none of them
+  ([playback capture](https://developer.android.com/media/platform/av-capture)). During a call the microphone belongs
+  to the call, unless the other app is an accessibility service or comes with the system
+  ([sharing audio input](https://developer.android.com/media/platform/sharing-audio-input)).
+- **iOS** has no public way to record the call of another app, and a call interrupts the recording of the others
+  ([interruptions](https://developer.apple.com/documentation/avfaudio/handling-audio-interruptions)).
+
+For a Teams meeting, record it with Tácito on the computer or with the recording of Teams itself. If a call arrives
+while the phone records, the recording pauses and the app offers to go on.
+
+## Transcription on the phone
+
+The engine is `whisper.rn` with Parakeet TDT 0.6B v3 in 4 bits: one file of 355,615,679 bytes from Hugging Face,
+pinned to a revision and checked with its SHA-256. The model's authors publish a word error rate of 4.39 % on Spanish
+audiobooks, against 4.89 % for `whisper-large-v3` ([paper](https://arxiv.org/abs/2509.14128)). An audiobook is easier
+than a room with several people.
+
+- The phone does not separate voices. The computer does, when the file carries the audio.
+- Transcription runs with the app open. It stops when you leave and goes on when you return.
+- Speed, battery and memory on real phones are not measured yet. On a Linux computer the engine used about 780 MB of
+  memory.
+
+## SharePoint
+
+The phone writes the same file, in the same path, as the [`sharepoint` plugin](../plugins/sharepoint/README.md):
+`<your name>/<YYYY-MM>/<YYYY-MM-DD HHMM> <title>.md` inside the folder of the project. A sample shared by both test
+suites checks it. Nothing is sent on its own, and notes and audio are never sent there.
+
+It talks to Microsoft Graph with the account of the person (authorization code with PKCE), without a server or a
+client secret. Until the organisation registers the app, the button offers to share that same `.md` file instead, to
+save it in the folder with OneDrive.
+
+### Register the app, once per organisation
+
+Someone who can register applications does this in the Microsoft Entra admin center:
+
+1. App registrations, New registration. Name `Tácito`, accounts in this organisational directory only.
+2. Authentication, Add a platform, Mobile and desktop applications, with the redirect URI `tacito://auth`. Set "Allow
+   public client flows" to Yes. Create no secret.
+3. API permissions, Microsoft Graph, Delegated: `Files.ReadWrite.All`, `offline_access`, `openid` and `profile`.
+4. An administrator presses "Grant admin consent". Microsoft's default policy does not let people accept
+   `Files.ReadWrite.All` by themselves
+   ([consent policies](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies)).
+5. Put the application (client) id and the directory (tenant) id in `extra.microsoft` of `mobile/app.json` and build
+   the app again. They are not secrets.
+
+The permission is delegated: the app reaches only what the signed-in person can already open. `Sites.Selected` is
+narrower, but an administrator has to grant each site
+([selected permissions](https://learn.microsoft.com/en-us/graph/permissions-selected-overview)).
+
+## Build and test
+
+Node 24 and the Expo SDK 58. From `mobile/`:
+
+```
+npm ci
+npm run check
+npm run lint
+npm run coverage
+npx expo run:android
+npx expo run:ios
+```
+
+The app has native code (`whisper.rn` and `modules/meeting-audio`), so it does not run in Expo Go. iOS needs a Mac
+with Xcode 27.2 or an EAS build; `eas.json` holds the profiles, and no EAS project or store record exists yet.
+`npx expo start --web` shows the interface with invented meetings; there, nothing is recorded or transcribed.
+
+## State
+
+| Piece | State |
+|---|---|
+| Record, pause, notes, recording with the screen locked, recovery after the app is killed | Works in the Android emulator |
+| Download of the transcriber, transcription, playback | Works in the Android emulator |
+| `.tacito` file and its import on the computer | Works, with a file made by the Android app |
+| SharePoint from the phone | Written and tested against a fake Graph; needs the registration above to try it for real |
+| iOS build and interface | Builds in Debug and Release with Xcode 27.2; checked in the simulator in Spanish and English, light and dark, on iOS 27.2 and on a small screen with iOS 18.6 |
+| iOS download, transcription, pause in the background, playback, notes, sharing | Works in the simulator with an invented recording; the `.tacito` file made there imports on the computer |
+| iOS recording with the microphone, pause, recording with another app in front, recovery after the app is killed | Works in the simulator; the locked screen is not tried |
+| Real phones, calls that interrupt, battery | Not tried |
+| Opening a `.tacito` file with a double click on the computer | Not done; today it is the `import` command |
+
+Known limit: the Android notification shown while recording is in English, because `expo-audio` fixes its text.

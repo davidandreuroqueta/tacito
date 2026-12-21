@@ -27,7 +27,7 @@ when each recording ends.
   python -m tacito list [-n N] [--json]   latest meetings
   python -m tacito import <audio> --title T --project P [--start ISO8601] [--participants "a,b"] [--process]
                                       in-person meeting from a loose audio file (webm/opus, m4a, mp4, wav): single
-                                      "room" track, app "In person"; last line is JSON {folder, state, title}
+                                      "room" track; or <meeting.tacito>, sent by the phone app, without title or project
   python -m tacito notes <folder>         after editing notes.md: rewrites transcript.md (if present) and reindexes
   python -m tacito name-voices <folder> '{"Speaker 2": "Dan"}'   names voices ("" removes the name): rebuilds the
                                       transcript and index and learns the voice to recognise it in later meetings

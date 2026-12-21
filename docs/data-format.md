@@ -30,6 +30,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `search` | `search <text> [--json] [-n N]` | rows `{folder, date, title, app, duration_min, participants, state, project, snippet}` |
 | `list` | `list [-n N] [--json]` | the same rows |
 | `import` | `import <audio> --title T --project P [--start ISO] [--participants "a,b"] [--process]` | last line `{folder, state, title}` |
+| `import` | `import <meeting.tacito> [--process]` | the same line, for a meeting sent by the phone app; see "Meetings from the phone app" |
 | `notes` | `notes <folder>` | after editing `notes.md`: rewrites `transcript.md` and reindexes |
 | `name-voices` | `name-voices <folder> '{"Speaker 2": "Dan"}'` | `{folder, state, voices}`; `""` removes a name; the voice joins the library (`voices.library`, changed under `flock` on `<library>.lock`) |
 | `doctor` | `doctor` | checks tools, models and config; transcribes nothing |
@@ -302,6 +303,21 @@ participants, similar title words) and writes `project` with `auto` or `suggeste
 any change by the user writes `you` and runs `notes <folder>`, so `transcript.md` and the index carry the new project
 (sample `Tests/ContractSamples/meta.project.json`). A meeting the user or `import` already filed is never guessed again.
 The project never decides whether a meeting is sent.
+
+### Meetings from the phone app
+
+The phone app (`mobile/`, see [mobile.md](mobile.md)) keeps each meeting in a folder with the names and keys above and
+shares it as `<folder>.tacito`: a ZIP without compression that holds, at its root, `meta.json` and, when they exist,
+`transcript.json`, `notes.md`, `notes.json` and `room.m4a`. Any other name, or a file over its size limit, rejects the
+whole import. Sample of the unpacked folder: `Tests/ContractSamples/phone-meeting/`.
+
+- `meta.json` carries `phone` (`{id, system}`: a random id of the meeting, and `ios` or `android`), `start`, `end`,
+  `duration_s`, `title`, `project`, `app` (`In person`), `warnings` and `sends`. `import` requires `start`, `end`,
+  `duration_s` and `phone.id`, keeps only the keys it knows and adds `imported` (`{source, at}`).
+- `transcript.json` has the turns without voices. `import` names the speaker with the configured `room` label.
+- With `room.m4a` the meeting is imported as `recorded`, so the pipeline transcribes it again and separates the
+  voices. Without it, it is imported as `transcribed`, with its `transcript.md`.
+- A meeting whose `phone.id` is already in `meetings_dir` is not imported again: the answer is the existing folder.
 
 The index lives in `<meetings_dir>/index.sqlite` (table `meetings`: `folder, date, title, app, duration_min,
 participants, state, project`; FTS5 table `texts`: `folder, title, participants, summary, text, notes`) plus

@@ -1,0 +1,38 @@
+{
+  "internal": "Internal",
+  "titles": [
+    "Visit to the Acme plant",
+    "Globex kick-off",
+    "Workshop with the Globex team",
+    "Coffee with Dan"
+  ],
+  "sentAs": "Globex/Sam Taylor/2026-12/2026-12-15 1000 Workshop with the Globex team.md",
+  "notes": [
+    [75, "The line stops twice a week"],
+    [412, "Alice: they want to see the stops on one screen"],
+    [655, "- Send the list of sensors"],
+    [1310, "Pilot on line 2, starts on 12 January"],
+    [1984, "Ask Bob who pays for the tablets"]
+  ],
+  "said": [
+    [
+      72,
+      "The line stops about twice a week, and each time we find out from the operator. Nobody writes it down until the end of the shift."
+    ],
+    [118, "And when you write it down, do you note the cause or only the time?"],
+    [131, "Only the time. The cause is in somebody's head, and by Friday nobody remembers it."],
+    [
+      408,
+      "What we would like is to see the stops on one screen, with the cause next to them, without asking anybody."
+    ],
+    [
+      650,
+      "Then we need the list of sensors you already have. With that we can tell you what can be read and what cannot."
+    ],
+    [
+      1302,
+      "I would start with line 2, which is the one that stops the most. If it works there, the rest is easy."
+    ],
+    [1341, "Fine. Line 2, and we start on 12 January, after the holidays."]
+  ]
+}

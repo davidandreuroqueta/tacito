@@ -4,15 +4,16 @@ import json
 import os
 import sqlite3
 import sys
+from argparse import Namespace
 from collections.abc import Callable
 
-from tacito import config, index, json_line, process, recording_import, storage, voices
+from tacito import config, index, json_line, process, recording_import, recording_phone, storage, voices
 from tacito.cli_args import CommandParser, UsageError, common_flags, glue_values
 from tacito.json_types import JsonObject
 
 IMPORT_USAGE = (
     "usage: python -m tacito import <audio_file> --title T --project P [--start ISO8601] "
-    '[--participants "a,b"] [--process]'
+    '[--participants "a,b"] [--process]\n       python -m tacito import <meeting.tacito> [--process]'
 )
 IMPORT_OPTIONS = ("--title", "--project", "--start", "--participants")
 
@@ -68,24 +69,33 @@ def _import_parser() -> CommandParser:
     return parser
 
 
+def _import_phone_meeting(parsed: Namespace) -> tuple[str, JsonObject]:
+    return recording_phone.import_phone_meeting(parsed.audio, process_now=parsed.process)
+
+
+def _import_recording(parsed: Namespace) -> tuple[str, JsonObject]:
+    recording = recording_import.Recording(
+        parsed.audio,
+        title=parsed.title,
+        project=parsed.project,
+        start=parsed.start,
+        participants=tuple((parsed.participants or "").split(",")),
+    )
+    return recording_import.import_recording(recording, process_now=parsed.process)
+
+
 def run_import(args: list[str]) -> int:
     rest = _required_rest(args)
     try:
         parsed = _import_parser().parse_args(glue_values(rest, IMPORT_OPTIONS))
     except UsageError:
         parsed = None
-    if parsed is None or not parsed.title or parsed.project is None:
+    from_phone = parsed is not None and recording_phone.is_phone_meeting(parsed.audio)
+    if parsed is None or not from_phone and (not parsed.title or parsed.project is None):
         print(IMPORT_USAGE, file=sys.stderr)
         return 2
     try:
-        recording = recording_import.Recording(
-            parsed.audio,
-            title=parsed.title,
-            project=parsed.project,
-            start=parsed.start,
-            participants=tuple((parsed.participants or "").split(",")),
-        )
-        folder, meta = recording_import.import_recording(recording, process_now=parsed.process)
+        folder, meta = _import_phone_meeting(parsed) if from_phone else _import_recording(parsed)
     except Exception as e:
         storage.log(f"ERROR: {e}")
         print_json(

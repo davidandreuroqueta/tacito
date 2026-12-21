@@ -1,0 +1,35 @@
+{
+  "internal": "Interno",
+  "titles": [
+    "Visita a la planta de Acme",
+    "Arranque de Globex",
+    "Taller con el equipo de Globex",
+    "Café con Dan"
+  ],
+  "sentAs": "Globex/Sam Taylor/2026-12/2026-12-15 1000 Taller con el equipo de Globex.md",
+  "notes": [
+    [75, "La línea se para dos veces por semana"],
+    [412, "Alice: quieren ver las paradas en una pantalla"],
+    [655, "- Enviar la lista de sensores"],
+    [1310, "Piloto en la línea 2, arranca el 12 de enero"],
+    [1984, "Preguntar a Bob quién paga las tabletas"]
+  ],
+  "said": [
+    [
+      72,
+      "La línea se para unas dos veces por semana y cada vez nos enteramos por el operario. Nadie lo apunta hasta que acaba el turno."
+    ],
+    [118, "¿Y cuando lo apuntáis, ponéis la causa o solo la hora?"],
+    [131, "Solo la hora. La causa está en la cabeza de alguien, y el viernes ya no se acuerda nadie."],
+    [
+      408,
+      "Lo que nos gustaría es ver las paradas en una pantalla, con la causa al lado, sin tener que preguntar a nadie."
+    ],
+    [
+      650,
+      "Entonces necesitamos la lista de los sensores que ya tenéis. Con eso os decimos qué se puede leer y qué no."
+    ],
+    [1302, "Yo empezaría por la línea 2, que es la que más se para. Si funciona ahí, el resto es fácil."],
+    [1341, "Vale. La línea 2, y arrancamos el 12 de enero, después de las fiestas."]
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+/android/
+/ios/
+dist/
+.expo/
+coverage/
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+modules/*/android/build/
+modules/*/android/.gradle/
