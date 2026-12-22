@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tell } from "../lib/bridge";
   import { desktop } from "../lib/desktop.svelte";
+  import { within } from "../lib/keys";
   import { t } from "../lib/l10n";
   import { type Fields, flag, number, text, texts } from "../lib/read";
   import { RECORD } from "../parts/shapes";
@@ -10,7 +11,7 @@
 
   let { question }: { question: Fields } = $props();
   const choices = $derived(texts(question["choices"]));
-  const withScreen = $derived(flag(desktop.preferences["with_screen"]));
+  const withScreen = $derived(desktop.recordsScreen && flag(desktop.preferences["with_screen"]));
 
   function record(screen: boolean): void {
     tell("record.start", { with_screen: screen });
@@ -18,8 +19,7 @@
 
   function keys(event: KeyboardEvent): void {
     if (event.key === "Escape") tell("question.ignore");
-    if (event.key === "Enter" && !(event.target instanceof HTMLElement && event.target.closest("button")))
-      record(withScreen);
+    if (event.key === "Enter" && !within(event, "button, input, select")) record(withScreen);
   }
 </script>
 
@@ -52,7 +52,9 @@
     <footer>
       <PromptButton text={t("Ignore")} act={() => tell("question.ignore")} />
       <PromptButton text={t("Audio only")} preferred={!withScreen} act={() => record(false)} />
-      <PromptButton text={t("With screen")} preferred={withScreen} act={() => record(true)} />
+      {#if desktop.recordsScreen}
+        <PromptButton text={t("With screen")} preferred={withScreen} act={() => record(true)} />
+      {/if}
     </footer>
   </div>
 </div>
@@ -90,7 +92,6 @@
     padding-top: 2px;
     color: var(--secondary);
     font-size: 11px;
-    opacity: 0.75;
   }
 
   .choice {

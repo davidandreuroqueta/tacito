@@ -46,6 +46,7 @@ function play(scene: Scene): void {
         structuredClone(method === "window.ready" ? scene.state : (scene.answers[method] ?? null)) as never,
       ),
     picture: () => Promise.resolve(""),
+    chooseCalendar: () => Promise.resolve(null),
     close: () => undefined,
     fit: () => undefined,
   });

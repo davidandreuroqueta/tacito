@@ -24,6 +24,7 @@
 <Row title={field.title} subtitle={field.description || undefined}>
   <div>
     <Field
+      label={field.title}
       text={saved ? t("Saved") : ""}
       value={field.value}
       width={200}

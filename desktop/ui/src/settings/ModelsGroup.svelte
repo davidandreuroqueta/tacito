@@ -38,7 +38,8 @@
   >
     <div>
       <Field
-        text={current ?? t("Model for everything")}
+        label={t("Model for everything")}
+        text={current}
         value={model.chosen["default"] ?? ""}
         width={200}
         commit={(name) => choose("default", name)}
@@ -57,7 +58,8 @@
     {#each ROLES as role (role)}
       <Row title={roleTitle(role)} subtitle={roleDetail(role)}>
         <Field
-          text={model.effective[role] ?? ""}
+          label={roleTitle(role)}
+          text={model.effective[role]}
           value={model.chosen[role] ?? ""}
           width={200}
           commit={(name) => choose(role, name)}

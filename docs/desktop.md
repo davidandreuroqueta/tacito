@@ -32,7 +32,7 @@ the calendar) set how long the wait lasts.
 | `crates/audio` | Capture and playback: PipeWire on Linux, WASAPI on Windows, and the two aligned WAV tracks |
 | `crates/calendar` | ICS links and files, and CalDAV |
 | `crates/app` | The `tacito` binary. `linux/` and `windows/` hold everything that touches the system |
-| `crates/window` | The `tacito-window` binary |
+| `crates/window` | The `tacito-window` binary, with the dialog of the system that chooses a calendar file |
 | `ui/` | The interface: Svelte 5 with no component library. CodeMirror is loaded only by the notes |
 | `locales/desktop.json` | The texts the Mac does not have. The rest come from `Sources/TacitoCore/Resources/Localizable.xcstrings` at build time, so both apps say the same |
 

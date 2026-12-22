@@ -7,9 +7,10 @@
 
   let { notice }: { notice: Fields } = $props();
   const SHOWN_MS = 8000;
+  let held = $state(false);
 
   $effect(() => {
-    if (!notice["id"]) return;
+    if (!notice["id"] || held) return;
     const close = setTimeout(closeWindow, SHOWN_MS);
     return () => clearTimeout(close);
   });
@@ -20,16 +21,18 @@
   }
 </script>
 
-<NoticeFrame {notice}>
-  {#if flag(notice["opens"])}
-    <footer><PromptButton text={t("Open")} act={open} /></footer>
-  {/if}
+<NoticeFrame {notice} bind:held>
+  <footer>
+    <PromptButton text={t("Close")} act={closeWindow} />
+    {#if flag(notice["opens"])}<PromptButton text={t("Open")} act={open} />{/if}
+  </footer>
 </NoticeFrame>
 
 <style>
   footer {
     display: flex;
     justify-content: flex-end;
+    gap: 6px;
     padding-top: 8px;
   }
 </style>

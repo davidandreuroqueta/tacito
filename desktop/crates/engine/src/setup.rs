@@ -15,6 +15,7 @@ const DOWNLOAD_LIMIT: Duration = Duration::from_secs(3600);
 const STEP_LIMIT: Duration = Duration::from_secs(120);
 const SOURCES: [&str; 2] = ["pipeline", "plugins"];
 const SAMPLE: &str = "config.example.json";
+const VERSION: &str = "version";
 const PYTHON_PLACEHOLDER: &str = "\"__PYTHON__\"";
 const LEFT_OUT: [&str; 5] = ["tests", ".venv", "__pycache__", ".mypy_cache", ".ruff_cache"];
 
@@ -24,10 +25,19 @@ struct Setup {
     config: PathBuf,
     uv: PathBuf,
     log: PathBuf,
+    version: String,
+}
+
+pub fn runtime(folders: &Folders) -> PathBuf {
+    folders.data.join("runtime")
+}
+
+pub fn installed_version(runtime: &Path) -> Option<String> {
+    fs::read_to_string(runtime.join(VERSION)).ok()
 }
 
 impl Setup {
-    fn prepare(folders: &Folders) -> Result<Setup, Phrase> {
+    fn prepare(folders: &Folders, version: &str) -> Result<Setup, Phrase> {
         let sources = platform::resources()
             .filter(|folder| folder.join("pipeline").join("pyproject.toml").exists())
             .ok_or_else(|| phrase!("The pipeline files are missing from the installation"))?;
@@ -35,10 +45,11 @@ impl Setup {
             .ok_or_else(|| phrase!("uv is missing: install it first (see the installation guide)"))?;
         Ok(Setup {
             sources,
-            runtime: folders.data.join("runtime"),
+            runtime: runtime(folders),
             config: folders.config_file(),
             uv,
             log: folders.data.join("logs").join("setup.log"),
+            version: version.to_owned(),
         })
     }
 
@@ -55,6 +66,10 @@ impl Setup {
         files::create_private_folder(&self.runtime)?;
         if let Some(logs) = self.log.parent() {
             files::create_private_folder(logs)?;
+        }
+        match fs::remove_file(self.runtime.join(VERSION)) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+            _ => {}
         }
         for name in SOURCES {
             let target = self.runtime.join(name);
@@ -100,14 +115,19 @@ impl Setup {
         let sync = ["sync", "--no-dev", "--locked", "--project"].map(OsString::from);
         let sync: Vec<OsString> = sync.into_iter().chain([project]).collect();
         self.step(&self.uv, &sync, DOWNLOAD_LIMIT, cancellation)?;
-        let python = self.python();
+        self.point_configuration(&self.python(), cancellation)?;
+        files::write_atomic(&self.runtime.join(VERSION), self.version.as_bytes())
+            .map_err(|error| Phrase::verbatim(error.to_string()))
+    }
+
+    fn point_configuration(&self, python: &Path, cancellation: &Cancellation) -> Result<(), Phrase> {
         if !self.config.exists() {
-            return self.first_config(&python).map_err(|error| Phrase::verbatim(error.to_string()));
+            return self.first_config(python).map_err(|error| Phrase::verbatim(error.to_string()));
         }
         let point = ["-I", "-m", "tacito.install_config", "set-python"].map(OsString::from);
-        let paths = [self.config.clone().into_os_string(), python.clone().into_os_string()];
+        let paths = [self.config.clone().into_os_string(), python.as_os_str().to_owned()];
         let set: Vec<OsString> = point.into_iter().chain(paths).collect();
-        self.step(&python, &set, STEP_LIMIT, cancellation)
+        self.step(python, &set, STEP_LIMIT, cancellation)
     }
 }
 
@@ -129,8 +149,8 @@ fn copy_folder(source: &Path, target: &Path) -> io::Result<()> {
     Ok(())
 }
 
-pub fn set_up(folders: &Folders) -> Result<(), Phrase> {
-    Setup::prepare(folders)?.run(&Cancellation::default())
+pub fn set_up(folders: &Folders, version: &str) -> Result<(), Phrase> {
+    Setup::prepare(folders, version)?.run(&Cancellation::default())
 }
 
 impl Engine {
@@ -138,7 +158,7 @@ impl Engine {
         &mut self,
         then: impl FnOnce(&mut Engine, Result<Value, Phrase>) + Send + 'static,
     ) {
-        let setup = match Setup::prepare(&self.folders) {
+        let setup = match Setup::prepare(&self.folders, &self.version) {
             Ok(setup) if self.setup.is_none() => setup,
             Ok(_) => return,
             Err(problem) => {
@@ -154,6 +174,9 @@ impl Engine {
             move || setup.run(&cancellation),
             move |engine, done| {
                 engine.setup = None;
+                if engine.quitting.is_some() {
+                    return;
+                }
                 engine.reload_config();
                 match &done {
                     Ok(()) => {
@@ -192,7 +215,7 @@ mod tests {
 
 #[cfg(all(test, unix))]
 mod runs {
-    use super::{SAMPLE, Setup};
+    use super::{SAMPLE, Setup, installed_version};
     use serde_json::{Value, json};
     use std::fs;
     use std::os::unix::fs::PermissionsExt;
@@ -221,6 +244,7 @@ chmod +x "$5/.venv/bin/python"
             config: folder.join("config.json"),
             uv,
             log: folder.join("data").join("logs").join("setup.log"),
+            version: "1.2.3".into(),
         }
     }
 
@@ -246,6 +270,7 @@ chmod +x "$5/.venv/bin/python"
             ),
         ];
         assert_eq!(ran.lines().collect::<Vec<_>>(), expected);
+        assert_eq!(installed_version(&setup.runtime).as_deref(), Some("1.2.3"));
     }
 
     #[test]
@@ -262,8 +287,11 @@ chmod +x "$5/.venv/bin/python"
     fn a_failed_download_names_its_log() {
         let folder = tempfile::tempdir().unwrap();
         let setup = setup(folder.path(), "echo no network >&2\nexit 2\n");
+        fs::create_dir_all(&setup.runtime).unwrap();
+        fs::write(setup.runtime.join("version"), "1.2.2").unwrap();
         let problem = setup.run(&Cancellation::default()).unwrap_err();
         assert!(problem.english.starts_with("The setup failed; see "), "{}", problem.english);
         assert!(fs::read_to_string(&setup.log).unwrap().contains("no network"));
+        assert_eq!(installed_version(&setup.runtime), None);
     }
 }

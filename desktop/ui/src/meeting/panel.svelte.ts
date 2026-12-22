@@ -18,6 +18,7 @@ import {
 } from "../lib/before";
 import { call, reason, tell } from "../lib/bridge";
 import { type Card, readCards } from "../lib/cards";
+import { Clipboard } from "../lib/clipboard.svelte";
 import { type EmailDraft, emailText, mailto, readEmail, recipients } from "../lib/email";
 import { t } from "../lib/l10n";
 import { type LiveAnswer, answerKey, readAnswers } from "../lib/live";
@@ -35,7 +36,6 @@ import {
 import { type ProjectPicker, pickerOf } from "./project.svelte";
 
 export type Jump = "summary" | "tasks" | "email";
-const COPIED_MS = 2000;
 const LONGEST_CLIP = 60;
 
 export class MeetingPanel {
@@ -61,13 +61,13 @@ export class MeetingPanel {
   busy = $state<string[]>([]);
   error = $state<string>();
   email = $state<EmailDraft>();
-  copied = $state(false);
   jump = $state<Jump>();
   taskActions = $state.raw<SendAction[]>([]);
   meetingActions = $state.raw<SendAction[]>([]);
   sends = $state.raw<Record<string, MeetingSend>>({});
   project = $state.raw<ProjectPicker>();
   me = "";
+  clipboard = new Clipboard();
 
   pendingGoals = $derived(this.goals.filter((goal) => !goal.covered && goal.text.trim()));
   hasSummary = $derived(this.summary !== undefined || this.summaryMarkdown !== undefined);
@@ -130,6 +130,7 @@ export class MeetingPanel {
     this.briefLoading = false;
     this.jump = undefined;
     this.email = undefined;
+    this.clipboard.forget();
     this.busy = [];
   }
 
@@ -238,12 +239,10 @@ export class MeetingPanel {
     tell("email.save", { folder: this.folder, text: emailText(draft) });
   }
 
-  async copyEmail(): Promise<void> {
+  copyEmail(): void {
     if (!this.email) return;
     this.saveEmail(this.email);
-    await navigator.clipboard.writeText(this.email.body);
-    this.copied = true;
-    setTimeout(() => (this.copied = false), COPIED_MS);
+    void this.clipboard.copy(this.email.body);
   }
 
   openEmail(): void {

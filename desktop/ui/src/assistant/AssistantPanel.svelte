@@ -3,6 +3,7 @@
   import { tick } from "svelte";
   import { shortCount } from "../lib/assistant";
   import { t } from "../lib/l10n";
+  import { smooth } from "../lib/motion";
   import { workspace } from "../main/workspace.svelte";
   import Icon from "../parts/Icon.svelte";
   import IconButton from "../parts/IconButton.svelte";
@@ -19,7 +20,7 @@
 
   $effect(() => {
     if (chat.messages.length + Number(chat.thinking) === 0) return;
-    void tick().then(() => list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" }));
+    void tick().then(() => list?.scrollTo({ top: list.scrollHeight, behavior: smooth() }));
   });
 </script>
 
@@ -42,7 +43,7 @@
       act={() => workspace.toggleAssistant(false)}
     />
   </header>
-  <div class="list" bind:this={list}>
+  <div class="list" role="log" aria-label={t("Ask Tácito")} bind:this={list}>
     {#if chat.messages.length === 0}
       <section>
         <h3>{t("Ready when you need me…")}</h3>

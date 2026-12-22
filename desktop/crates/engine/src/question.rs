@@ -177,6 +177,7 @@ impl Engine {
         let events = self.candidates(Some(app), None);
         let chosen = events.first().cloned();
         self.question = Question { app: app.to_owned(), events, chosen, asked: true, picked: false };
+        let facts = self.desktop.facts();
         let (panel, notification) = self.panel_and_notification();
         log!("question: {app} (panel={panel} notification={notification})");
         if panel {
@@ -184,15 +185,16 @@ impl Engine {
         }
         if notification {
             let action = |id: &str, label: String| (id.to_owned(), label);
+            let mut actions = vec![action("record", text!("Record just audio"))];
+            if checks::screen_works(&facts) {
+                actions.push(action("record_screen", text!("Record with screen")));
+            }
+            actions.push(action("ignore", text!("Ignore")));
             self.desktop.notify(&Notification {
                 id: NOTIFICATION.into(),
                 title: text!("Record this meeting?"),
                 body: format!("{}\n{}", self.question.line(), self.question.detail()),
-                actions: vec![
-                    action("record", text!("Record just audio")),
-                    action("record_screen", text!("Record with screen")),
-                    action("ignore", text!("Ignore")),
-                ],
+                actions,
                 urgent: true,
             });
         }

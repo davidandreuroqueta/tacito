@@ -8,6 +8,7 @@
     size?: number;
     box?: number;
     pressed?: boolean | undefined;
+    expanded?: boolean | undefined;
     filled?: boolean;
     disabled?: boolean;
     act: () => void;
@@ -18,13 +19,24 @@
     size = 16,
     box = 28,
     pressed,
+    expanded,
     filled = false,
     disabled = false,
     act,
   }: Properties = $props();
 </script>
 
-<button onclick={act} {disabled} title={help} aria-label={help} aria-pressed={pressed} style:--box="{box}px">
+<button
+  type="button"
+  onclick={act}
+  {disabled}
+  title={help}
+  aria-label={help}
+  aria-pressed={pressed}
+  aria-haspopup={expanded === undefined ? undefined : "menu"}
+  aria-expanded={expanded}
+  style:--box="{box}px"
+>
   <Icon {icon} {size} {filled} weight={1.9} />
 </button>
 

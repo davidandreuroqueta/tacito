@@ -51,6 +51,22 @@ fn a_running_process_can_be_cancelled() {
 }
 
 #[test]
+fn one_cancellation_stops_every_process_that_shares_it() {
+    let cancellation = Cancellation::default();
+    let started = Instant::now();
+    let running = [(); 2].map(|()| {
+        let shared = cancellation.clone();
+        thread::spawn(move || run(&shell("exec sleep 10", 20_000), &shared))
+    });
+    thread::sleep(Duration::from_millis(300));
+    cancellation.cancel();
+    for process in running {
+        assert_eq!(process.join().unwrap(), Err(Failure::Cancelled));
+    }
+    assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
 fn a_program_that_does_not_exist_cannot_start() {
     let request = Request::new("/nowhere/program", &[], Duration::from_secs(1));
     assert!(matches!(run(&request, &Cancellation::default()), Err(Failure::CannotStart(_))));

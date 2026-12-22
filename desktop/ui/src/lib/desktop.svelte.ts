@@ -28,6 +28,7 @@ export class DesktopState {
   pending = $derived(number(this.raw["pending"]) ?? 0);
   upcoming = $derived(rows(this.raw["upcoming"]));
   checks = $derived(rows(this.raw["checks"]));
+  recordsScreen = $derived(!this.checks.some((row) => row["id"] === "screen" && row["state"] === "denied"));
   choices = $derived(texts(this.recording?.["choices"]));
 
   private since: number | undefined;

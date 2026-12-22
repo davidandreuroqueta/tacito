@@ -43,6 +43,7 @@
   {:else}
     <Row title={t("Server address")} subtitle={t("The base URL of the API")}>
       <Field
+        label={t("Server address")}
         text={t("https://…")}
         value={endpoint.url}
         width={280}
@@ -52,6 +53,7 @@
     <Row title={t("API key")} subtitle={key}>
       <div>
         <Field
+          label={t("API key")}
           text={endpoint.hasKey ? "••••••••" : t("Paste the key")}
           value=""
           width={200}

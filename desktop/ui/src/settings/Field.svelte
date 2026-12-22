@@ -1,12 +1,13 @@
 <script lang="ts">
   type Properties = {
-    text: string;
+    label: string;
+    text?: string;
     value: string;
     width?: number;
     secret?: boolean;
     commit: (value: string) => void;
   };
-  let { text, value, width = 240, secret = false, commit }: Properties = $props();
+  let { label, text = "", value, width = 240, secret = false, commit }: Properties = $props();
   let typed = $derived(value);
 
   function save(): void {
@@ -26,7 +27,7 @@
   autocomplete="off"
   spellcheck="false"
   placeholder={text}
-  aria-label={text}
+  aria-label={label}
   style:width="{width}px"
   bind:value={typed}
   onblur={save}
@@ -37,13 +38,8 @@
   input {
     height: 28px;
     padding: 0 9px;
-    border: 1px solid transparent;
     border-radius: 7px;
     background: var(--chip);
     font-size: 13px;
-  }
-
-  input:focus {
-    border-color: color-mix(in srgb, var(--ink) 30%, transparent);
   }
 </style>

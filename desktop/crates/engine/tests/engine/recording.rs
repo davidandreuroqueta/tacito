@@ -179,3 +179,70 @@ fn detection_can_be_paused_for_an_hour() {
     world.engine.tick(Local::now());
     assert_eq!(world.engine.machine.phase, Phase::Candidate);
 }
+
+#[test]
+fn the_notes_close_before_a_discarded_recording_is_deleted() {
+    let mut world = World::new(quick());
+    world.menu(MenuAction::Record { with_screen: Some(false) });
+    world.capturing();
+    assert!(world.engine.notebook.is_some());
+    world.menu(MenuAction::Discard);
+    world.until("notes closed", |world| world.engine.notebook.is_none());
+    assert!(world.engine.flow.busy(false), "the folder was deleted with the notes still open");
+    world.until("closed", |world| !world.engine.flow.busy(false));
+    assert!(world.meetings().is_empty());
+}
+
+#[test]
+fn a_recording_that_waits_for_the_previous_one_keeps_its_app() {
+    let mut world = World::new(quick());
+    ask(&mut world);
+    world.menu(MenuAction::Record { with_screen: Some(false) });
+    world.capturing();
+    world.menu(MenuAction::Stop);
+    world.menu(MenuAction::Record { with_screen: Some(false) });
+    world.engine.machine.app = None;
+    world.until("the second recording", |world| world.recorder.requests.lock().unwrap().len() == 2);
+    let request = world.recorder.requests.lock().unwrap()[1].clone();
+    assert_eq!(request.app.map(|app| app.name).as_deref(), Some("Zoom"));
+    assert_eq!(world.engine.machine.app.as_deref(), Some("Zoom"));
+}
+
+#[test]
+fn a_recording_without_the_pipeline_says_that_nobody_transcribes_it() {
+    let mut world = World::new(quick());
+    world.menu(MenuAction::Record { with_screen: Some(false) });
+    world.capturing();
+    world.menu(MenuAction::Stop);
+    world.until("announced", |world| !world.seen.borrow().notifications.is_empty());
+    let body = world.seen.borrow().notifications[0].body.clone();
+    assert!(body.starts_with("2 min · ") && body.contains("Settings › Permissions"), "{body}");
+    assert!(!body.contains("Transcribing"), "{body}");
+}
+
+#[test]
+fn the_screen_is_not_offered_where_it_cannot_be_recorded() {
+    let mut world = World::new(quick());
+    world.seen.borrow_mut().screen_missing = true;
+    world.call("window.ready", json!({"window": "main"}));
+    world.call("preferences.set", json!({"with_screen": true}));
+    let enabled = |world: &World, wanted: &str| {
+        let seen = world.seen.borrow();
+        seen.tray.as_ref().unwrap().entries.iter().find_map(|entry| match entry {
+            Entry::Action { label, enabled, .. } if label == wanted => Some(*enabled),
+            _ => None,
+        })
+    };
+    assert_eq!(enabled(&world, "Record now"), Some(true));
+    assert_eq!(enabled(&world, "Record now with the screen"), Some(false));
+    ask(&mut world);
+    world.engine.publish();
+    assert_eq!(enabled(&world, "Record this meeting"), Some(true));
+    assert_eq!(enabled(&world, "Record with the screen"), Some(false));
+    let actions: Vec<String> =
+        world.seen.borrow().notifications[0].actions.iter().map(|(name, _)| name.clone()).collect();
+    assert_eq!(actions, ["record", "ignore"]);
+    world.menu(MenuAction::Record { with_screen: None });
+    world.capturing();
+    assert!(world.engine.last_incident.is_empty(), "{}", world.engine.last_incident);
+}

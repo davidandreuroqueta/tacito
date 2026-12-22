@@ -1,6 +1,8 @@
 use crate::support::World;
 use serde_json::{Value, json};
 use std::fs;
+use std::path::Path;
+use std::time::{Duration, Instant};
 use tacito_engine::{MenuAction, Message};
 
 #[test]
@@ -133,4 +135,76 @@ fn the_address_of_a_private_calendar_is_kept_as_a_secret() {
     let wrong = world.call("calendar.add", json!({"kind": "link", "secret": "http://example.com/a.ics"}));
     assert_eq!(wrong["error"], "The address of a calendar must start with https://");
     assert!(world.secrets.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn searching_from_the_tray_opens_the_main_window_on_its_search() {
+    let mut world = World::new(json!({}));
+    world.menu(MenuAction::Search);
+    assert_eq!(world.seen.borrow().windows, [("main".to_owned(), json!({"search": true}))]);
+}
+
+#[test]
+fn a_cancelled_screenshot_says_nothing() {
+    let mut world = World::new(json!({}));
+    world.menu(MenuAction::NewNote);
+    let shown = world.seen.borrow().windows.len();
+    world.engine.handle(Message::Region(Ok(Vec::new())));
+    assert!(world.events("screenshot").is_empty());
+    assert_eq!(world.seen.borrow().windows.len(), shown);
+}
+
+#[test]
+fn notes_that_cannot_be_saved_stay_open_until_they_are() {
+    let mut world = World::new(json!({}));
+    world.menu(MenuAction::NewNote);
+    let folder = world.meetings()[0].clone();
+    let file = folder.join("notes.md");
+    let generation = world.call("notes.read", json!({}))["ok"]["generation"].clone();
+    fs::create_dir(&file).unwrap();
+    world.call("notes.write", json!({"generation": generation, "text": "Agenda"}));
+    world.engine.save_due_notes(Instant::now() + Duration::from_secs(5));
+    assert!(!world.engine.last_error.is_empty());
+    world.menu(MenuAction::NewNote);
+    assert_eq!(world.meetings(), [folder]);
+    assert_eq!(world.engine.notebook.as_ref().unwrap().store.text, "Agenda");
+    fs::remove_dir(&file).unwrap();
+    world.engine.save_due_notes(Instant::now() + Duration::from_secs(60));
+    assert_eq!(fs::read_to_string(&file).unwrap(), "Agenda");
+    world.menu(MenuAction::NewNote);
+    assert_eq!(world.meetings().len(), 2);
+}
+
+#[test]
+fn a_pipeline_of_another_version_asks_to_be_set_up_again() {
+    let mut world = World::new(json!({}));
+    let runtime = world.home.path().join("data").join("runtime");
+    fs::create_dir_all(&runtime).unwrap();
+    let state = |world: &World| world.engine.checks()[0]["state"].clone();
+    for (python, version, expected) in [
+        (runtime.join("python"), None, "undecided"),
+        (runtime.join("python"), Some("1.2.2"), "undecided"),
+        (runtime.join("python"), Some("1.2.3"), "allowed"),
+        (world.home.path().join("own-python"), Some("1.2.2"), "allowed"),
+    ] {
+        program(&python);
+        let _ = fs::remove_file(runtime.join("version"));
+        if let Some(version) = version {
+            fs::write(runtime.join("version"), version).unwrap();
+        }
+        world.engine.config.python = python.display().to_string();
+        assert_eq!(state(&world), expected, "{version:?}");
+    }
+}
+
+#[cfg(unix)]
+fn program(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    fs::write(path, "").unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+#[cfg(windows)]
+fn program(path: &Path) {
+    fs::write(path, "").unwrap();
 }

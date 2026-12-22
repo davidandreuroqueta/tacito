@@ -15,7 +15,7 @@ use windows_registry::CURRENT_USER;
 
 const APP: &str = "io.github.davidandreuroqueta.Tacito";
 const OPEN: &str = "open";
-const IGNORE: &str = "ignore";
+const NOTHING: &str = "nothing";
 
 pub struct Notices {
     engine: Sender<Message>,
@@ -75,7 +75,7 @@ impl Notices {
                              arguments: windows::core::Ref<'_, IInspectable>| {
             let arguments: ToastActivatedEventArgs = arguments.ok()?.cast()?;
             let action = arguments.Arguments()?.to_string_lossy();
-            if action != IGNORE {
+            if action != NOTHING {
                 let _ = engine.send(Message::Notified { id: id.clone(), action });
             }
             Ok(())
@@ -111,7 +111,7 @@ fn escaped(text: &str) -> String {
 
 fn content(notification: &Notification) -> String {
     let opens = notification.actions.iter().any(|(name, _)| name == OPEN);
-    let launch = if opens { OPEN } else { IGNORE };
+    let launch = if opens { OPEN } else { NOTHING };
     let buttons: String = notification
         .actions
         .iter()
@@ -149,6 +149,17 @@ mod tests {
         document.LoadXml(&HSTRING::from(text)).unwrap();
         assert_eq!(document.GetElementsByTagName(&"action".into()).unwrap().Length().unwrap(), 2);
         let quiet = Notification { urgent: false, actions: Vec::new(), ..notice };
-        assert!(content(&quiet).starts_with(r#"<toast launch="ignore"><visual>"#));
+        assert!(content(&quiet).starts_with(r#"<toast launch="nothing"><visual>"#));
+    }
+
+    #[test]
+    fn a_click_on_the_text_is_not_taken_for_a_button() {
+        let question = Notification {
+            id: "question".into(),
+            actions: ["record", "record_screen", "ignore"].map(|name| (name.into(), "Label".into())).into(),
+            ..Notification::default()
+        };
+        assert_eq!(content(&question).matches(r#"launch="nothing""#).count(), 1);
+        assert_eq!(content(&question).matches(r#"arguments="ignore""#).count(), 1);
     }
 }

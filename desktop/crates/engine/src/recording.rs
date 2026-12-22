@@ -84,7 +84,7 @@ impl Engine {
         };
         let shown = files::name_of(&folder);
         log!("record: app={} (from {}) → {shown}", app.unwrap_or("manual"), request.source);
-        let with_screen = request.with_screen.unwrap_or(self.preferences.get().with_screen);
+        let with_screen = request.with_screen.unwrap_or_else(|| self.prefers_screen());
         self.last_incident.clear();
         self.active = Some(Active {
             folder: folder.clone(),
@@ -95,24 +95,24 @@ impl Engine {
             capturing: false,
             incidents: Vec::new(),
         });
-        self.start_capture(&folder, &title, event, dismissed);
+        self.start_capture(app, &folder, &title, event, dismissed);
     }
 
     fn start_capture(
         &mut self,
+        app: Option<&str>,
         folder: &Path,
         title: &str,
         event: Option<Event>,
         dismissed: BTreeSet<String>,
     ) {
-        let app = self.machine.app.clone();
-        self.machine.start_recording(Local::now(), app.as_deref(), event.clone(), dismissed);
+        self.machine.start_recording(Local::now(), app, event.clone(), dismissed);
         if let Some(event) = &event {
             self.prepare_brief(event, folder);
         }
         self.open_recording_notes(folder, title);
         let with_screen = self.active.as_ref().is_some_and(|active| active.with_screen);
-        let meeting_app = app.as_deref().and_then(|app| self.config.app_named(app)).cloned();
+        let meeting_app = app.and_then(|app| self.config.app_named(app)).cloned();
         let request = CaptureRequest {
             me: folder.join(meeting_files::ME_WAV),
             others: folder.join(meeting_files::OTHERS_WAV),
@@ -206,7 +206,7 @@ impl Engine {
             let minutes = (duration / 60.0).round().max(1.0) as i64;
             self.close(outcome, move |engine, folder| {
                 engine.recording_notes_finished(folder, false);
-                let body = text!("%lld min · %@. Transcribing in the background…", minutes, &reason.phrase());
+                let body = engine.finished_text(minutes, reason);
                 let title = text!("Recording finished: %@", title);
                 let finished = folder.to_path_buf();
                 engine.guess_project(folder, move |engine, project| {
@@ -232,11 +232,17 @@ impl Engine {
         });
     }
 
+    fn finished_text(&self, minutes: i64, reason: StopReason) -> String {
+        match self.pipeline_problem() {
+            Some(problem) => text!("%lld min · %@. %@", minutes, &reason.phrase(), &problem),
+            None => text!("%lld min · %@. Transcribing in the background…", minutes, &reason.phrase()),
+        }
+    }
+
     fn closed(&mut self) {
         if let Some(pending) = self.flow.stop_finished() {
             self.record(pending);
         }
-        self.review_quit(Instant::now());
     }
 
     fn close(&mut self, outcome: Outcome, then: impl FnOnce(&mut Engine, &Path) + Send + 'static) {
@@ -258,6 +264,9 @@ impl Engine {
             let path = meeting_files::path(meeting_files::NOTES_MARKDOWN, folder);
             fs::read_to_string(path).is_ok_and(|text| marks::has_content(&text))
         });
+        if notes::cleanup(&files::names_in(folder), has_notes) == Cleanup::DeleteFolder {
+            self.forget_notebook(folder);
+        }
         let target = folder.to_path_buf();
         let folder = target.clone();
         let clean = move || clean_up(&target, has_notes, duration);

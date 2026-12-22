@@ -12,7 +12,7 @@
     flex: none;
     padding: 2px;
     border-radius: 9px;
-    background: color-mix(in srgb, var(--secondary) 28%, transparent);
+    background: var(--switch-off);
     transition: background 0.15s ease-out;
   }
 
@@ -27,7 +27,7 @@
   }
 
   button[aria-checked="true"] {
-    background: var(--green-dot);
+    background: var(--switch-on);
   }
 
   button[aria-checked="true"] i {

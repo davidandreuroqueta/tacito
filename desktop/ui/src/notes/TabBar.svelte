@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rove } from "../lib/keys";
   import { type Tab, tabTitle } from "../lib/notes";
   import { t } from "../lib/l10n";
   import type { Notebook } from "./notebook.svelte";
@@ -14,7 +15,16 @@
 <div role="tablist" aria-label={t("Notes")}>
   {#each notebook.tabs as tab (tab)}
     {@const selected = tab === notebook.shownTab}
-    <button role="tab" aria-selected={selected} class:selected onclick={() => notebook.show(tab)}>
+    <button
+      role="tab"
+      id="notes-tab-{tab}"
+      aria-controls="notes-panel"
+      aria-selected={selected}
+      tabindex={selected ? 0 : -1}
+      class:selected
+      onkeydown={rove}
+      onclick={() => notebook.show(tab)}
+    >
       {tabTitle(tab)}
       {#if !selected && hasBadge(tab)}<i></i>{/if}
     </button>

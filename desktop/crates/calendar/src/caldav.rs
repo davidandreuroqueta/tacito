@@ -1,4 +1,4 @@
-use crate::source::{Credentials, Request, Window, accepted, send};
+use crate::source::{Credentials, Reply, Request, Window, accepted, send};
 use chrono::{DateTime, Local};
 use roxmltree::{Document, Node};
 use tacito_core::l10n::Phrase;
@@ -7,6 +7,7 @@ use tacito_core::phrase;
 const CALDAV: &str = "urn:ietf:params:xml:ns:caldav";
 const DAV: &str = "DAV:";
 const XML: (&str, &str) = ("Content-Type", "application/xml; charset=utf-8");
+const MOST_REDIRECTS: usize = 5;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Collection {
@@ -14,13 +15,18 @@ pub struct Collection {
     pub address: String,
 }
 
+struct Answer {
+    address: String,
+    text: String,
+}
+
 pub fn fetch(address: &str, credentials: &Credentials, window: &Window) -> Result<String, Phrase> {
     let (since, until) = (stamp(window.since), stamp(window.until));
     let body = format!(
         r#"<?xml version="1.0" encoding="utf-8"?><c:calendar-query xmlns:d="DAV:" xmlns:c="{CALDAV}"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="{since}" end="{until}"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>"#
     );
-    let reply = ask("REPORT", address, credentials, "1", body)?;
-    let document = parse(&reply)?;
+    let answer = ask("REPORT", address, credentials, "1", &body)?;
+    let document = parse(&answer.text)?;
     let data = document.descendants().filter(|node| node.has_tag_name((CALDAV, "calendar-data")));
     Ok(data.filter_map(|node| node.text()).collect::<Vec<_>>().join("\n"))
 }
@@ -58,10 +64,31 @@ fn ask(
     address: &str,
     credentials: &Credentials,
     depth: &str,
-    body: String,
-) -> Result<String, Phrase> {
+    body: &str,
+) -> Result<Answer, Phrase> {
     let headers = [XML, ("Depth", depth)];
-    accepted(send(Request { method, address, credentials: Some(credentials), headers: &headers, body })?)
+    let mut address = address.to_owned();
+    let mut redirects = 0;
+    loop {
+        let reply = send(Request {
+            method,
+            address: &address,
+            credentials: Some(credentials),
+            headers: &headers,
+            body: body.to_owned(),
+        })?;
+        match moved(&address, &reply) {
+            Some(next) if redirects < MOST_REDIRECTS => address = next,
+            _ => return Ok(Answer { text: accepted(reply)?, address }),
+        }
+        redirects += 1;
+    }
+}
+
+fn moved(address: &str, reply: &Reply) -> Option<String> {
+    let location = reply.location.as_ref().filter(|_| matches!(reply.status, 301 | 302 | 307 | 308))?;
+    let next = absolute(address, location);
+    host_of(&next).eq_ignore_ascii_case(host_of(address)).then_some(next)
 }
 
 fn parse(text: &str) -> Result<Document<'_>, Phrase> {
@@ -80,26 +107,26 @@ fn linked(
     wanted: &str,
     tag: (&str, &str),
 ) -> Result<String, Phrase> {
-    let reply = ask("PROPFIND", address, credentials, "0", properties(wanted))?;
-    let document = parse(&reply)?;
+    let answer = ask("PROPFIND", address, credentials, "0", &properties(wanted))?;
+    let document = parse(&answer.text)?;
     let found = document
         .descendants()
         .find(|node| node.has_tag_name(tag))
         .and_then(|node| text_of(node, "href"))
         .ok_or_else(|| phrase!("That address is not a calendar account"))?;
-    Ok(absolute(address, &found))
+    Ok(absolute(&answer.address, &found))
 }
 
 fn collections(address: &str, credentials: &Credentials) -> Result<Vec<Collection>, Phrase> {
     let wanted = "<d:displayname/><d:resourcetype/><c:supported-calendar-component-set/>";
-    let reply = ask("PROPFIND", address, credentials, "1", properties(wanted))?;
-    let document = parse(&reply)?;
+    let answer = ask("PROPFIND", address, credentials, "1", &properties(wanted))?;
+    let document = parse(&answer.text)?;
     let responses = document.descendants().filter(|node| node.has_tag_name((DAV, "response")));
     let found = responses.filter(|response| holds_events(*response)).filter_map(|response| {
         let link = text_of(response, "href")?;
         let last = link.trim_end_matches('/').rsplit('/').next().unwrap_or_default().to_owned();
         let name = text_of(response, "displayname").unwrap_or(last);
-        Some(Collection { name, address: absolute(address, &link) })
+        Some(Collection { name, address: absolute(&answer.address, &link) })
     });
     Ok(found.collect())
 }
@@ -123,9 +150,12 @@ fn absolute(base: &str, link: &str) -> String {
     if link.contains("://") {
         return link.to_owned();
     }
-    let after_scheme = base.find("://").map_or(0, |position| position + 3);
-    let host = base[after_scheme..].find('/').map_or(base, |slash| &base[..after_scheme + slash]);
-    format!("{host}/{}", link.trim_start_matches('/'))
+    format!("{}/{}", host_of(base), link.trim_start_matches('/'))
+}
+
+fn host_of(address: &str) -> &str {
+    let after_scheme = address.find("://").map_or(0, |position| position + 3);
+    address[after_scheme..].find('/').map_or(address, |slash| &address[..after_scheme + slash])
 }
 
 #[cfg(test)]

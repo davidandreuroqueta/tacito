@@ -16,7 +16,7 @@
   }
 
   .preferred {
-    background: var(--pink);
+    background: var(--pink-fill);
     color: #ffffff;
   }
 

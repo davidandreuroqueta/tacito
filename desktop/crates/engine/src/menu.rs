@@ -1,3 +1,5 @@
+use crate::checks;
+use crate::desktop::Facts;
 use crate::engine::Engine;
 use crate::question;
 use chrono::Local;
@@ -73,15 +75,16 @@ pub fn build(engine: &Engine) -> Tray {
     if let Some(remaining) = remaining(engine) {
         text.push_str(&text!(" · stopping in %lld s", remaining));
     }
+    let facts = engine.desktop.facts();
     let mut entries = vec![action(text!("Open Tácito…"), MenuAction::OpenMain), Entry::Separator];
     entries.extend(status(engine));
     entries.push(Entry::Separator);
-    entries.extend(recording_entries(engine));
+    entries.extend(recording_entries(engine, &facts));
     entries.extend(notes_entries(engine));
     entries.push(Entry::Separator);
     entries.extend(meetings_entries(engine));
     entries.push(Entry::Separator);
-    entries.extend(settings_entries(engine));
+    entries.extend(settings_entries(engine, &facts));
     entries.extend([Entry::Separator, action(text!("Quit"), MenuAction::Quit)]);
     Tray { icon: icon(engine), text, entries }
 }
@@ -151,7 +154,7 @@ fn event_menu(label: String, events: &[Event], chosen: usize, pick: fn(usize) ->
     Entry::Submenu { label, entries: entries.collect() }
 }
 
-fn recording_entries(engine: &Engine) -> Vec<Entry> {
+fn recording_entries(engine: &Engine, facts: &Facts) -> Vec<Entry> {
     if let Some(active) = &engine.active {
         let mut entries = vec![
             action(text!("Stop and transcribe"), MenuAction::Stop),
@@ -165,10 +168,11 @@ fn recording_entries(engine: &Engine) -> Vec<Entry> {
         entries.push(event_menu(text!("Change the event"), &events, chosen, MenuAction::ChangeEvent));
         return entries;
     }
+    let records_screen = checks::screen_works(facts);
     let record = |label: String, with_screen: Option<bool>| Entry::Action {
         label,
         action: MenuAction::Record { with_screen },
-        enabled: engine.can_record(),
+        enabled: engine.can_record() && (records_screen || with_screen != Some(true)),
         checked: None,
     };
     if engine.machine.phase != Phase::Asking {
@@ -177,7 +181,7 @@ fn recording_entries(engine: &Engine) -> Vec<Entry> {
             record(text!("Record now with the screen"), Some(true)),
         ];
     }
-    let screen = engine.preferences.get().with_screen;
+    let screen = engine.preferences.get().with_screen && records_screen;
     let suffix = if screen { text!(" (audio + screen)") } else { String::new() };
     let other = if screen { text!("Record audio only") } else { text!("Record with the screen") };
     let mut entries = vec![
@@ -234,10 +238,10 @@ fn meetings_entries(engine: &Engine) -> Vec<Entry> {
     entries
 }
 
-fn settings_entries(engine: &Engine) -> Vec<Entry> {
+fn settings_entries(engine: &Engine, facts: &Facts) -> Vec<Entry> {
     let paused = engine.paused_until.is_some();
     let pause = if paused { text!("Resume detection") } else { text!("Pause detection for 1 h") };
-    let login = engine.desktop.facts().login_item;
+    let login = facts.login_item;
     vec![
         action(pause, MenuAction::Pause),
         Entry::Action {

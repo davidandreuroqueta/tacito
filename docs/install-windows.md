@@ -63,7 +63,7 @@ Get-FileHash .\Tacito_*_x64-setup.exe
 
 Open Tácito and press **Set it up** in Settings, Permissions. It creates the Python environment in
 `%LOCALAPPDATA%\Tacito\runtime` and, if there is none, the configuration in `%APPDATA%\Tacito\config.json`. Do it again
-after every update of the app. From a terminal:
+after every update of the app: until then the same page says that the pipeline is from another version. From a terminal:
 
 ```
 Start-Process -Wait "$env:LOCALAPPDATA\Tacito\tacito.exe" --set-up

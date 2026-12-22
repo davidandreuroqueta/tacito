@@ -197,6 +197,7 @@ impl Engine {
             Message::Done(continuation) => continuation(self),
             Message::Quit => self.quit(),
         }
+        self.review_quit(Instant::now());
         self.publish();
     }
 
@@ -214,7 +215,7 @@ impl Engine {
     pub fn next_wake(&self) -> Instant {
         let notes = self.notebook.as_ref().and_then(|notebook| notebook.save_at);
         let quit = self.quitting;
-        let calendar = self.agenda.next_review();
+        let calendar = self.agenda.next_review().filter(|_| self.config.use_calendar);
         [Some(self.ticked + self.tick_interval()), notes, quit, calendar]
             .into_iter()
             .flatten()
@@ -417,7 +418,7 @@ impl Engine {
             MenuAction::ChangeEvent(index) => self.change_event(index),
             MenuAction::Notes => self.show_notes(),
             MenuAction::NewNote => self.new_note(),
-            MenuAction::Search => self.show("search", json!({})),
+            MenuAction::Search => self.show(MAIN, json!({"search": true})),
             MenuAction::Meeting(folder) => self.open_meeting(&folder),
             MenuAction::MeetingsFolder => {
                 let folder = self.config.meetings_folder(&self.folders);
@@ -476,13 +477,13 @@ impl Engine {
         self.flow.terminate();
         self.quitting = Some(Instant::now() + QUIT_LIMIT);
         self.close_for_quit();
-        self.review_quit(Instant::now());
     }
 
     pub fn review_quit(&mut self, now: Instant) {
-        let Some(deadline) = self.quitting else { return };
+        let Some(deadline) = self.quitting.filter(|_| !self.finished) else { return };
+        let late = now >= deadline;
         let closing = self.flow.busy(self.active.is_some());
-        if closing && now < deadline {
+        if closing && !late {
             return;
         }
         if closing {
@@ -491,6 +492,13 @@ impl Engine {
         self.processing.cancel();
         if let Some(setup) = &self.setup {
             setup.cancel();
+        }
+        let working = self.queue.current().is_some() || self.setup.is_some();
+        if working && !late {
+            return;
+        }
+        if working {
+            log!("quit: the pipeline did not stop in time");
         }
         self.desktop.close_windows();
         self.finished = true;

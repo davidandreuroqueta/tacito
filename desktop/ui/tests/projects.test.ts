@@ -58,6 +58,7 @@ describe("the project picker", () => {
         return answer();
       },
       picture: () => Promise.resolve(""),
+      chooseCalendar: () => Promise.resolve(null),
       close: () => undefined,
       fit: () => undefined,
     });

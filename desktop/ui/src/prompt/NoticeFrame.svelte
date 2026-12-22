@@ -4,11 +4,23 @@
   import { type Fields, text } from "../lib/read";
   import Icon from "../parts/Icon.svelte";
 
-  type Properties = { notice: Fields; children?: Snippet };
-  let { notice, children }: Properties = $props();
+  type Properties = { notice: Fields; held?: boolean; children?: Snippet };
+  let { notice, held = $bindable(false), children }: Properties = $props();
+  let hovered = $state(false);
+  let focused = $state(false);
+
+  $effect(() => {
+    held = hovered || focused;
+  });
 </script>
 
-<section role="status">
+<section
+  role="status"
+  onpointerenter={() => (hovered = true)}
+  onpointerleave={() => (hovered = false)}
+  onfocusin={() => (focused = true)}
+  onfocusout={() => (focused = false)}
+>
   <span><Icon icon={AudioLines} size={26} /></span>
   <div>
     <h1 class="ellipsis" title={text(notice["title"])}>{text(notice["title"])}</h1>

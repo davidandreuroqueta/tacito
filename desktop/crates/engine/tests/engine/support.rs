@@ -30,6 +30,7 @@ pub struct Seen {
     pub login_item: bool,
     pub running: BTreeSet<String>,
     pub notifications_missing: bool,
+    pub screen_missing: bool,
     pub closed: bool,
 }
 
@@ -102,16 +103,14 @@ impl Desktop for FakeDesktop {
 
     fn facts(&self) -> Facts {
         let seen = self.0.borrow();
-        let notifications = if seen.notifications_missing {
-            Reach::Missing(Phrase::verbatim("no server"))
-        } else {
-            Reach::Works
+        let reach = |missing: bool| {
+            if missing { Reach::Missing(Phrase::verbatim("missing")) } else { Reach::Works }
         };
         Facts {
-            notifications,
+            notifications: reach(seen.notifications_missing),
             shortcut: Reach::Works,
             shortcut_label: "Ctrl+Alt+N".into(),
-            screen: Reach::Works,
+            screen: reach(seen.screen_missing),
             tray: Reach::Works,
             login_item: Some(seen.login_item),
         }
@@ -286,6 +285,10 @@ impl World {
     pub fn notice(&self) -> Option<Value> {
         let seen = self.seen.borrow();
         seen.windows.iter().rfind(|(name, _)| name == "notice").map(|(_, arguments)| arguments.clone())
+    }
+
+    pub fn capturing(&mut self) {
+        self.until("capturing", |world| world.engine.active.as_ref().is_some_and(|active| active.capturing));
     }
 
     pub fn labels(&self) -> Vec<String> {
