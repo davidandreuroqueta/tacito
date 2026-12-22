@@ -10,6 +10,7 @@ public final class NotesStore {
     public let readOnly: Bool
     public private(set) var problem: Phrase?
     public var onProblem: (Phrase?) -> Void = { _ in }
+    public var recordedSeconds: () -> Double? = { nil }
     private let retryAfter: TimeInterval
     private var unsaved = false
     private var pendingSave: DispatchWorkItem?
@@ -39,7 +40,7 @@ public final class NotesStore {
     public var hasContent: Bool { readOnly || Notes.hasContent(text) }
 
     public func markWarned() { changed = false }
-    public var now: Double { max(0, Date().timeIntervalSince(start)) }
+    public var now: Double { recordedSeconds() ?? max(0, Date().timeIntervalSince(start)) }
 
     public func textChanged(_ updated: String) {
         guard updated != text, !readOnly else { return }

@@ -15,6 +15,8 @@ final class Notebook: NSObject, NSWindowDelegate {
         didSet {
             model.notesProblem = notesStore?.problem?.text
             notesStore?.onProblem = { [weak self] in self?.model.notesProblem = $0?.text }
+            guard let folder else { return }
+            notesStore?.recordedSeconds = { [weak self] in self?.recordedSeconds(folder) }
         }
     }
     private(set) var recording = false
@@ -32,6 +34,7 @@ final class Notebook: NSObject, NSWindowDelegate {
             paint()
         }
     }
+    var recordedSeconds: (URL) -> Double? = { _ in nil }
     var onChanged: ((URL) -> Void)?
     var onEmptyLooseNote: ((URL) -> Void)?
     static let hiddenKey = "notesHiddenWhenSharing"

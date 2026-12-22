@@ -30,6 +30,16 @@ final class NotesStoreTests: XCTestCase {
         XCTAssertEqual(ParagraphMarks.load(text: markdown, json: json, at: 0).paragraphs.first?.text, "First point")
     }
 
+    func testWhileRecordingTheInstantsComeFromTheAudioAndNotFromTheTimeOfDay() throws {
+        let store = NotesStore(folder: try folder("meeting"), start: Date().addingTimeInterval(-900))
+        store.recordedSeconds = { 300 }
+        store.textChanged("After ten minutes with the lid closed")
+        XCTAssertEqual(store.marks.times, [300])
+        store.recordedSeconds = { nil }
+        store.textChanged("After ten minutes with the lid closed\nOnce it ended")
+        XCTAssertEqual(try XCTUnwrap(store.marks.times.last), 900, accuracy: 5)
+    }
+
     func testUnreadableNotesAreNeverOverwritten() throws {
         let meeting = try folder("meeting")
         let original = Data([0xFF, 0xFE, 0x00])
