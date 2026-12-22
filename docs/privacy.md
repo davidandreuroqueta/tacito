@@ -167,6 +167,13 @@ Details in [configuration.md](configuration.md).
   delete it there.
   One-off calls (summary, email, live answers, brief) keep no Claude Code history.
 
+## Other accounts on the same computer
+
+Only your user can read the files and folders Tácito creates. If an earlier version left its settings folder or the index
+of your meetings readable by others, it closes them the next time it runs. It does not change folders you made yourself,
+nor files that were already in your meetings. To close those too:
+`chmod -R go-rwx <your meetings folder>`.
+
 ## Everything that stays local
 
 Your recordings, transcripts, notes, summaries, the search index, the voice library, your configuration and the

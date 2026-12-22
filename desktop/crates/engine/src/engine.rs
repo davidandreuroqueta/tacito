@@ -163,7 +163,7 @@ impl Engine {
     pub fn start(&mut self, show_window: bool) {
         let folder = self.config.meetings_folder(&self.folders);
         log!("Tacito {} started · meetings={}", self.version, folder.display());
-        if let Err(error) = std::fs::create_dir_all(&folder) {
+        if let Err(error) = tacito_core::files::create_private_folder(&folder) {
             log!("meetings: the folder cannot be created: {error}");
         }
         if let Some(problem) = self.pipeline_problem() {

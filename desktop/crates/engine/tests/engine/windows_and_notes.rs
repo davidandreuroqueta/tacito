@@ -17,6 +17,16 @@ fn the_first_launch_shows_the_window_and_later_ones_only_when_asked() {
     assert_eq!(world.seen.borrow().windows.len(), 1);
 }
 
+#[cfg(unix)]
+#[test]
+fn only_the_user_can_read_the_meetings_folder() {
+    use std::os::unix::fs::PermissionsExt;
+    let mut world = World::new(json!({}));
+    world.engine.start(false);
+    let folder = fs::metadata(world.home.path().join("meetings")).unwrap();
+    assert_eq!(folder.permissions().mode() & 0o777, 0o700);
+}
+
 #[test]
 fn a_window_receives_the_state_and_each_change_once() {
     let mut world = World::new(json!({"me": "Sam"}));

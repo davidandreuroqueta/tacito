@@ -8,7 +8,7 @@ import sqlite3
 from datetime import datetime
 from typing import Any
 
-from tacito import config, storage, strings, text, voices
+from tacito import config, files, storage, strings, text, voices
 from tacito.index_values import as_text, as_texts, minutes_of, shown_date, stored_people
 from tacito.json_types import JsonObject
 
@@ -18,6 +18,7 @@ MEETING_COLUMNS = "folder, date, title, app, duration_min, participants, state, 
 def db() -> sqlite3.Connection:
     os.makedirs(config.meetings_dir(), exist_ok=True)
     connection = sqlite3.connect(config.index_path())
+    files.close_to_others(config.index_path())
     connection.execute("""CREATE TABLE IF NOT EXISTS meetings(folder TEXT PRIMARY KEY, date TEXT, title TEXT, app TEXT,
                  duration_min INTEGER, participants TEXT, state TEXT, project TEXT DEFAULT '')""")
     connection.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS texts USING fts5(folder UNINDEXED, title, participants,

@@ -276,6 +276,10 @@ put in an error.
 
 `<meetings_dir>/<YYYY-MM-DD_HHMM>_<Title>/` (`meetings_dir` defaults to `~/Documents/Tacito`).
 
+What Tácito creates, here and in its other folders, only the user can read: files 0600, folders 0700. The Mac app and the
+pipeline set it once for the whole process (`umask` 077), so a new writer needs nothing. Rewriting a file keeps the mode
+it had.
+
 | File | Content |
 |---|---|
 | `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), `project` (the project name, or `null` for "no project") with `project_source` (`you`: chosen by the user, `suggested`: preselected by the app and left as it was, `auto`: assigned by the app alone, `imported`: `import --project`; without `project_source` the meeting is undecided, and a `project` string without it reads as `imported`), ... Written by the app and the pipeline; unknown keys are kept |
