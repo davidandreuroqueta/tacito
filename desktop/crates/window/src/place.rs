@@ -57,7 +57,7 @@ impl Look {
             "main" => Some(framed),
             "notes" => Some(floating),
             "prompt" => Some(uninvited(10.0)),
-            "notice" => Some(uninvited(172.0)),
+            "notice" => Some(uninvited(196.0)),
             "voices" => Some(Look {
                 size: (480.0, 360.0),
                 smallest: (480.0, 260.0),
@@ -114,7 +114,7 @@ mod tests {
     fn each_window_opens_where_the_mac_opens_it() {
         assert_eq!(look("notes").place(None, &[SCREEN]), Some(at(1508.0, 170.0, 400.0, 600.0)));
         assert_eq!(look("prompt").place(None, &[SCREEN]), Some(at(1548.0, 40.0, 360.0, 150.0)));
-        assert_eq!(look("notice").place(None, &[SCREEN]), Some(at(1548.0, 202.0, 360.0, 150.0)));
+        assert_eq!(look("notice").place(None, &[SCREEN]), Some(at(1548.0, 226.0, 360.0, 150.0)));
         assert_eq!(look("main").place(None, &[SCREEN]), Some(at(320.0, 145.0, 1280.0, 820.0)));
         assert!(Look::of("other").is_none());
     }
