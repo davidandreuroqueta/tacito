@@ -7670,6 +7670,46 @@
           }
         }
       }
+    },
+    "Differs from Tácito's": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distinto del de Tácito"
+          }
+        }
+      }
+    },
+    "Uninstall %@?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desinstalar %@?"
+          }
+        }
+      }
+    },
+    "This deletes its folder and the keys you saved for it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán su carpeta y las claves que guardaste para él."
+          }
+        }
+      }
+    },
+    "This deletes its folder, with everything you changed in it, and the keys you saved for it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán su carpeta, con todo lo que cambiaste en ella, y las claves que guardaste para él."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

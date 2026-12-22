@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { eventText, readPlugins, scopeText } from "../src/lib/plugins";
+import { eventText, originText, readPlugins, removalText, scopeText } from "../src/lib/plugins";
 import sample from "../../../Tests/ContractSamples/stdout-plugins-list.json";
 
 it("shows everything a plugin will do before it is approved", () => {
@@ -15,6 +15,26 @@ it("shows everything a plugin will do before it is approved", () => {
     },
     { title: "When", detail: "When you send tasks from the Overview tab", isCode: false },
   ]);
+});
+
+it("shows a plugin with the name of a bundled one as what it is", () => {
+  const catalog = [{ name: "linear", display_name: "Linear", author: "Tácito" }];
+  const origin = (row: object) => {
+    const [plugin] = readPlugins([{ name: "linear", ...row }], catalog);
+    if (!plugin) throw new Error("no plugin");
+    return [plugin.display.name, plugin.display.author, originText(plugin.display), removalText(plugin)];
+  };
+  expect(origin({ source: "custom", modified: true })).toEqual([
+    "linear",
+    undefined,
+    "Differs from Tácito's",
+    "This deletes its folder, with everything you changed in it, and the keys you saved for it.",
+  ]);
+  expect(origin({ source: "bundled", modified: false }).slice(2)).toEqual([
+    "From Tácito",
+    "This deletes its folder and the keys you saved for it.",
+  ]);
+  expect(origin({ source: "custom" })[2]).toBe("Custom");
 });
 
 it("shows the words a live hook looks for and the variables a process gets, once", () => {

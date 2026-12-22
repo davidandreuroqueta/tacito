@@ -81,6 +81,11 @@ Plugins shows them with their icon, summary and README, and installs them with o
 `uninstall` disables the plugin, deletes the keys you saved for it, removes that copy (only the link, if you linked the
 folder) and keeps its data folder.
 
+The app says "From Tácito" only of an exact copy of a bundled plugin. A folder with the name of a bundled plugin and
+other files (one you edited, one from an older version or another plugin altogether) shows "Differs from Tácito's", and
+nothing about it is taken from the bundled one. You can uninstall it too: the app asks first, because its folder is
+deleted with your changes.
+
 ### Custom plugins
 
 Any other folder in `plugins.dir` is a custom plugin: the app lists it apart, with the same approval, and you remove it

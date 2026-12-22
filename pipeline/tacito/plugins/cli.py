@@ -49,11 +49,10 @@ def _find(name: str) -> manifest.Plugin:
 def cmd_list(args: argparse.Namespace) -> JsonObject:
     plugins, errors = manifest.discover(_plugins_dir())
     base = os.path.expanduser(_plugins_dir())
-    bundled = gallery.bundled_names()
     return {
         "ok": True,
         "sdk": listing.sdk_installed(),
-        "plugins": [listing.describe(p, bundled) for p in plugins],
+        "plugins": [listing.describe(p) for p in plugins],
         "invalid": [{"dir": os.path.join(base, name), "error": e} for name, e in errors.items()],
     }
 

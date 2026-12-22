@@ -58,15 +58,14 @@ def _hooks(p: manifest.Plugin, expand: Callable[[str], str]) -> list[JsonObject]
     ]
 
 
-def describe(p: manifest.Plugin, bundled: frozenset[str] | None = None) -> JsonObject:
+def describe(p: manifest.Plugin) -> JsonObject:
     expand = launch.expander(p, events.state_dir(p.name))
-    names = gallery.bundled_names() if bundled is None else bundled
     return {
         "name": p.name,
         "version": p.version,
         "description": p.description,
         **display.fields(p),
-        "source": "bundled" if p.name in names else "custom",
+        **gallery.origin(p),
         "dir": p.root,
         "status": state.status(p),
         "hash": p.manifest_hash,

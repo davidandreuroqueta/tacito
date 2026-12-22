@@ -11,6 +11,7 @@ export type Display = {
   tint?: string | undefined;
   readme?: string | undefined;
   bundled: boolean;
+  modified: boolean;
   folder?: string | undefined;
 };
 export type Status = "enabled" | "disabled" | "needs_approval";
@@ -60,6 +61,7 @@ function readDisplay(row: Fields, bundled: boolean): Display {
     tint: tint(row["tint"]),
     readme: trimmed(row["readme"]),
     bundled,
+    modified: flag(row["modified"]),
     folder: trimmed(row["dir"]),
   };
 }
@@ -156,38 +158,22 @@ function readPlugin(row: Fields, catalog: boolean): Plugin {
   };
 }
 
-function completed(plugin: Plugin, bundled: Plugin | undefined): Plugin {
-  if (!bundled) return plugin;
-  const [own, from] = [plugin.display, bundled.display];
-  return {
-    ...plugin,
-    display: {
-      ...own,
-      bundled: true,
-      name: own.name === plugin.name ? from.name : own.name,
-      summary: own.summary === plugin.description ? from.summary : own.summary,
-      category: own.category ?? from.category,
-      author: own.author ?? from.author,
-      readme: own.readme ?? from.readme,
-      symbol: own.symbol ?? from.symbol,
-      tint: own.symbol ? own.tint : from.tint,
-    },
-  };
-}
-
 export function readPlugins(listed: unknown, catalog: unknown): Plugin[] {
   const offered = rows(catalog).map((row) => readPlugin(row, true));
   const installed = rows(listed).map((row) => readPlugin(row, false));
   const known = new Set(installed.map((plugin) => plugin.name));
-  return [
-    ...installed.map((plugin) =>
-      completed(
-        plugin,
-        offered.find((other) => other.name === plugin.name),
-      ),
-    ),
-    ...offered.filter((plugin) => !known.has(plugin.name)),
-  ];
+  return [...installed, ...offered.filter((plugin) => !known.has(plugin.name))];
+}
+
+export function originText(display: Display): string {
+  if (display.bundled) return t("From Tácito");
+  return display.modified ? t("Differs from Tácito's") : t("Custom");
+}
+
+export function removalText(plugin: Plugin): string {
+  return plugin.display.modified
+    ? t("This deletes its folder, with everything you changed in it, and the keys you saved for it.")
+    : t("This deletes its folder and the keys you saved for it.");
 }
 
 export function readmeBody(readme: string | undefined): string | undefined {

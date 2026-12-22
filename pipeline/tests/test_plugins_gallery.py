@@ -171,6 +171,27 @@ class Listing(GalleryCase):
             (tracker["source"], tracker["display_name"], tracker["summary"], tracker["tint"], tracker["readme"]),
             ("custom", "Tracker", "demo", "#112233", None),
         )
+        self.assertEqual([plugins[name]["modified"] for name in ("linear", "tracker")], [False, False])
+
+    def origin(self, name):
+        plugin = next(p for p in self.cli("list", "--json")[1]["plugins"] if p["name"] == name)
+        return plugin["source"], plugin["modified"]
+
+    def test_a_plugin_that_only_takes_the_name_of_a_bundled_one_is_not_bundled(self):
+        write_plugin(self.dir, "linear", {"api": 1, "author": "Tácito"})
+        self.assertEqual(self.origin("linear"), ("custom", True))
+
+    def test_an_edited_copy_of_a_bundled_plugin_is_not_bundled(self):
+        self.cli("install", "issue-keys")
+        self.assertEqual(self.origin("issue-keys"), ("bundled", False))
+        with open(os.path.join(self.dir, "issue-keys", "server.py"), "a", encoding="utf-8") as f:
+            f.write("changed = True\n")
+        self.assertEqual(self.origin("issue-keys"), ("custom", True))
+
+    def test_a_link_to_the_bundled_folder_is_bundled(self):
+        os.makedirs(self.dir)
+        os.symlink(os.path.join(gallery.bundled_dir(), "linear"), os.path.join(self.dir, "linear"))
+        self.assertEqual(self.origin("linear"), ("bundled", False))
 
 
 class DisplayFields(support.IsolatedCase):
@@ -252,7 +273,7 @@ class DisplayFields(support.IsolatedCase):
         for path in gallery.bundled_folders():
             with self.subTest(path=path):
                 self.assertEqual(manifest.load_plugin(path).display.author, "Tácito")
-        self.assertEqual(gallery.bundled_names(), frozenset(BUNDLED))
+        self.assertEqual({os.path.basename(path) for path in gallery.bundled_folders()}, BUNDLED)
 
 
 if __name__ == "__main__":

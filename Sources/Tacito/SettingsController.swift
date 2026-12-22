@@ -170,12 +170,13 @@ final class SettingsController {
 
     private func plugin(_ name: String, _ arguments: [String]) {
         model.busyPlugins.insert(name)
+        model.changeError = ""
         commands.decoded(InstallResponse.self, "plugins", arguments, queue: .read, timeout: 60) {
             [weak self] result in
             guard let self else { return }
             self.model.busyPlugins.remove(name)
             if case .failure(let failure) = result {
-                self.model.catalogError = L10n.text("The plugin could not be changed: %@", failure.message)
+                self.model.changeError = L10n.text("The plugin could not be changed: %@", failure.message)
             }
             self.loadCatalog()
             self.pluginsChanged()

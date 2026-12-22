@@ -91,7 +91,9 @@ class PluginTests(support.IsolatedCase):
     def test_apple_notes_is_only_offered_on_macos(self):
         for system in System:
             with self.subTest(system), on(system):
-                self.assertEqual("apple-notes" in gallery.bundled_names(), system is System.MACOS)
+                self.assertEqual(
+                    "apple-notes" in map(os.path.basename, gallery.bundled_folders()), system is System.MACOS
+                )
 
     def test_windows_runs_python_hooks_with_this_interpreter(self):
         command = ["/usr/bin/env", "python3", "hook.py"]

@@ -3,16 +3,23 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from enum import StrEnum
 from pathlib import Path
 
 import tacito
 from tacito import config, platforms
 from tacito.json_types import JsonObject
 from tacito.plugins import display, manifest, state
+from tacito.plugins.folder_digest import folder_digest
 
 MANIFEST = "plugin.json"
 MACOS_ONLY = frozenset({"apple-notes"})
 LEFT_OUT = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", ".mypy_cache", ".pytest_cache", ".ruff_cache")
+
+
+class Source(StrEnum):
+    BUNDLED = "bundled"
+    CUSTOM = "custom"
 
 
 def bundled_dir() -> str:
@@ -48,8 +55,10 @@ def bundled_folders() -> list[str]:
     return [path for path in found if _runs_here(os.path.basename(path))]
 
 
-def bundled_names() -> frozenset[str]:
-    return frozenset(os.path.basename(path) for path in bundled_folders())
+def origin(plugin: manifest.Plugin) -> JsonObject:
+    original = next((path for path in bundled_folders() if os.path.basename(path) == plugin.name), None)
+    same = original is not None and folder_digest(original) == plugin.manifest_hash
+    return {"source": Source.BUNDLED if same else Source.CUSTOM, "modified": original is not None and not same}
 
 
 def bundled() -> tuple[list[manifest.Plugin], list[JsonObject]]:

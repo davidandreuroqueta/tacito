@@ -31,7 +31,7 @@
   void plugins.refresh();
 
   function go(page: Page): void {
-    plugins.opened = undefined;
+    plugins.close();
     settings.show(page);
   }
 </script>

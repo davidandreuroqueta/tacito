@@ -687,9 +687,10 @@ file contract:
   plugin has `name`, `version`, `description`, `status` (`disabled`, `enabled`, `needs_approval`), `hash`, `scopes`,
   `servers`, `hooks`, `user_config` and `last_error`, plus the display fields: `display_name` (else `name`), `summary`
   (else `description`), `category`, `author`, `homepage`, `icon` (absolute path of the PNG or `null`), `symbol`,
-  `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when a plugin
-  of that name ships in the repository's `plugins/`, else `custom`) and `dir` (its folder). Sample:
-  `Tests/ContractSamples/stdout-plugins-list.json`.
+  `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when it is an
+  exact copy of a plugin in the repository's `plugins/`, else `custom`), `modified` (`true` when it has the name of a
+  bundled plugin but its files differ: an edited copy, an older version or another plugin) and `dir` (its folder).
+  Sample: `Tests/ContractSamples/stdout-plugins-list.json`.
 - What the approval screen shows comes from the same list. Each item of `servers` has `name`, `kind`, `url`, `command`,
   `env` (the names of the environment variables its process gets: those it declares and the sensitive settings) and
   `headers` (the names of the HTTP headers it sends). Each item of `hooks` has `event`, `index`, `kind`, `label`,
@@ -698,7 +699,7 @@ file contract:
 - `plugins catalog --json` lists the plugins shipped in the repository (`apple-notes` only on macOS): `{"ok": true, "dir": "<repo>/plugins",
   "plugins": [...], "invalid": [...]}`, from the folders with a `plugin.json` right under `<repo>/plugins/` or one
   level deeper (`plugins/examples/*`), where `<repo>` is two levels above the installed `tacito` package. Each item
-  has `name`, `version`, `description`, the display fields above but `source` and `dir`, `scopes`, `events` (the
+  has `name`, `version`, `description`, the display fields above but `source`, `modified` and `dir`, `scopes`, `events` (the
   events its hooks listen to) and `installed` (a folder of that name exists in `plugins.dir`). Sample:
   `Tests/ContractSamples/stdout-plugins-catalog.json`.
 - `plugins install <name>` copies a bundled plugin into `plugins.dir` (created if missing) and prints

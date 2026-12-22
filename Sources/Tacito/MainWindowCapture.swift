@@ -176,6 +176,11 @@ enum MainWindowCapture {
               "user_config": [],
               "last_error": null}]
             """#
-        return (try? JSONDecoder().decode([PluginInfo].self, from: Data(json.utf8))) ?? []
+        let bundled = Dictionary(uniqueKeysWithValues: SettingsCapture.catalog().map { ($0.name, $0.display) })
+        return ((try? JSONDecoder().decode([PluginInfo].self, from: Data(json.utf8))) ?? []).map { plugin in
+            var shown = plugin
+            shown.display = bundled[plugin.name] ?? plugin.display
+            return shown
+        }
     }
 }

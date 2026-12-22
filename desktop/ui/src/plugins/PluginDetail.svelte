@@ -4,7 +4,6 @@
   import { joined } from "../lib/format";
   import { t } from "../lib/l10n";
   import { type Plugin, eventText, readmeBody, scopeText, version } from "../lib/plugins";
-  import ConfirmButton from "../parts/ConfirmButton.svelte";
   import Icon from "../parts/Icon.svelte";
   import MarkdownLines from "../parts/MarkdownLines.svelte";
   import NoticeBanner from "../parts/NoticeBanner.svelte";
@@ -15,6 +14,7 @@
   import ConfigRow from "./ConfigRow.svelte";
   import PluginApproval from "./PluginApproval.svelte";
   import PluginBadge from "./PluginBadge.svelte";
+  import PluginRemoval from "./PluginRemoval.svelte";
   import { plugins } from "./plugins.svelte";
   import PluginStatus from "./PluginStatus.svelte";
   import PluginTile from "./PluginTile.svelte";
@@ -27,7 +27,7 @@
   const readme = $derived(readmeBody(display?.readme));
 </script>
 
-<button class="back" onclick={() => (plugins.opened = undefined)}>
+<button class="back" onclick={() => plugins.close()}>
   <Icon icon={ChevronLeft} size={15} />
   {pageTitle("plugins")}
 </button>
@@ -38,7 +38,7 @@
   <header>
     <PluginTile {display} size={64} />
     <div>
-      <h1>{display.name} <PluginBadge bundled={display.bundled} /></h1>
+      <h1>{display.name} <PluginBadge {display} /></h1>
       <p>{joined([version(plugin), display.author, display.category])}</p>
       <PluginStatus {plugin} />
       <p class="actions">
@@ -61,15 +61,15 @@
               act={() => (plugins.reviewing = plugin.name)}
             />
           {/if}
-          {#if display.bundled}
-            <ConfirmButton
+          {#if display.bundled || display.modified}
+            <PillButton
               text={t("Uninstall")}
-              question={t("Uninstall?")}
               icon={Trash2}
               {busy}
-              act={() => plugins.uninstall(plugin.name)}
+              act={() => (plugins.removing = plugin.name)}
             />
-          {:else if display.folder}
+          {/if}
+          {#if !display.bundled && display.folder}
             <PillButton
               text={t("Show in the file manager")}
               icon={Folder}
@@ -87,6 +87,7 @@
       </p>
     </div>
   </header>
+  {#if installed && plugins.removing === plugin.name}<PluginRemoval {plugin} />{/if}
   {#if installed && plugins.reviewing === plugin.name}
     <PluginApproval name={plugin.name} {installed} />
   {/if}
