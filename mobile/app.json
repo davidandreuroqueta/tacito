@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tácito",
     "slug": "tacito",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -123,7 +123,11 @@
       "microsoft": {
         "clientId": "",
         "tenantId": "organizations"
+      },
+      "eas": {
+        "projectId": "ca8befc9-f9d7-449b-a62e-6c9ffe9f86c5"
       }
-    }
+    },
+    "owner": "davidand"
   }
 }
