@@ -8,19 +8,27 @@ public final class NotesStore {
     public private(set) var text: String
     public private(set) var changed = false
     public let readOnly: Bool
+    public private(set) var problem: Phrase?
+    public var onProblem: (Phrase?) -> Void = { _ in }
+    private let retryAfter: TimeInterval
+    private var unsaved = false
     private var pendingSave: DispatchWorkItem?
 
     private var markdownURL: URL { MeetingFiles.url(Notes.markdownFile, in: folder) }
     private var jsonURL: URL { MeetingFiles.url(Notes.jsonFile, in: folder) }
 
-    public init(folder: URL, start: Date) {
+    public init(folder: URL, start: Date, retryAfter: TimeInterval = 10) {
         self.folder = folder
         self.start = start
+        self.retryAfter = retryAfter
         let url = MeetingFiles.url(Notes.markdownFile, in: folder)
         let exists = FileManager.default.fileExists(atPath: url.path)
         let contents = try? String(contentsOf: url, encoding: .utf8)
         readOnly = exists && contents == nil
-        if readOnly { Log.write("notes: cannot read \(url.path): leaving it alone") }
+        if readOnly {
+            Log.write("notes: cannot read \(url.path): leaving it alone")
+            problem = L10n.phrase("I cannot read the notes of this meeting, so I am not saving here.")
+        }
         let markdown = contents ?? ""
         text = markdown
         marks = ParagraphMarks.load(
@@ -38,20 +46,37 @@ public final class NotesStore {
         text = updated
         marks.update(text: updated, at: now)
         changed = true
+        unsaved = true
+        save(after: 1)
+    }
+
+    private func save(after delay: TimeInterval) {
         pendingSave?.cancel()
         let save = DispatchWorkItem { [weak self] in self?.saveNow() }
         pendingSave = save
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: save)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: save)
     }
 
     public func saveNow() {
         pendingSave?.cancel()
         pendingSave = nil
-        guard changed, !readOnly else { return }
+        guard unsaved, !readOnly else { return }
         do {
             try Data(text.utf8).write(to: markdownURL, options: .atomic)
             try marks.json().write(to: jsonURL, options: .atomic)
-        } catch { Log.write("notes: could not save \(markdownURL.path): \(PhraseArgument.english(of: error))") }
+            unsaved = false
+            report(nil)
+        } catch {
+            Log.write("notes: could not save \(markdownURL.path): \(PhraseArgument.english(of: error))")
+            report(L10n.phrase("Your notes are not being saved: %@", PhraseArgument(error)))
+            save(after: retryAfter)
+        }
+    }
+
+    private func report(_ found: Phrase?) {
+        guard found != problem else { return }
+        problem = found
+        onProblem(found)
     }
 
     public func saveScreenshot(png: Data) -> String? {

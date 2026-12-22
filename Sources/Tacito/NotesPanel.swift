@@ -11,7 +11,12 @@ final class Notebook: NSObject, NSWindowDelegate {
     let model = PanelModel()
     lazy var controller = PanelController(model: model)
     lazy var passiveLive = PassiveLive(model: model)
-    private(set) var notesStore: NotesStore?
+    private(set) var notesStore: NotesStore? {
+        didSet {
+            model.notesProblem = notesStore?.problem?.text
+            notesStore?.onProblem = { [weak self] in self?.model.notesProblem = $0?.text }
+        }
+    }
     private(set) var recording = false
     private(set) var loose = false
     private(set) var title = ""

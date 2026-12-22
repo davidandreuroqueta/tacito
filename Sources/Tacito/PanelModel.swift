@@ -26,6 +26,7 @@ final class PanelModel: ObservableObject {
     @Published var summary: String?
     @Published var hasTranscript = false
     @Published var footerNotice: String?
+    @Published var notesProblem: String?
     @Published var timing: EventTiming?
     @Published var now = Date()
     @Published var brief: Brief?
@@ -101,7 +102,7 @@ final class PanelModel: ObservableObject {
     }
 
     var footer: String {
-        if let footerNotice { return footerNotice }
+        if let warning = notesProblem ?? footerNotice { return warning }
         switch tab {
         case .before:
             return briefLoading

@@ -7680,6 +7680,26 @@
           }
         }
       }
+    },
+    "I cannot read the notes of this meeting, so I am not saving here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo leer las notas de esta reunión, así que no guardo nada aquí."
+          }
+        }
+      }
+    },
+    "Your notes are not being saved: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus notas no se están guardando: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
