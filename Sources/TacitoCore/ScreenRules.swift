@@ -5,6 +5,17 @@ public enum ScreenRules {
     public static let fps: Int32 = 5
     public static let maxSide = 1920
 
+    public enum Ending: Equatable, Sendable {
+        case empty
+        case whole
+        case cutShort
+    }
+
+    public static func ending(frames: Int, finished: Bool) -> Ending {
+        guard frames > 0 else { return .empty }
+        return finished ? .whole : .cutShort
+    }
+
     public static func choose(windows: [CGRect], screens: [CGRect]) -> Int? {
         guard !screens.isEmpty else { return nil }
         guard let largest = windows.max(by: { $0.width * $0.height < $1.width * $1.height }) else { return 0 }

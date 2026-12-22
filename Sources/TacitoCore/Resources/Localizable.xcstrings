@@ -7730,6 +7730,16 @@
           }
         }
       }
+    },
+    "The end of the screen video may be missing: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede faltar el final del vídeo de pantalla: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
