@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import os
 from collections.abc import Iterator
 
@@ -8,6 +9,11 @@ from tacito import config, files, legacy, storage
 from tacito.json_types import JsonObject
 
 People = dict[str, list[JsonObject]]
+
+
+class DamagedLibraryError(RuntimeError):
+    def __init__(self, path: str) -> None:
+        super().__init__(f"the library of voices cannot be read, so it was not changed: {path}")
 
 
 def library_path() -> str:
@@ -21,11 +27,30 @@ def _library_to_read() -> str:
     return legacy_path if is_default and not os.path.exists(path) and os.path.isfile(legacy_path) else path
 
 
-def read_library() -> JsonObject:
-    library = legacy.upgrade("voice_library", storage.read_json(_library_to_read(), None))
-    if isinstance(library, dict) and isinstance(library.get("people"), dict):
-        return library
+def _empty_library() -> JsonObject:
     return {"version": 1, "people": {}}
+
+
+def _stored_library() -> JsonObject:
+    path = _library_to_read()
+    if not os.path.exists(path):
+        return _empty_library()
+    try:
+        with open(path, encoding="utf-8") as f:
+            library = legacy.upgrade("voice_library", json.load(f))
+    except (OSError, ValueError) as e:
+        raise DamagedLibraryError(path) from e
+    if not isinstance(library, dict) or not isinstance(library.get("people"), dict):
+        raise DamagedLibraryError(path)
+    return library
+
+
+def read_library() -> JsonObject:
+    try:
+        return _stored_library()
+    except DamagedLibraryError as e:
+        storage.log(str(e))
+        return _empty_library()
 
 
 def save_library(library: JsonObject) -> None:
@@ -39,7 +64,7 @@ def updating_library() -> Iterator[JsonObject]:
     path = library_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with files.file_lock(path + ".lock"):
-        library = read_library()
+        library = _stored_library()
         yield library
         save_library(library)
 

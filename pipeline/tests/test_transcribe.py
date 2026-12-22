@@ -31,6 +31,26 @@ class CleanupTests(support.IsolatedCase):
         self.assertEqual(out[0]["end"], 6)
         self.assertTrue(warnings)
 
+    def said(self, *segments):
+        return [
+            {"start": i, "end": i + 1, "track": track, "text": "Good morning everyone.", **voice}
+            for i, (track, voice) in enumerate(segments)
+        ]
+
+    def test_a_sentence_repeated_by_another_person_is_not_a_loop(self):
+        ana, dan = {"voice": "Speaker 1"}, {"voice": "Speaker 2"}
+        segs = self.said(("me", {}), ("others", ana), ("others", dan))
+        out, _ = transcript_cleanup.remove_loops(segs)
+        self.assertEqual(
+            [(s["track"], s.get("voice")) for s in out],
+            [("me", None), ("others", "Speaker 1"), ("others", "Speaker 2")],
+        )
+
+    def test_loops_of_two_tracks_at_once_keep_one_repetition_of_each(self):
+        out, warnings = transcript_cleanup.remove_loops(self.said(*[("me", {}), ("others", {})] * 4))
+        self.assertEqual([(s["track"], s["end"]) for s in out], [("me", 7), ("others", 8)])
+        self.assertEqual(len(warnings), 1)
+
     def test_turns_merge_same_speaker_and_corrections_apply(self):
         segs = [
             {"start": 0, "end": 2, "speaker": "Sam", "text": "hello"},
@@ -134,12 +154,12 @@ class WhisperInvocationTests(support.IsolatedCase):
             f.write(b"0" * 200_000)
         return path
 
-    def run_engine(self, **whisper_cpp):
+    def run_engine(self, glossary=("Acme Data", "duración modificada"), **whisper_cpp):
         support.use_config(
             self,
             {
                 "whisper_cpp": {"models": [self.model], "vad": [self.vad], **whisper_cpp},
-                "glossary": ["Acme Data", "duración modificada"],
+                "glossary": list(glossary),
                 "extra_glossary": [],
             },
         )
@@ -164,6 +184,11 @@ class WhisperInvocationTests(support.IsolatedCase):
         self.assertIn("Acme Data, duración modificada", prompt)
         self.assertEqual(segments, [{"start": 0.0, "end": 1.5, "text": "hola"}])
         self.assertTrue(label.endswith("VAD"))
+
+    def test_no_prompt_without_glossary(self):
+        args, _, _ = self.run_engine(glossary=())
+        self.assertNotIn("--prompt", args)
+        self.assertNotIn("--carry-initial-prompt", args)
 
     def test_configured_max_context_is_passed(self):
         args, _, _ = self.run_engine(max_context=64)

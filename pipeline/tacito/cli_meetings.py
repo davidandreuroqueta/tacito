@@ -7,7 +7,7 @@ import sys
 from argparse import Namespace
 from collections.abc import Callable
 
-from tacito import config, index, json_line, process, recording_import, recording_phone, storage, voices
+from tacito import config, index, json_line, process, progress, recording_import, recording_phone, storage, voices
 from tacito.cli_args import CommandParser, UsageError, common_flags, glue_values
 from tacito.json_types import JsonObject
 
@@ -54,7 +54,7 @@ def _process_failed(folder: str, error: Exception) -> int:
     title = None
     if isinstance(error, process.TranscriptionFailed):
         try:
-            title = process.count_retry(folder).get("title")
+            title = progress.count_retry(folder).get("title")
         except (OSError, ValueError) as e:
             storage.log(f"could not count the retry: {type(e).__name__}: {e}")
     print_json({"folder": folder, "state": storage.State.ERROR, "title": title, "error": json_line.error_text(reason)})
@@ -154,7 +154,11 @@ def run_pending(args: list[str]) -> int:
 
 
 def run_index(args: list[str]) -> int:
-    print(f"{index.index_all()} meetings indexed in {config.index_path()}")
+    parser = CommandParser("index [folder]")
+    parser.add_argument("folder", nargs="?")
+    folder = parser.parse_args(args).folder
+    indexed = int(index.index_one(os.path.abspath(folder))) if folder else index.index_all()
+    print(f"{indexed} meetings indexed in {config.index_path()}")
     return 0
 
 

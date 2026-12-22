@@ -139,11 +139,11 @@ final class RecordingCoordinator {
                 withScreen: withScreen)
         } catch {
             context.machine.stopManually(meetingContinues: true)
-            let keptAsNote = await reset(folder, duration: 0)
-            if context.notebook.folder == folder { context.notebook.recordingFinished(remainsAsNote: keptAsNote) }
-            context.fail(
-                L10n.phrase("I could not record: %@", PhraseArgument(error))
-                    + (keptAsNote ? L10n.phrase(" Your notes are kept.") : Phrase(verbatim: "")))
+            let discarded = await reset(folder, duration: 0)
+            if context.notebook.folder == folder {
+                context.notebook.recordingFinished(remainsAsNote: discarded.folderRemains)
+            }
+            context.fail(L10n.phrase("I could not record: %@", PhraseArgument(error)) + discarded.explanation)
         }
     }
 }

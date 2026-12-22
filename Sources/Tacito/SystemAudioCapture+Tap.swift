@@ -13,9 +13,7 @@ extension SystemAudioCapture {
         track.remeasure()
         listen(to: built)
         recordHistory(built)
-        retries = 0
-        reattachPending = false
-        lastStart = Clock.now
+        recovery.started(now: Clock.now)
     }
 
     func startReading(_ built: TapAggregate) throws {
@@ -79,7 +77,7 @@ extension SystemAudioCapture {
     }
 
     func updateProcesses() {
-        guard !stopped, !reattachPending, let setup, case .processes = mode else { return }
+        guard !recovery.isOver, !recovery.isPending, let setup, case .processes = mode else { return }
         let ids = TapAggregate.targetProcesses(for: mode).map { $0.id }
         guard !ids.isEmpty, !Set(ids).isSubset(of: Set(setup.description.processes)) else { return }
         let status = setup.include(processes: ids)

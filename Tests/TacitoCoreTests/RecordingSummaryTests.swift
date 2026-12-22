@@ -9,8 +9,8 @@ final class RecordingSummaryTests: XCTestCase {
     }
 
     func testTheDurationIsTheLongestOfTracksAndClock() {
-        XCTAssertEqual(RecordingSummary.duration(tracks: [61, 59.5], wallClock: 60), 61)
-        XCTAssertEqual(RecordingSummary.duration(tracks: [], wallClock: 12), 12)
+        XCTAssertEqual(RecordingSummary.duration(tracks: [61, 59.5], elapsed: 60), 61)
+        XCTAssertEqual(RecordingSummary.duration(tracks: [], elapsed: 12), 12)
     }
 
     func testThePlanBSourceIsListedAfterTheTap() {

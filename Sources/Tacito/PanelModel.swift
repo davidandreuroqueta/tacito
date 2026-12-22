@@ -26,6 +26,7 @@ final class PanelModel: ObservableObject {
     @Published var summary: String?
     @Published var hasTranscript = false
     @Published var footerNotice: String?
+    @Published var notesProblem: String?
     @Published var timing: EventTiming?
     @Published var now = Date()
     @Published var brief: Brief?
@@ -76,6 +77,7 @@ final class PanelModel: ObservableObject {
     var onProject: (ProjectChoice) -> Void = { _ in }
     var onOpenURL: (URL) -> Void = { _ in }
     var onWriteEmail: () -> Void = {}
+    var onEmailEdited: (EmailDraft) -> Void = { _ in }
     var onCopy: () -> Void = {}
     var onOutlook: () -> Void = {}
     var onInsertFromPanel: (PanelItem, PanelGroup) -> Bool = { _, _ in false }
@@ -90,6 +92,11 @@ final class PanelModel: ObservableObject {
 
     var canAsk: Bool { state == .recording }
 
+    func editEmail(_ part: WritableKeyPath<EmailDraft, String>, _ text: String) {
+        email?[keyPath: part] = text
+        if let email { onEmailEdited(email) }
+    }
+
     static func key(_ answer: LiveAnswer) -> Int {
         var hasher = Hasher()
         hasher.combine(answer.mode)
@@ -101,7 +108,7 @@ final class PanelModel: ObservableObject {
     }
 
     var footer: String {
-        if let footerNotice { return footerNotice }
+        if let warning = notesProblem ?? footerNotice { return warning }
         switch tab {
         case .before:
             return briefLoading

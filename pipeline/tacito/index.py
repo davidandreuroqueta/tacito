@@ -8,16 +8,17 @@ import sqlite3
 from datetime import datetime
 from typing import Any
 
-from tacito import config, storage, strings, text, voices
+from tacito import config, files, storage, strings, text, voices
 from tacito.index_values import as_text, as_texts, minutes_of, shown_date, stored_people
 from tacito.json_types import JsonObject
 
 MEETING_COLUMNS = "folder, date, title, app, duration_min, participants, state, project"
+WAIT_FOR_A_REBUILD_S = 60
 
 
 def db() -> sqlite3.Connection:
     os.makedirs(config.meetings_dir(), exist_ok=True)
-    connection = sqlite3.connect(config.index_path())
+    connection = sqlite3.connect(config.index_path(), timeout=WAIT_FOR_A_REBUILD_S)
     connection.execute("""CREATE TABLE IF NOT EXISTS meetings(folder TEXT PRIMARY KEY, date TEXT, title TEXT, app TEXT,
                  duration_min INTEGER, participants TEXT, state TEXT, project TEXT DEFAULT '')""")
     connection.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS texts USING fts5(folder UNINDEXED, title, participants,
@@ -42,7 +43,19 @@ def _spoken_text(turns: object) -> str:
     return " ".join(t["text"] for t in turns if isinstance(t, dict) and isinstance(t.get("text"), str))
 
 
+def _same_folder(a: str, b: str) -> bool:
+    return os.path.normcase(os.path.normpath(a)) == os.path.normcase(os.path.normpath(b))
+
+
+def _forget(connection: sqlite3.Connection, folder: str) -> None:
+    stored = [row[0] for row in connection.execute("SELECT folder FROM meetings UNION SELECT folder FROM texts")]
+    for spelling in [s for s in stored if isinstance(s, str) and _same_folder(s, folder)]:
+        connection.execute("DELETE FROM meetings WHERE folder = ?", (spelling,))
+        connection.execute("DELETE FROM texts WHERE folder = ?", (spelling,))
+
+
 def _index_into(connection: sqlite3.Connection, folder: str) -> bool:
+    folder = os.path.normpath(os.path.abspath(folder))
     try:
         meta = storage.read_meta(folder)
     except (OSError, ValueError):
@@ -60,8 +73,7 @@ def _index_into(connection: sqlite3.Connection, folder: str) -> bool:
         as_text(meta.get("state")),
         as_text(meta.get("project")),
     )
-    connection.execute(f"INSERT OR REPLACE INTO meetings ({MEETING_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)", row)
-    connection.execute("DELETE FROM texts WHERE folder = ?", (folder,))
+    connection.execute(f"INSERT INTO meetings ({MEETING_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)", row)
     notes = text.notes_for_model(_read_text(folder, "notes.md"))
     connection.execute(
         "INSERT INTO texts VALUES (?,?,?,?,?,?)",
@@ -81,9 +93,9 @@ def _index_or_skip(connection: sqlite3.Connection, folder: str) -> bool:
 def index_one(folder: str) -> bool:
     with contextlib.closing(db()) as connection:
         with connection:
+            _forget(connection, folder)
             indexed = _index_or_skip(connection, folder)
-        if indexed:
-            write_index_md(connection)
+        write_index_md(connection)
     return indexed
 
 
@@ -123,8 +135,7 @@ def write_index_md(connection: sqlite3.Connection) -> None:
             f"| {shown_date(date)} | [{as_text(title).replace('|', '/')}]({link.replace(' ', '%20')}) "
             f"| {app} | {(project or '').replace('|', '/')} | {minutes} | {names.replace('|', '/')} | {state} |"
         )
-    with open(os.path.join(config.meetings_dir(), "INDEX.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(out) + "\n")
+    files.write_text_atomic(os.path.join(config.meetings_dir(), "INDEX.md"), "\n".join(out) + "\n")
 
 
 def fts_query(q: str) -> str:

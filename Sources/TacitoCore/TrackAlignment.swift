@@ -37,5 +37,7 @@ public struct TrackAligner: Sendable {
 
     public mutating func record(_ samples: Int64) { written += samples }
 
+    public mutating func resume(from position: Int64) { written = position }
+
     public var seconds: Double { Double(written) / sampleRate }
 }

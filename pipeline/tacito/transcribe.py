@@ -114,13 +114,14 @@ def _save_transcript_json(folder: str, merged: list[JsonObject]) -> None:
     files.write_json_atomic(storage.path(folder, "transcript.json"), rows, indent=1)
 
 
-def _save_voices(folder: str, meta: JsonObject, found: list[JsonObject]) -> list[str] | None:
+def _save_voices(folder: str, meta: JsonObject, found: list[JsonObject]) -> None:
     if found:
         voices.save_voices(folder, found, voices.invitees_from_calendar(meta.get("participants") or []))
-        return voices.voice_names(found)
-    with contextlib.suppress(OSError):
-        os.remove(storage.path(folder, "voices.json"))
-    return None
+        meta["voices"] = voices.voice_names(found)
+    elif not config.current()["voices"]["enabled"]:
+        meta.pop("voices", None)
+        with contextlib.suppress(OSError):
+            os.remove(storage.path(folder, "voices.json"))
 
 
 def _own_warnings_rebuilt(meta: JsonObject) -> list[str]:
@@ -151,13 +152,11 @@ def transcribe(folder: str, meta: JsonObject) -> JsonObject:
 
     with storage.meeting_lock(folder):
         _save_transcript_json(folder, merged)
-        named = _save_voices(folder, meta, found)
         meta = storage.read_meta(folder)
         meta.update(changes)
         meta.pop("error", None)
-        meta.pop("voices", None)
-        if named is not None:
-            meta["voices"] = named
+        meta.pop("retries", None)
+        _save_voices(folder, meta, found)
         storage.save_meta(folder, meta)
         transcript_md.write_transcript(folder, meta, merged)
     storage.log(f"transcribed: {len(merged)} turns, {meta['words']} words")

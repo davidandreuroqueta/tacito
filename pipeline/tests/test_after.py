@@ -205,6 +205,21 @@ class AfterTests(AfterCase):
         self.assertIn("usage", r["error"])
         self.assertEqual([f for f in os.listdir(self.d) if f.endswith(".tmp")], [])
 
+    def test_mark_task_follows_the_text_when_the_tasks_were_renumbered(self):
+        self._run("after", self.d)
+        first, second = self._summary()["tasks"]
+        after.save_summary(self.d, {"tasks": [dict(second, id=1), dict(first, id=2)]})
+        rc, r = self._run("task", self.d, "1", "--done", "true", "--text", first["text"])
+        self.assertEqual((rc, r["task"]["id"], r["task"]["text"]), (0, 2, first["text"]))
+        self.assertEqual([t["done"] for t in self._summary()["tasks"]], [False, True])
+        rc, r = self._run("task", self.d, "1", "--done", "true", "--text", "Another task")
+        self.assertEqual((rc, r["ok"]), (1, False))
+        self.assertEqual([t["done"] for t in self._summary()["tasks"]], [False, True])
+
+    def test_mark_task_prefers_the_id_between_tasks_with_the_same_text(self):
+        after.save_summary(self.d, {"tasks": [{"id": i, "text": "Revisar"} for i in (1, 2)]})
+        self.assertEqual(after.mark_task(self.d, 2, True, text="Revisar")["id"], 2)
+
     def test_odd_model_json_does_not_break_process(self):
         odd = json.dumps({"sections": {"title": "x"}, "tasks": 5, "touched_goals": 1})
         with open(self.claude, "w", encoding="utf-8") as f:

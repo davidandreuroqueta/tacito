@@ -117,7 +117,7 @@ and later meetings recognise it when the cosine similarity reaches `voices.thres
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `glossary` | list | `[]` | Terms passed to the engine as its initial prompt of every window (not `parakeet`). Keep the lists short, about 200 tokens in all |
+| `glossary` | list | `[]` | Terms passed to the engine as its initial prompt of every window (not `parakeet`); without terms there is no prompt. Keep the lists short, about 200 tokens in all |
 | `extra_glossary` | list | `[]` | More terms, added to `glossary`: names of clients, colleagues, products the engine spells wrong |
 | `corrections` | object | `{"\\bchat ?gpt\\b": "ChatGPT"}` | Regular expression to replacement, applied (case-insensitive) after transcription. Your entries are added to the default one |
 

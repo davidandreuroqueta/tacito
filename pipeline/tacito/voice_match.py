@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from tacito import config, text, voice_library
+from tacito import config, storage, text, voice_library
 from tacito.json_types import JsonObject
 from tacito.voices_doc import VoiceSource
 
@@ -100,5 +100,8 @@ def keep_names(previous: list[JsonObject], new_voices: list[JsonObject], meeting
     if not old:
         return
     new_id = _moved_names(old, new_voices)
-    with voice_library.updating_library() as library:
-        voice_library.repoint(library["people"], meeting, new_id)
+    try:
+        with voice_library.updating_library() as library:
+            voice_library.repoint(library["people"], meeting, new_id)
+    except voice_library.DamagedLibraryError as e:
+        storage.log(str(e))

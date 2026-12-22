@@ -11,7 +11,7 @@ from unittest import mock
 
 import support
 
-from tacito import config, index, storage
+from tacito import cli, config, files, index, storage
 
 
 class SearchQueryTests(support.IsolatedCase):
@@ -145,11 +145,54 @@ class IndexTests(support.IsolatedCase):
         self.assertEqual(len(index.search("segunda")), 1)
         self.assertEqual(len(index.list_recent(10)), 1)
 
+    def test_one_meeting_spelled_two_ways_keeps_one_row(self):
+        d = self.meeting("2026-12-02_1000_Comité", "Comité", summary="- Primera versión", state="recorded")
+        with contextlib.closing(sqlite3.connect(config.index_path())) as connection, connection:
+            index.db().close()
+            odd = os.path.join(self.tmp, ".", os.path.basename(d)) + os.sep
+            connection.execute(
+                f"INSERT INTO meetings ({index.MEETING_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)",
+                (odd, "2026-12-02T10:00:00", "Comité", "Teams", 10, "[]", "recorded", ""),
+            )
+            connection.execute("INSERT INTO texts VALUES (?,?,?,?,?,?)", (odd, "Comité", "", "", "", ""))
+        storage.update_meta(d, lambda meta: meta.update(state="transcribed"))
+        index.index_one(os.path.join(self.tmp, ".", os.path.basename(d)))
+        rows = index.list_recent(10)
+        self.assertEqual([(row["folder"], row["state"]) for row in rows], [(os.path.normpath(d), "transcribed")])
+        self.assertEqual(len(index.search("lanzamiento")), 1)
+
     def test_index_one_skips_a_folder_without_meta(self):
         d = os.path.join(self.tmp, "vacia")
         os.makedirs(d)
         index.index_one(d)
         self.assertEqual(index.list_recent(10), [])
+
+    def test_indexing_one_meeting_that_was_deleted_removes_only_its_rows(self):
+        kept = self.meeting("2026-12-02_1000_Comité", "Comité", summary="- Algo")
+        deleted = self.meeting("2026-12-03_1000_Nota", "Nota", summary="- Algo", start="2026-12-03T10:00:00")
+        index.index_all()
+        shutil.rmtree(deleted)
+        with (
+            mock.patch.object(index, "index_all", side_effect=AssertionError("rebuilt")),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(cli.main(["index", deleted]), 0)
+        self.assertEqual([r["folder"] for r in index.search("algo")], [kept])
+        with open(os.path.join(self.tmp, "INDEX.md"), encoding="utf-8") as f:
+            self.assertNotIn("Nota", f.read())
+
+    def test_a_writer_waits_for_a_long_rebuild_instead_of_failing(self):
+        with contextlib.closing(index.db()) as c:
+            self.assertGreaterEqual(c.execute("PRAGMA busy_timeout").fetchone()[0], 60_000)
+
+    def test_a_failed_write_keeps_the_previous_index_md(self):
+        d = self.meeting("2026-12-02_1000_Comité", "Comité", summary="- Algo")
+        index.index_all()
+        storage.save_meta(d, {**storage.read_meta(d), "title": "Otra"})
+        with mock.patch.object(files, "replace_file", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            index.index_one(d)
+        with open(os.path.join(self.tmp, "INDEX.md"), encoding="utf-8") as f:
+            self.assertIn("[Comité](2026-12-02_1000_Comité/transcript.md)", f.read())
 
     def test_search_falls_back_to_like_on_invalid_fts_syntax(self):
         self.meeting("2026-12-02_1000_Comité", "Comité (C-1)", summary="- Algo")

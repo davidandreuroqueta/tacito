@@ -11,7 +11,7 @@
     "notes_heading": "Tus notas",
     "screenshots_heading": "Capturas de pantalla",
     "transcript_heading": "Transcripción",
-    "whisper_prompt": "Reunión de trabajo en español sobre finanzas y tecnología. Términos: {terms}."
+    "whisper_prompt": "Reunión en español. Términos: {terms}."
   },
   "index": {
     "heading": "Reuniones",
@@ -30,7 +30,7 @@
     "no_previous": "No hay reuniones anteriores con esta gente en Tácito.",
     "last_time": "**La última vez:** {date}, {title}",
     "open_tasks": "**Tareas abiertas:**",
-    "no_ai_warning": "el modelo no respondió: brief sin IA",
+    "no_ai_warning": "el modelo no dio una respuesta válida: brief sin IA",
     "day_greeting": "Buenos días. Hoy, {date}: {meetings}",
     "day_no_meetings": "sin reuniones",
     "day_one_meeting": "1 reunión",

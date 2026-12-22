@@ -3,16 +3,25 @@ import TacitoCore
 
 @MainActor
 public final class ProcessingQueue {
+    public static let afterAnInterruptedRecordingIsQuiet: TimeInterval = 130
     public typealias Launch =
         @Sendable (ProcessRequest, @escaping (RunningProcess) -> Bool) -> Result<ProcessOutput, CommandFailure>
 
     public var invocation: PipelineInvocation
     public var onFinished: ((URL, Result<ProcessOutput, CommandFailure>) -> Void)?
     public private(set) var currentFolder: URL?
-    private var waiting: [URL] = []
+    public var isBeingRecorded: @MainActor (URL) -> Bool = { _ in false }
+    private var waiting: [Job] = []
+    private var tried: Set<URL> = []
     private let running = RunningSlot()
     private let worker = DispatchQueue(label: "tacito.processing", qos: .utility)
     private let launch: Launch
+
+    private struct Job {
+        let folder: URL
+        let again: Bool
+        var arguments: [String] { ["process", folder.path] + (again ? ["--force"] : []) }
+    }
 
     public init(invocation: PipelineInvocation, launch: Launch? = nil) {
         self.invocation = invocation
@@ -25,17 +34,24 @@ public final class ProcessingQueue {
     public var busy: Bool { currentFolder != nil }
     public var pendingCount: Int { waiting.count }
 
-    public func contains(_ folder: URL) -> Bool { currentFolder == folder || waiting.contains(folder) }
+    public func contains(_ folder: URL) -> Bool { currentFolder == folder || waiting.contains { $0.folder == folder } }
 
-    public func enqueue(_ folder: URL) {
+    public func enqueue(_ folder: URL, again: Bool = false) {
         guard !contains(folder) else { return }
-        waiting.append(folder)
+        waiting.append(Job(folder: folder, again: again))
         startNext()
     }
 
     public func cancel() { running.current?.cancel() }
 
-    public func retryPending() {
+    public func resumeAtLaunch(secondLook: TimeInterval = afterAnInterruptedRecordingIsQuiet) {
+        retryPending()
+        DispatchQueue.main.asyncAfter(deadline: .now() + secondLook) { [weak self] in
+            self?.retryPending(skipTried: true)
+        }
+    }
+
+    public func retryPending(skipTried: Bool = false) {
         let request = invocation.request(["pending", "--json"], timeout: PipelineBudget.pending)
         let invocation = invocation
         worker.async { [weak self] in
@@ -45,18 +61,26 @@ public final class ProcessingQueue {
             }
             guard case .success(let paths) = found else { return }
             DispatchQueue.main.async { [weak self] in
-                for path in paths { self?.enqueue(URL(fileURLWithPath: path)) }
+                self?.enqueuePending(paths.map { URL(fileURLWithPath: $0) }, skipTried: skipTried)
             }
+        }
+    }
+
+    private func enqueuePending(_ folders: [URL], skipTried: Bool) {
+        for folder in folders where !isBeingRecorded(folder) && !(skipTried && tried.contains(folder)) {
+            enqueue(folder)
         }
     }
 
     private func startNext() {
         guard currentFolder == nil, !waiting.isEmpty else { return }
-        let folder = waiting.removeFirst()
+        let job = waiting.removeFirst()
+        let folder = job.folder
         currentFolder = folder
+        tried.insert(folder)
         Log.write("pipeline: processing \(folder.lastPathComponent)")
         let request = invocation.request(
-            ["process", folder.path], timeout: PipelineBudget.process,
+            job.arguments, timeout: PipelineBudget.process,
             outputFile: folder.appendingPathComponent("pipeline.log"))
         let launch = launch
         let running = running

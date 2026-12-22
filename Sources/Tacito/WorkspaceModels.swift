@@ -21,7 +21,8 @@ struct MeetingHeader: Equatable {
     var app: String?
     var participants: [String]
     var hasVoices: Bool
-    var state: String?
+    var processing: MeetingProcessing
+    var busy = false
 }
 
 @MainActor
@@ -38,7 +39,7 @@ final class MeetingDetailModel: ObservableObject {
     var onEditNotes: () -> Void = {}
     var onOpenFolder: () -> Void = {}
     var onOpenVoices: () -> Void = {}
-    var onReprocess: () -> Void = {}
+    var onProcess: (_ again: Bool) -> Void = { _ in }
 
     var hasSummary: Bool { panel.meetingSummary != nil || panel.summary != nil }
 }
