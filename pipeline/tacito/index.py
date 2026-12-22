@@ -43,7 +43,19 @@ def _spoken_text(turns: object) -> str:
     return " ".join(t["text"] for t in turns if isinstance(t, dict) and isinstance(t.get("text"), str))
 
 
+def _same_folder(a: str, b: str) -> bool:
+    return os.path.normcase(os.path.normpath(a)) == os.path.normcase(os.path.normpath(b))
+
+
+def _forget(connection: sqlite3.Connection, folder: str) -> None:
+    stored = [row[0] for row in connection.execute("SELECT folder FROM meetings UNION SELECT folder FROM texts")]
+    for spelling in [s for s in stored if isinstance(s, str) and _same_folder(s, folder)]:
+        connection.execute("DELETE FROM meetings WHERE folder = ?", (spelling,))
+        connection.execute("DELETE FROM texts WHERE folder = ?", (spelling,))
+
+
 def _index_into(connection: sqlite3.Connection, folder: str) -> bool:
+    folder = os.path.normpath(os.path.abspath(folder))
     try:
         meta = storage.read_meta(folder)
     except (OSError, ValueError):
@@ -81,8 +93,7 @@ def _index_or_skip(connection: sqlite3.Connection, folder: str) -> bool:
 def index_one(folder: str) -> bool:
     with contextlib.closing(db()) as connection:
         with connection:
-            connection.execute("DELETE FROM meetings WHERE folder = ?", (folder,))
-            connection.execute("DELETE FROM texts WHERE folder = ?", (folder,))
+            _forget(connection, folder)
             indexed = _index_or_skip(connection, folder)
         write_index_md(connection)
     return indexed

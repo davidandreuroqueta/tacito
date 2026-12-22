@@ -145,6 +145,22 @@ class IndexTests(support.IsolatedCase):
         self.assertEqual(len(index.search("segunda")), 1)
         self.assertEqual(len(index.list_recent(10)), 1)
 
+    def test_one_meeting_spelled_two_ways_keeps_one_row(self):
+        d = self.meeting("2026-12-02_1000_Comité", "Comité", summary="- Primera versión", state="recorded")
+        with contextlib.closing(sqlite3.connect(config.index_path())) as connection, connection:
+            index.db().close()
+            odd = os.path.join(self.tmp, ".", os.path.basename(d)) + os.sep
+            connection.execute(
+                f"INSERT INTO meetings ({index.MEETING_COLUMNS}) VALUES (?,?,?,?,?,?,?,?)",
+                (odd, "2026-12-02T10:00:00", "Comité", "Teams", 10, "[]", "recorded", ""),
+            )
+            connection.execute("INSERT INTO texts VALUES (?,?,?,?,?,?)", (odd, "Comité", "", "", "", ""))
+        storage.update_meta(d, lambda meta: meta.update(state="transcribed"))
+        index.index_one(os.path.join(self.tmp, ".", os.path.basename(d)))
+        rows = index.list_recent(10)
+        self.assertEqual([(row["folder"], row["state"]) for row in rows], [(os.path.normpath(d), "transcribed")])
+        self.assertEqual(len(index.search("lanzamiento")), 1)
+
     def test_index_one_skips_a_folder_without_meta(self):
         d = os.path.join(self.tmp, "vacia")
         os.makedirs(d)
