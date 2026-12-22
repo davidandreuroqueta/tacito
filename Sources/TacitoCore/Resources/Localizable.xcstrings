@@ -7740,6 +7740,36 @@
           }
         }
       }
+    },
+    "I could not save the email draft: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido guardar el borrador del correo: %@"
+          }
+        }
+      }
+    },
+    "Write the email again?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Escribir el correo otra vez?"
+          }
+        }
+      }
+    },
+    "The new draft replaces this one, with any changes you made to it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El borrador nuevo sustituye a este, con los cambios que le hayas hecho."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

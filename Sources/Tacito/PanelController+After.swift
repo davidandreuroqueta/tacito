@@ -70,31 +70,54 @@ extension PanelController {
     }
 
     func writeEmail() {
-        guard let folder, let commands, !model.busyActions.contains("email") else { return }
+        guard let folder, let commands, !model.busyActions.contains("email"), mayReplaceEmail() else { return }
         model.busyActions.insert("email")
         model.afterError = nil
         commands.decoded(EmailDraft.self, "email", After.emailArguments(folder: folder.path)) { [weak self] result in
             guard let self, self.folder == folder else { return }
             self.model.busyActions.remove("email")
             switch result {
-            case .success(let draft): self.model.email = draft
+            case .success(let draft):
+                self.emailStore?.replace(with: draft)
+                self.model.email = draft
             case .failure(let failure):
                 self.model.afterError = L10n.text("I could not write the draft: %@", failure.message)
             }
         }
     }
 
-    private func saveEmail() {
-        guard let folder, let draft = model.email else { return }
-        do {
-            try Data(After.emailText(draft).utf8).write(
-                to: MeetingFiles.url(After.emailFileName, in: folder), options: .atomic)
-        } catch { Log.write("email: could not save email.md: \(PhraseArgument.english(of: error))") }
+    private func mayReplaceEmail() -> Bool {
+        guard emailStore?.mayHoldEdits == true else { return true }
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = L10n.text("Write the email again?")
+        alert.informativeText = L10n.text("The new draft replaces this one, with any changes you made to it.")
+        alert.addButton(withTitle: L10n.text("Regenerate"))
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    func loadEmail(_ meetingFolder: URL, attendees: [Attendee]) {
+        guard model.email == nil else { return }
+        let store = EmailDraftStore(folder: meetingFolder)
+        store.onProblem = { [weak self] problem in
+            guard let self, self.folder == meetingFolder else { return }
+            self.model.afterError = problem.text
+        }
+        emailStore = store
+        guard var draft = store.draft else { return }
+        draft.to = After.recipients(attendees, me: me)
+        model.email = draft
+    }
+
+    func closeEmail() {
+        emailStore?.saveNow()
+        emailStore = nil
     }
 
     func copyEmail() {
         guard let draft = model.email else { return }
-        saveEmail()
+        emailStore?.saveNow()
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(draft.body, forType: .string)
         model.copied = true
@@ -104,7 +127,7 @@ extension PanelController {
     func openOutlook() {
         guard let draft = model.email, let url = Mailto.url(to: draft.to, subject: draft.subject, body: draft.body)
         else { return }
-        saveEmail()
+        emailStore?.saveNow()
         guard let outlook = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.Outlook") else {
             NSWorkspace.shared.open(url)
             return

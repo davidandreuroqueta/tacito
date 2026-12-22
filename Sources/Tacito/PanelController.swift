@@ -13,7 +13,7 @@ final class PanelController {
     private let player = AudioClipPlayer()
     var briefRuns = BriefRuns()
     private(set) var goalsEdited = false
-    private var attendees: [Attendee] = []
+    var emailStore: EmailDraftStore?
     let briefWrites = DispatchQueue(label: "tacito.brief.writes", qos: .userInitiated)
 
     init(model: PanelModel) {
@@ -41,6 +41,10 @@ final class PanelController {
         }
         model.onOpenURL = { NSWorkspace.shared.open($0) }
         model.onWriteEmail = { [weak self] in self?.writeEmail() }
+        model.onEmailEdited = { [weak self] draft in self?.emailStore?.edit(draft) }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.emailStore?.saveNow() } }
         model.onCopy = { [weak self] in self?.copyEmail() }
         model.onOutlook = { [weak self] in self?.openOutlook() }
     }
@@ -54,25 +58,19 @@ final class PanelController {
         let start = (event?["start"] as? String).flatMap { Archive.iso.date(from: $0) }
         let end = (event?["end"] as? String).flatMap { Archive.iso.date(from: $0) }
         model.timing = start.flatMap { begin in end.flatMap { EventTiming(start: begin, end: $0) } }
-        attendees = ((event?["attendees"] as? [[String: Any]]) ?? []).compactMap { attendee in
+        let attendees = ((event?["attendees"] as? [[String: Any]]) ?? []).compactMap { attendee in
             (attendee["name"] as? String).map { Attendee(name: $0, email: attendee["email"] as? String) }
         }
         loadBrief(meetingFolder)
         reloadSummary(meetingFolder)
         model.meetingSends = MeetingSends.read(meta: meta)
         loadProject(meetingFolder, meta: meta, fresh: fresh)
-        if model.email == nil,
-            let text = try? String(
-                contentsOf: MeetingFiles.url(After.emailFileName, in: meetingFolder), encoding: .utf8),
-            var draft = After.readEmail(text)
-        {
-            draft.to = After.recipients(attendees, me: me)
-            model.email = draft
-        }
+        loadEmail(meetingFolder, attendees: attendees)
     }
 
     private func reset(_ meetingFolder: URL) {
         stopPlayback()
+        closeEmail()
         folder = meetingFolder
         twoThirdsNotice = TwoThirdsNotice()
         goalsEdited = false
@@ -103,6 +101,7 @@ final class PanelController {
 
     func drop() {
         stopPlayback()
+        closeEmail()
         folder = nil
     }
 

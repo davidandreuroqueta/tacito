@@ -77,6 +77,7 @@ final class PanelModel: ObservableObject {
     var onProject: (ProjectChoice) -> Void = { _ in }
     var onOpenURL: (URL) -> Void = { _ in }
     var onWriteEmail: () -> Void = {}
+    var onEmailEdited: (EmailDraft) -> Void = { _ in }
     var onCopy: () -> Void = {}
     var onOutlook: () -> Void = {}
     var onInsertFromPanel: (PanelItem, PanelGroup) -> Bool = { _, _ in false }
@@ -90,6 +91,11 @@ final class PanelModel: ObservableObject {
     }
 
     var canAsk: Bool { state == .recording }
+
+    func editEmail(_ part: WritableKeyPath<EmailDraft, String>, _ text: String) {
+        email?[keyPath: part] = text
+        if let email { onEmailEdited(email) }
+    }
 
     static func key(_ answer: LiveAnswer) -> Int {
         var hasher = Hasher()
