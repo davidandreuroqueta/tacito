@@ -48,7 +48,7 @@ final class Recorder {
         let others = try WAVTrack(
             url: folder.appendingPathComponent(MeetingFiles.wav(track: "others")), name: "others", origin: origin)
         others.watchSampleRate = true
-        others.onWarning = { [weak self] text in self?.noteIncident(text) }
+        for track in [me, others] { track.onWarning = { [weak self] text in self?.noteIncident(text) } }
         meTrack = me
         othersTrack = others
         self.folder = folder

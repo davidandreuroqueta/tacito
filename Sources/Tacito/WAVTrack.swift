@@ -9,8 +9,7 @@ final class WAVTrack: @unchecked Sendable {
     let name: String
     private let format = AVAudioFormat(
         commonFormat: .pcmFormatFloat32, sampleRate: WAVTrack.sampleRate, channels: 1, interleaved: false)!
-    private var file: AVAudioFile?
-    private var aligner: TrackAligner
+    private var writer: TrackWriter?
     private let queue: DispatchQueue
     private let converter: MonoConverter
     private let lock = NSLock()
@@ -50,7 +49,6 @@ final class WAVTrack: @unchecked Sendable {
         self.url = url
         self.name = name
         self.queue = DispatchQueue(label: "tacito.track.\(name)", qos: .userInitiated)
-        self.aligner = TrackAligner(origin: origin, sampleRate: WAVTrack.sampleRate)
         self.converter = MonoConverter(output: format, trackName: name)
         self.rateCorrection = RateCorrection(trackName: name)
         self._lastBlock = origin
@@ -59,7 +57,11 @@ final class WAVTrack: @unchecked Sendable {
             AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
             AVLinearPCMIsBigEndianKey: false,
         ]
-        file = try AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false)
+        let file = try AVAudioFile(
+            forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false)
+        let writer = TrackWriter(origin: origin, format: format, file: file)
+        self.writer = writer
+        writer.onDiskChange = { [weak self] change in self?.reportDisk(change) }
     }
 
     func receive(_ buffer: AVAudioPCMBuffer, at time: Double) {
@@ -75,7 +77,7 @@ final class WAVTrack: @unchecked Sendable {
     }
 
     private func handle(_ buffer: AVAudioPCMBuffer, at time: Double) {
-        guard file != nil, buffer.frameLength > 0 else { return }
+        guard writer != nil, buffer.frameLength > 0 else { return }
         let blockEnd = time + Double(buffer.frameLength) / (rateCorrection.actualSampleRate ?? buffer.format.sampleRate)
         locked { _lastBlock = blockEnd }
         if watchSampleRate, rateCorrection.hold(buffer, at: time, flush: writeBlock) { return }
@@ -87,27 +89,24 @@ final class WAVTrack: @unchecked Sendable {
     }
 
     private func writeBlock(_ original: AVAudioPCMBuffer, at time: Double) {
-        guard let buffer = rateCorrection.corrected(original), let mono = converter.convert(buffer) else { return }
+        guard let writer, let buffer = rateCorrection.corrected(original), let mono = converter.convert(buffer)
+        else { return }
         updatePeak(mono)
-        let (skip, fill) = align(blockAt: time, frames: mono.frameLength)
+        let fill = writer.add(mono, at: time)
+        locked { _silences = writer.insertedSilence }
+        if fill > 0.5 { Log.write("track \(name): gap of \(String(format: "%.1f", fill)) s filled with silence") }
         watchFill(at: time, silence: fill)
-        writeSkipping(skip, of: mono)
     }
 
-    private func align(blockAt time: Double, frames: AVAudioFrameCount) -> (skip: Int, fill: Double) {
-        switch aligner.adjustment(forBlockAt: time) {
-        case .none:
-            return (0, 0)
-        case .silence(let frameCount):
-            writeSilence(frameCount)
-            let fill = Double(frameCount) / WAVTrack.sampleRate
-            locked { _silences += fill }
-            if fill > 0.5 {
-                Log.write("track \(name): gap of \(String(format: "%.1f", fill)) s filled with silence")
-            }
-            return (0, fill)
-        case .discard(let frameCount):
-            return (Int(min(Int64(frames), frameCount)), 0)
+    private func reportDisk(_ change: TrackWriter.DiskChange) {
+        switch change {
+        case .failed(let error):
+            onWarning?(
+                L10n.phrase(
+                    "Track %@ is not being saved: the disk is full or cannot be written (%@). Free up some space and it goes on by itself",
+                    name, PhraseArgument(error)))
+        case .recovered(let lost):
+            onWarning?(L10n.phrase("Track %@ is being saved again; %lld s were lost", name, Int(lost.rounded(.up))))
         }
     }
 
@@ -117,26 +116,10 @@ final class WAVTrack: @unchecked Sendable {
         let percent = Int(share * 100)
         Log.write(
             "track \(name): \(percent) % silence inserted in the last 10 s with audio arriving: wrongly declared rate?")
+        guard watchSampleRate else { return }
         onWarning?(
             L10n.phrase("Track %@: it is being filled with silence (%lld %%); measuring the rate again", name, percent))
-        if watchSampleRate { rateCorrection.forget() }
-    }
-
-    private func writeSkipping(_ skip: Int, of mono: AVAudioPCMBuffer) {
-        let remaining = Int(mono.frameLength) - skip
-        guard remaining > 0 else { return }
-        if skip > 0 {
-            guard let trimmed = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(remaining)) else {
-                return
-            }
-            trimmed.frameLength = AVAudioFrameCount(remaining)
-            memcpy(
-                trimmed.floatChannelData![0], mono.floatChannelData![0].advanced(by: skip),
-                remaining * MemoryLayout<Float>.size)
-            write(trimmed)
-        } else {
-            write(mono)
-        }
+        rateCorrection.forget()
     }
 
     private func updatePeak(_ buffer: AVAudioPCMBuffer) {
@@ -144,39 +127,11 @@ final class WAVTrack: @unchecked Sendable {
         locked { _peak = max(blockPeak, _peak * 0.9) }
     }
 
-    private func write(_ buffer: AVAudioPCMBuffer) {
-        do {
-            try file?.write(from: buffer)
-            aligner.record(Int64(buffer.frameLength))
-        } catch { Log.write("track \(name): cannot write: \(PhraseArgument.english(of: error))") }
-    }
-
-    private func writeSilence(_ frameCount: Int64) {
-        var remaining = frameCount
-        let chunk: Int64 = 48_000
-        while remaining > 0 {
-            let chunkFrames = AVAudioFrameCount(min(remaining, chunk))
-            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunkFrames) else { return }
-            buffer.frameLength = chunkFrames
-            memset(buffer.floatChannelData![0], 0, Int(chunkFrames) * MemoryLayout<Float>.size)
-            write(buffer)
-            remaining -= Int64(chunkFrames)
-        }
-    }
-
     func close(endTime: Double) -> Double {
-        var duration = 0.0
         queue.sync {
             flushHeld()
-            var closingAligner = aligner
-            closingAligner.tolerance = 0
-            closingAligner.fine = 0
-            if case .silence(let frameCount) = closingAligner.adjustment(forBlockAt: endTime) {
-                writeSilence(frameCount)
-            }
-            duration = aligner.seconds
-            file = nil
+            defer { writer = nil }
+            return writer?.finish(at: endTime) ?? 0
         }
-        return duration
     }
 }

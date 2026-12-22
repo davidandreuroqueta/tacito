@@ -7710,6 +7710,26 @@
           }
         }
       }
+    },
+    "Track %@ is not being saved: the disk is full or cannot be written (%@). Free up some space and it goes on by itself": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista %@ no se está guardando: el disco está lleno o no se puede escribir (%@). Libera espacio y sigue sola"
+          }
+        }
+      }
+    },
+    "Track %@ is being saved again; %lld s were lost": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista %@ vuelve a guardarse; se han perdido %lld s"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
