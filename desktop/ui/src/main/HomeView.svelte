@@ -169,6 +169,10 @@
     font-size: 13px;
   }
 
+  .none + :global(button) {
+    margin-top: 4px;
+  }
+
   section button {
     padding: 12px 12px 4px;
     font-size: 13px;

@@ -23,7 +23,7 @@
   }
 
   function choose(choice: Choice): void {
-    open = false;
+    leave();
     choice.act();
   }
 
