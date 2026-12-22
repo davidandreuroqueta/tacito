@@ -1,6 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod capture;
+mod chooser;
 mod desktop;
 mod link;
 mod order;
@@ -25,6 +26,11 @@ async fn call(link: State<'_, Link>, method: String, params: Value) -> Result<Va
 #[tauri::command]
 async fn picture(folder: String, path: String) -> Result<Response, String> {
     picture::read(&folder, &path).map(Response::new).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn choose_calendar(window: WebviewWindow) -> Option<String> {
+    chooser::calendar(window).await
 }
 
 #[tauri::command]
@@ -78,7 +84,7 @@ fn main() -> tauri::Result<()> {
     let app = builder
         .manage(Link::default())
         .manage(Windows::default())
-        .invoke_handler(tauri::generate_handler![call, picture, fit, capture::captured])
+        .invoke_handler(tauri::generate_handler![call, picture, choose_calendar, fit, capture::captured])
         .on_window_event(windows::happened)
         .setup(move |app| {
             desktop::follow_settings();

@@ -3,8 +3,10 @@
   import { clock, dayKey, longDay } from "../lib/format";
   import { t } from "../lib/l10n";
   import { type Upcoming, greeting, readUpcoming } from "../lib/meetings";
+  import { flag, rows } from "../lib/read";
   import AvatarStack from "../parts/AvatarStack.svelte";
   import Page from "../parts/Page.svelte";
+  import PillButton from "../parts/PillButton.svelte";
   import SectionHeading from "../parts/SectionHeading.svelte";
   import MeetingRow from "./MeetingRow.svelte";
   import Suggestions from "./Suggestions.svelte";
@@ -13,6 +15,9 @@
   const LATEST = 8;
   let now = $state.raw(new Date());
   const upcoming = $derived(readUpcoming(desktop.upcoming).filter((event) => event.end > now));
+  const readsCalendar = $derived(
+    flag(desktop.raw["uses_calendar"]) && rows(desktop.raw["calendars"]).length > 0,
+  );
 
   $effect(() => {
     const minute = setInterval(() => (now = new Date()), 60_000);
@@ -52,7 +57,12 @@
         {#if event.participants.length > 0}<AvatarStack names={event.participants} />{/if}
       </div>
     {:else}
-      <p class="none">{t("Nothing else in your calendar today or tomorrow.")}</p>
+      {#if readsCalendar}
+        <p class="none">{t("Nothing else in your calendar today or tomorrow.")}</p>
+      {:else}
+        <p class="none">{t("Tácito reads no calendar yet, so your next meetings do not appear here.")}</p>
+        <PillButton text={t("Add a calendar")} act={() => workspace.openSettings("recording")} />
+      {/if}
     {/each}
   </section>
   <section>
@@ -157,6 +167,10 @@
     padding: 6px 0;
     color: var(--secondary);
     font-size: 13px;
+  }
+
+  .none + :global(button) {
+    margin-top: 4px;
   }
 
   section button {

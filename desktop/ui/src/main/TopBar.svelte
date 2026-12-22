@@ -19,7 +19,7 @@
 </script>
 
 <header>
-  <label>
+  <label class="field">
     <Icon icon={Search} size={15} weight={2} />
     <input
       bind:this={field}
@@ -75,10 +75,6 @@
     grid-column: 2;
     margin-right: 42px;
     justify-self: center;
-  }
-
-  label:focus-within {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
   }
 
   input {

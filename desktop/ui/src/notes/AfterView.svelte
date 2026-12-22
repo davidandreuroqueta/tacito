@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import { tell } from "../lib/bridge";
   import { t } from "../lib/l10n";
+  import { smooth } from "../lib/motion";
   import { openCount } from "../lib/summary";
   import { templateTitle } from "../lib/templates";
   import CardRow from "../meeting/CardRow.svelte";
@@ -31,7 +32,7 @@
   $effect(() => {
     const anchor = panel.jump ? anchors[panel.jump] : undefined;
     if (!anchor) return;
-    const behavior = shown ? "smooth" : "instant";
+    const behavior = shown ? smooth() : "instant";
     shown = true;
     void tick().then(() => anchor.scrollIntoView({ behavior, block: "start" }));
   });

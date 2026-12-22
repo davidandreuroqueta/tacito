@@ -12,7 +12,7 @@
   }
 </script>
 
-<label>
+<label class="field">
   <Icon icon={Search} size={15} weight={2.1} />
   <input
     type="text"
@@ -37,10 +37,6 @@
     background: var(--card);
     box-shadow: inset 0 0 0 1px var(--border);
     color: var(--secondary);
-  }
-
-  label:focus-within {
-    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
 
   input {

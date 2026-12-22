@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { call, closeWindow, on } from "../lib/bridge";
   import { desktop } from "../lib/desktop.svelte";
+  import { within } from "../lib/keys";
   import { t } from "../lib/l10n";
   import AfterView from "./AfterView.svelte";
   import BeforeView from "./BeforeView.svelte";
@@ -35,10 +36,10 @@
   }
 
   function shortcuts(event: KeyboardEvent): void {
-    if (event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "w")) {
-      event.preventDefault();
-      closeWindow();
-    }
+    const escapes = event.key === "Escape" && !within(event, "input, textarea");
+    if (!escapes && !(event.ctrlKey && event.key.toLowerCase() === "w")) return;
+    event.preventDefault();
+    closeWindow();
   }
 </script>
 
@@ -47,7 +48,13 @@
 
 <main>
   <PanelHeader {notebook} close={closeWindow} />
-  <div class="body">
+  <div
+    class="body"
+    id="notes-panel"
+    role="tabpanel"
+    aria-labelledby={notebook.tabs.length > 1 ? `notes-tab-${notebook.shownTab}` : undefined}
+    aria-label={notebook.tabs.length > 1 ? undefined : t("Notes")}
+  >
     <div class="tab" class:hidden={notebook.shownTab !== "notes"}><NotesEditorView {notebook} /></div>
     {#if notebook.shownTab === "live"}
       <LiveView {notebook} />

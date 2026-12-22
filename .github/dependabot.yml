@@ -47,6 +47,9 @@ updates:
       day: monday
     labels: ["dependencies"]
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: typescript
+        versions: [">=6.1"]
     groups:
       all:
         patterns: ["*"]

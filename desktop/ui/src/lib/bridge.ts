@@ -7,6 +7,7 @@ type Handler = (data: never) => void;
 export type Backend = {
   call: (method: string, params: Record<string, unknown>) => Promise<Answer>;
   picture: (folder: string, path: string) => Promise<string>;
+  chooseCalendar: () => Promise<string | null>;
   close: () => void;
   fit: (height: number) => void;
 };
@@ -19,6 +20,7 @@ const desktop: Backend = {
     const bytes = await invoke<ArrayBuffer>("picture", { folder, path });
     return URL.createObjectURL(new Blob([bytes]));
   },
+  chooseCalendar: () => invoke<string | null>("choose_calendar"),
   close: () => void getCurrentWindow().close(),
   fit: (height) => void invoke("fit", { height }),
 };
@@ -35,6 +37,10 @@ export function call(method: string, params: Record<string, unknown> = {}): Prom
 
 export function picture(folder: string, path: string): Promise<string> {
   return backend.picture(folder, path);
+}
+
+export function chooseCalendar(): Promise<string | null> {
+  return backend.chooseCalendar();
 }
 
 export function closeWindow(): void {

@@ -4,6 +4,7 @@
   import { joined } from "../lib/format";
   import { t } from "../lib/l10n";
   import { type Plugin, eventText, readmeBody, scopeText, version } from "../lib/plugins";
+  import ConfirmButton from "../parts/ConfirmButton.svelte";
   import Icon from "../parts/Icon.svelte";
   import MarkdownLines from "../parts/MarkdownLines.svelte";
   import NoticeBanner from "../parts/NoticeBanner.svelte";
@@ -61,8 +62,9 @@
             />
           {/if}
           {#if display.bundled}
-            <PillButton
+            <ConfirmButton
               text={t("Uninstall")}
+              question={t("Uninstall?")}
               icon={Trash2}
               {busy}
               act={() => plugins.uninstall(plugin.name)}

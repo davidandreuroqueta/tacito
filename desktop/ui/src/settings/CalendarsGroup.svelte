@@ -5,6 +5,7 @@
   import { t } from "../lib/l10n";
   import { flag } from "../lib/read";
   import { type Calendar, readCalendars } from "../lib/settings";
+  import ConfirmButton from "../parts/ConfirmButton.svelte";
   import IconButton from "../parts/IconButton.svelte";
   import PillButton from "../parts/PillButton.svelte";
   import CalendarForm from "./CalendarForm.svelte";
@@ -39,7 +40,11 @@
   {#if used}
     {#each calendars as calendar (calendar.id)}
       <Row title={calendar.name} subtitle={detail(calendar)}>
-        <PillButton text={t("Remove")} act={() => tell("calendar.remove", { id: calendar.id })} />
+        <ConfirmButton
+          text={t("Remove")}
+          question={t("Remove?")}
+          act={() => tell("calendar.remove", { id: calendar.id })}
+        />
       </Row>
     {/each}
     {#if adding}

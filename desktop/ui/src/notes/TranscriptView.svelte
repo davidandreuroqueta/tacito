@@ -2,6 +2,7 @@
   import { ChevronDown, ChevronUp, Search } from "lucide";
   import { duration } from "../lib/format";
   import { t } from "../lib/l10n";
+  import { smooth } from "../lib/motion";
   import { type SpeakerFilter, delay, filterTitle, matchCount, matches, spokenBy } from "../lib/transcript";
   import Bars from "../parts/Bars.svelte";
   import Empty from "../parts/Empty.svelte";
@@ -13,7 +14,9 @@
   import type { Notebook } from "./notebook.svelte";
 
   let { notebook }: { notebook: Notebook } = $props();
+  const NEAR_END = 24;
   let scroll: HTMLElement | undefined = $state();
+  let following = true;
   const filters: SpeakerFilter[] = ["all", "me", "others"];
   const segments = $derived(spokenBy(notebook.segments, notebook.filter));
   const found = $derived(matches(segments, notebook.query));
@@ -34,14 +37,18 @@
       scroll?.querySelector(`[data-segment="${active.segment}"]`)?.scrollIntoView({ block: "center" });
   });
 
+  function follow(view: HTMLElement): void {
+    following = view.scrollHeight - view.scrollTop - view.clientHeight < NEAR_END;
+  }
+
   $effect(() => {
-    if (segments.length > 0 && !notebook.query.trim()) toEnd("instant");
+    if (segments.length > 0 && !notebook.query.trim() && following) toEnd("instant");
   });
 </script>
 
 <div class="view">
   <header>
-    <label>
+    <label class="field">
       <Icon icon={Search} size={14} weight={2.1} />
       <input
         type="text"
@@ -70,7 +77,7 @@
       {/each}
     </nav>
   </header>
-  <div class="scroll" bind:this={scroll}>
+  <div class="scroll" bind:this={scroll} onscroll={(event) => follow(event.currentTarget)}>
     {#each segments as segment, index (index)}
       {@const own = segment.speaker === "me"}
       <article data-segment={index}>
@@ -87,17 +94,24 @@
         </div>
       </article>
     {:else}
-      <Empty
-        title={t("No transcript yet")}
-        text={t("Catches up every minute while you record, on this computer.")}
-      />
+      {#if notebook.segments.length > 0}
+        <Empty
+          title={t("Nobody on this side has spoken yet")}
+          text={t("Choose “All” to see the whole transcript.")}
+        />
+      {:else}
+        <Empty
+          title={t("No transcript yet")}
+          text={t("Catches up every minute while you record, on this computer.")}
+        />
+      {/if}
     {/each}
   </div>
   {#if notebook.recording}
     <footer>
       <Bars height={10} width={2} />
       <span class="digits">{t("Live · %@ behind", delay(notebook.seconds, notebook.covered))}</span>
-      <LinkText text={t("Jump to the end")} act={() => toEnd("smooth")} />
+      <LinkText text={t("Jump to the end")} act={() => toEnd(smooth())} />
     </footer>
   {/if}
 </div>
@@ -127,7 +141,6 @@
 
   label:focus-within {
     background: var(--card);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
 
   input {

@@ -2,15 +2,17 @@
   import { Check, Copy } from "lucide";
   import { onMount, untrack } from "svelte";
   import { type Client, clientTitle, instruction } from "../lib/clients";
+  import { Clipboard } from "../lib/clipboard.svelte";
   import { t } from "../lib/l10n";
   import Icon from "../parts/Icon.svelte";
   import PillButton from "../parts/PillButton.svelte";
+  import Problem from "../parts/Problem.svelte";
   import ClientIcon from "./ClientIcon.svelte";
 
   type Properties = { clients: Client[]; first?: string; done: () => void };
   let { clients, first = "claude-code", done }: Properties = $props();
   let chosen = $state(untrack(() => first));
-  let copied = $state(false);
+  const clipboard = new Clipboard();
   let dialog = $state<HTMLDialogElement>();
   const client = $derived(clients.find((client) => client.id === chosen));
   const tools = $derived([
@@ -21,12 +23,6 @@
   ]);
 
   onMount(() => dialog?.showModal());
-
-  async function copy(): Promise<void> {
-    await navigator.clipboard.writeText(client?.snippet ?? "");
-    copied = true;
-    setTimeout(() => (copied = false), 1800);
-  }
 </script>
 
 <dialog bind:this={dialog} onclose={done} aria-label={t("Connect Tácito to your AI")}>
@@ -44,7 +40,7 @@
         aria-pressed={one.id === chosen}
         onclick={() => {
           chosen = one.id;
-          copied = false;
+          clipboard.forget();
         }}
       >
         <ClientIcon id={one.id} size={18} />
@@ -56,11 +52,12 @@
     <section>
       <div class="step">
         <p class="selectable">{instruction(client)}</p>
-        <button class="copy" onclick={() => void copy()}>
-          <Icon icon={copied ? Check : Copy} size={14} weight={2.4} />
-          {copied ? t("Copied") : t("Copy")}
+        <button class="copy" onclick={() => void clipboard.copy(client.snippet)}>
+          <Icon icon={clipboard.copied ? Check : Copy} size={14} weight={2.4} />
+          {clipboard.copied ? t("Copied") : t("Copy")}
         </button>
       </div>
+      {#if clipboard.error}<Problem text={clipboard.error} />{/if}
       <pre class="selectable" class:short={client.runs}>{client.snippet}</pre>
     </section>
   {/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronRight, Speech } from "lucide";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { joined, shortDate } from "../lib/format";
   import { t } from "../lib/l10n";
   import Avatar from "../parts/Avatar.svelte";
@@ -12,6 +12,7 @@
   import { people } from "./people.svelte";
 
   const MOST = 200;
+  let heading = $state<HTMLElement>();
 
   onMount(() => {
     if (people.all.length === 0) void people.refresh();
@@ -22,6 +23,12 @@
     };
   });
 
+  async function back(): Promise<void> {
+    people.back();
+    await tick();
+    heading?.focus();
+  }
+
   function last(date: string | undefined): string | undefined {
     const day = shortDate(date);
     return day && t("last %@", day);
@@ -29,7 +36,7 @@
 </script>
 
 {#if people.selected}
-  <ProfileView person={people.selected} />
+  <ProfileView person={people.selected} back={() => void back()} />
 {:else}
   <div class="people">
     <SearchField text={t("Search person or email")} bind:value={people.filter} />
@@ -41,7 +48,7 @@
     {/if}
     {#if people.error}<p class="quiet">{people.error}</p>{/if}
     {#if people.visible.length > 0}
-      <h2 class="label">{t("%lld people", people.visible.length)}</h2>
+      <h2 class="label" tabindex="-1" bind:this={heading}>{t("%lld people", people.visible.length)}</h2>
       <ListCard>
         {#each people.visible.slice(0, MOST) as person (person.name)}
           <button onclick={() => void people.open(person)}>
@@ -60,6 +67,11 @@
           </button>
         {/each}
       </ListCard>
+      {#if people.visible.length > MOST}
+        <p class="quiet">{t("These are the first %lld. Search to find the rest.", MOST)}</p>
+      {/if}
+    {:else if people.all.length > 0}
+      <p class="quiet" role="status">{t("No results for “%@”", people.filter)}</p>
     {/if}
   </div>
 {/if}

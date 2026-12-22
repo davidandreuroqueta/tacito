@@ -5,9 +5,8 @@ use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::WebviewWindow;
-use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
 use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller;
-use windows::core::{HSTRING, Result};
+use webview2_com::{CallDevToolsProtocolMethodCompletedHandler, CoTaskMemPWSTR, Result};
 
 const SHARPNESS: u32 = 2;
 
@@ -70,8 +69,14 @@ fn call(
         then(outcome.map(|()| answer).map_err(|error| format!("{method}: {}", error.message())));
         Ok(())
     }));
-    let details = HSTRING::from(details.to_string());
+    let (method, details) =
+        (CoTaskMemPWSTR::from(method), CoTaskMemPWSTR::from(details.to_string().as_str()));
     unsafe {
-        controller.CoreWebView2()?.CallDevToolsProtocolMethod(&HSTRING::from(method), &details, &handler)
+        controller.CoreWebView2()?.CallDevToolsProtocolMethod(
+            *method.as_ref().as_pcwstr(),
+            *details.as_ref().as_pcwstr(),
+            &handler,
+        )?;
     }
+    Ok(())
 }

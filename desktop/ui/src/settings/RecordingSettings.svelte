@@ -17,8 +17,11 @@
 <Group title={t("When recording")}>
   <ToggleRow
     title={t("Also record the screen")}
-    subtitle={t("Video of the screen where the meeting is")}
-    on={on("with_screen")}
+    subtitle={desktop.recordsScreen
+      ? t("Video of the screen where the meeting is")
+      : t("The screen cannot be recorded here. Permissions says why.")}
+    on={desktop.recordsScreen && on("with_screen")}
+    disabled={!desktop.recordsScreen}
     set={set("with_screen")}
   />
   <ToggleRow

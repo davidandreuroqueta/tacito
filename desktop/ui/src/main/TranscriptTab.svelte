@@ -22,9 +22,13 @@
 
 <div class="tab">
   {#if workspace.turns.length > 0}
-    <label>
+    <label class="field">
       <Icon icon={Search} size={14} />
-      <input bind:value={workspace.transcriptQuery} placeholder={t("Search the transcript")} />
+      <input
+        bind:value={workspace.transcriptQuery}
+        placeholder={t("Search the transcript")}
+        aria-label={t("Search the transcript")}
+      />
       {#if workspace.transcriptQuery}<span class="digits">{t("%lld turns", turns.length)}</span>{/if}
     </label>
   {/if}
@@ -50,6 +54,8 @@
           title={t("No transcript yet")}
           text={t("It appears here when the meeting is transcribed, on this computer.")}
         />
+      {:else}
+        <p class="none" role="status">{t("No results for “%@”", workspace.transcriptQuery)}</p>
       {/if}
     {/each}
   </ol>
@@ -138,6 +144,10 @@
   .playing:hover {
     background: var(--strong);
     color: var(--on-strong);
+  }
+
+  .none {
+    color: var(--secondary);
   }
 
   .said {

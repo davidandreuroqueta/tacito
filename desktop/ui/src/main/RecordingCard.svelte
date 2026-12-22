@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Bell, SquarePen } from "lucide";
   import { tell } from "../lib/bridge";
+  import { Clipboard } from "../lib/clipboard.svelte";
   import { desktop } from "../lib/desktop.svelte";
   import { duration } from "../lib/format";
   import { t } from "../lib/l10n";
@@ -9,17 +10,16 @@
   import { RECORD, STOP } from "../parts/shapes";
   import Icon from "../parts/Icon.svelte";
   import PillButton from "../parts/PillButton.svelte";
+  import Problem from "../parts/Problem.svelte";
 
   const recording = $derived(desktop.recording);
-  let copied = $state(false);
+  const clipboard = new Clipboard();
 
-  async function copyNotice(): Promise<void> {
+  function copyNotice(): void {
     const notice = t(
       "Heads-up: I am recording this meeting with Tácito to take notes. The recording and the transcript stay on my computer.",
     );
-    await navigator.clipboard.writeText(notice);
-    copied = true;
-    setTimeout(() => (copied = false), 1800);
+    void clipboard.copy(notice);
   }
 </script>
 
@@ -50,8 +50,9 @@
       onclick={copyNotice}
     >
       <Icon icon={Bell} size={12} />
-      {copied ? t("Copied") : t("Copy recording notice")}
+      {clipboard.copied ? t("Copied") : t("Copy recording notice")}
     </button>
+    {#if clipboard.error}<Problem text={clipboard.error} />{/if}
   {:else}
     <div class="buttons">
       <PillButton

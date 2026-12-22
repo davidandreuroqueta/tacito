@@ -2,6 +2,7 @@ use crate::support::World;
 use chrono::{TimeDelta, Utc};
 use serde_json::{Value, json};
 use std::fs;
+use std::time::{Duration, Instant};
 
 fn opened() -> World {
     let mut world = World::new(json!({}));
@@ -18,7 +19,7 @@ fn calendar_file(world: &World, title: &str) -> String {
         "VERSION:2.0".into(),
         "BEGIN:VEVENT".into(),
         "UID:1".into(),
-        format!("DTSTART:{}", stamp(10)),
+        format!("DTSTART:{}", stamp(0)),
         format!("DTEND:{}", stamp(40)),
         format!("SUMMARY:{title}"),
         "END:VEVENT".into(),
@@ -96,4 +97,15 @@ fn an_address_that_is_missing_or_does_not_answer_is_not_kept() {
     let found = world.call("calendar.find", json!({"address": "http://127.0.0.1:9/", "user": "sam"}));
     assert!(found["error"].is_string(), "{found}");
     assert!(world.engine.agenda.sources.is_empty() && world.secrets.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_calendar_that_is_not_used_does_not_keep_the_app_awake() {
+    let mut world = opened();
+    let address = calendar_file(&world, "Budget review");
+    world.call("calendar.add", json!({"kind": "file", "address": address}));
+    let reading = Instant::now() + Duration::from_secs(16 * 60);
+    assert!(world.engine.next_wake() < reading);
+    world.engine.config.use_calendar = false;
+    assert!(world.engine.next_wake() > reading);
 }

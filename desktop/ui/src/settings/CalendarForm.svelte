@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { call, reason } from "../lib/bridge";
+  import { call, chooseCalendar, reason } from "../lib/bridge";
   import { t } from "../lib/l10n";
   import { rows, text } from "../lib/read";
   import PillButton from "../parts/PillButton.svelte";
@@ -61,8 +61,14 @@
       }));
     });
 
+  const pick = () =>
+    attempt(async () => {
+      address = (await chooseCalendar()) ?? address;
+    });
+
   function choose(next: Kind): void {
     kind = next;
+    secret = "";
     problem = "";
     found = undefined;
   }
@@ -84,11 +90,16 @@
       aria-label={t("Private link")}
     />
   {:else}
-    <input
-      bind:value={address}
-      placeholder={kind === "file" ? "/…/calendar.ics" : "https://caldav.icloud.com"}
-      aria-label={t("Address")}
-    />
+    <div>
+      <input
+        bind:value={address}
+        placeholder={kind === "file" ? "/…/calendar.ics" : "https://caldav.icloud.com"}
+        aria-label={t("Address")}
+      />
+      {#if kind === "file"}
+        <PillButton text={t("Choose…")} {busy} act={() => void pick()} />
+      {/if}
+    </div>
   {/if}
   {#if kind === "account"}
     <input bind:value={user} placeholder={t("User")} aria-label={t("User")} autocomplete="off" />
@@ -114,9 +125,9 @@
   <footer>
     <PillButton text={t("Cancel")} act={done} />
     {#if kind === "account"}
-      <PillButton text={t("Find calendars")} look="filled" {busy} disabled={!ready} act={() => void find()} />
+      <PillButton text={t("Find calendars")} look="filled" {busy} disabled={!ready} submit />
     {:else}
-      <PillButton text={t("Add")} look="filled" {busy} disabled={!ready} act={() => void add({})} />
+      <PillButton text={t("Add")} look="filled" {busy} disabled={!ready} submit />
     {/if}
   </footer>
 </form>
@@ -137,14 +148,19 @@
   input {
     height: 30px;
     padding: 0 9px;
-    border: 1px solid transparent;
     border-radius: 7px;
     background: var(--chip);
     font-size: 13px;
   }
 
-  input:focus {
-    border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  div input {
+    flex: 1;
   }
 
   li {

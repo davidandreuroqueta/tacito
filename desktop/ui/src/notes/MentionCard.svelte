@@ -10,7 +10,7 @@
 </script>
 
 <Card>
-  <header>
+  <header role="status">
     <i></i>
     <h2>{mention.reason === "question" ? t("You were asked") : t("You were mentioned")}</h2>
     <span class="digits">{t("min %@", duration(mention.at))}</span>

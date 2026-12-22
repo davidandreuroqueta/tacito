@@ -5,6 +5,9 @@
   "%@.wav: could not write (%@)": {
     "es": "%@.wav: no se pudo escribir (%@)"
   },
+  "%lld min · %@. %@": {
+    "es": "%lld min · %@. %@"
+  },
   "%lld samples learned · stays on this computer": {
     "es": "%lld muestras aprendidas · se queda en este ordenador"
   },
@@ -32,6 +35,9 @@
   "Another program uses %@": {
     "es": "Otro programa usa %@"
   },
+  "Answers": {
+    "es": "Respuestas"
+  },
   "Ask Tácito (Ctrl+J)": {
     "es": "Pregunta a Tácito (Ctrl+J)"
   },
@@ -46,6 +52,12 @@
   },
   "Catches up every minute while you record, on this computer.": {
     "es": "Se pone al día cada minuto mientras grabas, en este ordenador."
+  },
+  "Choose “All” to see the whole transcript.": {
+    "es": "Elige «Todos» para ver la transcripción entera."
+  },
+  "Choose…": {
+    "es": "Elegir…"
   },
   "Counted on this computer, from what each provider reports. Prompts and answers are not stored.": {
     "es": "Se cuenta en este ordenador con lo que informa cada proveedor. No se guardan ni las preguntas ni las respuestas."
@@ -92,6 +104,9 @@
   "I cannot read %@: %@": {
     "es": "No puedo leer %@: %@"
   },
+  "I could not copy it: %@": {
+    "es": "No he podido copiarlo: %@"
+  },
   "It appears here when the meeting is transcribed, on this computer.": {
     "es": "Aparece aquí cuando la reunión se transcribe, en este ordenador."
   },
@@ -115,6 +130,9 @@
   },
   "No sound arrives from the microphone; it will be recorded when it does": {
     "es": "No llega sonido del micro; se grabará cuando llegue"
+  },
+  "Nobody on this side has spoken yet": {
+    "es": "Nadie de este lado ha hablado todavía"
   },
   "Not available": {
     "es": "No disponible"
@@ -160,6 +178,9 @@
   },
   "Ready": {
     "es": "Listo"
+  },
+  "Remove?": {
+    "es": "¿Quitar?"
   },
   "Saved in the password store of the system": {
     "es": "Guardada en el almacén de contraseñas del sistema"
@@ -236,14 +257,23 @@
   "The pipeline files are missing from the installation": {
     "es": "Faltan los ficheros del pipeline en la instalación"
   },
+  "The pipeline is from another version of Tácito: set it up again": {
+    "es": "El pipeline es de otra versión de Tácito: vuelve a prepararlo"
+  },
   "The screen can only be recorded in an X11 session, not in Wayland": {
     "es": "La pantalla solo se puede grabar en una sesión X11, no en Wayland"
+  },
+  "The screen cannot be recorded here. Permissions says why.": {
+    "es": "Aquí no se puede grabar la pantalla. En Permisos está el motivo."
   },
   "The setup failed; see %@": {
     "es": "La preparación falló; mira %@"
   },
   "The sound server stopped; waiting for it": {
     "es": "El servidor de sonido se ha parado; espero a que vuelva"
+  },
+  "These are the first %lld. Search to find the rest.": {
+    "es": "Estas son las primeras %lld. Busca para encontrar el resto."
   },
   "This desktop offers no global shortcuts. In the keyboard settings of the system, assign one to the command %@": {
     "es": "Este escritorio no ofrece atajos globales. En los ajustes de teclado del sistema, asigna uno al comando %@"
@@ -272,8 +302,14 @@
   "Tácito only reads your calendar: it names the meetings, prepares the brief and knows who attends.": {
     "es": "Tácito solo lee tu calendario: pone título a las reuniones, prepara el brief y sabe quién asiste."
   },
+  "Tácito reads no calendar yet, so your next meetings do not appear here.": {
+    "es": "Tácito aún no lee ningún calendario, así que tus próximas reuniones no salen aquí."
+  },
   "Tácito's menu, always at hand": {
     "es": "El menú de Tácito, siempre a mano"
+  },
+  "Uninstall?": {
+    "es": "¿Desinstalar?"
   },
   "Use my calendar": {
     "es": "Usar mi calendario"
@@ -295,6 +331,9 @@
   },
   "Windows could not open %@": {
     "es": "Windows no ha podido abrir %@"
+  },
+  "Word or name": {
+    "es": "Palabra o nombre"
   },
   "Written in your voice from the summary. Nothing is sent until you send it from your mail.": {
     "es": "Escrito con tu voz a partir del resumen. No se envía nada hasta que tú lo mandes desde tu correo."

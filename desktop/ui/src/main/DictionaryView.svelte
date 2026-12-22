@@ -22,7 +22,11 @@
       dictionary.add();
     }}
   >
-    <input bind:value={dictionary.typed} placeholder={t("Add a word or a name, e.g. IBKR")} />
+    <input
+      bind:value={dictionary.typed}
+      placeholder={t("Add a word or a name, e.g. IBKR")}
+      aria-label={t("Word or name")}
+    />
     <button disabled={!dictionary.canAdd}>{t("Add")}</button>
   </form>
   {#if dictionary.error}<Problem text={dictionary.error} />{/if}
@@ -69,10 +73,6 @@
     border-radius: 10px;
     background: var(--chip);
     font-size: 14px;
-  }
-
-  input:focus {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
   }
 
   form button {

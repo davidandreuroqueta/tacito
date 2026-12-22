@@ -22,7 +22,7 @@
 <ConnectHeader />
 <Group title={t("You")}>
   <Row title={t("Your name")} subtitle={t("How your voice is labelled in transcripts")}>
-    <Field text={t("Your name")} value={values?.me ?? ""} commit={(me) => void settings.set("me", me)} />
+    <Field label={t("Your name")} value={values?.me ?? ""} commit={(me) => void settings.set("me", me)} />
   </Row>
   <Row
     title={t("Language of summaries")}
@@ -43,6 +43,7 @@
 <Group title={t("Follow-up email")}>
   <Row title={t("Your email")} subtitle={t("Left out of the recipients of the drafts")}>
     <Field
+      label={t("Your email")}
       text={t("you@company.com")}
       value={values?.email ?? ""}
       commit={(email) => void settings.set("email.my_email", email || null)}
@@ -50,6 +51,7 @@
   </Row>
   <Row title={t("Writing style")} subtitle={t("A short guide, or the path of a file with one")}>
     <Field
+      label={t("Writing style")}
       text={t("Short sentences, no greetings")}
       value={values?.emailStyle ?? ""}
       commit={(style) => void settings.set("email.style", style || null)}

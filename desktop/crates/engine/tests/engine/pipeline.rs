@@ -18,6 +18,16 @@ case "$1" in
 esac
 "#;
 
+const STUBBORN: &str = r#"
+case "$1" in
+  process)
+    trap 'sleep 0.3; echo stopped >> "$(dirname "$0")/calls"; exit 1' TERM
+    echo ready >> "$(dirname "$0")/calls"
+    while :; do sleep 0.05; done ;;
+  *) echo '{"ok": true}' ;;
+esac
+"#;
+
 fn calls(world: &World) -> String {
     fs::read_to_string(world.home.path().join("calls")).unwrap_or_default()
 }
@@ -98,4 +108,16 @@ fn without_the_pipeline_requests_say_how_to_fix_it() {
     assert!(answer["error"].as_str().unwrap().contains("Settings"), "{answer}");
     let setup = world.call("pipeline.setup", json!({}));
     assert!(setup.get("error").is_some());
+}
+
+#[test]
+fn quitting_waits_for_the_pipeline_to_stop() {
+    let mut world = World::with_pipeline(json!({}), Some(STUBBORN));
+    record(&mut world);
+    world.menu(MenuAction::Stop);
+    world.until("processing", |world| calls(world).contains("ready"));
+    world.menu(MenuAction::Quit);
+    world.until("finished", |world| world.engine.finished);
+    assert!(calls(&world).contains("stopped"));
+    assert!(world.seen.borrow().closed);
 }

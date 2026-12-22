@@ -1,4 +1,6 @@
 <script lang="ts" generics="T extends string">
+  import { rove } from "../lib/keys";
+
   type Properties = {
     choices: { value: T; text: string }[];
     value: T;
@@ -7,11 +9,24 @@
     choose: (value: T) => void;
   };
   let { choices, value, width, text, choose }: Properties = $props();
+  const reachable = $derived(
+    Math.max(
+      choices.findIndex((choice) => choice.value === value),
+      0,
+    ),
+  );
 </script>
 
 <div role="radiogroup" aria-label={text} style:width="{width}px">
-  {#each choices as choice (choice.value)}
-    <button role="radio" aria-checked={value === choice.value} onclick={() => choose(choice.value)}>
+  {#each choices as choice, index (choice.value)}
+    <button
+      type="button"
+      role="radio"
+      aria-checked={value === choice.value}
+      tabindex={index === reachable ? 0 : -1}
+      onkeydown={rove}
+      onclick={() => choose(choice.value)}
+    >
       {choice.text}
     </button>
   {/each}

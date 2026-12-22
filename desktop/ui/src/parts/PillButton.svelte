@@ -10,7 +10,8 @@
     size?: "small" | "medium";
     busy?: boolean;
     disabled?: boolean;
-    act: () => void;
+    submit?: boolean;
+    act?: () => void;
   };
   let {
     text,
@@ -19,11 +20,18 @@
     size = "small",
     busy = false,
     disabled = false,
+    submit = false,
     act,
   }: Properties = $props();
 </script>
 
-<button class="{look} {size}" onclick={act} disabled={busy || disabled} class:busy>
+<button
+  type={submit ? "submit" : "button"}
+  class="{look} {size}"
+  onclick={act}
+  disabled={busy || disabled}
+  class:busy
+>
   {#if busy}
     <Spinner size={11} />
   {:else if icon}

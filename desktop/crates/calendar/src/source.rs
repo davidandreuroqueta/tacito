@@ -13,6 +13,7 @@ use ureq::Agent;
 const TIMEOUT: Duration = Duration::from_secs(20);
 const LARGEST_REPLY: u64 = 20 * 1024 * 1024;
 const USER_AGENT: &str = "Tacito";
+const DOWNLOAD: &str = "GET";
 
 static AGENT: LazyLock<Agent> = LazyLock::new(|| {
     Agent::config_builder()
@@ -65,6 +66,7 @@ pub struct Request<'a> {
 
 pub struct Reply {
     pub status: u16,
+    pub location: Option<String>,
     pub text: String,
 }
 
@@ -79,7 +81,7 @@ pub fn load(source: &Source, secret: &str, window: &Window) -> Result<Vec<Event>
                 .filter(|scheme| scheme.eq_ignore_ascii_case("webcal://"))
                 .map_or_else(|| address.to_owned(), |_| format!("https://{}", &address[9..]));
             let request = Request {
-                method: "GET",
+                method: DOWNLOAD,
                 address: &address,
                 credentials: None,
                 headers: &[],
@@ -119,11 +121,16 @@ pub fn send(request: Request) -> Result<Reply, Phrase> {
     }
     let unreachable = |error: ureq::Error| phrase!("I cannot reach the calendar: %@", error.to_string());
     let built = builder.body(request.body).map_err(|_| phrase!("That address is not valid"))?;
-    let options = AGENT.configure_request(built).http_status_as_error(false).build();
-    let mut response = AGENT.run(options).map_err(unreachable)?;
+    let mut options = AGENT.configure_request(built).http_status_as_error(false);
+    if request.method != DOWNLOAD {
+        options = options.max_redirects(0);
+    }
+    let mut response = AGENT.run(options.build()).map_err(unreachable)?;
     let status = response.status().as_u16();
+    let location =
+        response.headers().get("location").and_then(|value| value.to_str().ok()).map(str::to_owned);
     let text = response.body_mut().with_config().limit(LARGEST_REPLY).lossy_utf8(true).read_to_string();
-    Ok(Reply { status, text: text.map_err(unreachable)? })
+    Ok(Reply { status, location, text: text.map_err(unreachable)? })
 }
 
 fn basic(user: &str, password: &str) -> String {

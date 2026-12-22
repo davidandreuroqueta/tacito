@@ -63,7 +63,7 @@
 
   .named {
     gap: 6px;
-    background: var(--pink);
+    background: var(--pink-fill);
     color: #ffffff;
     font-size: 12.5px;
   }
