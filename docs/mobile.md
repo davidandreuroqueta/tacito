@@ -6,6 +6,13 @@ phone only when you share it or send it.
 
 ![Recording, summary, transcript and the list of meetings on an iPhone](images/mobile.webp)
 
+## Install it
+
+- **Android 10 or later:** download `tacito-android-1.0.0.apk` from
+  [the 0.5.0 release](https://github.com/davidandreuroqueta/tacito/releases/tag/v0.5.0) and open it on the phone.
+  Android asks you to allow the installation from your browser. An app installed this way does not update by itself.
+- **iPhone:** it is on its way to the App Store. Until then, [build it](#build-and-test) with Xcode.
+
 ## The path of a meeting
 
 1. **Record.** Press Record, put the phone on the table and write notes; each line keeps its minute, and "Mark" leaves
