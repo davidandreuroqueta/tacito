@@ -44,6 +44,17 @@ public struct ProviderPreset: Equatable, Sendable, Identifiable {
     }
 }
 
+extension LLMSettings {
+    public var needsModel: Bool { effectiveModel("summary") == nil }
+}
+
+extension ModelList {
+    public func firstModel(for llm: LLMSettings) -> String? {
+        guard llm.needsModel, ProviderPreset.current(llm).place == .local else { return nil }
+        return suggested
+    }
+}
+
 public enum SettingsCommand {
     public static let roles = ["summary", "after", "email", "live", "brief"]
     public static let get = ["settings", "get"]
@@ -63,6 +74,12 @@ public enum SettingsCommand {
 
     public static func models(provider: String, baseURL: String?) -> [String] {
         ["models", "--provider", provider] + (baseURL.map { ["--base-url", $0] } ?? [])
+    }
+
+    public static func models(for llm: LLMSettings) -> [String] {
+        models(
+            provider: llm.provider,
+            baseURL: llm.provider == "openai-compatible" ? llm.openaiCompatible.baseURL : nil)
     }
 
     public static func usage(days: Int) -> [String] { ["usage", "--days", String(days)] }

@@ -7,13 +7,14 @@ from collections.abc import Iterator
 
 from tacito import config, files, legacy, storage
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 People = dict[str, list[JsonObject]]
 
 
 class DamagedLibraryError(RuntimeError):
     def __init__(self, path: str) -> None:
-        super().__init__(f"the library of voices cannot be read, so it was not changed: {path}")
+        super().__init__(message("voices_unreadable", path=path))
 
 
 def library_path() -> str:

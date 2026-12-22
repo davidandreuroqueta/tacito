@@ -15,6 +15,13 @@ fn the_last_json_line_is_the_answer() {
 }
 
 #[test]
+fn a_translated_reason_is_shown_and_its_english_is_logged() {
+    let output = r#"{"ok": false, "error": "translated", "error_en": "original"}"#;
+    let failure = reply::parse(output, 1).unwrap_err();
+    assert_eq!((failure.text.as_str(), failure.english.as_str()), ("translated", "original"));
+}
+
+#[test]
 fn a_list_is_a_json_array() {
     assert_eq!(reply::parse_list("list", "[1, 2]", 0).unwrap().len(), 2);
     let failure = reply::parse_list("list", "{}", 2).unwrap_err();

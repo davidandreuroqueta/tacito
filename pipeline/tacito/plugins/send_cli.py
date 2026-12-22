@@ -33,6 +33,6 @@ def main(args: list[str]) -> int:
     try:
         out = meeting_send.request(os.path.abspath(parsed.folder), parsed.plugin, hook_index=int(parsed.hook))
     except (manifest.PluginError, OSError) as e:
-        out = {"ok": False, "plugin": parsed.plugin, "error": json_line.error_text(str(e))}
+        out = {"plugin": parsed.plugin, **json_line.failure(e)}
     print(json.dumps(out, ensure_ascii=False))
     return 0 if out.get("ok") else 1

@@ -78,12 +78,19 @@ Plugins shows them with their icon, summary and README, and installs them with o
 ```
 
 `install` copies the folder into `plugins.dir`; the copy is still disabled and goes through the same approval below.
-`uninstall` removes that copy (only the link, if you linked the folder), disables it and keeps its data folder.
+`uninstall` disables the plugin, deletes the keys you saved for it, removes that copy (only the link, if you linked the
+folder) and keeps its data folder.
+
+The app says "From Tácito" only of an exact copy of a bundled plugin. A folder with the name of a bundled plugin and
+other files (one you edited, one from an older version or another plugin altogether) shows "Differs from Tácito's", and
+nothing about it is taken from the bundled one. You can uninstall it too: the app asks first, because its folder is
+deleted with your changes.
 
 ### Custom plugins
 
 Any other folder in `plugins.dir` is a custom plugin: the app lists it apart, with the same approval, and you remove it
-by deleting its folder (`uninstall` refuses it).
+by deleting its folder (`uninstall` refuses it). Delete its keys first, with Delete in its page or
+`plugins config <name> <KEY> --unset`: they stay in the Keychain, and another plugin with the same name would get them.
 
 Pipeline commands run with the interpreter of the pipeline's own environment,
 `<clone>/pipeline/.venv/bin/python -I -m tacito`, where `<clone>` is the folder of your clone. The system `python3`
@@ -100,8 +107,10 @@ cannot import `tacito`.
    Without `--hash` it does not enable and prints the approval to review.
 6. Try it: `<clone>/pipeline/.venv/bin/python -I -m tacito plugins test <name> <event>`.
 
-In the app, Settings lists each plugin and shows the same approval before you enable it (here the bundled-style
-example `issue-keys`):
+In the app, Settings lists each plugin and shows the same approval before you enable it: the commands it runs, the
+servers it connects to, the names of the environment variables and headers it gets, the tools it calls with the input
+it sends them, the words a live hook looks for, what it receives and when. Here is the bundled-style example
+`issue-keys`:
 
 <img src="images/plugin-approval.png" alt="Settings, Plugins section: the approval shown before enabling the issue-keys example" width="360">
 
@@ -140,8 +149,10 @@ no `headers` and does not appear in `plugins list`. A mistake in it is recorded 
 Every other event has a 120 s limit. Output is capped at 1 MB.
 
 A `live.segments` hook that fails gets the same batch again on the next call (up to three failures in a row, which
-silence the plugin for that meeting), so it should be idempotent too. The `segments` scope only covers live batches:
-`meeting.processed` gives the full text only through `transcript`.
+silence the plugin for that meeting), so it should be idempotent too. With `match`, each call counts on its own: one
+that the tool answers with an error does not lose the cards of the others and does not silence the plugin.
+
+The `segments` scope only covers live batches: `meeting.processed` gives the full text only through `transcript`.
 
 Use `meeting.send` instead of `meeting.processed` when the plugin sends a meeting somewhere other people can read it:
 nothing goes unless the user chooses it, meeting by meeting, and the result is shown in the meeting (see `send` in
@@ -180,7 +191,8 @@ An output may carry `"cards": [...]`, shown in the meeting panel. Each card:
 `{"id", "title", "subtitle", "fields": [{"label", "value"}], "url", "state": "ok" | "pending" | "error", "at_s"}`.
 `at_s` is the second of the meeting the card belongs to (by default, the start of the segment that triggered it); a
 card that still says `minute` is read as `at_s`. Tácito keeps at most 20 cards, trims long texts and drops URLs that
-are not `http(s)`.
+are not `http(s)`. A card replaces the one with the same `id` from the same event, so a `meeting.processed` card never
+takes the place of the one shown while recording.
 
 ## Commands
 
@@ -203,9 +215,12 @@ echo value | <clone>/pipeline/.venv/bin/python -I -m tacito plugins config <name
 For what each scope sends to a plugin, and where a plugin may send it, see [privacy.md](privacy.md).
 
 - Plugins run as your user, with no sandbox. Install only plugins whose code you trust.
-- Approval is tied to a hash of every file in the plugin folder (path, execute bit and content; `__pycache__`, `*.pyc`,
-  `.DS_Store` and tool caches excluded). Any change, a hook script included, stops the plugin until you approve it
-  again. Programs outside the folder that the plugin launches are not covered.
+- Approval is tied to a hash of every file in the plugin folder (path, execute bit and content), compiled Python and tool
+  caches included; only the `.DS_Store` files that the Finder writes are left out. Any change stops the plugin until you
+  approve it again. Links that leave the folder are refused, so keep a virtual environment outside it (or let
+  `uv` install what the script declares, as [`issue-keys`](../plugins/examples/issue-keys/README.md) does). Programs outside the folder that the plugin launches are not covered.
+- Tácito sets `PYTHONDONTWRITEBYTECODE=1` for the plugin, so Python leaves no `__pycache__` in the folder. If you run the
+  scripts by hand or point a linter at them, delete the caches they leave or approve the plugin again.
 - Commands run without a shell, in the plugin folder, with a minimal environment plus your plugin's secrets. On
   timeout the whole process group is killed, but a process the plugin starts in its own session escapes it.
 - A failing plugin never stops recording, transcription or the summary. Errors keep only the reason, never data.

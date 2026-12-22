@@ -3,7 +3,7 @@ import TacitoCore
 
 struct NoticeBanner: View {
     let text: String
-    let dismiss: () -> Void
+    var dismiss: (() -> Void)?
 
     private static let tint = Color(nsColor: NSColor(hex: 0xB45309))
     private static let fill = Color(nsColor: NSColor(hex: 0xFFF7ED))
@@ -19,8 +19,10 @@ struct NoticeBanner: View {
                 .lineLimit(4).fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            IconButton(symbol: "xmark", help: L10n.text("Dismiss the notice"), action: dismiss)
-                .padding(.top, -5)
+            if let dismiss {
+                IconButton(symbol: "xmark", help: L10n.text("Dismiss the notice"), action: dismiss)
+                    .padding(.top, -5)
+            }
         }
         .padding(.leading, 12).padding(.trailing, 4).padding(.vertical, 9)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Self.fill))

@@ -91,8 +91,9 @@ Avisa a las personas de tus reuniones de que estás grabando. La explicación co
 
   ```
   mkdir -p ~/.local/share/whisper-models
-  curl -L -o ~/.local/share/whisper-models/ggml-large-v3-turbo.bin \
-    https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+  curl -fL -o ~/.local/share/whisper-models/ggml-large-v3-turbo.bin \
+    https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin
+  echo "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69  $HOME/.local/share/whisper-models/ggml-large-v3-turbo.bin" | shasum -a 256 -c
   ```
 
 - Un proveedor de modelo para los resúmenes: Claude Code (el predeterminado, con tu propio inicio de sesión), la API

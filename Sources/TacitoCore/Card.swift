@@ -71,7 +71,7 @@ public struct Card: Codable, Hashable, Sendable {
         atSeconds = try? container.decode(Double.self, forKey: .atSeconds)
     }
 
-    public var key: String { "\(plugin)/\(id)" }
+    public var key: String { "\(plugin)/\(event)/\(id)" }
 
     public var link: URL? {
         guard let text = url, let url = URL(string: text), ["https", "http"].contains(url.scheme?.lowercased() ?? "")

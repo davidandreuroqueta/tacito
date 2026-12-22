@@ -4,7 +4,7 @@ import os
 import time
 from enum import StrEnum
 
-from tacito import audio, config, json_line, storage
+from tacito import audio, config, json_line, messages, storage
 from tacito.json_types import JsonObject
 from tacito.storage import State
 
@@ -66,7 +66,7 @@ def summary_ended(folder: str, error: Exception | None) -> JsonObject:
     def record(meta: JsonObject) -> None:
         meta["unfinished"] = Left.DELIVERY
         if error is not None:
-            reason = json_line.error_text(str(error) or type(error).__name__)
+            reason = json_line.error_text(messages.shown(error) or type(error).__name__)
             meta.update(summary_error=reason, retries=meta.get("retries", 0) + 1)
         elif meta.pop("summary_error", None):
             meta.pop("plugins_processed", None)

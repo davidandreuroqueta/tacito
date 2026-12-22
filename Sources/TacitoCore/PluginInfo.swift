@@ -10,6 +10,8 @@ public struct PluginServer: Decodable, Equatable, Sendable {
     public var kind: String
     public var command: String?
     public var url: String?
+    public var env: [String]?
+    public var headers: [String]?
 }
 
 public struct PluginHook: Decodable, Equatable, Sendable {
@@ -19,7 +21,10 @@ public struct PluginHook: Decodable, Equatable, Sendable {
     public var label: String?
     public var server: String?
     public var tool: String?
+    public var input: String?
+    public var match: String?
     public var command: String?
+    public var env: [String]?
 }
 
 public struct PluginConfigField: Decodable, Equatable, Sendable {

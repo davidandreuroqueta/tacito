@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 
+from tacito.messages import message
 from tacito.plugins import manifest
 from tacito.plugins.manifest import ConfigType
 
@@ -39,7 +40,8 @@ def typed(field: manifest.ConfigField, value: object) -> Value:
     elif kind == ConfigType.NUMBER:
         typed = _numeric(value)
     if typed is None:
-        raise manifest.PluginError(f"{field.key} must be a {kind}")
+        reason = message("must_be_a_boolean" if kind == ConfigType.BOOLEAN else "must_be_a_number")
+        raise manifest.PluginError(message("setting", key=field.key, reason=reason))
     return typed
 
 

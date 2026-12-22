@@ -8,38 +8,31 @@ public struct PluginEntry: Identifiable, Equatable, Sendable {
     public var scopes: [String]
     public var events: [String]
     public var installed: PluginInfo?
-    public var available: Bool
     public var id: String { name }
 
     public static func merge(installed: [PluginInfo], catalog: [CatalogPlugin]) -> [PluginEntry] {
         var entries = installed.map { plugin in
-            let bundled = catalog.first { $0.name == plugin.name }
-            var display = plugin.display
-            if let bundled {
-                display.bundled = true
-                if display.name == plugin.name { display.name = bundled.display.name }
-                if display.summary == plugin.description { display.summary = bundled.display.summary }
-                if display.category == nil { display.category = bundled.display.category }
-                if display.author == nil { display.author = bundled.display.author }
-                if display.readme == nil { display.readme = bundled.display.readme }
-                if display.symbol == nil && display.icon == nil {
-                    display.symbol = bundled.display.symbol
-                    display.tint = bundled.display.tint
-                }
-            }
-            return PluginEntry(
-                name: plugin.name, display: display, version: plugin.version, description: plugin.description,
+            PluginEntry(
+                name: plugin.name, display: plugin.display, version: plugin.version, description: plugin.description,
                 scopes: plugin.scopes,
                 events: plugin.hooks.map(\.event).reduce(into: []) { if !$0.contains($1) { $0.append($1) } },
-                installed: plugin, available: bundled != nil)
+                installed: plugin)
         }
         for item in catalog where !entries.contains(where: { $0.name == item.name }) {
             entries.append(
                 PluginEntry(
                     name: item.name, display: item.display, version: item.version, description: item.description,
-                    scopes: item.scopes, events: item.events, installed: nil, available: true))
+                    scopes: item.scopes, events: item.events, installed: nil))
         }
         return entries
+    }
+}
+
+extension PluginEntry {
+    public static func uninstallWarning(modified: Bool) -> String {
+        modified
+            ? L10n.text("This deletes its folder, with everything you changed in it, and the keys you saved for it.")
+            : L10n.text("This deletes its folder and the keys you saved for it.")
     }
 }
 

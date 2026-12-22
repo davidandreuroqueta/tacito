@@ -7,6 +7,7 @@ MainActor.assumeIsolated {
         L10n.language = ProcessInfo.processInfo.environment["TACITO_CAPTURE_LANG"].flatMap { $0.isEmpty ? nil : $0 }
         PanelCapture.run(in: directory)
     }
+    PrivateFiles.becomeTheDefault()
     Log.open()
     let app = NSApplication.shared
     let delegate = AppDelegate()

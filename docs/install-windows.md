@@ -38,26 +38,34 @@ Get-FileHash .\Tacito_*_x64-setup.exe
    winget install astral-sh.uv
    ```
 
-2. **whisper.cpp**, which transcribes. Download `whisper-bin-x64.zip` from the newest
-   [release of whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases) that has files attached. With an NVIDIA
-   card, take the `cuda` one for x64 instead. Unzip it here, where Tácito looks for it:
+2. **whisper.cpp**, which transcribes. Download it from the b5907
+   [release of whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), check it, and unzip it where
+   Tácito looks for it. The second command must say `True`:
 
    ```
+   curl.exe -fLO https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip
+   (Get-FileHash .\whisper-bin-x64.zip).Hash -eq "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b"
    Expand-Archive .\whisper-bin-x64.zip "$env:LOCALAPPDATA\Programs\whisper.cpp"
    & "$env:LOCALAPPDATA\Programs\whisper.cpp\Release\whisper-cli.exe" --help
    ```
 
-   If the second command asks for a DLL, install the Visual C++ runtime:
+   With an NVIDIA card, take one of the `cuda` files for x64 of that page instead, and compare its SHA-256 with the one
+   GitHub shows next to it.
+
+   If the last command asks for a DLL, install the Visual C++ runtime:
    `winget install Microsoft.VCRedist.2015+.x64`.
 3. **The model** (about 1.6 GB):
 
    ```
    New-Item -ItemType Directory -Force "$HOME\.local\share\whisper-models"
-   curl.exe -L -o "$HOME\.local\share\whisper-models\ggml-large-v3-turbo.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+   curl.exe -fL -o "$HOME\.local\share\whisper-models\ggml-large-v3-turbo.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin
+   (Get-FileHash "$HOME\.local\share\whisper-models\ggml-large-v3-turbo.bin").Hash -eq "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
    ```
 
+   The last command must say `True`. If it does not, delete the file and download it again.
+
    On a computer without a graphics card, `ggml-large-v3-turbo-q5_0.bin` from the same place is a third of the size and
-   lighter to run. Keep its name.
+   lighter to run. Keep its name. Its SHA-256 is `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2`.
 
 ## 4. Prepare the pipeline
 

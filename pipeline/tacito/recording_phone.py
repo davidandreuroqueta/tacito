@@ -9,6 +9,7 @@ from typing import NamedTuple
 
 from tacito import config, files, index, recording_import, storage, transcript_md
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.storage import State
 
 EXTENSION = ".tacito"
@@ -41,7 +42,7 @@ def _unpack(file: str, folder: str) -> None:
     with zipfile.ZipFile(file) as bundle:
         for entry in bundle.infolist():
             if entry.file_size > MAX_BYTES.get(entry.filename, -1):
-                raise RuntimeError(f"unexpected file in the meeting: {entry.filename[:80]}")
+                raise RuntimeError(message("phone_unexpected_file", file=entry.filename[:80]))
             with bundle.open(entry) as source, open(os.path.join(folder, entry.filename), "wb") as target:
                 shutil.copyfileobj(source, target)
 
@@ -67,10 +68,10 @@ def _phone_meta(folder: str, file: str) -> JsonObject:
         phone_id = _text(sent["phone"]["id"])
         duration = int(sent["duration_s"])
     except (OSError, ValueError, KeyError, TypeError) as e:
-        raise NotAPhoneMeeting(f"the file is not a meeting of the phone app: {type(e).__name__}: {e}") from e
+        raise NotAPhoneMeeting(message("not_a_phone_meeting", detail=f"{type(e).__name__}: {e}")) from e
     has_audio = os.path.exists(os.path.join(folder, AUDIO))
     if not has_audio and not storage.read_turns(folder):
-        raise RuntimeError("the meeting has neither audio nor a transcript")
+        raise RuntimeError(message("phone_meeting_empty"))
     typed = sent.get("title_source") == storage.TitleSource.YOU
     return {
         "kind": "meeting",
@@ -132,7 +133,7 @@ def import_phone_meeting(file: str, *, process_now: bool = False) -> Imported:
         try:
             _unpack(file, unpacked)
         except zipfile.BadZipFile as e:
-            raise NotAPhoneMeeting(f"not a meeting of the phone app: {file}: {e}") from e
+            raise NotAPhoneMeeting(message("not_a_phone_meeting", detail=str(e))) from e
         meta = _phone_meta(unpacked, file)
         known = _already_imported(meta["phone"]["id"])
         if known:

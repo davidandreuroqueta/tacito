@@ -28,6 +28,7 @@ EXAMPLES = os.path.join(
 EXT = {
     "api": 1,
     "scopes": ["tasks"],
+    "headers": {"web": {"Authorization": "Bearer hidden"}},
     "userConfig": {
         "TOKEN": {"type": "string", "title": "Token", "sensitive": True},
         "TEAM": {"type": "string", "title": "Team", "required": True},
@@ -46,7 +47,11 @@ EXT = {
     },
 }
 SERVERS = {
-    "srv": {"command": "uv", "args": ["run", "--script", "${PLUGIN_ROOT}/server.py"]},
+    "srv": {
+        "command": "uv",
+        "args": ["run", "--script", "${PLUGIN_ROOT}/server.py"],
+        "env": {"TRACKER_URL": "https://hidden.example"},
+    },
     "web": {"type": "streamable-http", "url": "https://tracker.example/mcp"},
 }
 
@@ -94,11 +99,22 @@ class PluginCliTests(CliCase):
                 "kind": "stdio",
                 "url": None,
                 "command": shlex.join(["uv", "run", "--script", f"{self.root}/server.py"]),
+                "env": ["TOKEN", "TRACKER_URL"],
+                "headers": [],
             },
         )
         self.assertEqual(
-            servers["web"], {"name": "web", "kind": "http", "command": None, "url": "https://tracker.example/mcp"}
+            servers["web"],
+            {
+                "name": "web",
+                "kind": "http",
+                "command": None,
+                "url": "https://tracker.example/mcp",
+                "env": [],
+                "headers": ["Authorization"],
+            },
         )
+        self.assertNotIn("hidden", json.dumps(servers))
         self.assertNotIn(data, json.dumps(servers))
         hooks = {h["event"]: h for h in p["hooks"]}
         self.assertEqual(
@@ -110,10 +126,14 @@ class PluginCliTests(CliCase):
                 "label": "Tracker",
                 "server": "srv",
                 "tool": "save_issue",
+                "input": '{\n  "title": "{{task.text}}"\n}',
+                "match": None,
                 "command": None,
+                "env": [],
             },
         )
         self.assertEqual(hooks["brief.daily"]["command"], shlex.join([f"{self.root}/hook.sh", "--fast"]))
+        self.assertEqual((hooks["brief.daily"]["input"], hooks["brief.daily"]["env"]), (None, ["TOKEN"]))
         fields = {f["key"]: f for f in p["user_config"]}
         self.assertEqual(
             fields["TOKEN"],
@@ -129,6 +149,16 @@ class PluginCliTests(CliCase):
             },
         )
         self.assertEqual((fields["TEAM"]["value"], fields["TEAM"]["set"]), (None, False))
+
+    def test_the_approval_shows_what_a_live_hook_looks_for(self):
+        ext = {
+            "scopes": ["segments"],
+            "hooks": {"live.segments": [{"type": "mcp_tool", "server": "srv", "tool": "look", "match": "ACME-\\d+"}]},
+        }
+        write_plugin(self.dir, "keys", ext, servers=SERVERS)
+        _, out, _ = self.cli("enable", "keys")
+        (hook,) = out["approval"]["hooks"]
+        self.assertEqual((hook["match"], hook["tool"], hook["input"]), ("ACME-\\d+", "look", None))
 
     def test_list_works_without_sdk(self):
         with mock.patch.dict(sys.modules, {"mcp": None}):

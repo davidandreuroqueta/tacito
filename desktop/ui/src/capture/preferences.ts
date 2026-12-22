@@ -63,36 +63,46 @@ export function connections(): Fields {
   };
 }
 
-const LINEAR = { name: "linear", version: "0.1.0", scopes: ["meeting.meta", "tasks"] };
-const KEYS = { name: "issue-keys", version: "0.1.0", scopes: ["segments"] };
-const FILE = { name: "brief-to-file", version: "0.1.0", scopes: ["summary"] };
-
 export function installed(): Fields[] {
   const python = "/usr/bin/env python3 ${PLUGIN_ROOT}/hook.py";
   const hook = (event: string, kind: string, rest: Fields = {}) => [{ event, index: 0, kind, ...rest }];
+  const bundled = (name: string) => ({
+    ...catalog().find((plugin) => plugin["name"] === name),
+    source: "bundled",
+  });
   return [
     {
-      ...LINEAR,
-      description: fixture("Send meeting tasks to Linear"),
+      ...bundled("linear"),
       status: "enabled",
       hash: "h1",
-      servers: [{ name: "linear", kind: "http", url: "https://mcp.linear.app/mcp" }],
-      hooks: hook("task.send", "mcp_tool", { label: "Linear" }),
+      servers: [
+        { name: "linear", kind: "http", url: "https://mcp.linear.app/mcp", headers: ["Authorization"] },
+      ],
+      hooks: hook("task.send", "mcp_tool", {
+        label: "Linear",
+        tool: "save_issue",
+        input: '{\n  "title": "{{task.text}}"\n}',
+      }),
       user_config: [
         { key: "LINEAR_API_KEY", title: "Linear API key", sensitive: true, set: true },
         { key: "TEAM", title: fixture("Team name or key for new issues"), set: true, value: "ACME" },
       ],
     },
     {
-      ...KEYS,
-      description: fixture("Shows a card when someone mentions an issue key"),
+      ...bundled("issue-keys"),
       status: "disabled",
       hash: "h2",
       servers: [{ name: "keys", kind: "stdio", command: "uv run --script ${PLUGIN_ROOT}/server.py" }],
-      hooks: hook("live.segments", "mcp_tool"),
+      hooks: hook("live.segments", "mcp_tool", {
+        tool: "card_for_key",
+        input: '{\n  "key": "{{match}}"\n}',
+        match: String.raw`\b[A-Z][A-Z0-9]{1,9}-\d{1,6}\b`,
+      }),
     },
     {
-      ...FILE,
+      name: "brief-to-file",
+      version: "0.1.0",
+      scopes: ["summary"],
       description: fixture("Writes the daily brief to brief.txt"),
       status: "disabled",
       hash: "h3",
@@ -119,7 +129,9 @@ export function catalog(): Fields[] {
       events: ["meeting.processed"],
     },
     {
-      ...LINEAR,
+      name: "linear",
+      version: "0.1.0",
+      scopes: ["meeting.meta", "tasks"],
       description: fixture("Send meeting tasks to Linear"),
       display_name: "Linear",
       summary: fixture("Turns meeting tasks into Linear issues"),
@@ -130,7 +142,9 @@ export function catalog(): Fields[] {
       events: ["task.send"],
     },
     {
-      ...KEYS,
+      name: "issue-keys",
+      version: "0.1.0",
+      scopes: ["segments"],
       description: fixture("Shows a card when someone mentions an issue key"),
       display_name: "Issue keys",
       summary: fixture("A card when someone says an issue key"),

@@ -9,6 +9,7 @@ from enum import StrEnum
 from typing import TextIO
 
 from tacito import json_line, live, live_panel, live_transcribe, termination
+from tacito.cli_args import text_or_input
 from tacito.json_types import JsonObject
 
 
@@ -24,7 +25,7 @@ LIVE_ACTIONS = {"--transcribe": Action.TRANSCRIBE, "--segments": Action.SEGMENTS
 LIVE_OPTIONS = {"--mode": "mode", "--question": "question", "--since": "since"}
 LIVE_USAGE = (
     "usage: live <folder> --transcribe | --segments [--since SEC] | --cards | "
-    '--mode panel|summary|minute|five|questions|free [--question "text"]'
+    '--mode panel|summary|minute|five|questions|free [--question "text" | --question -]'
 )
 
 
@@ -120,7 +121,7 @@ def _run_live(parsed: LiveArgs) -> JsonObject:
         return plugin_live.live_cards(meeting_folder)
     if parsed.mode == PANEL_MODE:
         return live_panel.update_panel(meeting_folder)
-    return live.ask_live(meeting_folder, parsed.mode or "", parsed.question)
+    return live.ask_live(meeting_folder, parsed.mode or "", text_or_input(parsed.question or ""))
 
 
 def _run_live_cli(args: list[str], out: TextIO) -> int:

@@ -5,6 +5,7 @@ import sys
 from collections.abc import Callable
 
 from tacito import platforms
+from tacito.messages import message
 from tacito.plugins import manifest
 
 LIMIT_BYTES = 1_000_000
@@ -31,9 +32,14 @@ WINDOWS_ENV = (
 ENV_PROGRAM = "/usr/bin/env"
 PYTHON_NAMES = ("python3", "python")
 STATE_DIR_VAR = "TACITO_PLUGIN_STATE_DIR"
+KEEP_FOLDER_CLEAN = {"PYTHONDONTWRITEBYTECODE": "1"}
 
 
 class HookError(RuntimeError):
+    pass
+
+
+class AnswerError(HookError):
     pass
 
 
@@ -43,15 +49,15 @@ def process_env(secrets: dict[str, str], state_dir: str) -> dict[str, str]:
     env = {k: os.environ[k] for k in names if k in os.environ}
     if windows:
         env["PYTHONUTF8"] = "1"
-    return {**env, **secrets, STATE_DIR_VAR: state_dir}
+    return {**env, **KEEP_FOLDER_CLEAN, **secrets, STATE_DIR_VAR: state_dir}
 
 
 def start_failed(e: OSError) -> HookError:
-    return HookError(f"could not start ({type(e).__name__})")
+    return HookError(message("plugin_did_not_start", detail=type(e).__name__))
 
 
 def timed_out(timeout: float) -> HookError:
-    return HookError(f"timed out after {timeout:g} s")
+    return HookError(message("plugin_too_slow", seconds=f"{timeout:g}"))
 
 
 def expander(p: manifest.Plugin, state_dir: str) -> Callable[[str], str]:

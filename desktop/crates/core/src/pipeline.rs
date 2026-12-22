@@ -1,4 +1,4 @@
-use crate::l10n::Phrase;
+use crate::l10n::{Phrase, language};
 use crate::platform::{self, Folders};
 use crate::process::{self, Cancellation, Output, Request};
 use crate::{log, phrase};
@@ -28,6 +28,7 @@ impl Pipeline {
         all.extend_from_slice(arguments);
         let mut request = Request::new(&self.python, &all, limit);
         request.environment.clone_from(&self.environment);
+        request.environment.push(("TACITO_UI_LANGUAGE".into(), language().code().into()));
         request
     }
 }
@@ -66,6 +67,7 @@ pub fn succeeded(output: &Output) -> Result<(), Phrase> {
 #[cfg(all(test, unix))]
 mod tests {
     use super::{Pipeline, run, succeeded};
+    use crate::l10n::language;
     use crate::platform::{Folders, System};
     use crate::process::Cancellation;
     use crate::reply;
@@ -84,11 +86,13 @@ mod tests {
     #[test]
     fn the_package_runs_isolated_and_with_the_local_programs() {
         let folder = tempfile::tempdir().unwrap();
-        let script = r#"printf '{"ok": true, "said": "%s %s"}\n' "$*" "${PATH%%:*}""#;
+        let script =
+            r#"printf '{"ok": true, "said": "%s %s %s"}\n' "$*" "${PATH%%:*}" "$TACITO_UI_LANGUAGE""#;
         let pipeline = fake_python(folder.path(), script);
         let request = pipeline.request(&["list".into()], Duration::from_secs(10));
         let answer = run("list", &request, &Cancellation::default(), |out| reply::parse(&out.text, out.code));
-        assert_eq!(answer.unwrap()["said"], "-I -m tacito list /home/sam/.local/bin");
+        let expected = format!("-I -m tacito list /home/sam/.local/bin {}", language().code());
+        assert_eq!(answer.unwrap()["said"], expected);
     }
 
     #[test]

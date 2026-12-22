@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 import support
 from live_case import append_audio, read_file, wav_recording
@@ -196,8 +197,11 @@ class LiveTests(support.IsolatedCase):
         rc, r2 = self._cli("--mode", "free", "--question", "¿Quién -n revisa --json el lanzamiento?")
         self.assertEqual((rc, r2["question"]), (0, "¿Quién -n revisa --json el lanzamiento?"))
         self.assertIn("QUESTION FROM SAM: ¿Quién -n revisa --json el lanzamiento?", read_file(self.received))
+        with mock.patch.object(sys, "stdin", io.StringIO("¿Y el alojamiento?")):
+            rc, r3 = self._cli("--mode", "free", "--question", "-")
+        self.assertEqual((rc, r3["question"]), (0, "¿Y el alojamiento?"))
         lines = read_file(os.path.join(self.d, "live", "answers.jsonl")).splitlines()
-        self.assertEqual([json.loads(x)["mode"] for x in lines], ["summary", "free"])
+        self.assertEqual([json.loads(x)["mode"] for x in lines], ["summary", "free", "free"])
         self.assertEqual(json.loads(lines[0]), r)
 
     def _write_legacy_folder(self):

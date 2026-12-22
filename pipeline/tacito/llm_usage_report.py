@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import json
-import sys
 from datetime import datetime, timedelta
+from functools import partial
 
 from tacito import json_line, llm_usage
 from tacito.cli_args import CommandParser
@@ -81,10 +80,4 @@ def parse(args: list[str]) -> int:
 
 
 def main(args: list[str]) -> int:
-    try:
-        days = parse(args)
-    except ValueError as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 2
-    result = json_line.answer(lambda: report(days), sys.stdout)
-    return 0 if result is not None else 1
+    return json_line.run(lambda given: partial(report, parse(given)), args)

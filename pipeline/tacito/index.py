@@ -19,6 +19,7 @@ WAIT_FOR_A_REBUILD_S = 60
 def db() -> sqlite3.Connection:
     os.makedirs(config.meetings_dir(), exist_ok=True)
     connection = sqlite3.connect(config.index_path(), timeout=WAIT_FOR_A_REBUILD_S)
+    files.close_to_others(config.index_path())
     connection.execute("""CREATE TABLE IF NOT EXISTS meetings(folder TEXT PRIMARY KEY, date TEXT, title TEXT, app TEXT,
                  duration_min INTEGER, participants TEXT, state TEXT, project TEXT DEFAULT '')""")
     connection.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS texts USING fts5(folder UNINDEXED, title, participants,

@@ -41,8 +41,7 @@ struct AIModelsGroup: View {
         ) {
             SettingsRow(
                 title: L10n.text("Model for everything"),
-                subtitle: llm?.model("default") == nil
-                    ? L10n.text("Now: %@", llm?.effectiveModel("summary") ?? "-") : nil
+                subtitle: llm?.model("default") == nil ? current : nil
             ) {
                 HStack(spacing: 6) {
                     CommitField(
@@ -71,6 +70,13 @@ struct AIModelsGroup: View {
         .onAppear {
             if let llm = model.llm { advanced = SettingsCommand.roles.contains { llm.model($0) != nil } }
         }
+    }
+
+    private var current: String {
+        guard let name = model.llm?.effectiveModel("summary") else {
+            return L10n.text("Choose a model: this provider has no default one")
+        }
+        return L10n.text("Now: %@", name)
     }
 
     private var modelMenu: some View {

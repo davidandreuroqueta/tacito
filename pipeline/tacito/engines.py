@@ -9,6 +9,7 @@ from enum import StrEnum
 
 from tacito import audio, config, elevenlabs, platforms, strings, uvscript
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 Segment = JsonObject
 EngineResult = tuple[list[Segment], str]
@@ -33,7 +34,7 @@ def available() -> list[Engine]:
 
 def _require_apple_silicon(engine: Engine) -> None:
     if engine not in available():
-        raise RuntimeError(f"the {engine} engine needs a Mac with Apple Silicon: set `engine` to {Engine.WHISPER_CPP}")
+        raise RuntimeError(message("needs_apple_silicon", engine=engine, other=Engine.WHISPER_CPP))
 
 
 def first_existing(paths: list[str]) -> str | None:
@@ -66,7 +67,7 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
     settings = config.current()["whisper_cpp"]
     model = first_existing(settings["models"])
     if not model:
-        raise RuntimeError("no whisper.cpp model found; run `python -m tacito doctor`")
+        raise RuntimeError(message("no_whisper_model"))
     base = os.path.join(tmp, "w" + uuid.uuid4().hex[:6])
     vad = first_existing(settings["vad"])
     args = _whisper_cpp_args(wav16, model=model, base=base, vad=vad)
@@ -74,7 +75,7 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
         args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=audio.model_timeout(wav16)
     )
     if completed.returncode != 0 or not os.path.exists(base + ".json"):
-        raise RuntimeError("whisper-cli failed: " + (completed.stderr or "")[-400:])
+        raise RuntimeError(message("program_failed", program="whisper-cli", detail=(completed.stderr or "")[-400:]))
     with open(base + ".json", encoding="utf-8") as f:
         j = json.load(f)
     segs = [

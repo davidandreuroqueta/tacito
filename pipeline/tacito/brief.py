@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
-import sqlite3
 import subprocess
 from collections.abc import Callable
 from datetime import date
 from enum import StrEnum
+from functools import partial
 
 from tacito import config, files, json_line, llm, storage, strings, text, voices
 from tacito.brief_agenda import agenda_from_json as agenda_from_json
@@ -150,11 +149,4 @@ def run(args: argparse.Namespace) -> JsonObject:
 
 
 def main(argv: list[str]) -> int:
-    args = parse_args(argv)
-    try:
-        result = run(args)
-    except (ValueError, RuntimeError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 1
-    print(json.dumps(result, ensure_ascii=False))
-    return 0
+    return json_line.run(lambda given: partial(run, parse_args(given)), argv)

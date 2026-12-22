@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 
+import support
 from test_llm import LLMBase
 
 from tacito import config
@@ -51,6 +52,27 @@ class EntrypointTests(LLMBase):
         cfg = write_config(self.base, {"meetings_dir": self.base})
         r = self.run_module(cfg, "pending", "--json")
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "[]"))
+
+    def test_only_the_user_can_read_what_it_writes(self):
+        meetings = os.path.join(self.base, "chosen", "meetings")
+        cfg = write_config(self.base, {"meetings_dir": meetings})
+        before = os.umask(0o022)
+        self.addCleanup(os.umask, before)
+        self.assertEqual(self.run_module(cfg, "index").returncode, 0)
+        support.assert_mode(self, meetings, 0o700)
+        support.assert_mode(self, os.path.join(meetings, "index.sqlite"), 0o600)
+
+    def test_what_an_earlier_version_left_open_is_closed(self):
+        cfg = write_config(self.base, {"meetings_dir": self.base})
+        self.assertEqual(self.run_module(cfg, "index").returncode, 0)
+        index = os.path.join(self.base, "index.sqlite")
+        settings = os.path.expanduser(config.CONFIG_DIR)
+        os.makedirs(settings, exist_ok=True)
+        os.chmod(index, 0o644)
+        os.chmod(settings, 0o755)
+        self.assertEqual(self.run_module(cfg, "index").returncode, 0)
+        support.assert_mode(self, index, 0o600)
+        support.assert_mode(self, settings, 0o700)
 
     def test_cli_subprocess_uses_configured_provider(self):
         port = self.serve({"choices": [{"message": {"content": RESPONSE}}]})

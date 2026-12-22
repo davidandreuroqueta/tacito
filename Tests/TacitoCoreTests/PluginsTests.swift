@@ -70,10 +70,10 @@ final class PluginsTests: XCTestCase {
            "user_config": [], "last_error": null},
           {"name": "weather", "version": "0.1.0", "description": "Weather cards", "status": "needs_approval", "hash": "h3",
            "scopes": ["segments", "summary"],
-           "servers": [{"name": "api", "kind": "http", "command": null, "url": "https://api.example.test/mcp"},
-                       {"name": "loc", "kind": "stdio", "command": "uv run --script /abs/weather.py", "url": null}],
-           "hooks": [{"event": "live.segments", "index": 0, "kind": "mcp_tool", "label": null, "server": "api", "tool": "lookup", "command": null},
-                     {"event": "meeting.processed", "index": 1, "kind": "command", "label": null, "server": null, "tool": null, "command": "weather-post"}],
+           "servers": [{"name": "api", "kind": "http", "command": null, "url": "https://api.example.test/mcp", "env": [], "headers": ["Authorization"]},
+                       {"name": "loc", "kind": "stdio", "command": "uv run --script /abs/weather.py", "url": null, "env": ["REGION", "TOKEN"], "headers": []}],
+           "hooks": [{"event": "live.segments", "index": 0, "kind": "mcp_tool", "label": null, "server": "api", "tool": "lookup", "input": "{\n  \"city\": \"{{match}}\"\n}", "match": "weather in \\w+", "command": null, "env": []},
+                     {"event": "meeting.processed", "index": 1, "kind": "command", "label": null, "server": null, "tool": null, "command": "weather-post", "env": ["TOKEN"]}],
            "user_config": [], "last_error": {"event": "live.segments", "error": "timeout", "at": "2026-12-03T10:00:00+01:00"}}
         ]}
         """#)
@@ -152,8 +152,37 @@ final class PluginsTests: XCTestCase {
                 ApprovalLine(title: "Ejecuta", detail: "uv run --script /abs/weather.py"),
                 ApprovalLine(title: "Ejecuta", detail: "weather-post"),
                 ApprovalLine(title: "Se conecta a", detail: "https://api.example.test/mcp"),
-                ApprovalLine(title: "Recibe", detail: "segments, summary"),
-                ApprovalLine(title: "Cuándo", detail: "live.segments, meeting.processed"),
+                ApprovalLine(title: "Recibe estas variables de entorno", detail: "REGION, TOKEN"),
+                ApprovalLine(title: "Envía estas cabeceras", detail: "Authorization"),
+                ApprovalLine(title: "Llama a", detail: "lookup\n{\n  \"city\": \"{{match}}\"\n}"),
+                ApprovalLine(title: "Cuando alguien dice", detail: #"weather in \w+"#),
+                ApprovalLine(
+                    title: "Recibe", detail: "Lo que se está diciendo, mientras grabas\nEl resumen de la reunión",
+                    isCode: false),
+                ApprovalLine(
+                    title: "Cuándo", detail: "Cada pocos segundos mientras grabas\nCuando una reunión se ha procesado",
+                    isCode: false),
             ])
+    }
+
+    func testApprovalLinesOfAListWithoutTheNewerFields() throws {
+        XCTAssertEqual(
+            Plugins.approvalLines(try plugins().plugins[1]),
+            [
+                ApprovalLine(title: "Ejecuta", detail: "crm-send"),
+                ApprovalLine(title: "Recibe", detail: "Las tareas de la reunión", isCode: false),
+                ApprovalLine(title: "Cuándo", detail: "Cuando envías tareas desde la pestaña Resumen", isCode: false),
+            ])
+    }
+
+    func testEveryScopeAndEventHasItsWords() {
+        for scope in ["meeting.meta", "summary", "tasks", "notes", "transcript", "segments"] {
+            XCTAssertNotEqual(PluginWords.scope(scope).text, scope)
+        }
+        for event in ["meeting.processed", "meeting.send", "task.send", "live.segments", "brief.daily"] {
+            XCTAssertNotEqual(PluginWords.event(event).text, event)
+        }
+        XCTAssertEqual(PluginWords.event("new.event").text, "new.event")
+        XCTAssertEqual(PluginWords.scope("new.scope").text, "new.scope")
     }
 }

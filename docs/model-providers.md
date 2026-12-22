@@ -21,7 +21,8 @@ receives is listed in [privacy.md](privacy.md); all settings are in [configurati
 
 Runs the `claude` command of [Claude Code](https://claude.com/claude-code) in an empty temporary folder with no tools
 and no MCP servers (`claude -p --model <model> --tools "" --strict-mcp-config --output-format json`), so it uses
-your own Claude Code login. A one-off call adds `--no-session-persistence`, so Claude Code keeps no copy of it; a chat
+your own Claude Code login. What Tácito tells the model goes through standard input and through a private temporary file
+(`--system-prompt-file`), never through the arguments, which other programs on the computer can see. A one-off call adds `--no-session-persistence`, so Claude Code keeps no copy of it; a chat
 of Ask Tácito is the exception (see "Chat sessions"). It also skips your user settings and every hook (`--setting-sources project --settings
 '{"disableAllHooks": true}'`), so an output style, a plugin or your own instructions never leak into a summary or an
 answer. If your Claude Code login depends on your user settings (an `apiKeyHelper`, or `env` with a proxy or
@@ -122,6 +123,10 @@ Example: a cheap model for everything and a stronger one for the summary:
 ```
 
 The older per-feature models are Claude Code aliases, so they are ignored by the HTTP providers.
+
+Changing the provider, or the server of `openai-compatible`, in Settings clears `llm.models`: a model name of one provider
+means nothing to another. With Ollama and LM Studio, Tácito then takes the first model they offer; with any other
+server, it asks you to choose one. If you edit `config.json` by hand, change the models too.
 
 ## Chat sessions
 

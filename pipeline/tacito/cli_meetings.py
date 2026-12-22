@@ -91,7 +91,7 @@ def _import_refused(title: str | None, error: Exception) -> JsonObject:
         "folder": None,
         "state": storage.State.ERROR,
         "title": title,
-        "error": json_line.error_text(str(error)),
+        **json_line.reason(error),
         "reason": NOT_A_PHONE_MEETING if unknown_file else None,
     }
 
@@ -141,7 +141,7 @@ def run_name_voices(args: list[str]) -> int:
     try:
         meta = voices.name_voices(parsed.folder, _voice_changes(parsed.changes))
     except (RuntimeError, ValueError, OSError, sqlite3.Error) as e:
-        print_json({"folder": folder, "state": storage.State.ERROR, "error": json_line.error_text(str(e))})
+        print_json({"folder": folder, "state": storage.State.ERROR, **json_line.reason(e)})
         return 1
     print_json({"folder": folder, "state": meta.get("state"), "voices": meta.get("voices")})
     return 0

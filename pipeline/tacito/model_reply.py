@@ -7,15 +7,16 @@ from datetime import datetime
 
 from tacito import text
 from tacito.json_types import JsonList, JsonObject
+from tacito.messages import message
 
 
 def parse_model_json(out: str) -> JsonObject:
     start = out.find("{")
     if start < 0:
-        raise ValueError("the model did not return JSON")
+        raise ValueError(message("model_not_json"))
     reply, _ = json.JSONDecoder().raw_decode(out, start)
     if not isinstance(reply, dict):
-        raise ValueError("the model did not return a JSON object")
+        raise ValueError(message("model_not_json"))
     return reply
 
 

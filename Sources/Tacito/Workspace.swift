@@ -122,16 +122,14 @@ final class Workspace {
 
     private func ask(_ question: String) {
         let assistant = main.assistant
-        let history = assistant.messages
         append(.user, question)
         assistant.thinking = true
         let folder = assistant.scoped && main.section == .meetings ? main.opened : nil
         let current = conversation
         Log.write("assistant: asking" + (folder == nil ? " about all meetings" : " about one meeting"))
         context.commands.decoded(
-            AskResponse.self, "ask",
-            Assistant.arguments(question: question, folder: folder, history: history, session: assistant.session),
-            queue: .ask, timeout: Assistant.budget
+            AskResponse.self, "ask", Assistant.arguments(folder: folder, session: assistant.session),
+            queue: .ask, timeout: Assistant.budget, input: Assistant.input(question: question)
         ) { [weak self] result in
             guard let self, self.conversation == current else { return }
             assistant.thinking = false

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { duration, shortDate } from "../src/lib/format";
-import { presetOf, readSettings, readUsage } from "../src/lib/settings";
+import { firstModel, needsModel, presetOf, readModels, readSettings, readUsage } from "../src/lib/settings";
 
 function model(provider: string, url = "") {
   return readSettings({ settings: { llm: { provider, openai_compatible: { base_url: url } } } })?.model;
@@ -13,6 +13,21 @@ it("recognizes the service behind the saved address", () => {
     model("openai-compatible", "https://models.example.com/v1"),
   ].map((saved) => saved && presetOf(saved).id);
   expect(presets).toEqual(["claude-code", "ollama", "custom"]);
+});
+
+it("only gives a model without asking to a free local server", () => {
+  const offered = readModels({ models: ["llama3.1", "qwen3"], suggested: "llama3.1" });
+  const [local, paid] = ["http://localhost:11434/v1", "https://api.openai.com/v1"].map((url) =>
+    model("openai-compatible", url),
+  );
+  if (!local || !paid) throw new Error("no settings");
+  expect([needsModel(local), firstModel(local, offered), firstModel(paid, offered)]).toEqual([
+    true,
+    "llama3.1",
+    undefined,
+  ]);
+  const chosen = { ...local, effective: { summary: "qwen3" } };
+  expect([needsModel(chosen), firstModel(chosen, offered)]).toEqual([false, undefined]);
 });
 
 it("does not show settings the pipeline did not send", () => {

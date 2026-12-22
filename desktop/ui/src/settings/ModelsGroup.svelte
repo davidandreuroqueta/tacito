@@ -12,6 +12,9 @@
   let { model }: { model: Model } = $props();
   let perJob = $derived(ROLES.some((role) => model.chosen[role]));
   const current = $derived(model.effective["summary"]);
+  const now = $derived(
+    current ? t("Now: %@", current) : t("Choose a model: this provider has no default one"),
+  );
   const note = $derived.by(() => {
     if (settings.listing) return t("Looking for models…");
     return settings.models?.error && t("I could not list them: %@", settings.models.error);
@@ -32,10 +35,7 @@
     ? t("With Claude Code, use haiku for the cheapest and fastest answers, sonnet or opus for better ones.")
     : undefined}
 >
-  <Row
-    title={t("Model for everything")}
-    subtitle={model.chosen["default"] ? undefined : t("Now: %@", current ?? "-")}
-  >
+  <Row title={t("Model for everything")} subtitle={model.chosen["default"] ? undefined : now}>
     <div>
       <Field
         label={t("Model for everything")}

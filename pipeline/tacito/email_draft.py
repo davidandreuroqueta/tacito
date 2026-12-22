@@ -6,6 +6,7 @@ from datetime import datetime
 
 from tacito import after, after_template, config, files, llm, model_reply, storage, strings, text, voices
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 STYLE_GUIDE_CAP = 40_000
 
@@ -60,7 +61,7 @@ def _style_files(entry: str) -> list[tuple[str, str]]:
             for relative_path in relative
             if not os.path.islink(os.path.join(base, relative_path))
         ]
-    raise RuntimeError(f"style guide not found at {base}")
+    raise RuntimeError(message("style_not_found", path=base))
 
 
 def style_guide() -> str:
@@ -69,7 +70,7 @@ def style_guide() -> str:
         return ""
     entries = [style] if isinstance(style, str) else style
     if not isinstance(entries, list) or not all(isinstance(e, str) and e for e in entries):
-        raise RuntimeError("the style guide (email.style) must be a path or a list of paths")
+        raise RuntimeError(message("style_not_a_path"))
     guide_files = [f for e in entries for f in _style_files(e)]
     parts: list[str] = []
     used, read = 0, 0
@@ -87,7 +88,7 @@ def style_guide() -> str:
             parts.append(header + body)
     if not read:
         where = ", ".join(os.path.expanduser(e) for e in entries)
-        raise RuntimeError(f"no readable style guide at {where}")
+        raise RuntimeError(message("style_unreadable", path=where))
     return "\n\n".join(parts)[:STYLE_GUIDE_CAP]
 
 
@@ -129,7 +130,7 @@ def facts_for_email(folder: str, meta: JsonObject, today: datetime) -> str:
             for t in tasks
         ]
     if len(parts) <= 4:
-        raise ValueError("this meeting has no summary: generate it first")
+        raise ValueError(message("no_summary"))
     return "\n".join(parts)
 
 

@@ -32,13 +32,39 @@ struct PluginTile: View {
 }
 
 struct PluginBadge: View {
-    let bundled: Bool
+    let display: PluginDisplay
 
     var body: some View {
-        Text(bundled ? L10n.text("From Tácito") : L10n.text("Custom"))
-            .font(.text(10.5, .medium)).foregroundStyle(bundled ? Color.ink : Color.secondary)
+        Text(text)
+            .font(.text(10.5, .medium)).foregroundStyle(color).lineLimit(1).fixedSize()
             .padding(.horizontal, 7).frame(height: 18)
             .background(Capsule().fill(Color.chip))
+    }
+
+    private var text: String {
+        if display.bundled { return L10n.text("From Tácito") }
+        return display.modified ? L10n.text("Differs from Tácito's") : L10n.text("Custom")
+    }
+
+    private var color: Color {
+        if display.bundled { return .ink }
+        return display.modified ? .pinkText : .secondary
+    }
+}
+
+struct PluginNotices: View {
+    @ObservedObject var main: MainModel
+    @ObservedObject var model: SettingsModel
+
+    var body: some View {
+        notice(main.pluginsError) { main.pluginsError = "" }
+        notice(main.pluginsChangeError) { main.pluginsChangeError = "" }
+        notice(model.catalogError) { model.catalogError = "" }
+        notice(model.changeError) { model.changeError = "" }
+    }
+
+    @ViewBuilder private func notice(_ text: String, dismiss: @escaping () -> Void) -> some View {
+        if !text.isEmpty { NoticeBanner(text: text, dismiss: dismiss) }
     }
 }
 

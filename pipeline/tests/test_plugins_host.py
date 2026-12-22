@@ -17,7 +17,7 @@ from tacito import (
     config,
     doctor,
 )
-from tacito.plugins import host, manifest, meeting_id, runner, state
+from tacito.plugins import host, launch, manifest, meeting_id, runner, state
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE_SERVER = os.path.join(HERE, "fake_mcp_server.py")
@@ -280,14 +280,20 @@ class RunHookTests(HostCase):
             host.run_hook(p, hook, meeting=None, data={}, extra_contexts=[{"match": "ACME-12", "config": {"X": 1}}])
         self.assertEqual(seen, [("echo", {"payload": {}})])
 
-    def test_any_failed_call_raises(self):
+    def test_a_failed_call_does_not_discard_the_others(self):
         p, hook = self.mcp_plugin(scopes=("segments",))
-        results = [{"ok": True}, runner.HookError("timed out after 10 s")]
-        with (
-            mock.patch.object(runner, "call_tools", lambda *a, **kw: results),
-            self.assertRaisesRegex(runner.HookError, "timed out"),
-        ):
-            host.run_hook(p, hook, meeting=None, data={}, extra_contexts=[{"match": "A-1"}, {"match": "A-2"}])
+        results = [{"n": 1}, runner.HookError("timed out after 10 s"), launch.AnswerError("tool error: not found")]
+        contexts = [{"match": f"A-{n}"} for n in range(1, 4)]
+        with mock.patch.object(runner, "call_tools", lambda *a, **kw: results):
+            outcomes = host.run_safely(p, hook, meeting=None, data={}, extra_contexts=contexts)
+        self.assertEqual(
+            [(o.ok, o.answered, o.error, o.output) for o in outcomes],
+            [
+                (True, True, None, {"n": 1}),
+                (False, False, "timed out after 10 s", {}),
+                (False, True, "tool error: not found", {}),
+            ],
+        )
 
     def test_match_contexts_dedupe_and_keep_first_segment(self):
         p, hook = self.mcp_plugin()

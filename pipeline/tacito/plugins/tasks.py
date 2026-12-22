@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from tacito import after, files, json_line
 from tacito.json_types import JsonObject
+from tacito.messages import message, shown
 from tacito.plugins import events, host, manifest, state, templates
 from tacito.plugins.launch import HookError
 
@@ -73,20 +74,24 @@ def _answer_link(answer: JsonObject | None) -> TaskResult:
         return str(e)
 
 
+def _by_task_id(answers: object) -> dict[int, JsonObject]:
+    rows = [a for a in answers if isinstance(a, dict)] if isinstance(answers, list) else []
+    return {row["id"]: row for row in rows if type(row.get("id")) is int}
+
+
 def _send_batch(sender: Sender, pending: list[JsonObject]) -> dict[object, TaskResult]:
     tasks = [host.envelope_task(t) for t in pending]
     [outcome] = host.run_safely(sender.plugin, sender.hook, meeting=sender.meeting, data={"tasks": tasks})
     if not outcome.ok:
         return {t["id"]: outcome.error or "failed" for t in pending}
-    answers = outcome.output.get("results")
-    by_id = {a.get("id"): a for a in answers if isinstance(a, dict)} if isinstance(answers, list) else {}
+    by_id = _by_task_id(outcome.output.get("results"))
     return {t["id"]: _answer_link(by_id.get(t["id"])) for t in pending}
 
 
 def _sender(folder: str, plugin_name: str, hook_index: int) -> Sender:
     plugin = next((p for p in state.enabled_plugins() if p.name == plugin_name), None)
     if plugin is None:
-        raise _Unavailable(f"plugin {plugin_name} is not enabled")
+        raise _Unavailable(message("plugin_not_enabled", name=plugin_name))
     hook = next((h for h in plugin.hooks_for(manifest.Event.TASK_SEND) if h.index == hook_index), None)
     if hook is None:
         raise _Unavailable(f"plugin {plugin_name} has no task.send hook {hook_index}")
@@ -99,7 +104,7 @@ def _pending(
     pending = []
     for i in wanted:
         if i not in tasks:
-            report.errors.append({"id": i, "error": "task not found"})
+            report.errors.append({"id": i, "error": shown(message("task_not_found"))})
         elif plugin_name in after.task_links(tasks[i]):
             report.already.append(i)
         else:
@@ -128,7 +133,7 @@ def _deliver(folder: str, sender: Sender, *, pending: list[JsonObject], report: 
         elif _save_link(folder, t, plugin_name=sender.plugin.name, link=result):
             report.sent.append({"id": t["id"], **result})
         else:
-            report.errors.append({"id": t["id"], "error": "sent, but the task is no longer in summary.json"})
+            report.errors.append({"id": t["id"], "error": shown(message("task_gone"))})
 
 
 @contextlib.contextmanager
@@ -141,7 +146,7 @@ def send_tasks(folder: str, plugin_name: str, *, hook_index: int = 0, ids: list[
     try:
         sender = _sender(folder, plugin_name, hook_index)
     except _Unavailable as e:
-        return {"ok": False, "error": str(e)}
+        return json_line.failure(e)
     report = Report()
     with _sending(folder):
         with after.summary_lock(folder):

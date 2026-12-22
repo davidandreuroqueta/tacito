@@ -88,7 +88,8 @@ server it talks to cannot recover the date or title by guessing folder names:
 Plugins run as your user with **no sandbox**: a plugin can read your files and use your network. The scopes limit
 what Tácito hands over, not what the code can do once it runs. Tácito cannot see where a plugin sends data. Only
 install plugins you trust and have read; approval covers every file in the plugin folder, so a changed script stops
-the plugin until you approve it again, but not programs outside the folder it launches. The sensitive
+the plugin until you approve it again, but not programs outside the folder it launches (a link that leaves the folder
+is refused). The sensitive
 settings of a plugin (API keys) live in the Keychain (the system keyring on Linux, the Credential Manager on
 Windows). On macOS Tácito passes them to the `security` tool on its standard input,
 never on the command line, so other processes cannot read them in the process list. It writes them as one
@@ -174,6 +175,18 @@ Details in [configuration.md](configuration.md).
   quit stays until the first question you ask after it has been idle for 24 hours. Claude Code's copy stays until you
   delete it there.
   One-off calls (summary, email, live answers, brief) keep no Claude Code history.
+
+## Other accounts on the same computer
+
+Only your user can read the files and folders Tácito creates. If an earlier version left its settings folder or the index
+of your meetings readable by others, it closes them the next time it runs. It does not change folders you made yourself,
+nor files that were already in your meetings. To close those too:
+`chmod -R go-rwx <your meetings folder>`.
+
+Other users of the computer can also list the running programs with their arguments. The questions you type in the app,
+what Tácito tells Claude Code and the notes it creates in Apple Notes travel through standard input or a private
+temporary file, so they do not show there. The folder and the title of a meeting, a search and the names you give to
+voices still do, for the moment the command runs.
 
 ## Everything that stays local
 

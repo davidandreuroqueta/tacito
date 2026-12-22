@@ -37,7 +37,13 @@ struct PluginGallery: View {
                 subtitle: L10n.text(
                     "Plugins extend Tácito: they send tasks, write notes or show cards while you record. Nothing runs until you approve it."
                 ))
-            ForEach(messages, id: \.self) { message in NoticeBanner(text: message) { clear(message) } }
+            PluginNotices(main: main, model: model)
+            if !main.pluginsSDK {
+                NoticeBanner(
+                    text: L10n.text(
+                        "The MCP SDK is missing: run `uv sync --project pipeline` and point `python` at the environment's"
+                    ))
+            }
             Picker("", selection: $filter) {
                 ForEach(PluginFilter.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -57,22 +63,6 @@ struct PluginGallery: View {
         .onAppear { model.onCatalog() }
     }
 
-    private var messages: [String] {
-        [main.pluginsError, main.pluginsChangeError, model.catalogError].filter { !$0.isEmpty }
-            + (main.pluginsSDK
-                ? []
-                : [
-                    L10n.text(
-                        "The MCP SDK is missing: run `uv sync --project pipeline` and point `python` at the environment's"
-                    )
-                ])
-    }
-
-    private func clear(_ message: String) {
-        if main.pluginsChangeError == message { main.pluginsChangeError = "" }
-        if model.catalogError == message { model.catalogError = "" }
-    }
-
     private func card(_ entry: PluginEntry) -> some View {
         Button {
             model.opened = entry.name
@@ -83,7 +73,7 @@ struct PluginGallery: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
                             Text(entry.display.name).font(.text(14, .medium)).foregroundStyle(Color.ink).lineLimit(1)
-                            PluginBadge(bundled: entry.display.bundled)
+                            PluginBadge(display: entry.display)
                         }
                         Text(entry.display.summary).font(.text(12.5)).foregroundStyle(Color.secondary).lineLimit(2)
                             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

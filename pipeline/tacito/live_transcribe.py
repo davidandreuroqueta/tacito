@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from tacito import files, heavy, live_chunk, live_store
+from tacito.messages import message
 
 QUERY_MARK_FRESH_S = 120
 
@@ -125,7 +126,7 @@ def catch_up(
     budget = budget or Budget(deadline=time.time() + live_store.live_setting("budget_s"))
     sources = live_chunk.live_sources(folder)
     if not sources:
-        raise RuntimeError("no audio (me.wav / others.wav) in the folder")
+        raise RuntimeError(message("no_live_audio"))
     live = live_store.live_dir(folder)
     end = live_chunk.audio_end(sources)
     until = end if until is None else min(until, end)

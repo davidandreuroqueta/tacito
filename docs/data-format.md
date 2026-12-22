@@ -21,6 +21,13 @@ meeting in the state it had. An invalid `config.json`
 stops every command except `doctor` with `{"ok": false, "error": "invalid config: ..."}` and exit 2. `TACITO_CONFIG`
 points to another `config.json` and disables the automatic config migration. Output is UTF-8 with `\n` line ends on every system.
 
+The apps set `TACITO_UI_LANGUAGE` (`en` or `es`) to the language of their interface, and the errors a person can cause
+or fix come in it: in `error`, in the `error` and `last_error` that end up in `meta.json` and in the state of the
+plugins, and in the `detail` of `settings test-llm`. When `error` is translated, `error_en` carries the same reason in
+English and the apps write that one to their log. Without the variable, as in a terminal, everything is in English. The
+logs of the pipeline, the usage lines and the faults of a plugin's manifest always are. The texts are under `error` in
+`pipeline/tacito/locales/`. This language is not `language`, which is the one of the summaries.
+
 The folders below are the ones of macOS; [configuration.md](configuration.md) gives their place on Linux and Windows.
 
 | Command | Usage | Result (stdout) |
@@ -35,7 +42,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `notes` | `notes <folder>` | after editing `notes.md`: rewrites `transcript.md` and reindexes |
 | `name-voices` | `name-voices <folder> '{"Speaker 2": "Dan"}'` | `{folder, state, voices}`; `""` removes a name; the voice joins the library (`voices.library`, changed under `flock` on `<library>.lock`) |
 | `doctor` | `doctor` | checks tools, models and config; transcribes nothing |
-| `live` | `live <folder> --transcribe`, `--mode summary\|minute\|five\|questions\|free [--question T]`, `--mode panel`, `--segments [--since SEC]`, `--cards` | see "Live" |
+| `live` | `live <folder> --transcribe`, `--mode summary\|minute\|five\|questions\|free [--question T\|-]`, `--mode panel`, `--segments [--since SEC]`, `--cards` | see "Live" |
 | `after` | `after <folder>` | `{ok, folder, template, sections, tasks, untouched_goals}` |
 | `task` | `task <folder> <id> --done true\|false [--text T]` | `{ok, task}` |
 | `email` | `email <folder>` | `{ok, subject, body, to}` and writes `email.md` |
@@ -43,7 +50,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `send` | `send <folder> --plugin NAME [--hook N]` | see "`send`" below |
 | `plugins` | `plugins list\|catalog\|install\|uninstall\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) and "Plugin files and output" |
 | `brief` | `brief event ...`, `brief day ...` | see "Brief" |
-| `ask` | `ask <question> [--folder F] [--history JSON] [--session ID]`, `ask --end-session ID` | `{ok, answer, sources}` (and `session` with `--session`); see "`ask`" |
+| `ask` | `ask <question>\|- [--folder F] [--history JSON] [--session ID]`, `ask --end-session ID` | `{ok, answer, sources}` (and `session` with `--session`); see "`ask`" |
 | `glossary` | `glossary list\|add <term>\|remove <term>` | `{ok, terms, base}`; see "`glossary`" |
 | `settings` | `settings get\|set <key> <json-value>\|secret <provider> [--unset]\|test-llm` | `{ok, settings}`; see "`settings`" |
 | `usage` | `usage [--days N]` | `{ok, since, calls, by_role, by_provider, total}`; see "`usage`" |
@@ -62,7 +69,8 @@ own strings and is passed by code to the model).
 
 `ask <question> [--folder F] [--history JSON] [--session ID]` answers a question about the meetings ("what did we
 agree in the last one-on-one?", "which tasks of Ana are still open?") with the `ask` role, which uses the model of the
-`live` role (150 s). It writes nothing in the meetings folder but the index the first time, like `search`; with
+`live` role (150 s). With `-` as the question it reads it from standard input: the apps always do, because other
+programs on the computer can see the arguments of a process. It writes nothing in the meetings folder but the index the first time, like `search`; with
 `--session` it keeps the chat in a session file (see "Chat sessions").
 
 - Without `--folder` it picks up to 6 meetings from the index: a full-text search that ORs the content words of the
@@ -256,6 +264,11 @@ A key belongs to one server. When `llm.openai_compatible.base_url` changes to an
 `llm.openai_compatible.api_key_secret` to that server's name if a key is stored for it, else to `null`, so a key is
 never sent to a server it was not saved for. `models --base-url` with another host sends no key.
 
+A model name belongs to one provider. When `llm.provider` changes, or `llm.openai_compatible.base_url` changes to another
+host or port while `openai-compatible` is the provider, the same write sets every chosen `llm.models.*` to `null`.
+`openai-compatible` has no default model, so the apps then ask `models` for the list. With Ollama and LM Studio they save
+`suggested` as `llm.models.default`; with any other server they ask you to choose.
+
 `settings secret <anthropic|openai-compatible> [--unset]` reads the key as one line on stdin and stores it in the
 Keychain under `<secrets.keychain_service_prefix><name>`, where `<name>` is `llm.anthropic.api_key_secret` or
 `llm.openai_compatible.api_key_secret`. For `openai-compatible` with no secret name, it first sets
@@ -271,6 +284,10 @@ put in an error.
 ## Files of a meeting
 
 `<meetings_dir>/<YYYY-MM-DD_HHMM>_<Title>/` (`meetings_dir` defaults to `~/Documents/Tacito`).
+
+What Tácito creates, here and in its other folders, only the user can read: files 0600, folders 0700. The Mac app and the
+pipeline set it once for the whole process (`umask` 077), so a new writer needs nothing. Rewriting a file keeps the mode
+it had.
 
 | File | Content |
 |---|---|
@@ -615,8 +632,10 @@ live <folder> --transcribe
 live <folder> --mode panel
 live <folder> --segments [--since SEC]
 live <folder> --cards
-live <folder> --mode summary|minute|five|questions|free [--question TEXT]
+live <folder> --mode summary|minute|five|questions|free [--question TEXT|-]
 ```
+
+`--question -` reads the question from standard input, as `ask -` does.
 
 One JSON line; error `{"ok": false, "error": "..."}` and exit 1; SIGTERM: `{"ok": false, "error": "cancelled"}` and 143.
 Files in `live/`: `state.json` (`covered`, `updated_at`, `me`, `others`), `segments.jsonl` (`{speaker: "me"|"others", start,
@@ -688,11 +707,15 @@ semaphore.
 - Budget: 45 s per call for all hooks (10 s each). A hook that no longer fits gets its batch on the next call. On
   timeout the hook's MCP server gets SIGTERM, then SIGKILL. Three failed runs in a row silence the plugin for that
   meeting; a success resets the counter. Failures go to the plugin's last error and never fail `--cards`.
-- A failing hook keeps its batch: segments stay in `deferred` and its matches do not go to `seen`.
+- A failing hook keeps its batch: segments stay in `deferred` and its matches do not go to `seen`. In a hook with
+  `match` each call stands on its own: the cards of the good ones are kept and their matches go to `seen`; a call with
+  no answer (time limit, lost connection) leaves its segment in `deferred`; a call the tool answers with an error, such
+  as an issue that does not exist, is dropped until someone says it again. The run counts as failed only when no call
+  worked and one had no answer.
 - Cards are sanitised (at most 20 per answer; `url` http/https only; texts up to 300 characters; `state` `ok`,
   `pending`, `error`; `at_s` in seconds, by default the `start` of the originating segment; a plugin card that says
-  `minute` is read as `at_s`). They are stored in `live/cards.json` replacing the same `plugin` + `id`, sorted by
-  `at_s`, at most 200. A `cards.json` written before the rename keeps `minute` until it is rewritten or `migrate`
+  `minute` is read as `at_s`). They are stored in `live/cards.json` replacing the same `plugin` + `event` +
+  `id`, sorted by `at_s`, at most 200. A `cards.json` written before the rename keeps `minute` until it is rewritten or `migrate`
   runs; readers (`legacy.upgrade("live_cards", ...)`, `LegacyKeys.upgrade(.liveCards, ...)`) take it as `at_s`. Never
   enter a model prompt.
 - State in `live/plugins.json`: `{"dispatched": [...], "seen": {"<plugin>#<hook>": [...]}, "failures": {"<plugin>": n},
@@ -709,27 +732,36 @@ file contract:
   plugin has `name`, `version`, `description`, `status` (`disabled`, `enabled`, `needs_approval`), `hash`, `scopes`,
   `servers`, `hooks`, `user_config` and `last_error`, plus the display fields: `display_name` (else `name`), `summary`
   (else `description`), `category`, `author`, `homepage`, `icon` (absolute path of the PNG or `null`), `symbol`,
-  `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when a plugin
-  of that name ships in the repository's `plugins/`, else `custom`) and `dir` (its folder). Sample:
-  `Tests/ContractSamples/stdout-plugins-list.json`.
+  `tint`, `readme` (the plugin's `README.md`, at most 20000 characters, or `null`), `source` (`bundled` when it is an
+  exact copy of a plugin in the repository's `plugins/`, else `custom`), `modified` (`true` when it has the name of a
+  bundled plugin but its files differ: an edited copy, an older version or another plugin) and `dir` (its folder).
+  Sample: `Tests/ContractSamples/stdout-plugins-list.json`.
+- What the approval screen shows comes from the same list. Each item of `servers` has `name`, `kind`, `url`, `command`,
+  `env` (the names of the environment variables its process gets: those it declares and the sensitive settings) and
+  `headers` (the names of the HTTP headers it sends). Each item of `hooks` has `event`, `index`, `kind`, `label`,
+  `server`, `tool`, `input` (the template of the call as JSON text, or `null`), `match` (or `null`), `command` and
+  `env`. Values of variables and headers never appear.
 - `plugins catalog --json` lists the plugins shipped in the repository (`apple-notes` only on macOS): `{"ok": true, "dir": "<repo>/plugins",
   "plugins": [...], "invalid": [...]}`, from the folders with a `plugin.json` right under `<repo>/plugins/` or one
   level deeper (`plugins/examples/*`), where `<repo>` is two levels above the installed `tacito` package. Each item
-  has `name`, `version`, `description`, the display fields above but `source` and `dir`, `scopes`, `events` (the
+  has `name`, `version`, `description`, the display fields above but `source`, `modified` and `dir`, `scopes`, `events` (the
   events its hooks listen to) and `installed` (a folder of that name exists in `plugins.dir`). Sample:
   `Tests/ContractSamples/stdout-plugins-catalog.json`.
 - `plugins install <name>` copies a bundled plugin into `plugins.dir` (created if missing) and prints
   `{"ok": true, "name": ..., "status": "disabled"}`; it never carries an earlier approval, so it still has to be
   enabled with `--hash`. A name already in `plugins.dir` or not in the catalog is exit 1.
-- `plugins uninstall <name>` only takes bundled names: it removes `plugins.dir/<name>` (only the link, if it is a
-  symlink), disables it and keeps its data folder; it prints `{"ok": true, "name": ..., "status": "disabled"}`. A
+- `plugins uninstall <name>` only takes bundled names: it disables the plugin, deletes its sensitive settings from the
+  Keychain (those of the installed copy and those of the bundled one), removes `plugins.dir/<name>` (only the link, if
+  it is a symlink) and keeps its data folder; it prints `{"ok": true, "name": ..., "status": "disabled"}`. A
   custom plugin is exit 1: remove its folder by hand.
 - A plugin's state (enabled, non-sensitive config, last error) is `plugins.state`; its data folder is
   `plugins.data/<name>/`; both are set in [configuration.md](configuration.md).
 - `hash` (what `plugins enable --hash` approves) is a SHA-256 over every file of the plugin folder: for each file,
   sorted by relative path, the path, the owner execute bit and the SHA-256 of its content (a symlink counts as its
-  target text). `__pycache__`, `*.pyc`, `.DS_Store` and the `.mypy_cache`, `.pytest_cache` and `.ruff_cache` folders
-  are left out. Any other change to the folder, a script a hook runs included, sets the plugin to `needs_approval`.
+  target text). Only a file named `.DS_Store`, which the Finder writes when you look at the folder, is left out. Any
+  other change to the folder, compiled Python included, sets the plugin to `needs_approval`. A symlink that leaves the
+  folder makes the plugin invalid. Tácito runs plugins with `PYTHONDONTWRITEBYTECODE=1`, so that running one does not
+  change its own hash.
 - Without the `meeting.meta` scope, `meeting.id` is `HMAC-SHA256(key, "<plugin>\0<folder name>")` cut to 32 hex
   characters. The key is 32 random bytes created once in `plugins.data/.meeting-id-key` (mode 0600) and kept across
   runs, so the id is stable per meeting and plugin but cannot be matched against guessed folder names. Deleting the

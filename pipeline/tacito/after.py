@@ -11,6 +11,7 @@ from tacito.after_items import find_task as find_task
 from tacito.after_items import task_links as task_links
 from tacito.after_template import Template, choose_template, read_template
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.model_reply import list_or_empty
 from tacito.model_reply import parse_minute as parse_minute
 from tacito.model_reply import parse_model_json as parse_model_json
@@ -104,10 +105,10 @@ class TranscriptTooShortError(ValueError):
 def generate_after(folder: str, meta: JsonObject) -> JsonObject:
     turns = storage.read_turns(folder)
     if not isinstance(turns, list):
-        raise FileNotFoundError("transcript.json")
+        raise FileNotFoundError(message("no_transcript"))
     body = "\n".join(f"[{text.hms(t['start'])}] {t['speaker']}: {t['text']}" for t in turns)
     if len(body) < 200:
-        raise TranscriptTooShortError("transcript too short to summarize")
+        raise TranscriptTooShortError(message("transcript_too_short"))
     template = choose_template(meta)
     notes, goals = note_lines(folder), brief_goals(folder)
     raw = parse_model_json(

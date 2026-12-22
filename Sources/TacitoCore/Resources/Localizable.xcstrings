@@ -3471,16 +3471,6 @@
         }
       }
     },
-    "The approval covers plugin.json and mcp.json, not the scripts they launch.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La aprobación cubre plugin.json y mcp.json, no los scripts que lanzan."
-          }
-        }
-      }
-    },
     "The meeting audio (ScreenCaptureKit) was cut off: %@": {
       "localizations": {
         "es": {
@@ -8007,6 +7997,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "El borrador nuevo sustituye a este, con los cambios que le hayas hecho."
+          }
+        }
+      }
+    },
+    "The approval covers every file of the plugin. If one changes, it asks you again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La aprobación cubre todos los ficheros del plugin. Si alguno cambia, te la volverá a pedir."
+          }
+        }
+      }
+    },
+    "When you send a meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando envías una reunión"
+          }
+        }
+      }
+    },
+    "Gets these environment variables": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibe estas variables de entorno"
+          }
+        }
+      }
+    },
+    "Sends these headers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía estas cabeceras"
+          }
+        }
+      }
+    },
+    "Calls": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llama a"
+          }
+        }
+      }
+    },
+    "When someone says": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando alguien dice"
+          }
+        }
+      }
+    },
+    "Choose a model: this provider has no default one": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un modelo: este proveedor no tiene uno por defecto"
+          }
+        }
+      }
+    },
+    "Differs from Tácito's": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distinto del de Tácito"
+          }
+        }
+      }
+    },
+    "Uninstall %@?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desinstalar %@?"
+          }
+        }
+      }
+    },
+    "This deletes its folder and the keys you saved for it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán su carpeta y las claves que guardaste para él."
+          }
+        }
+      }
+    },
+    "This deletes its folder, with everything you changed in it, and the keys you saved for it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán su carpeta, con todo lo que cambiaste en ella, y las claves que guardaste para él."
           }
         }
       }

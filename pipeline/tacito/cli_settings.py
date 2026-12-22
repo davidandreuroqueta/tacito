@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import json
 import sys
 import time
 from collections.abc import Callable
 
-from tacito import config, config_write, json_line, keychain, legacy, llm, llm_keys
+from tacito import config, config_write, json_line, keychain, legacy, llm, llm_http, llm_keys, messages
 from tacito.json_types import JsonObject
 from tacito.settings_values import InvalidValue, parse
 from tacito.settings_view import view
@@ -15,6 +14,7 @@ SECRET_KEYS = {
     llm.Provider.ANTHROPIC.value: ("llm", "anthropic", "api_key_secret"),
     llm.Provider.OPENAI_COMPATIBLE.value: llm_keys.SECRET_PATH,
 }
+PROVIDER_KEY = "llm.provider"
 TEST_SYSTEM = "You are a connection check. Answer with the single word OK."
 TEST_USER = "Reply OK."
 TEST_TIMEOUT_S = 60.0
@@ -51,10 +51,19 @@ def _put_all(values: dict[tuple[str, ...], object]) -> Callable[[JsonObject], bo
     return apply
 
 
+def _chosen_models() -> list[tuple[str, ...]]:
+    chosen = llm_http.settings().get("models") or {}
+    return [("llm", "models", role) for role, name in chosen.items() if name]
+
+
 def set_value(key: str, value: object) -> JsonObject:
     values: dict[tuple[str, ...], object] = {tuple(key.split(".")): value}
-    if key == llm_keys.BASE_URL_KEY and not llm_keys.same_host(str(value), llm_keys.current_base_url()):
+    another_provider = key == PROVIDER_KEY and value != llm.provider()
+    another_server = key == llm_keys.BASE_URL_KEY and not llm_keys.same_host(str(value), llm_keys.current_base_url())
+    if another_server:
         values[llm_keys.SECRET_PATH] = llm_keys.stored_secret_name(str(value))
+    if another_provider or (another_server and llm.provider() == llm.Provider.OPENAI_COMPATIBLE):
+        values |= dict.fromkeys(_chosen_models())
     config_write.edit(_put_all(values))
     return _settings()
 
@@ -95,7 +104,7 @@ def test_llm() -> JsonObject:
         reply = llm.complete(llm.Role.SUMMARY, TEST_SYSTEM, TEST_USER, timeout=TEST_TIMEOUT_S)
         working, detail = True, f"{llm.model_for(llm.Role.SUMMARY)}: {reply}"
     except Exception as e:
-        working, detail = False, str(e) or type(e).__name__
+        working, detail = False, messages.shown(e) or type(e).__name__
     seconds = round(time.monotonic() - started, 2)
     return {"ok": True, "working": working, "detail": json_line.error_text(detail), "seconds": seconds}
 
@@ -128,13 +137,7 @@ def command(args: list[str]) -> Callable[[], JsonObject]:
 
 
 def main(args: list[str]) -> int:
-    try:
-        produce = command(args)
-    except InvalidValue as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 2
-    result = json_line.answer(produce, sys.stdout)
-    return 0 if result is not None else 1
+    return json_line.run(command, args)
 
 
 SETTINGS_COMMANDS: dict[str, Callable[[list[str]], int]] = {"settings": main}

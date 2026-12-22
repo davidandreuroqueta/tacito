@@ -386,7 +386,7 @@ class EnvAndTimeoutTests(support.IsolatedCase):
         self.assertNotIn("LEAK_ME", env)
         windows = {*launch.WINDOWS_ENV, "PYTHONUTF8"} if os.name == "nt" else set()
         expected = {"HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER", "TOKEN", "TACITO_PLUGIN_STATE_DIR"}
-        self.assertLessEqual(set(env), expected | windows)
+        self.assertLessEqual(set(env), expected | windows | {"PYTHONDONTWRITEBYTECODE"})
 
 
 if __name__ == "__main__":

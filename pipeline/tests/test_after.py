@@ -165,7 +165,7 @@ class AfterTests(AfterCase):
         systems = [line for line in received.splitlines() if line.startswith("['")]
         self.assertEqual(len(systems), 3)
         for argv in systems:
-            system = ast.literal_eval(argv)[ast.literal_eval(argv).index("--system-prompt") + 1]
+            system = ast.literal_eval(argv)[-1]
             self.assertIn("Write every piece of prose in Spanish.", system)
             self.assertIsNone(re.search("[áéíóúñ¿¡]", system), system)
 
@@ -225,7 +225,7 @@ class AfterTests(AfterCase):
         with open(self.claude, "w", encoding="utf-8") as f:
             f.write(
                 f"#!{sys.executable}\nimport sys\nsys.stdin.read()\n"
-                f"sistema = sys.argv[sys.argv.index('--system-prompt') + 1]\n"
+                f"sistema = open(sys.argv[sys.argv.index('--system-prompt-file') + 1], encoding='utf-8').read()\n"
                 f"sys.stdout.write({odd!r} if 'JSON object' in sistema else 'Título: X\\n- Se revisó la web nueva')\n"
             )
         m = process.process(self.d)

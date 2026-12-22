@@ -3,16 +3,24 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from enum import StrEnum
 from pathlib import Path
 
 import tacito
 from tacito import config, platforms
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.plugins import display, manifest, state
+from tacito.plugins.folder_digest import folder_digest
 
 MANIFEST = "plugin.json"
 MACOS_ONLY = frozenset({"apple-notes"})
 LEFT_OUT = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", ".mypy_cache", ".pytest_cache", ".ruff_cache")
+
+
+class Source(StrEnum):
+    BUNDLED = "bundled"
+    CUSTOM = "custom"
 
 
 def bundled_dir() -> str:
@@ -48,8 +56,10 @@ def bundled_folders() -> list[str]:
     return [path for path in found if _runs_here(os.path.basename(path))]
 
 
-def bundled_names() -> frozenset[str]:
-    return frozenset(os.path.basename(path) for path in bundled_folders())
+def origin(plugin: manifest.Plugin) -> JsonObject:
+    original = next((path for path in bundled_folders() if os.path.basename(path) == plugin.name), None)
+    same = original is not None and folder_digest(original, LEFT_OUT) == plugin.manifest_hash
+    return {"source": Source.BUNDLED if same else Source.CUSTOM, "modified": original is not None and not same}
 
 
 def bundled() -> tuple[list[manifest.Plugin], list[JsonObject]]:
@@ -96,7 +106,7 @@ def install(name: str) -> JsonObject:
     base = user_dir()
     target = os.path.join(base, plugin.name)
     if os.path.lexists(target):
-        raise manifest.PluginError(f"{plugin.name} is already installed")
+        raise manifest.PluginError(message("plugin_installed", name=plugin.name))
     os.makedirs(base, exist_ok=True)
     staging = tempfile.mkdtemp(prefix=".install-", dir=base)
     try:
@@ -108,15 +118,25 @@ def install(name: str) -> JsonObject:
     return {"ok": True, "name": plugin.name, "status": state.status(manifest.load_plugin(target))}
 
 
+def _installed_copy(path: str) -> list[manifest.Plugin]:
+    try:
+        return [manifest.load_plugin(path)]
+    except (manifest.PluginError, OSError):
+        return []
+
+
 def uninstall(name: str) -> JsonObject:
-    if name not in {p.name for p in bundled()[0]}:
+    original = next((p for p in bundled()[0] if p.name == name), None)
+    if original is None:
         raise manifest.PluginError(
             f"{name} is not a bundled plugin: custom plugins are removed by deleting their folder"
         )
     target = os.path.join(user_dir(), name)
+    state.disable(name)
+    for plugin in (*_installed_copy(target), original):
+        state.forget_secrets(plugin)
     if os.path.islink(target):
         os.unlink(target)
     elif os.path.isdir(target):
         shutil.rmtree(target)
-    state.disable(name)
     return {"ok": True, "name": name, "status": state.Status.DISABLED}

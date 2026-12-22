@@ -7,6 +7,7 @@ from typing import NotRequired, TypedDict, Unpack
 
 from tacito import after, json_line, storage
 from tacito.json_types import JsonObject
+from tacito.messages import message, shown
 from tacito.plugins import command_hook, events, launch, manifest, runner, skip_log, state, templates
 
 MAX_CALLS_PER_HOOK = 20
@@ -19,6 +20,7 @@ class HookOutcome:
     plugin: str
     hook: int
     ok: bool
+    answered: bool
     error: str | None
     output: JsonObject
 
@@ -85,14 +87,11 @@ def match_contexts(hook: manifest.Hook, segments: list[JsonObject]) -> list[Json
     return contexts
 
 
-def _tool_outputs(hook: manifest.Hook, results: list[runner.ToolOutcome]) -> list[JsonObject]:
-    failure = next((output for output in results if isinstance(output, launch.HookError)), None)
-    if failure is not None:
-        raise failure
-    return [templates.map_result(hook.result, output) for output in results if not isinstance(output, launch.HookError)]
+def _mapped(hook: manifest.Hook, result: runner.ToolOutcome) -> runner.ToolOutcome:
+    return result if isinstance(result, launch.HookError) else templates.map_result(hook.result, result)
 
 
-def run_hook(p: manifest.Plugin, hook: manifest.Hook, **inputs: Unpack[HookInputs]) -> list[JsonObject]:
+def run_hook(p: manifest.Plugin, hook: manifest.Hook, **inputs: Unpack[HookInputs]) -> list[runner.ToolOutcome]:
     public, secrets = state.resolve_config(p)
     envelope = events.envelope(p, hook.event, meeting=inputs["meeting"], data=inputs["data"], config=public)
     timeout = runner.timeout_for(hook.event)
@@ -105,21 +104,29 @@ def run_hook(p: manifest.Plugin, hook: manifest.Hook, **inputs: Unpack[HookInput
         (hook.tool or "", templates.render_object(hook.input, envelope | events.scoped(p, ctx))) for ctx in contexts
     ]
     options = runner.ToolOptions(config=public, secrets=secrets, state_dir=envelope["state_dir"], timeout=timeout)
-    return _tool_outputs(hook, runner.call_tools(p, p.servers[hook.server or ""], calls, options=options, total=budget))
+    results = runner.call_tools(p, p.servers[hook.server or ""], calls, options=options, total=budget)
+    return [_mapped(hook, result) for result in results]
 
 
 def _reason(e: Exception) -> str:
     if isinstance(e, (launch.HookError, manifest.PluginError)):
-        return json_line.error_text(str(e))
-    return f"unexpected error ({type(e).__name__})"
+        return json_line.error_text(shown(e))
+    return shown(message("plugin_unexpected", detail=type(e).__name__))
+
+
+def _outcome(p: manifest.Plugin, hook: manifest.Hook, result: JsonObject | Exception) -> HookOutcome:
+    if isinstance(result, Exception):
+        answered = isinstance(result, launch.AnswerError)
+        return HookOutcome(p.name, hook.index, False, answered, _reason(result), {})
+    return HookOutcome(p.name, hook.index, True, True, None, result)
 
 
 def run_safely(p: manifest.Plugin, hook: manifest.Hook, **inputs: Unpack[HookInputs]) -> list[HookOutcome]:
     try:
-        outputs = run_hook(p, hook, **inputs)
+        results = run_hook(p, hook, **inputs)
     except Exception as e:
-        return [HookOutcome(p.name, hook.index, False, _reason(e), {})]
-    return [HookOutcome(p.name, hook.index, True, None, out) for out in outputs]
+        return [_outcome(p, hook, e)]
+    return [_outcome(p, hook, result) for result in results]
 
 
 def record_outcomes(name: str, event: str, outcomes: list[HookOutcome]) -> None:

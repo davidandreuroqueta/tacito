@@ -12,7 +12,7 @@
 
   function save(value: string | undefined): void {
     sure = false;
-    if (value !== "") void plugins.configure(plugin, field.key, value);
+    void plugins.configure(plugin, field.key, value || undefined);
   }
 
   function remove(): void {

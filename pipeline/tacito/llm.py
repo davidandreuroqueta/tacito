@@ -7,6 +7,7 @@ from enum import StrEnum
 
 from tacito import config, llm_claude, llm_http, llm_usage, platforms
 from tacito.llm_types import ClaudeSession, LLMError, Reply, Request, Usage
+from tacito.messages import message
 
 __all__ = ["ClaudeSession", "LLMError", "Reply", "Request", "Usage"]
 
@@ -37,7 +38,6 @@ LEGACY_MODEL_KEY = {
 }
 ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
 CLAUDE_CODE_DEFAULT_MODEL = "haiku"
-NO_BINARY = "claude-code: the claude binary was not found"
 
 
 def claude_bin() -> str | None:
@@ -73,14 +73,14 @@ def model_for(role: str) -> str:
     if name == Provider.ANTHROPIC:
         return ANTHROPIC_DEFAULT_MODEL
     if name == Provider.OPENAI_COMPATIBLE:
-        raise LLMError("Set llm.models.default for openai-compatible")
+        raise LLMError(message("no_model", provider=name))
     raise LLMError(f"unknown llm.provider: {name}")
 
 
 def _claude_code(request: Request) -> Reply:
     binary = claude_bin()
     if not binary:
-        raise LLMError(NO_BINARY)
+        raise LLMError(message("no_claude"))
     return llm_claude.run(binary, request)
 
 
@@ -121,7 +121,7 @@ def converse(role: str, request: Request) -> Reply:
     reply = _logged(role, name, replace(request, model=model_for(role)), send=send)
     text = (reply.text or "").strip()
     if not text:
-        raise LLMError(f"{name}: empty response")
+        raise LLMError(message("response_empty", provider=name))
     return replace(reply, text=text)
 
 
@@ -133,20 +133,20 @@ def ask(role: str, system: str, text: str, *, timeout: float) -> str:
     try:
         return complete(role, system, text, timeout=timeout)
     except LLMError as e:
-        raise LLMError(f"The model failed: {e}") from None
+        raise LLMError(message("model_failed", reason=e)) from None
 
 
 def _check_http(name: str, model: str) -> tuple[bool, str]:
     if name == Provider.ANTHROPIC:
         sub = llm_http.settings()["anthropic"]
         if not llm_http.key(sub["api_key_secret"], "anthropic", required=False):
-            return False, f"anthropic: missing api key (secret {sub['api_key_secret']})"
+            return False, message("no_api_key", provider=name, secret=sub["api_key_secret"])
         return True, f"anthropic: {sub['base_url']} model {model}"
     sub = llm_http.settings()["openai_compatible"]
     if not sub.get("base_url"):
-        return False, "openai-compatible: missing base_url"
+        return False, message("no_server", provider=name)
     if sub.get("api_key_secret") and not llm_http.key(sub["api_key_secret"], "openai-compatible", required=False):
-        return False, f"openai-compatible: missing api key (secret {sub['api_key_secret']})"
+        return False, message("no_api_key", provider=name, secret=sub["api_key_secret"])
     return True, f"openai-compatible: {sub['base_url']} model {model}"
 
 
@@ -154,7 +154,7 @@ def check() -> tuple[bool, str]:
     name = provider()
     if name == Provider.CLAUDE_CODE:
         binary = claude_bin()
-        return (True, f"claude-code: {binary}") if binary else (False, NO_BINARY)
+        return (True, f"claude-code: {binary}") if binary else (False, message("no_claude"))
     if name not in (Provider.ANTHROPIC, Provider.OPENAI_COMPATIBLE):
         return False, f"unknown llm.provider: {name}"
     try:

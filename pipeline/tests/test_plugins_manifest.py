@@ -193,17 +193,12 @@ class ManifestCase(support.IsolatedCase):
         self.assertNotEqual(h1, h2)
         self.assertEqual(len(h1), 64)
 
-    def test_hash_covers_every_file_the_hooks_run_but_not_caches(self):
+    def test_hash_covers_every_file_the_hooks_run(self):
         root = write_plugin(self.base, "demo", {"api": 1}, servers=STDIO)
-        os.makedirs(os.path.join(root, "bin", "__pycache__"))
+        os.makedirs(os.path.join(root, "bin"))
         with open(os.path.join(root, "bin", "hook.py"), "w") as f:
             f.write("print(1)\n")
         first = plugin_manifest.load_plugin(root).manifest_hash
-        with open(os.path.join(root, "bin", "__pycache__", "hook.cpython-311.pyc"), "wb") as f:
-            f.write(b"cache")
-        with open(os.path.join(root, ".DS_Store"), "wb") as f:
-            f.write(b"finder")
-        self.assertEqual(plugin_manifest.load_plugin(root).manifest_hash, first)
         with open(os.path.join(root, "bin", "hook.py"), "w") as f:
             f.write("print(2)\n")
         edited = plugin_manifest.load_plugin(root).manifest_hash
@@ -211,7 +206,7 @@ class ManifestCase(support.IsolatedCase):
         os.chmod(os.path.join(root, "bin", "hook.py"), 0o755)
         executable = plugin_manifest.load_plugin(root).manifest_hash
         self.assertEqual(executable == edited, support.WINDOWS)
-        os.symlink("/bin/sh", os.path.join(root, "bin", "run"))
+        os.symlink("hook.py", os.path.join(root, "bin", "run"))
         self.assertNotEqual(plugin_manifest.load_plugin(root).manifest_hash, executable)
 
     @unittest.skipIf(support.IGNORES_PERMISSIONS, "this user reads files without permission")

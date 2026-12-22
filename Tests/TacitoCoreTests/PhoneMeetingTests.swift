@@ -41,6 +41,9 @@ final class PhoneMeetingTests: XCTestCase {
                 output: #"{"folder": null, "state": "error", "error": "no space left", "reason": null}"#, code: 1),
             .failed(Phrase(verbatim: "no space left")))
         XCTAssertEqual(
+            PhoneMeeting.outcome(output: #"{"error": "no queda sitio", "error_en": "no space left"}"#, code: 1),
+            .failed(Phrase(text: "no queda sitio", english: "no space left")))
+        XCTAssertEqual(
             PhoneMeeting.outcome(output: "{}", code: 1), .failed(Phrase(verbatim: "the pipeline did not say why")))
         XCTAssertEqual(
             PhoneMeeting.outcome(output: "", code: 1),

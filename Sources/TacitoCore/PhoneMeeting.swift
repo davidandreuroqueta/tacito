@@ -33,11 +33,13 @@ public enum PhoneMeeting {
         var folder: String?
         var title: String?
         var error: String?
+        var errorEn: String?
         var reason: String?
         var alreadyImported: Bool?
 
         enum CodingKeys: String, CodingKey {
             case folder, title, error, reason
+            case errorEn = "error_en"
             case alreadyImported = "already_imported"
         }
     }
@@ -59,6 +61,7 @@ public enum PhoneMeeting {
             return answer.alreadyImported == true ? .alreadyThere(meeting) : .imported(meeting)
         }
         if answer.reason == anotherKindOfFile { return .anotherKindOfFile }
-        return .failed(answer.error.map(Phrase.init(verbatim:)) ?? L10n.phrase("the pipeline did not say why"))
+        guard let error = answer.error else { return .failed(L10n.phrase("the pipeline did not say why")) }
+        return .failed(Phrase(text: error, english: answer.errorEn ?? error))
     }
 }

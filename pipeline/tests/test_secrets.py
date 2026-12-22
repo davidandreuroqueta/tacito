@@ -30,7 +30,7 @@ class SecretTests(support.IsolatedCase):
         with self.assertRaises(RuntimeError) as cm:
             secrets.secret("TACITO_TEST_X")
         self.assertIn("missing secret TACITO_TEST_X", str(cm.exception))
-        self.assertIn(f"{platforms.secret_store_name()} (pfx/TACITO_TEST_X)", str(cm.exception))
+        self.assertIn(f"{keychain.secret_store()} (pfx/TACITO_TEST_X)", str(cm.exception))
 
 
 if __name__ == "__main__":

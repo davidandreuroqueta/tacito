@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from tacito import config, engines, llm, llm_http
+from tacito import config, engines, llm, secrets
 from tacito.json_types import JsonObject
 
 ENGINES = [e.value for e in engines.available()]
@@ -16,11 +16,8 @@ def _effective(role: str) -> str | None:
         return None
 
 
-def key_set(secret_name: str | None, provider: str) -> bool:
-    try:
-        return bool(llm_http.key(secret_name, provider, required=False))
-    except llm.LLMError:
-        return False
+def key_set(secret_name: str | None) -> bool:
+    return bool(secret_name and secrets.exists(secret_name))
 
 
 def _email_style(style: object) -> str | None:
@@ -41,11 +38,11 @@ def _llm(cfg: JsonObject) -> JsonObject:
         "effective": {role: _effective(role) for role in ROLES},
         "anthropic": {
             "base_url": anthropic["base_url"],
-            "key_set": key_set(anthropic["api_key_secret"], llm.Provider.ANTHROPIC),
+            "key_set": key_set(anthropic["api_key_secret"]),
         },
         "openai_compatible": {
             "base_url": compatible["base_url"],
-            "key_set": key_set(compatible.get("api_key_secret"), llm.Provider.OPENAI_COMPATIBLE),
+            "key_set": key_set(compatible.get("api_key_secret")),
             "key_required": bool(compatible.get("api_key_secret")),
         },
         "claude_code": {"found": claude is not None, "path": claude},

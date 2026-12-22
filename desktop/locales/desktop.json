@@ -308,9 +308,6 @@
   "Tácito's menu, always at hand": {
     "es": "El menú de Tácito, siempre a mano"
   },
-  "Uninstall?": {
-    "es": "¿Desinstalar?"
-  },
   "Use my calendar": {
     "es": "Usar mi calendario"
   },
@@ -325,9 +322,6 @@
   },
   "What Tácito needs from the system. Everything stays on this computer.": {
     "es": "Lo que Tácito necesita del sistema. Todo se queda en este ordenador."
-  },
-  "When you send a meeting": {
-    "es": "Cuando envías una reunión"
   },
   "Windows could not open %@": {
     "es": "Windows no ha podido abrir %@"
