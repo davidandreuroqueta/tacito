@@ -53,3 +53,18 @@ updates:
     groups:
       all:
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies"]
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*expo*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      all:
+        patterns: ["*"]
