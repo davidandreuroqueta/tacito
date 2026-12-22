@@ -1,6 +1,6 @@
 # Tácito
 
-An app for macOS, Linux and Windows that records your meetings, transcribes them on your computer and turns them into notes, tasks and follow-ups.
+An app for macOS, Linux, Windows and your phone that records your meetings, transcribes them on your computer and turns them into notes, tasks and follow-ups.
 
 [Español](README.es.md)
 
@@ -59,6 +59,16 @@ It waits in the tray with less than 20 MB of memory and no CPU. The rest of this
 privacy, configuration and plugins are the same in the three systems.
 
 <img src="docs/images/desktop/dark.webp" alt="Tácito on Linux in dark mode: Home, a meeting, the AI settings and the panels" width="720">
+
+## On your phone
+
+The meetings that happen around a table have their own app, for iPhone and Android. You press Record, put the phone on
+the table and write notes; it transcribes on the phone, without internet or an account. Then you send the meeting to
+your computer as one file, and there it becomes a meeting like any other, with its voices and its summary.
+
+- [How it works, how to install it and what it does not do](docs/mobile.md)
+
+<img src="docs/images/mobile.webp" alt="Tácito on an iPhone: recording with notes, the summary, the transcript with its player and the list of meetings" width="720">
 
 ## Privacy
 

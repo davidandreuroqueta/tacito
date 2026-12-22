@@ -1,3 +1,4 @@
+import { meetingAudio } from "@modules/meeting-audio";
 import { randomUUID } from "expo-crypto";
 import { getDocumentAsync } from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
@@ -17,22 +18,22 @@ function emptyFile(name: string): File {
   return file;
 }
 
-async function readable(uri: string): Promise<File> {
-  if (!uri.startsWith("content:")) return new File(uri);
+async function readable({ uri, name }: Incoming): Promise<{ source: File; name: string }> {
+  if (!uri.startsWith("content:") || !meetingAudio?.takeLent) return { source: new File(uri), name };
   const copy = emptyFile("incoming");
-  await new File(uri).copy(copy);
-  return copy;
+  const lentAs = await meetingAudio.takeLent(uri, copy.uri);
+  return { source: copy, name: lentAs || name };
 }
 
-export async function addAudio({ uri, name, ended }: Incoming): Promise<string> {
-  const source = await readable(uri);
+export async function addAudio(audio: Incoming): Promise<string> {
+  const { source, name } = await readable(audio);
   const converted = emptyFile("import.m4a");
   try {
     await phoneArchiver.archive(source.uri, converted.uri);
     const seconds = await phoneArchiver.seconds(converted.uri);
     const title = name.replace(/\.[^.]+$/, "").trim() || t("importedAudio");
     const meeting = { id: randomUUID(), title, project: "", system: Platform.OS, imported: true };
-    const folder = library.begin(startOf(ended, seconds), meeting);
+    const folder = library.begin(startOf(audio.ended, seconds), meeting);
     converted.moveSync(new File(library.files.uri(library.path(folder, AUDIO_FILE))));
     library.recorded(folder, seconds);
     return folder;

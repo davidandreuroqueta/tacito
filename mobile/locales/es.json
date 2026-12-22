@@ -1,6 +1,11 @@
 {
   "ios": {
     "NSMicrophoneUsageDescription": "Tácito graba la conversación cuando pulsas Grabar. El audio se queda en este móvil hasta que lo compartes.",
-    "Tácito meeting": "Reunión de Tácito"
+    "Tácito meeting": "Reunión de Tácito",
+    "Localizable.strings": {
+      "Record a conversation": "Grabar una conversación",
+      "Opens Tácito and starts to record.": "Abre Tácito y empieza a grabar.",
+      "Record": "Grabar"
+    }
   }
 }

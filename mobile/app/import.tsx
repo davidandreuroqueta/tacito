@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { t } from "@/i18n/texts";
 import { addAudio } from "@/recording/importAudio";
 import { takeIncoming } from "@/recording/incoming";
 import { Words } from "@/ui/parts";
+import { tellFailure } from "@/ui/tellFailure";
 import { useColors } from "@/ui/theme";
 
 export default function Import() {
@@ -25,7 +26,7 @@ export default function Import() {
         const folder = await addAudio(audio);
         router.replace({ pathname: "/meeting/[folder]", params: { folder } });
       } catch (error) {
-        Alert.alert(t("importFailed"), error instanceof Error ? error.message : String(error));
+        tellFailure("importFailed", "importFailedDetail", error);
         router.dismissTo("/");
       }
     };

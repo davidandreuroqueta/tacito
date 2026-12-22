@@ -4,13 +4,13 @@
 phone and hands it to Tácito on your computer. It has no account, no server and no telemetry: a meeting leaves the
 phone only when you share it or send it.
 
-![Home, recording, transcript and sending on Android](images/mobile-android.png)
+![Recording, summary, transcript and the list of meetings on an iPhone](images/mobile.webp)
 
 ## The path of a meeting
 
 1. **Record.** Press Record, put the phone on the table and write notes; each line keeps its minute, and "Mark" leaves
    a star at a moment that matters. Nothing records until you press Record. The screen can be locked: on an iPhone the
-   locked screen and the Dynamic Island show the recording, with Pause and Finish.
+   locked screen and the Dynamic Island show the recording, with Pause and Finish; on Android, a notice shows the time.
 2. **Transcribe.** When you finish, the phone transcribes the audio itself. The first time it downloads the
    transcriber (356 MB).
 3. **Read it.** An iPhone with Apple Intelligence writes a summary with decisions and tasks. The transcript follows
@@ -40,7 +40,7 @@ someone sends you is not trusted.
 
 ## Ways to start a recording
 
-- The Record button, in sight from every tab.
+- The Record button. On an iPhone it is in sight from every tab; on Android it is at the top of the meetings.
 - On an iPhone, "Record a conversation" in Shortcuts, which can go on the Action button, or "Record with Tácito" to
   Siri. Both open the app and start to record, because asking for it by name is pressing Record. A request older than
   15 seconds is dropped, so nothing starts later on its own.
@@ -137,23 +137,23 @@ npx expo run:ios
 ```
 
 The app has native code (`whisper.rn`, `modules/`, `app-intents/` and the Live Activity), so it does not run in Expo
-Go. iOS needs a Mac with Xcode 27.2 or an EAS build; `eas.json` holds the profiles, and no EAS project or store record
-exists yet. `npx expo start --web` shows the interface with invented meetings; there, nothing is recorded or
-transcribed.
+Go. iOS needs a Mac with Xcode 27.2 or an EAS build; `eas.json` holds the profiles. `npx expo start --web` shows the
+interface with invented meetings; there, nothing is recorded or transcribed.
 
 ## State
 
 | Piece | State |
 |---|---|
-| Record, pause, notes, recording with the screen locked, recovery after the app is killed | Works in the Android emulator |
-| Download of the transcriber, transcription, playback | Works in the Android emulator |
-| `.tacito` file and its import on the computer | Works, with a file made by the Android app |
-| SharePoint from the phone | Written and tested against a fake Graph; needs the registration above to try it for real |
-| iOS build and interface | Builds in Debug and Release with Xcode 27.2; checked in the simulator in Spanish and English, light and dark, on iOS 27.2 and on a small screen with iOS 18.6 |
-| iOS download, transcription, pause in the background, playback, notes, sharing | Works in the simulator with an invented recording; the `.tacito` file made there imports on the computer |
-| iOS recording with the microphone, pause, recording with another app in front, recovery after the app is killed | Works in the simulator; the locked screen is not tried |
-| Real phones, calls that interrupt, battery | Not tried |
+| Record, pause, notes, recovery after the app is killed | Works in the simulator of iOS 27.3 with an invented voice, and in the Android emulator |
+| Marks, search, player, swipe actions, projects, recently deleted | Works in the simulator, in Spanish and English, light and dark |
+| Locked screen and Dynamic Island while recording | The card and the island show and follow the recording; Pause, Resume and Finish work from the island. The buttons of the locked screen are not tried on a real iPhone |
+| Download of the transcriber and transcription | Works in the simulator and in the Android emulator |
+| Audio imported from Files or shared from another app | Works in the simulator and in the Android emulator; it takes the name of the file |
+| "Record a conversation" in Shortcuts | Works in the simulator, also with the app closed. Siri and the Action button run the same action and are not tried on a real iPhone |
+| Summary on the phone | Written and tested apart; the simulator does not have the whole model of Apple |
+| Layout | Checked on an iPhone SE, an iPhone 18 Pro and a folding iPhone, whose clock and buttons go in a bar on the right |
+| `.tacito` file and its import on the computer | Works, with files made by both apps |
 | Opening a `.tacito` file on the Mac: double click, AirDrop, drop on the window, menu | Written; the import and its messages are tried with invented files, the double click, AirDrop and the drop need the installed app and are not tried yet |
 | Opening a `.tacito` file with a double click on Linux and Windows | Not done; there it is the `import` command |
-
-Known limit: the Android notification shown while recording is in English, because `expo-audio` fixes its text.
+| SharePoint from the phone | Written and tested against a fake Graph; needs the registration above to try it for real |
+| Real phones, calls that interrupt, battery | Not tried |

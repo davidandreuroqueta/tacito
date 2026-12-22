@@ -1,3 +1,4 @@
+import ExpoModulesCore
 import Foundation
 import FoundationModels
 
@@ -83,8 +84,26 @@ struct SystemWriter {
         \(instructions)
         You MUST respond in \(name).
         """)
-    return try await session.respond(
-      to: prompt, generating: type, options: GenerationOptions(samplingMode: .greedy)
-    ).content
+    do {
+      return try await session.respond(
+        to: prompt, generating: type, options: GenerationOptions(samplingMode: .greedy)
+      ).content
+    } catch where Self.isRefusal(error) {
+      throw Exception(
+        name: "SummaryRefused", description: String(describing: error), code: "ERR_SUMMARY_REFUSED")
+    }
+  }
+
+  private static func isRefusal(_ error: Error) -> Bool {
+    if #available(iOS 27, *), let error = error as? LanguageModelError {
+      switch error {
+      case .guardrailViolation, .refusal: return true
+      default: return false
+      }
+    }
+    switch error as? LanguageModelSession.GenerationError {
+    case .guardrailViolation, .refusal: return true
+    default: return false
+    }
   }
 }

@@ -4,6 +4,7 @@ import { Paths } from "expo-file-system";
 import { Alert, Linking, Platform } from "react-native";
 import { megabytes, t } from "@/i18n/texts";
 import { session } from "@/state/app";
+import { tellFailure } from "@/ui/tellFailure";
 
 const NEEDED_BYTES = 300_000_000;
 
@@ -32,7 +33,7 @@ export async function beginRecording(project = ""): Promise<boolean> {
     await session.start({ id: randomUUID(), title: t("untitled"), project, system: Platform.OS });
     return true;
   } catch (error) {
-    Alert.alert(t("couldNotRecord"), error instanceof Error ? error.message : String(error));
+    tellFailure("couldNotRecord", "couldNotRecordDetail", error);
     return false;
   }
 }

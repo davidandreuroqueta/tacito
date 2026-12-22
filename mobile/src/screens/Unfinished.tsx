@@ -25,11 +25,14 @@ function Transcribing({ meeting }: { meeting: Meeting }) {
 }
 
 export function Unfinished({ meeting }: { meeting: Meeting }) {
-  const { state, folder, hasAudio, error } = meeting;
+  const { state, folder, hasAudio } = meeting;
   if (state !== "error") return <Transcribing meeting={meeting} />;
-  const help = t(hasAudio ? "failedDetail" : "notSavedDetail");
   return (
-    <Notice icon="warning" title={t(hasAudio ? "notTranscribed" : "notSaved")} detail={`${help} ${error}`}>
+    <Notice
+      icon="warning"
+      title={t(hasAudio ? "notTranscribed" : "notSaved")}
+      detail={t(hasAudio ? "failedDetail" : "notSavedDetail")}
+    >
       <Button label={t("retry")} onPress={() => void retryMeeting(folder)} />
     </Notice>
   );

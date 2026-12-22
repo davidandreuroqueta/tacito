@@ -1,6 +1,6 @@
 # Tácito
 
-Una app para macOS, Linux y Windows que graba tus reuniones, las transcribe en tu ordenador y las convierte en notas, tareas y seguimientos.
+Una app para macOS, Linux, Windows y tu móvil que graba tus reuniones, las transcribe en tu ordenador y las convierte en notas, tareas y seguimientos.
 
 [English](README.md)
 
@@ -61,6 +61,16 @@ Espera en la bandeja con menos de 20 MB de memoria y sin gastar CPU. El resto de
 las funciones, la privacidad, la configuración y los plugins son iguales en los tres sistemas.
 
 <img src="docs/images/desktop/dark.webp" alt="Tácito en Linux en modo oscuro: Inicio, una reunión, los ajustes de IA y los paneles" width="720">
+
+## En tu móvil
+
+Las reuniones alrededor de una mesa tienen su propia app, para iPhone y Android. Pulsas Grabar, dejas el móvil en la
+mesa y escribes notas; la transcripción se hace en el móvil, sin internet y sin cuenta. Después envías la reunión a tu
+ordenador en un solo fichero, y allí es una reunión como las demás, con sus voces y su resumen.
+
+- [Cómo funciona, cómo se instala y qué no hace](docs/mobile.md)
+
+<img src="docs/images/mobile.webp" alt="Tácito en un iPhone: grabación con notas, resumen, transcripción con su reproductor y lista de reuniones" width="720">
 
 ## Privacidad
 
