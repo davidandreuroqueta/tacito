@@ -4331,16 +4331,6 @@
         }
       }
     },
-    "no microphone": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "sin micro"
-          }
-        }
-      }
-    },
     "no screen": {
       "localizations": {
         "es": {
@@ -7697,6 +7687,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus notas no se están guardando: %@"
+          }
+        }
+      }
+    },
+    "Still no meeting audio after %lld s; the others are not being recorded. Retrying on its own": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue sin audio de la reunión tras %lld s; a los demás no se les está grabando. Reintento solo"
+          }
+        }
+      }
+    },
+    "10 s without audio from ScreenCaptureKit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 s sin audio de ScreenCaptureKit"
           }
         }
       }

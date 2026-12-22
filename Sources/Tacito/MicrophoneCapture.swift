@@ -4,7 +4,8 @@ import Foundation
 import TacitoCore
 import TacitoSystem
 
-final class MicrophoneCapture: @unchecked Sendable {
+final class MicrophoneCapture: RecoveringCapture, @unchecked Sendable {
+    let logName = "mic"
     let track: WAVTrack
     var capture: MicrophoneSession?
     var device: AudioDeviceID?
@@ -14,16 +15,11 @@ final class MicrophoneCapture: @unchecked Sendable {
     var aliveListener: CA.Listener?
     var errorObserver: NSObjectProtocol?
     let queue = DispatchQueue(label: "tacito.mic")
-    var retries = 0
-    var generation = 0
-    var reattachPending = false
-    var lastStart = 0.0
-    var stopped = false
-    var missingSince: Double?
-    var warnedNoMicrophone = false
+    var recovery = CaptureRecovery(
+        silence: 3, longestRetry: 30, throttle: RestartThrottle(limit: 4, pause: 15))
     var debouncer = Debouncer()
     var reattachQuietly = false
-    var throttle = RestartThrottle(limit: 4, pause: 15)
+    var unannounced: Phrase?
     var history: [String] = []
     var onWarning: ((Phrase) -> Void)?
 
@@ -46,7 +42,7 @@ final class MicrophoneCapture: @unchecked Sendable {
 
     func follow(useMeetingMicrophone updated: AudioDeviceID?) {
         queue.async { [weak self] in
-            guard let self, !self.stopped, let updated, updated != self.meetingDevice, updated != self.rejected,
+            guard let self, !self.recovery.isOver, let updated, updated != self.meetingDevice, updated != self.rejected,
                 CA.hasInput(updated), CA.transport(updated) != .aggregate
             else { return }
             self.meetingDevice = updated
@@ -58,11 +54,12 @@ final class MicrophoneCapture: @unchecked Sendable {
 
     func watch() {
         queue.async { [weak self] in
-            guard let self, !self.stopped else { return }
-            if self.capture == nil {
-                self.watchMissingMicrophone()
-            } else if !self.reattachPending, Clock.now - max(self.track.lastBlock, self.lastStart) > 3 {
-                self.schedule(reason: L10n.phrase("3 s without microphone audio"))
+            guard let self else { return }
+            switch self.currentHealth() {
+            case .steady: break
+            case .stalled: self.schedule(reason: L10n.phrase("3 s without microphone audio"))
+            case .missing(let seconds): self.reportMissing(for: seconds)
+            case .hearing(let missing): self.reportHearing(missingFor: missing)
             }
         }
     }
@@ -78,17 +75,13 @@ final class MicrophoneCapture: @unchecked Sendable {
             try startSession(variant: 0)
             return nil
         } catch {
-            missingSince = Clock.now
-            retries = 1
-            Log.write("mic: does not start (\(PhraseArgument.english(of: error))); retrying in \(retryDelay(1)) s")
-            schedule(reason: L10n.phrase("the microphone did not start"), delay: retryDelay(1))
+            retry(reason: L10n.phrase("the microphone did not start"), after: error)
             return PhraseArgument(error).phrase
         }
     }
 
     private func end() {
-        stopped = true
-        generation += 1
+        recovery.end()
         defaultListener?.remove()
         defaultListener = nil
         aliveListener?.remove()
@@ -96,51 +89,34 @@ final class MicrophoneCapture: @unchecked Sendable {
         tearDown()
     }
 
-    private func watchMissingMicrophone() {
-        let since = missingSince ?? Clock.now
-        missingSince = since
-        if Clock.now - since > 15, !warnedNoMicrophone {
-            warnedNoMicrophone = true
-            onWarning?(
-                L10n.phrase(
-                    "Still no microphone after %lld s; your voice is not being recorded. Retrying on its own (at most every 30 s)",
-                    Int(Clock.now - since)))
-        }
-        if !reattachPending { schedule(reason: L10n.phrase("no microphone"), delay: retryDelay(max(1, retries))) }
+    private func reportMissing(for seconds: Int) {
+        onWarning?(
+            L10n.phrase(
+                "Still no microphone after %lld s; your voice is not being recorded. Retrying on its own (at most every 30 s)",
+                seconds))
     }
 
-    func schedule(reason: Phrase, delay: Double = 0.3, quietly: Bool = false) {
-        guard !stopped else { return }
-        let wait = throttle.wait(for: delay, now: Clock.now)
-        reattachQuietly = quietly
-        generation += 1
-        let scheduled = generation
-        reattachPending = true
-        queue.asyncAfter(deadline: .now() + wait) { [weak self] in
-            guard let self, scheduled == self.generation else { return }
-            self.reattach(reason: reason)
+    private func reportHearing(missingFor missing: Int?) {
+        let name = device.map(CA.describe) ?? "?"
+        if let missing {
+            onWarning?(L10n.phrase("Microphone recovered after %lld s without it: %@", missing, name))
+        } else if let unannounced {
+            onWarning?(L10n.phrase("Microphone re-hooked (%@): %@", unannounced.argument, name))
         }
+        unannounced = nil
     }
 
-    private func reattach(reason: Phrase) {
-        guard !stopped else { return }
-        throttle.restarted(at: Clock.now)
-        Log.write("mic: re-attaching (\(reason.english))")
+    func reattach(reason: Phrase, attempt: CaptureRecovery.Attempt) {
         let previous = device
         let wasQuiet = reattachQuietly
+        reattachQuietly = false
+        if recovery.retries > 3, let meetingDevice { rejected = meetingDevice }
         tearDown()
         do {
-            try startSession(variant: retries % 3)
-            if !wasQuiet || device != previous {
-                onWarning?(
-                    L10n.phrase("Microphone re-hooked (%@): %@", reason.argument, device.map(CA.describe) ?? "?"))
-            }
+            try startSession(variant: recovery.retries % 3)
+            if !wasQuiet || device != previous { unannounced = unannounced ?? reason }
         } catch {
-            retries += 1
-            let delay = retryDelay(retries)
-            Log.write("mic: retry \(retries) in \(delay) s (\(PhraseArgument.english(of: error)))")
-            if retries > 3, let meeting = meetingDevice { rejected = meeting }
-            schedule(reason: reason, delay: delay)
+            retry(reason: reason, after: error)
         }
     }
 }

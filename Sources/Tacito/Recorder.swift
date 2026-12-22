@@ -139,6 +139,7 @@ final class Recorder {
         microphone?.follow(useMeetingMicrophone: useMeetingMicrophone)
         microphone?.watch()
         system?.watch()
+        fallbackAudio?.watch()
     }
 
     func stop() async -> Outcome? {

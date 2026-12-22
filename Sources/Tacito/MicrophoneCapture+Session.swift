@@ -26,19 +26,9 @@ extension MicrophoneCapture {
         let opened = try MicrophoneSession.open(captureDevice, into: track)
         capture = opened
         device = chosen
-        lastStart = Clock.now
+        recovery.started(now: Clock.now)
         observeErrors(of: opened.session)
         watchDevice(variant: variant)
-        if let since = missingSince, warnedNoMicrophone {
-            onWarning?(
-                L10n.phrase(
-                    "Microphone recovered after %lld s without it: %@", Int(Clock.now - since),
-                    device.map(CA.describe) ?? "?"))
-        }
-        missingSince = nil
-        warnedNoMicrophone = false
-        retries = 0
-        reattachPending = false
     }
 
     func observeErrors(of session: AVCaptureSession) {
@@ -53,9 +43,9 @@ extension MicrophoneCapture {
             microphone.queue.async {
                 guard let current = microphone.capture?.session, ObjectIdentifier(current) == observed else { return }
                 let burst = microphone.debouncer.trigger(now: Clock.now)
+                microphone.reattachQuietly = microphone.debouncer.recent > microphone.debouncer.free
                 microphone.schedule(
-                    reason: L10n.phrase("microphone session error (%@)", reason), delay: burst.delay,
-                    quietly: microphone.debouncer.recent > microphone.debouncer.free)
+                    reason: L10n.phrase("microphone session error (%@)", reason), delay: burst.delay)
             }
         }
     }
@@ -79,7 +69,6 @@ extension MicrophoneCapture {
             errorObserver = nil
         }
         capture?.close()
-        if capture != nil, missingSince == nil { missingSince = Clock.now }
         capture = nil
     }
 }
