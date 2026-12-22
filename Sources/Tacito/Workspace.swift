@@ -64,6 +64,7 @@ final class Workspace {
                 MeetingTranscript.read($0, me: context.config.me)
             } ?? []
         if turns != detail.turns { detail.turns = turns }
+        detail.player.load(folder, turns: turns)
         summary.commands = context.commands
         summary.me = context.config.me
         summary.chooseProject = { [weak self] folder, choice in self?.context.projects.choose(folder, choice) }
@@ -93,15 +94,7 @@ final class Workspace {
             guard let self, let header = self.detail.header else { return }
             self.openVoices(URL(fileURLWithPath: header.folder), header.title)
         }
-        detail.onPlay = { [weak self] turn in
-            guard let self else { return }
-            let key = "turn-\(turn.index)"
-            if self.detail.panel.playing == key {
-                self.summary.stopPlayback()
-            } else {
-                self.summary.play(turn, key)
-            }
-        }
+        detail.player.onError = { [weak self] error in self?.detail.panel.afterError = error }
         detail.panel.onOpenFolder = detail.onOpenFolder
         detail.panel.onOpenTranscript = { [weak self] in self?.detail.tab = .transcript }
     }
@@ -178,5 +171,8 @@ final class Workspace {
         }
     }
 
-    func stopPlayback() { summary.stopPlayback() }
+    func stopPlayback() {
+        summary.stopPlayback()
+        detail.player.pause()
+    }
 }

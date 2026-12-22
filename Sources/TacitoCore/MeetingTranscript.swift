@@ -83,7 +83,7 @@ public enum MeetingTranscript {
 
     public static func cue(for turn: Turn, files: [String]) -> AudioCue? {
         guard let file = track(of: turn, files: files) else { return nil }
-        let start = max(0, turn.start - lead)
+        let start = start(of: turn)
         return AudioCue(file: file, start: start, seconds: max(turn.end + tail - start, 1))
     }
 
@@ -93,6 +93,18 @@ public enum MeetingTranscript {
             return inside
         }
         return spoken.min { abs($0.start - seconds) < abs($1.start - seconds) }
+    }
+
+    public static func turn(at seconds: Double, in turns: [Turn]) -> Int? {
+        let begun = turns.filter { $0.start <= seconds }
+        let speaking = begun.filter { seconds <= $0.end }.max { $0.start < $1.start }
+        return (speaking ?? begun.max { $0.end < $1.end })?.index
+    }
+
+    public static func start(of turn: Turn) -> Double { max(0, turn.start - lead) }
+
+    public static func audioFiles(_ files: [String]) -> [String] {
+        MeetingFiles.tracks.compactMap { Voices.audio(track: $0, files: files) }
     }
 
     public static func speakers(_ turns: [Turn]) -> [String] {

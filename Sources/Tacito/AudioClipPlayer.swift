@@ -4,21 +4,62 @@ import TacitoCore
 
 @MainActor
 final class AudioClipPlayer: NSObject, AVAudioPlayerDelegate {
-    private var player: AVAudioPlayer?
+    private static let everyone = NSHashTable<AudioClipPlayer>.weakObjects()
+    private static let syncedStart = 0.05
+    private var players: [AVAudioPlayer] = []
     private var stopTimer: DispatchWorkItem?
     var onStop: () -> Void = {}
 
+    override init() {
+        super.init()
+        Self.everyone.add(self)
+    }
+
+    static func stopAll(except playing: AudioClipPlayer? = nil) {
+        for player in everyone.allObjects where player !== playing { player.stop() }
+    }
+
+    var position: Double? { players.first?.currentTime }
+
+    nonisolated static func duration(_ files: [URL]) -> Double {
+        files.compactMap { try? AVAudioPlayer(contentsOf: $0).duration }.max() ?? 0
+    }
+
     func play(_ file: URL, from start: Double, seconds: Double? = nil) throws {
-        stop()
-        let audio = try AVAudioPlayer(contentsOf: file)
-        audio.delegate = self
-        audio.currentTime = min(start, max(0, audio.duration - 0.5))
-        audio.play()
-        player = audio
+        try play([file], from: start)
         guard let seconds else { return }
         let timer = DispatchWorkItem { [weak self] in self?.stop() }
         stopTimer = timer
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: timer)
+    }
+
+    func play(_ tracks: [URL], from start: Double, speed: PlaybackSpeed = .normal) throws {
+        stop()
+        Self.stopAll(except: self)
+        let opened = try open(tracks)
+        let begin = min(start, max(0, (opened.map(\.duration).max() ?? 0) - 0.5))
+        players = opened.filter { $0.duration > begin }
+        for player in players {
+            player.delegate = self
+            player.enableRate = true
+            player.rate = Float(speed.rawValue)
+            player.prepareToPlay()
+            player.currentTime = begin
+        }
+        let together = (players.first?.deviceCurrentTime ?? 0) + Self.syncedStart
+        for player in players { player.play(atTime: together) }
+    }
+
+    private func open(_ tracks: [URL]) throws -> [AVAudioPlayer] {
+        var failure: Error?
+        let opened = tracks.compactMap { track in
+            do { return try AVAudioPlayer(contentsOf: track) } catch {
+                failure = error
+                return nil
+            }
+        }
+        if opened.isEmpty, let failure { throw failure }
+        return opened
     }
 
     func play(_ voice: Voice, in folder: URL) -> String? {
@@ -39,17 +80,21 @@ final class AudioClipPlayer: NSObject, AVAudioPlayerDelegate {
     func stop() {
         stopTimer?.cancel()
         stopTimer = nil
-        let wasPlaying = player != nil
-        player?.stop()
-        player = nil
-        if wasPlaying { onStop() }
+        guard !players.isEmpty else { return }
+        for player in players { player.stop() }
+        players = []
+        onStop()
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         let finished = ObjectIdentifier(player)
         Task { @MainActor [weak self] in
-            guard let self, let current = self.player, ObjectIdentifier(current) == finished else { return }
-            self.stop()
+            guard let self, self.players.contains(where: { ObjectIdentifier($0) == finished }) else { return }
+            if self.players.count == 1 {
+                self.stop()
+            } else {
+                self.players.removeAll { ObjectIdentifier($0) == finished }
+            }
         }
     }
 }

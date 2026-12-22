@@ -149,7 +149,7 @@ final class PanelController {
         }
     }
 
-    func play(_ turn: Turn, _ key: String) {
+    private func play(_ turn: Turn, _ key: String) {
         stopPlayback()
         guard let folder else { return }
         let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []

@@ -18,6 +18,7 @@ struct MeetingDetailView: View {
                 .frame(maxWidth: .infinity)
                 Rectangle().fill(Color.hairline).frame(height: 1)
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                PlayerBar(player: model.player, alwaysShown: model.tab == .transcript)
             }
         }
     }
@@ -130,7 +131,7 @@ struct MeetingDetailView: View {
         switch model.tab {
         case .notes: NotesTabView(model: model)
         case .summary: SummaryTabView(model: model, panel: model.panel)
-        case .transcript: TranscriptTabView(model: model, panel: model.panel)
+        case .transcript: TranscriptTabView(model: model, panel: model.panel, player: model.player)
         }
     }
 }

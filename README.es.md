@@ -29,7 +29,7 @@ La documentación de referencia (`docs/`) está en inglés.
 - Te deja escribir notas con marcas de tiempo y pegar capturas de pantalla mientras dura la reunión.
 - Muestra un panel en directo con decisiones, tareas y preguntas, y responde a "¿dónde estamos?" con lo transcrito hasta ese momento.
 - Escribe un resumen, tareas y un borrador de correo de seguimiento al terminar, a partir de tus notas y la transcripción.
-- Se abre en un espacio de trabajo a pantalla completa: Inicio con tus próximas y últimas reuniones, cada reunión con las pestañas Mis notas, Resumen y Transcripción (con hablantes y reproducción desde cualquier intervención) y búsqueda con ⌘K.
+- Se abre en un espacio de trabajo a pantalla completa: Inicio con tus próximas y últimas reuniones, cada reunión con las pestañas Mis notas, Resumen y Transcripción (con hablantes y un reproductor que marca la intervención que suena) y búsqueda con ⌘K.
 - Responde preguntas sobre tus reuniones en el panel Pregunta a Tácito ("¿Qué acordamos en mi última 1:1?", "¿Qué tareas siguen abiertas?"), sobre una reunión o sobre todas, citando las reuniones que ha usado.
 - Guarda un Diccionario de nombres, productos y siglas que la transcripción debe escribir bien.
 - Te deja elegir en Ajustes dónde se ejecuta la IA: tu suscripción de Claude con Claude Code, las API de Anthropic, OpenAI u OpenRouter, o un modelo local con Ollama o LM Studio, con un modelo por tarea, una prueba de conexión y el consumo de los últimos 30 días. Una conversación con Pregunta a Tácito es una sola sesión, así que las repreguntas solo envían lo nuevo.

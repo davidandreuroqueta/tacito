@@ -27,7 +27,7 @@ summaries, and you choose which model (or run one locally).
 - Lets you type timestamped notes and paste screenshots while the meeting runs.
 - Shows a live panel with decisions, tasks and questions, and answers "where are we?" from the transcript so far.
 - Writes a summary, tasks and a follow-up email draft after the meeting, from your notes and the transcript.
-- Opens in a full-screen workspace: Home with your upcoming and latest meetings, every meeting with My notes, Overview and Transcript tabs (speaker labels, play from any turn), and ⌘K search.
+- Opens in a full-screen workspace: Home with your upcoming and latest meetings, every meeting with My notes, Overview and Transcript tabs (speaker labels, and a player that marks the turn you are hearing), and ⌘K search.
 - Answers questions about your meetings in the Ask Tácito panel ("What did we agree in my last 1:1?", "Which tasks are still open?"), about one meeting or all of them, citing the meetings it used.
 - Keeps a Dictionary of names, products and acronyms that the transcription must spell correctly.
 - Lets you choose where the AI runs from Settings: your Claude subscription through Claude Code, the Anthropic, OpenAI or OpenRouter APIs, or a local model with Ollama or LM Studio, with a model per job, a connection test and the usage of the last 30 days. A conversation with Ask Tácito is one session, so follow-ups only send what is new.

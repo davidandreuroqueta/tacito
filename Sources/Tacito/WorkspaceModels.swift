@@ -33,11 +33,11 @@ final class MeetingDetailModel: ObservableObject {
     @Published var transcriptQuery = ""
     @Published var loading = false
     let panel = PanelModel()
+    let player = MeetingPlayer()
 
     var onEditNotes: () -> Void = {}
     var onOpenFolder: () -> Void = {}
     var onOpenVoices: () -> Void = {}
-    var onPlay: (Turn) -> Void = { _ in }
     var onReprocess: () -> Void = {}
 
     var hasSummary: Bool { panel.meetingSummary != nil || panel.summary != nil }
