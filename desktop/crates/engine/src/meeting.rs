@@ -7,7 +7,7 @@ use tacito_audio::read_clip;
 use tacito_core::commands::Lane;
 use tacito_core::l10n::Phrase;
 use tacito_core::legacy::{self, Kind};
-use tacito_core::{archive, files, log, meeting_files, phrase, platform};
+use tacito_core::{archive, files, log, meeting_files, phrase, platform, project};
 
 fn document(kind: Kind, name: &str, folder: &Path) -> Value {
     let data = fs::read(meeting_files::path(name, folder)).unwrap_or_default();
@@ -32,10 +32,12 @@ fn audio(files: &[String]) -> Value {
 
 pub fn read(folder: &Path) -> Value {
     let files: Vec<String> = files::names_in(folder).into_iter().collect();
+    let meta = archive::read(folder);
     json!({
         "folder": folder,
         "name": files::name_of(folder),
-        "meta": archive::read(folder),
+        "project": project::decision(&meta),
+        "meta": meta,
         "audio": audio(&files),
         "has_transcript": files.iter().any(|name| name == meeting_files::TRANSCRIPT_MARKDOWN),
         "notes": contents(meeting_files::NOTES_MARKDOWN, folder),

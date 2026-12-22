@@ -3979,6 +3979,7 @@ name = "tacito-core"
 version = "0.4.0"
 dependencies = [
  "chrono",
+ "icu_normalizer",
  "rustix",
  "serde",
  "serde_json",

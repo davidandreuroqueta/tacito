@@ -169,7 +169,11 @@ fn bring(window: &WebviewWindow, shown: &Shown) -> tauri::Result<()> {
     window.emit_to(window.label(), "message", json!({"event": "shown", "data": shown.arguments}))?;
     window.unminimize()?;
     window.show()?;
-    if window.label() == "prompt" { Ok(()) } else { window.set_focus() }
+    if is_uninvited(window.label()) { Ok(()) } else { window.set_focus() }
+}
+
+fn is_uninvited(name: &str) -> bool {
+    matches!(name, "prompt" | "notice")
 }
 
 fn address(name: &str, arguments: &Value, rounded: bool) -> String {
@@ -221,8 +225,8 @@ fn open(app: &AppHandle, name: &str, shown: &Shown, hidden: bool) -> tauri::Resu
             .always_on_top(true)
             .skip_taskbar(true)
             .visible_on_all_workspaces(true)
-            .content_protected(hidden || name == "prompt")
-            .focused(name != "prompt");
+            .content_protected(hidden || is_uninvited(name))
+            .focused(!is_uninvited(name));
     }
     let window = builder.build()?;
     if !look.floating {

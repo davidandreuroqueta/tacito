@@ -6,6 +6,7 @@ use tacito_core::config::Config;
 use tacito_core::legacy::{self, Kind};
 use tacito_core::marks::ParagraphMarks;
 use tacito_core::meta::{self, MeetingKind, Recording};
+use tacito_core::project::{self, Decision, Source};
 use tacito_core::reply;
 
 fn path(name: &str) -> PathBuf {
@@ -134,4 +135,18 @@ fn the_agenda_has_the_keys_of_the_contract() {
     let agenda = tacito_core::events::agenda(&[], chrono::Local::now(), &[]);
     assert_eq!(keys(&agenda), keys(&expected));
     assert_eq!(keys(&expected["events"][0]), ["end", "participants", "start", "title"]);
+}
+
+#[test]
+fn the_project_of_a_meeting_and_the_list_of_projects_follow_the_contract() {
+    let meta = sample("meta.project");
+    let meta = meta.as_object().unwrap();
+    let chosen = Decision { project: Some("Acme".to_owned()), source: Source::You };
+    assert_eq!(project::decision(meta), Some(chosen.clone()));
+    assert_eq!(project::clues(meta).series.as_deref(), Some("8F2C1D4E-0001"));
+    assert_eq!(&project::assigned(meta.clone(), &chosen), meta);
+    let list = project::read_list(&fs::read(path("projects")).unwrap());
+    assert_eq!(list, ["Acme", "Northwind"]);
+    let written: Value = serde_json::from_slice(&project::written_list(&list)).unwrap();
+    assert_eq!(written, sample("projects"));
 }
