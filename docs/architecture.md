@@ -63,8 +63,8 @@ flowchart LR
 
 | Where | What |
 |---|---|
-| `Sources/TacitoCore/` | Pure logic with unit tests (`swift test`): `DetectionMachine` (the state machine), `Config`, `ConfigLoading` and `ConfigKeyReader` (the keys the app reads, decoded one by one), `TrackAlignment`, `MeetingFiles` and `MeetingMeta` (what is on disk), `LegacyKeys` (readers of the old format), `Live`, `LivePanel`, `Before`, `After`, `Plugins`, `Voices` (what the panels show), `Agenda` (today's agenda file), `PipelineCommand` (arguments, budgets and the one-line JSON answer), `RecordingFlow` (the start, stop and quit rules of a recording), `EventChoice` (the events offered for a recording and how changing it rewrites `meta.json`), `BriefRuns` (which brief of a meeting is current once its event changes), `RecordingSummary`, `RestartThrottle` and `LooseNote` (rules the app follows while recording), `Phrase` and `L10n` (each message as localized text plus its English source) |
-| `Sources/TacitoSystem/` | Files and processes, no UI or audio, with tests: `ProcessRunner` and `RunningProcess` (the only way the app launches a process), `PipelineInvocation` (`python -I -m tacito` requests and their failures), `ProcessingQueue` (one `process` at a time), `ConfigStore` (the last valid config), `Archive` (meeting folders and `meta.json`), `NotesStore` (notes on disk), `BackgroundSlot` (the cancellable background live job), `Deadline` (work raced against a time limit), `Log` and `LogFile` |
+| `Sources/TacitoCore/` | Pure logic with unit tests (`swift test`): `DetectionMachine` (the state machine), `Config`, `ConfigLoading` and `ConfigKeyReader` (the keys the app reads, decoded one by one), `TrackAlignment`, `MeetingFiles` and `MeetingMeta` (what is on disk), `LegacyKeys` (readers of the old format), `Live`, `LivePanel`, `Before`, `After`, `Plugins`, `Voices` (what the panels show), `Agenda` (today's agenda file), `PipelineCommand` (arguments, budgets and the one-line JSON answer), `RecordingFlow` (the start, stop and quit rules of a recording), `EventChoice` (the events offered for a recording and how changing it rewrites `meta.json`), `BriefRuns` (which brief of a meeting is current once its event changes), `RecordingSummary`, `CaptureRecovery`, `RestartThrottle` and `LooseNote` (rules the app follows while recording), `Phrase` and `L10n` (each message as localized text plus its English source) |
+| `Sources/TacitoSystem/` | Files and processes, no UI or capture, with tests: `ProcessRunner` and `RunningProcess` (the only way the app launches a process), `PipelineInvocation` (`python -I -m tacito` requests and their failures), `ProcessingQueue` (one `process` at a time), `ConfigStore` (the last valid config), `Archive` (meeting folders and `meta.json`), `NotesStore` (notes on disk), `EmailDraftStore` (the follow-up email, saved while it is edited), `TrackWriter` (a track kept in its place, also when the disk fills up), `BackgroundSlot` (the cancellable background live job), `Deadline` (work raced against a time limit), `Log` and `LogFile` |
 | `Sources/Tacito/` | The app. `main` and `AppDelegate` (composition and app life cycle) with `AppContext` (the shared objects and status); detection: `MeetingObserver`, `DetectionLoop`, `MeetingCalendar`; recording: `RecordingCoordinator`, `RecordingCleanup`, `BriefLauncher`, `Recorder`, `MicrophoneCapture` (`MicrophoneSession`, `MicrophoneReceiver`), `SystemAudioCapture` (`TapAggregate`), `SCKCapture`, `ScreenCapture`, `WAVTrack` (`MonoConverter`, `RateCorrection`); after recording: `ProcessingFeedback`, `NotesCoordinator`, `BackgroundLive`, `AgendaWriter`, `PluginsCoordinator`; the pipeline from the UI: `PipelineCommands`, `LiveProcess`; the menu bar: `StatusItemPainter`, `StatusMenuBuilder`, `ApplicationMenu`, `AppDelegate+Actions`; prompts: `Prompts`, `PromptPanel`, `Preferences`; windows and panels: `MainWindow` (the full-screen workspace: `MainModel`, `MainView`, `Sidebar`, `TopBar`, `HomeView`, `MeetingsPage`, `MeetingDetailView` with its tabs, `AssistantPanel`, `DictionaryView`, `Workspace` that loads a meeting and runs `ask` and `glossary`, `SettingsForm`, `MainModelUpdater`, `MainWindowBinding`, `PermissionsModel`, `PermissionRows`), `NotesPanel` (`Notebook` and its `NotebookLayout`), `NotesEditor`, `PanelModel`, `PanelController`, `LivePanelView`, `AfterPanel`, `BeforePanel`, `VoicesWindow`, `PeopleWindow`, `PluginSettings`, `Search` |
 | `Sources/ObjCExceptionCatcher/` | A small Objective-C bridge that turns an `NSException` raised by `AVCaptureSession` (a device that disappears mid-change) into an `NSError`, because Swift cannot catch them |
 
@@ -74,7 +74,7 @@ flowchart LR
 |---|---|
 | `cli`, `__main__` | The commands (`cli.COMMANDS`); see [data-format.md](data-format.md) |
 | `config`, `secrets`, `strings`, `locales/` | Defaults and loading; environment then Keychain; the pipeline's own texts (`en`, `es`) |
-| `process`, `transcribe`, `audio`, `video` | Orchestration, the transcription engines and cleaning, audio conversion, frames from the screen video |
+| `process`, `progress`, `transcribe`, `audio`, `video` | Orchestration, what is left of a meeting that failed or was cut short, the transcription engines and cleaning, audio conversion, frames from the screen video |
 | `voices` | Speaker separation with pyannote and the voice library |
 | `summary`, `after`, `email_draft`, `templates/` | The model-written outputs and the four summary templates |
 | `live`, `live_panel` | Live transcription, answers and the passive panel during a recording |
@@ -83,7 +83,7 @@ flowchart LR
 | `plugins/` | Manifest loading and approval, the host, the command and MCP runner, state, live cards |
 | `heavy` | The semaphore for heavy work |
 | `storage`, `legacy`, `legacy_keys.json`, `migrate` | Reading and writing meeting files; the old format; `migrate` |
-| `uvscript` | Runs a small script in an isolated `uv` environment with one extra package |
+| `uvscript`, `termination` | Runs a small script in an isolated `uv` environment with one extra package; SIGTERM ends a command through its own cleanup, so no model outlives it |
 | `doctor` | The `doctor` command |
 
 ## Why it is built this way
@@ -136,24 +136,27 @@ flowchart LR
 - **Which microphone.** The one the meeting app uses; never an aggregate device (the meeting app's voice processing
   creates a private one that drags in the earbuds' output); if unknown, the default input, but a Bluetooth default the
   meeting may not use is replaced by the built-in microphone, because opening it switches the earbuds to hands-free.
-- **Re-attaching never chains.** Every trigger (device change, session error, three seconds without audio) goes
-  through one scheduler that groups bursts and keeps a single pending retry; bursts of "configuration changed" events
-  go through a debouncer, retries back off up to 30 s and the user is told if there is still no microphone after
-  15 s.
+- **Re-attaching never chains.** The microphone, the tap and ScreenCaptureKit share one set of rules
+  (`CaptureRecovery`). Every trigger (device change, session error, a few seconds without audio) keeps a single pending
+  retry, retries back off up to 30 s, and the user is told if there is still no audio after 15 s.
+- **A capture is back when audio arrives, not when it starts.** A microphone can open without error and deliver
+  nothing. That counts as a failed attempt, so the third one uses the built-in microphone, and the panel says that a
+  track is recording again only once there is audio.
 - **A clock that changes sample rate is re-measured, not rebuilt.** Rebuilding the tap aggregate on every rate change
   made some earbuds loop between profiles; the tap compensates drift and the track measures the real rate instead.
 - **Captures start and stop on their own queues** (`async`), never with `queue.sync` from the main thread: starting a
   capture session while a headset switches profile can take seconds.
 - **The screen video** records the display where the meeting window is, excluding Tácito's own windows (recording only
   the meeting window goes black when the meeting app switches windows to share). It is a fragmented MP4, so a crash
-  still leaves a playable file, and it lasts until the moment recording stops even if the screen did not change.
+  or a full disk still leaves a playable file, and it lasts until the moment recording stops even if the screen did not change.
 - **The prompt is Tácito's own floating panel, always**, plus a system notification when allowed: focus modes and
   screen sharing silence notifications. The panel does not take focus and is hidden from screen sharing.
 - **Quitting closes the recording, within 15 seconds.** `applicationShouldTerminate` cancels the background live
   transcription and answers `terminateLater` while a recording is starting, stopping or running. It waits for it, closes
   the WAV files, the video and `meta.json`, flushes the log and quits. If closing takes longer than `Deadline.quit`
   (15 s) the app quits anyway and the pipeline closes the recording. The meeting is transcribed on the next launch
-  (`pending`).
+  (`pending`). Closing the app in the middle of a transcription or a summary ends the model too, and the next launch
+  goes on from there.
 - **Every process has a time limit.** `ProcessRunner` sends SIGTERM when the limit or a cancellation arrives and
   SIGKILL after a grace period, because Python's SIGTERM handler does not run while native code (whisper, MLX) holds
   the interpreter. Output is read through pipes with a size cap and a bounded drain, so a child that leaves a

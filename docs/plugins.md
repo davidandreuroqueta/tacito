@@ -147,7 +147,7 @@ Use `meeting.send` instead of `meeting.processed` when the plugin sends a meetin
 nothing goes unless the user chooses it, meeting by meeting, and the result is shown in the meeting (see `send` in
 [data-format.md](data-format.md)). A `meeting.send` hook needs a `label`, like `task.send`.
 
-`meeting.processed` is delivered at least once: a crash between dispatch and stamping the meeting can dispatch it again, so hooks with side effects should be idempotent.
+`meeting.processed` is delivered at least once: a crash between dispatch and stamping the meeting can dispatch it again, and a meeting whose summary failed is delivered without it and again when a later attempt writes it, so hooks with side effects should be idempotent.
 
 ## Envelope
 

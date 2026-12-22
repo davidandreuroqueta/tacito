@@ -39,6 +39,9 @@ struct MeetingDetailView: View {
                 if model.header?.hasVoices == true {
                     Button(L10n.text("Voices: listen and name who is speaking")) { model.onOpenVoices() }
                 }
+                if let header = model.header, header.processing.canStartAgain {
+                    Button(L10n.text("Process again")) { model.onProcess(true) }.disabled(header.busy)
+                }
                 Button(L10n.text("Show in Finder")) { model.onOpenFolder() }
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 13)).foregroundStyle(Color.secondary)

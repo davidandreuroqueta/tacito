@@ -21,8 +21,8 @@ when each recording ends.
 
   python -m tacito process <folder> [--force]   transcribes me.wav and others.wav, writes transcript.md /
                                       transcript.json, compresses the audio to m4a, optional short summary, and indexes
-  python -m tacito pending [--json]       recorded meetings not yet transcribed (the app retries them on launch)
-  python -m tacito index                  rebuilds the index (index.sqlite + INDEX.md)
+  python -m tacito pending [--json]       meetings whose processing did not end (the app goes on with them on launch)
+  python -m tacito index [folder]         rebuilds the index (index.sqlite + INDEX.md), or only that meeting's entry
   python -m tacito search <text> [--json] [-n N]   full-text search (title, participants, summary, transcript)
   python -m tacito list [-n N] [--json]   latest meetings
   python -m tacito import <audio> --title T --project P [--start ISO8601] [--participants "a,b"] [--process]
@@ -41,7 +41,7 @@ when each recording ends.
   python -m tacito live <folder> --cards          plugin cards (live.segments) for the new segments
   python -m tacito after <folder>         summary.json by template (client, internal, one-on-one, committee):
                                       sections, tasks
-  python -m tacito task <folder> <id> --done true|false     marks a task of summary.json
+  python -m tacito task <folder> <id> --done true|false [--text T]     marks a task of summary.json
   python -m tacito email <folder>         draft of the follow-up email (email.md); sends nothing
   python -m tacito tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]
                                       tasks to a plugin (task.send) without duplicates

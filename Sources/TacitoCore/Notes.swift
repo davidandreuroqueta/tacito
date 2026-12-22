@@ -28,23 +28,19 @@ public enum Notes {
     public enum Cleanup: Equatable {
         case deleteFolder
         case removeMedia([String])
-        case leaveAlone
     }
 
     public static func cleanup(files: Set<String>, hasNotes: Bool) -> Cleanup {
         let own = MeetingFiles.ownRecordingFiles.union(MeetingFiles.ownNoteFiles)
-        guard withoutOwnTemporaries(files).isSubset(of: own) else { return .leaveAlone }
-        if !hasNotes {
-            return .deleteFolder
-        }
+        if !hasNotes, withoutLeftovers(files).isSubset(of: own) { return .deleteFolder }
         return .removeMedia(MeetingFiles.ownMediaFiles.filter { files.contains($0) })
     }
 
     public static func holdsOnlyANote(files: Set<String>) -> Bool {
-        withoutOwnTemporaries(files).isSubset(of: MeetingFiles.ownNoteFiles.union([MeetingFiles.meta]))
+        withoutLeftovers(files).isSubset(of: MeetingFiles.ownNoteFiles.union([MeetingFiles.meta]))
     }
 
-    private static func withoutOwnTemporaries(_ files: Set<String>) -> Set<String> {
-        files.filter { !MeetingFiles.isOwnTemporary($0) }
+    private static func withoutLeftovers(_ files: Set<String>) -> Set<String> {
+        files.filter { !MeetingFiles.isOwnTemporary($0) && $0 != MeetingFiles.finderSettings }
     }
 }

@@ -3,6 +3,13 @@ import XCTest
 @testable import TacitoCore
 
 final class ScreenRulesTests: XCTestCase {
+    func testAVideoWithFramesIsKeptEvenIfItsWriterFailed() {
+        XCTAssertEqual(ScreenRules.ending(frames: 0, finished: false), .empty)
+        XCTAssertEqual(ScreenRules.ending(frames: 0, finished: true), .empty)
+        XCTAssertEqual(ScreenRules.ending(frames: 900, finished: true), .whole)
+        XCTAssertEqual(ScreenRules.ending(frames: 900, finished: false), .cutShort)
+    }
+
     func testChoosesTheScreenOfTheLargestWindow() {
         let screens = [CGRect(x: 0, y: 0, width: 1512, height: 982), CGRect(x: 1512, y: 0, width: 2560, height: 1440)]
         XCTAssertEqual(

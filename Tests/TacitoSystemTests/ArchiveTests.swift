@@ -80,6 +80,31 @@ final class ArchiveTests: XCTestCase {
         XCTAssertTrue(Archive.read(folder).isEmpty)
     }
 
+    func testDamagedMetaIsNeverWrittenOver() throws {
+        let folder = base.appendingPathComponent("broken")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let meta = folder.appendingPathComponent(MeetingFiles.meta)
+        for damaged in ["{\"title\": \"Launch", "", "[]"] {
+            try Data(damaged.utf8).write(to: meta)
+            XCTAssertThrowsError(try Archive.update(folder) { $0 }) { error in
+                XCTAssertTrue(error.localizedDescription.contains("meta.json"), error.localizedDescription)
+            }
+            XCTAssertThrowsError(try Archive.reassign(folder, title: "Rollout", event: nil))
+            XCTAssertEqual(try String(contentsOf: meta, encoding: .utf8), damaged)
+        }
+    }
+
+    func testAMissingMetaStartsEmpty() throws {
+        let folder = base.appendingPathComponent("new")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Archive.update(folder) { meta in
+            var meta = meta
+            meta["title"] = "Launch"
+            return meta
+        }
+        XCTAssertEqual(Archive.read(folder)["title"] as? String, "Launch")
+    }
+
     func testWritingIntoAMissingFolderFails() {
         XCTAssertThrowsError(try Archive.write(["title": "x"], in: base.appendingPathComponent("missing")))
     }

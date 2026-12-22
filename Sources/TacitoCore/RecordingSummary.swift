@@ -8,7 +8,7 @@ public enum RecordingSummary {
         return String(format: "%02d:%02d:%02d %@", seconds / 3600, seconds % 3600 / 60, seconds % 60, text)
     }
 
-    public static func duration(tracks: [Double], wallClock: Double) -> Double { (tracks + [wallClock]).max() ?? 0 }
+    public static func duration(tracks: [Double], elapsed: Double) -> Double { (tracks + [elapsed]).max() ?? 0 }
 
     public static func meetingAudio(tap: [String], screenCaptureKit: Bool) -> [String] {
         tap + (screenCaptureKit ? [screenCaptureKitSource] : [])

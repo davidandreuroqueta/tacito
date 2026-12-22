@@ -30,6 +30,8 @@ final class AppContext {
             maxHours: config.maxHours)
         pipeline = ProcessingQueue(invocation: PipelineInvocation(python: config.python))
         prompts.mode = config.prompt
+        pipeline.isBeingRecorded = { [recorder] in recorder.folder == $0 }
+        notebook.recordedSeconds = { [recorder] in recorder.folder == $0 ? recorder.seconds : nil }
     }
 
     var config: Config { configStore.current }

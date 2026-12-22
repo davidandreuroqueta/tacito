@@ -318,6 +318,54 @@ class VoiceMeetingTests(MeetingCase):
         self.assertFalse(os.path.exists(os.path.join(self.d, "voices.json")))
         self.assertIn("Otros:** yo veo bien el lanzamiento", self.read("transcript.md"))
 
+    def test_a_failed_separation_keeps_the_names_given_by_hand(self):
+        self.two_voices()
+        process.process(self.d)
+        voices.name_voices(self.d, {"Speaker 1": "Dan Novak", "Speaker 2": "Ana"})
+
+        def broken(wav16, tmp):
+            raise RuntimeError("no model")
+
+        self.set_diarize(broken)
+        m = process.process(self.d, force=True)
+        self.assertEqual(m["voices"], ["Dan Novak", "Ana"])
+        self.assertEqual([v["name"] for v in self.read_json("voices.json")["voices"]], ["Dan Novak", "Ana"])
+        self.two_voices()
+        process.process(self.d, force=True)
+        self.assertIn("Dan Novak:** yo veo bien el lanzamiento", self.read("transcript.md"))
+
+    def test_naming_a_voice_never_overwrites_a_library_that_cannot_be_read(self):
+        self.two_voices()
+        process.process(self.d)
+        for damaged in ('{"version": 1, "people": {"Ana": [', "[1, 2]", "{}"):
+            with self.subTest(damaged):
+                with open(voices.library_path(), "w", encoding="utf-8") as f:
+                    f.write(damaged)
+                with self.assertRaisesRegex(voice_library.DamagedLibraryError, "voices.json"):
+                    voices.name_voices(self.d, {"Speaker 1": "Dan Novak"})
+                with open(voices.library_path(), encoding="utf-8") as f:
+                    self.assertEqual(f.read(), damaged)
+        self.assertEqual([v["name"] for v in self.read_json("voices.json")["voices"]], [None, None])
+
+    def test_a_damaged_library_does_not_stop_a_new_transcription(self):
+        self.two_voices()
+        process.process(self.d)
+        voices.name_voices(self.d, {"Speaker 1": "Dan Novak", "Speaker 2": "Ana"})
+        with open(voices.library_path(), "w", encoding="utf-8") as f:
+            f.write("{")
+        m = process.process(self.d, force=True)
+        self.assertEqual(m["voices"], ["Dan Novak", "Ana"])
+        with open(voices.library_path(), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "{")
+
+    def test_reprocessing_with_voices_turned_off_removes_the_old_ones(self):
+        self.two_voices()
+        process.process(self.d)
+        with mock.patch.dict(config.current()["voices"], enabled=False):
+            m = process.process(self.d, force=True)
+        self.assertNotIn("voices", m)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "voices.json")))
+
     def test_unknown_voice_is_an_error_and_changes_nothing(self):
         self.two_voices()
         process.process(self.d)

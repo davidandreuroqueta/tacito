@@ -24,9 +24,7 @@ final class DetectionLoop {
     }
 
     func start() {
-        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
-        }
+        timer = Timer.repeatingInEveryMode(every: 2) { [weak self] in self?.tick() }
     }
 
     private func tick() {

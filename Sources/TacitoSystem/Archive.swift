@@ -14,6 +14,10 @@ public enum Archive {
         public var errorDescription: String? { L10n.text("I could not save meta.json") + " (\(code))" }
     }
 
+    public struct DamagedMeta: LocalizedError {
+        public var errorDescription: String? { L10n.text("I cannot read meta.json, so I left it as it was") }
+    }
+
     public static func create(
         base: String, title: String, app: String?, event: [String: Any]?,
         kind: MeetingMeta.Kind = .meeting, now: Date = Date()
@@ -52,7 +56,7 @@ public enum Archive {
         _ folder: URL, title: String, event: [String: Any]?, wait: TimeInterval = MeetingLock.defaultWait
     ) throws {
         try MeetingLock.holding(folder, wait: wait) {
-            try write(MeetingMeta.reassigned(read(folder), title: title, event: event), in: folder)
+            try write(MeetingMeta.reassigned(readToChange(folder), title: title, event: event), in: folder)
             let brief = MeetingFiles.url(Before.fileName, in: folder)
             if let cleared = Before.cleared(try? Data(contentsOf: brief)) {
                 try cleared.write(to: brief, options: .atomic)
@@ -73,14 +77,21 @@ public enum Archive {
     public static func update(
         _ folder: URL, wait: TimeInterval = MeetingLock.defaultWait, _ change: ([String: Any]) -> [String: Any]
     ) throws {
-        try MeetingLock.holding(folder, wait: wait) { try write(change(read(folder)), in: folder) }
+        try MeetingLock.holding(folder, wait: wait) { try write(change(readToChange(folder)), in: folder) }
     }
 
     public static func read(_ folder: URL) -> [String: Any] {
-        guard let data = FileManager.default.contents(atPath: folder.appendingPathComponent(MeetingFiles.meta).path),
-            let meta = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        else { return [:] }
-        return LegacyKeys.upgrade(.meta, object: meta) as? [String: Any] ?? [:]
+        (try? readToChange(folder)) ?? [:]
+    }
+
+    static func readToChange(_ folder: URL) throws -> [String: Any] {
+        let path = folder.appendingPathComponent(MeetingFiles.meta).path
+        guard FileManager.default.fileExists(atPath: path) else { return [:] }
+        guard let data = FileManager.default.contents(atPath: path),
+            let meta = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+            let upgraded = LegacyKeys.upgrade(.meta, object: meta) as? [String: Any]
+        else { throw DamagedMeta() }
+        return upgraded
     }
 
     public static func write(_ meta: [String: Any], in folder: URL) throws {

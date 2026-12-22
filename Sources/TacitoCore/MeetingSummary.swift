@@ -72,6 +72,7 @@ public struct MeetingSummary: Codable, Equatable, Sendable {
     }
 
     public var openCount: Int { tasks.filter { !$0.done }.count }
+    public func texts(of ids: [Int]) -> [String] { tasks.filter { ids.contains($0.id) }.map(\.text) }
     public func pendingIds(for plugin: String) -> [Int] {
         tasks.filter { !$0.done && $0.links[plugin] == nil }.map(\.id)
     }

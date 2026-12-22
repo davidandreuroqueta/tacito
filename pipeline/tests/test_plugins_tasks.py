@@ -227,6 +227,18 @@ class SendTests(TasksCase):
             out = plugin_tasks.send_tasks(self.d, "fake", ids=[1])
         self.assertEqual(out["errors"], [{"id": 1, "error": "sent, but the task is no longer in summary.json"}])
 
+    def test_the_link_follows_its_task_when_the_summary_is_renumbered_while_sending(self):
+        self.plugin("fake", TOOL_EXT, servers=STDIO_FAKE)
+
+        def call(*args, **kwargs):
+            self.save([dict(TASKS[2], id=1, links={}), dict(TASKS[0], id=2, links={})])
+            return [{"identifier": "A-1", "url": None}]
+
+        with mock.patch.object(runner, "call_tools", side_effect=call):
+            out = plugin_tasks.send_tasks(self.d, "fake", ids=[1])
+        self.assertEqual(out["errors"], [])
+        self.assertEqual([t["links"] for t in self.tasks()], [{}, {"fake": {"ref": "A-1", "url": None}}])
+
     def test_repeated_ids_send_once(self):
         self.plugin("fake", TOOL_EXT, servers=STDIO_FAKE)
         with mock.patch.object(runner, "call_tools", return_value=[{"identifier": "A-1", "url": None}]) as calls:

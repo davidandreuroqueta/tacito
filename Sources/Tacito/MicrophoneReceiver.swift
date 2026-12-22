@@ -10,15 +10,7 @@ final class MicrophoneReceiver: NSObject, AVCaptureAudioDataOutputSampleBufferDe
     func captureOutput(
         _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection
     ) {
-        guard let buffer = SampleBufferPCM.buffer(from: sampleBuffer) else {
-            reportUnreadableFormat(sampleBuffer)
-            return
-        }
-        let stamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-        let start =
-            stamp.isValid
-            ? CMTimeGetSeconds(stamp) : Clock.now - Double(buffer.frameLength) / buffer.format.sampleRate
-        track.receive(buffer, at: start)
+        if !track.receive(sampleBuffer) { reportUnreadableFormat(sampleBuffer) }
     }
 
     private func reportUnreadableFormat(_ sampleBuffer: CMSampleBuffer) {

@@ -41,8 +41,8 @@ public enum After {
 
     public static func audio(files: [String]) -> String? { Voices.audio(track: "others", files: files) }
 
-    public static func taskArguments(folder: String, id: Int, done: Bool) -> [String] {
-        ["task", folder, String(id), "--done", done ? "true" : "false"]
+    public static func taskArguments(folder: String, id: Int, text: String, done: Bool) -> [String] {
+        ["task", folder, String(id), "--done", done ? "true" : "false", "--text", text]
     }
 
     public static func emailArguments(folder: String) -> [String] { ["email", folder] }

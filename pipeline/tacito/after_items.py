@@ -72,6 +72,14 @@ def task_links(t: JsonObject) -> dict[str, JsonObject]:
     return links if isinstance(links, dict) else {}
 
 
+def find_task(summary: JsonObject, task_id: object, text: str | None) -> JsonObject | None:
+    tasks = [t for t in list_or_empty(summary.get("tasks")) if isinstance(t, dict)]
+    if text is not None:
+        tasks = [t for t in tasks if task_key(str(t.get("text", ""))) == task_key(text)]
+    same_id = next((t for t in tasks if t.get("id") == task_id), None)
+    return same_id or (tasks[0] if tasks and text is not None else None)
+
+
 def _task(t: JsonObject, limit: float, old: JsonObject) -> JsonObject:
     return {
         "text": text_or_none(t.get("text")),

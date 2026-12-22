@@ -66,7 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         showWindowAtLaunch()
         loop.start()
         repaint()
-        context.pipeline.retryPending()
+        context.pipeline.resumeAtLaunch()
         context.refreshRecent()
     }
 

@@ -73,7 +73,15 @@ final class NotesTests: XCTestCase {
             Notes.cleanup(
                 files: ["meta.json", "yo.wav", "otros.wav", "pantalla.mp4", "notas.md", "capturas"],
                 hasNotes: true), .removeMedia(["yo.wav", "otros.wav", "pantalla.mp4"]))
-        XCTAssertEqual(Notes.cleanup(files: ["meta.json", "yo.wav", "transcript.md"], hasNotes: false), .leaveAlone)
+    }
+
+    func testTheUserIsToldWhatRemainsOfADiscardedRecording() {
+        XCTAssertEqual(DiscardedRecording.deleted.explanation.text, "")
+        XCTAssertFalse(DiscardedRecording.deleted.folderRemains)
+        XCTAssertEqual(DiscardedRecording.keptNotes.explanation.english, " Your notes are kept.")
+        XCTAssertNotEqual(
+            DiscardedRecording.keptOtherFiles.explanation.text, DiscardedRecording.keptNotes.explanation.text)
+        XCTAssertTrue(DiscardedRecording.keptOtherFiles.folderRemains)
     }
 
     func testEmptyTextIsNotANote() {

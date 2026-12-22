@@ -4331,16 +4331,6 @@
         }
       }
     },
-    "no microphone": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "sin micro"
-          }
-        }
-      }
-    },
     "no screen": {
       "localizations": {
         "es": {
@@ -7607,6 +7597,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre del proyecto"
+          }
+        }
+      }
+    },
+    "The summary was just redone. Check the tasks and send them again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen se acaba de rehacer. Revisa las tareas y vuelve a enviarlas."
+          }
+        }
+      }
+    },
+    "I cannot read meta.json, so I left it as it was": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no puedo leer meta.json, así que lo he dejado como estaba"
+          }
+        }
+      }
+    },
+    "Process again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesar otra vez"
+          }
+        }
+      }
+    },
+    "The summary failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen ha fallado"
+          }
+        }
+      }
+    },
+    "The transcription failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción ha fallado"
+          }
+        }
+      }
+    },
+    "The transcript of “%@” is ready, but the summary failed: %@. Open the meeting to try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción de «%@» está lista, pero el resumen ha fallado: %@. Abre la reunión para reintentarlo."
+          }
+        }
+      }
+    },
+    " The audio is gone, but the folder stays because it has other files.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " El audio se ha borrado, pero la carpeta se queda porque tiene otros archivos."
+          }
+        }
+      }
+    },
+    "I cannot read the notes of this meeting, so I am not saving here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo leer las notas de esta reunión, así que no guardo nada aquí."
+          }
+        }
+      }
+    },
+    "Your notes are not being saved: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus notas no se están guardando: %@"
+          }
+        }
+      }
+    },
+    "Still no meeting audio after %lld s; the others are not being recorded. Retrying on its own": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue sin audio de la reunión tras %lld s; a los demás no se les está grabando. Reintento solo"
+          }
+        }
+      }
+    },
+    "10 s without audio from ScreenCaptureKit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 s sin audio de ScreenCaptureKit"
+          }
+        }
+      }
+    },
+    "Track %@ is not being saved: the disk is full or cannot be written (%@). Free up some space and it goes on by itself": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista %@ no se está guardando: el disco está lleno o no se puede escribir (%@). Libera espacio y sigue sola"
+          }
+        }
+      }
+    },
+    "Track %@ is being saved again; %lld s were lost": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista %@ vuelve a guardarse; se han perdido %lld s"
+          }
+        }
+      }
+    },
+    "The end of the screen video may be missing: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede faltar el final del vídeo de pantalla: %@"
+          }
+        }
+      }
+    },
+    "I could not save the email draft: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido guardar el borrador del correo: %@"
+          }
+        }
+      }
+    },
+    "Write the email again?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Escribir el correo otra vez?"
+          }
+        }
+      }
+    },
+    "The new draft replaces this one, with any changes you made to it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El borrador nuevo sustituye a este, con los cambios que le hayas hecho."
           }
         }
       }

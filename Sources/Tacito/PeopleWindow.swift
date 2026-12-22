@@ -166,8 +166,8 @@ final class PeopleControl {
         guard let commands, let id = task.number, let folder = task.task.folder else { return }
         let done = !task.done
         if let index = model.tasks.firstIndex(where: { $0.key == task.key }) { model.tasks[index].done = done }
-        commands.decoded(TaskResponse.self, "task", After.taskArguments(folder: folder, id: id, done: done)) {
-            [weak self] response in
+        let arguments = After.taskArguments(folder: folder, id: id, text: task.task.text, done: done)
+        commands.decoded(TaskResponse.self, "task", arguments) { [weak self] response in
             guard let self, let index = self.model.tasks.firstIndex(where: { $0.key == task.key }) else { return }
             switch response {
             case .success(let marked): self.model.tasks[index].done = marked.task.done

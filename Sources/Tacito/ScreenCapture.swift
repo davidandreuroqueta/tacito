@@ -14,6 +14,7 @@ final class ScreenCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
     private let queue = DispatchQueue(label: "tacito.screen")
     private var offset: Double?
     private var frames = 0
+    private var reportedWriterFailure = false
     private(set) var captureDescription = Phrase(verbatim: "")
     private let cutOffLock = NSLock()
     private var cutOffFlag = false
@@ -109,17 +110,22 @@ final class ScreenCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
         let timestamp = sampleBuffer.presentationTimeStamp
         if writer.status == .unknown {
             guard writer.startWriting() else {
-                onWarning?(
-                    L10n.phrase(
-                        "Screen recording does not start: %@",
-                        writer.error.map(PhraseArgument.init) ?? Phrase.unknown.argument))
+                reportWriterFailure { L10n.phrase("Screen recording does not start: %@", $0) }
                 return
             }
             writer.startSession(atSourceTime: timestamp)
             offset = max(0, timestamp.seconds - origin)
         }
-        guard writer.status == .writing, input.isReadyForMoreMediaData else { return }
-        if input.append(sampleBuffer) { frames += 1 }
+        if writer.status == .writing, input.isReadyForMoreMediaData, input.append(sampleBuffer) { frames += 1 }
+        if writer.status == .failed {
+            reportWriterFailure { L10n.phrase("Screen recording was cut off: %@. The audio continues.", $0) }
+        }
+    }
+
+    private func reportWriterFailure(_ phrase: (PhraseArgument) -> Phrase) {
+        guard !reportedWriterFailure else { return }
+        reportedWriterFailure = true
+        onWarning?(phrase(writer?.error.map(PhraseArgument.init) ?? Phrase.unknown.argument))
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
@@ -130,25 +136,34 @@ final class ScreenCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
     func stop() async -> [String: Any]? {
         if let stream, !cutOff { try? await stream.stopCapture() }
         stream = nil
-        let endTime = CMClockGetTime(CMClockGetHostTimeClock())
-        let (finishing, written, start) = queue.sync { () -> (AVAssetWriter?, Int, Double?) in
-            guard let writer, writer.status == .writing else { return (writer, frames, offset) }
-            writer.endSession(atSourceTime: endTime)
-            input?.markAsFinished()
-            return (writer, frames, offset)
-        }
-        guard let finishing, finishing.status == .writing else {
+        await finishWriting()
+        let (written, start, finished) = queue.sync { (frames, offset, writer?.status == .completed) }
+        switch ScreenRules.ending(frames: written, finished: finished) {
+        case .empty:
             try? FileManager.default.removeItem(at: url)
             Log.write("screen: no frames; no video left")
             return nil
+        case .cutShort:
+            queue.sync {
+                reportWriterFailure { L10n.phrase("The end of the screen video may be missing: %@", $0) }
+            }
+        case .whole: break
         }
-        await finishing.finishWriting()
-        writer = nil
-        input = nil
         let megabytes = ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0) / 1_048_576
         Log.write("screen: \(written) frames, \(megabytes) MB → \(url.lastPathComponent)")
         return MeetingMeta.screen(
             file: url.lastPathComponent, offset: start ?? 0, frames: written,
             source: captureDescription.text, megabytes: megabytes)
+    }
+
+    private func finishWriting() async {
+        let endTime = CMClockGetTime(CMClockGetHostTimeClock())
+        let writing = queue.sync { () -> AVAssetWriter? in
+            guard let writer, writer.status == .writing else { return nil }
+            writer.endSession(atSourceTime: endTime)
+            input?.markAsFinished()
+            return writer
+        }
+        await writing?.finishWriting()
     }
 }

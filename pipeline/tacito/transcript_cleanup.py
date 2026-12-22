@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import difflib
+import itertools
 import re
 import wave
 
@@ -47,8 +48,16 @@ def remove_echo(
     return kept, len(me) - len(kept)
 
 
-def _repeats(previous: JsonObject, s: JsonObject) -> bool:
-    return len(s["text"]) > LOOP_MIN_CHARS and text.normalize_words(s["text"]) == text.normalize_words(previous["text"])
+def _source(s: JsonObject) -> tuple[object, object]:
+    return s.get("track"), s.get("voice")
+
+
+def _repeated(out: list[JsonObject], s: JsonObject) -> JsonObject | None:
+    words = text.normalize_words(s["text"])
+    if len(s["text"]) <= LOOP_MIN_CHARS:
+        return None
+    same_words = itertools.takewhile(lambda previous: text.normalize_words(previous["text"]) == words, reversed(out))
+    return next((previous for previous in same_words if _source(previous) == _source(s)), None)
 
 
 def remove_loops(segs: list[JsonObject]) -> tuple[list[JsonObject], list[str]]:
@@ -56,9 +65,10 @@ def remove_loops(segs: list[JsonObject]) -> tuple[list[JsonObject], list[str]]:
     warnings: list[str] = []
     repeats = 0
     for s in segs:
-        if out and _repeats(out[-1], s):
+        repeated = _repeated(out, s)
+        if repeated is not None:
             repeats += 1
-            out[-1]["end"] = s["end"]
+            repeated["end"] = s["end"]
             if repeats == LOOP_WARNING_AT:
                 warnings.append(strings.t("warning.loop_removed", text=s["text"][:60]))
             continue

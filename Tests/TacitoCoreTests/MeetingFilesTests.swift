@@ -88,7 +88,20 @@ final class MeetingFilesTests: XCTestCase {
                 files: ["meta.json", "yo.wav", "otros.wav", "pantalla.mp4", "vivo", "notas.md", "capturas"],
                 hasNotes: true),
             .removeMedia(["yo.wav", "otros.wav", "pantalla.mp4", "vivo"]))
-        XCTAssertEqual(Notes.cleanup(files: ["meta.json", "me.wav", "transcript.md"], hasNotes: false), .leaveAlone)
+    }
+
+    func testADiscardedRecordingNeverKeepsItsAudio() {
+        for hasNotes in [true, false] {
+            XCTAssertEqual(
+                Notes.cleanup(files: ["meta.json", "me.wav", "live", "contract.pdf"], hasNotes: hasNotes),
+                .removeMedia(["me.wav", "live"]))
+        }
+    }
+
+    func testFilesOfTheFinderDoNotKeepAFolder() {
+        XCTAssertEqual(
+            Notes.cleanup(files: ["meta.json", "me.wav", "others.wav", ".DS_Store"], hasNotes: false), .deleteFolder)
+        XCTAssertTrue(Notes.holdsOnlyANote(files: ["meta.json", "notes.md", ".DS_Store"]))
     }
 
     func testCleanupTreatsTemporariesOfOwnFilesAsOwn() {
@@ -107,7 +120,8 @@ final class MeetingFilesTests: XCTestCase {
         }
         for foreign in ["informe.tmp", "meta.json.tmp.bak", "contrato.pdf.4242.tmp", "meta.json.x1.tmp", ".tmp"] {
             XCTAssertEqual(
-                Notes.cleanup(files: ["meta.json", "me.wav", foreign], hasNotes: false), .leaveAlone, foreign)
+                Notes.cleanup(files: ["meta.json", "me.wav", foreign], hasNotes: false), .removeMedia(["me.wav"]),
+                foreign)
             XCTAssertFalse(Notes.holdsOnlyANote(files: ["meta.json", foreign]), foreign)
         }
     }

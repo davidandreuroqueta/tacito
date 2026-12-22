@@ -249,6 +249,15 @@ class MeetingFileSamples(ContractCase):
     def test_meta_processed(self):
         check(self, "meta.processed", storage.read_meta(self.processed_meeting()))
 
+    def test_meta_of_a_meeting_whose_summary_failed(self):
+        d = self.make_meeting()
+        with (
+            mock.patch.dict(config.current()["summary"], enabled=True),
+            mock.patch.object(llm, "ask", side_effect=llm.LLMError("The model failed: 500")),
+        ):
+            self.cli_json("process", d)
+        check(self, "meta.summary-failed", storage.read_meta(d))
+
     def test_transcript(self):
         check(self, "transcript", read_json(os.path.join(self.processed_meeting(), "transcript.json")))
 
