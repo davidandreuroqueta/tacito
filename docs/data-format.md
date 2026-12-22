@@ -13,7 +13,7 @@ Entry point: `<venv>/bin/python -I -m tacito <command>` (the interpreter of `pip
 import `tacito` and the `mcp` SDK). Every command prints one JSON line on stdout (except `search`/`list`/`pending`
 without `--json`, `index`, `doctor` and `migrate` without `--json`, which print text); logs and warnings go to
 stderr. Failure: the `after`, `task`, `email`, `ask`, `glossary`, `usage` and `models` commands print `{"ok": false, "error": "..."}` and exit 1; `import` and
-`name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` for `import`) and exit 1; `process`
+`name-voices` print `{"state": "error", "error": "..."}` (with `folder`, and `title` and `reason` for `import`) and exit 1; `process`
 prints `{"folder", "state": "error", "title", "error": "<type>: <message>"}`, logs the same on stderr and exits 1, and
 bumps `retries` in `meta.json` only when the transcription failed (a later failure, such as the index, does not use
 up a retry); wrong usage: exit 2. An invalid `config.json`
@@ -29,7 +29,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `index` | `index` | rebuilds `index.sqlite` and `INDEX.md` |
 | `search` | `search <text> [--json] [-n N]` | rows `{folder, date, title, app, duration_min, participants, state, project, snippet}` |
 | `list` | `list [-n N] [--json]` | the same rows |
-| `import` | `import <audio> --title T --project P [--start ISO] [--participants "a,b"] [--process]` | last line `{folder, state, title}` |
+| `import` | `import <audio> --title T --project P [--start ISO] [--participants "a,b"] [--process]` | last line `{folder, state, title, already_imported}` |
 | `import` | `import <meeting.tacito> [--process]` | the same line, for a meeting sent by the phone app; see "Meetings from the phone app" |
 | `notes` | `notes <folder>` | after editing `notes.md`: rewrites `transcript.md` and reindexes |
 | `name-voices` | `name-voices <folder> '{"Speaker 2": "Dan"}'` | `{folder, state, voices}`; `""` removes a name; the voice joins the library (`voices.library`, changed under `flock` on `<library>.lock`) |
@@ -317,7 +317,12 @@ whole import. Sample of the unpacked folder: `Tests/ContractSamples/phone-meetin
 - `transcript.json` has the turns without voices. `import` names the speaker with the configured `room` label.
 - With `room.m4a` the meeting is imported as `recorded`, so the pipeline transcribes it again and separates the
   voices. Without it, it is imported as `transcribed`, with its `transcript.md`.
-- A meeting whose `phone.id` is already in `meetings_dir` is not imported again: the answer is the existing folder.
+- A meeting whose `phone.id` is already in `meetings_dir` is not imported again: the answer is the existing folder,
+  with `already_imported` `true`.
+- A file that cannot be imported answers `{folder: null, state: "error", title, error, reason}`. `reason` is `not_a_phone_meeting` when the
+  file is not a ZIP or its `meta.json` is not one of the phone, and `null` for any other failure, such as a file that
+  cannot be read. The Mac app reads both lines (samples `Tests/ContractSamples/stdout-import.json` and
+  `stdout-import-refused.json`); it runs `import` without `--process` and puts the folder in its own queue.
 
 The index lives in `<meetings_dir>/index.sqlite` (table `meetings`: `folder, date, title, app, duration_min,
 participants, state, project`; FTS5 table `texts`: `folder, title, participants, summary, text, notes`) plus

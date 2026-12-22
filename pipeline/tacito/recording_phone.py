@@ -5,6 +5,7 @@ import shutil
 import tempfile
 import zipfile
 from datetime import datetime
+from typing import NamedTuple
 
 from tacito import config, files, index, recording_import, storage, transcript_md
 from tacito.json_types import JsonObject
@@ -19,6 +20,16 @@ MAX_BYTES = {
     "notes.json": 10 << 20,
     AUDIO: 4 << 30,
 }
+
+
+class NotAPhoneMeeting(RuntimeError):
+    pass
+
+
+class Imported(NamedTuple):
+    folder: str
+    meta: JsonObject
+    already_imported: bool = False
 
 
 def is_phone_meeting(file: str) -> bool:
@@ -50,7 +61,7 @@ def _phone_meta(folder: str, file: str) -> JsonObject:
         phone_id = _text(sent["phone"]["id"])
         duration = int(sent["duration_s"])
     except (OSError, ValueError, KeyError, TypeError) as e:
-        raise RuntimeError(f"the file is not a meeting of the phone app: {type(e).__name__}: {e}") from e
+        raise NotAPhoneMeeting(f"the file is not a meeting of the phone app: {type(e).__name__}: {e}") from e
     has_audio = os.path.exists(os.path.join(folder, AUDIO))
     if not has_audio and not storage.read_turns(folder):
         raise RuntimeError("the meeting has neither audio nor a transcript")
@@ -106,21 +117,22 @@ def _place(unpacked: str, meta: JsonObject) -> str:
     return folder
 
 
-def import_phone_meeting(file: str, *, process_now: bool = False) -> tuple[str, JsonObject]:
+def import_phone_meeting(file: str, *, process_now: bool = False) -> Imported:
     file = os.path.abspath(os.path.expanduser(file))
-    if not zipfile.is_zipfile(file):
-        raise RuntimeError(f"not a meeting of the phone app: {file}")
     os.makedirs(config.meetings_dir(), exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tacito-import-", dir=config.meetings_dir()) as tmp:
         unpacked = os.path.join(tmp, "meeting")
         os.makedirs(unpacked)
-        _unpack(file, unpacked)
+        try:
+            _unpack(file, unpacked)
+        except zipfile.BadZipFile as e:
+            raise NotAPhoneMeeting(f"not a meeting of the phone app: {file}: {e}") from e
         meta = _phone_meta(unpacked, file)
         known = _already_imported(meta["phone"]["id"])
         if known:
             storage.log(f"already imported: {known}")
-            return known, storage.read_meta(known)
+            return Imported(known, storage.read_meta(known), already_imported=True)
         folder = _place(unpacked, meta)
     storage.log(f"imported {os.path.basename(file)} -> {folder}")
     index.index_one(folder)
-    return folder, recording_import.process_imported(folder) if process_now else meta
+    return Imported(folder, recording_import.process_imported(folder) if process_now else meta)

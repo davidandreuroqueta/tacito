@@ -16,6 +16,7 @@ IMPORT_USAGE = (
     '[--participants "a,b"] [--process]\n       python -m tacito import <meeting.tacito> [--process]'
 )
 IMPORT_OPTIONS = ("--title", "--project", "--start", "--participants")
+NOT_A_PHONE_MEETING = "not_a_phone_meeting"
 
 
 def print_json(value: object) -> None:
@@ -69,11 +70,11 @@ def _import_parser() -> CommandParser:
     return parser
 
 
-def _import_phone_meeting(parsed: Namespace) -> tuple[str, JsonObject]:
+def _import_phone_meeting(parsed: Namespace) -> recording_phone.Imported:
     return recording_phone.import_phone_meeting(parsed.audio, process_now=parsed.process)
 
 
-def _import_recording(parsed: Namespace) -> tuple[str, JsonObject]:
+def _import_recording(parsed: Namespace) -> recording_phone.Imported:
     recording = recording_import.Recording(
         parsed.audio,
         title=parsed.title,
@@ -81,7 +82,18 @@ def _import_recording(parsed: Namespace) -> tuple[str, JsonObject]:
         start=parsed.start,
         participants=tuple((parsed.participants or "").split(",")),
     )
-    return recording_import.import_recording(recording, process_now=parsed.process)
+    return recording_phone.Imported(*recording_import.import_recording(recording, process_now=parsed.process))
+
+
+def _import_refused(title: str | None, error: Exception) -> JsonObject:
+    unknown_file = isinstance(error, recording_phone.NotAPhoneMeeting)
+    return {
+        "folder": None,
+        "state": storage.State.ERROR,
+        "title": title,
+        "error": json_line.error_text(str(error)),
+        "reason": NOT_A_PHONE_MEETING if unknown_file else None,
+    }
 
 
 def run_import(args: list[str]) -> int:
@@ -95,15 +107,16 @@ def run_import(args: list[str]) -> int:
         print(IMPORT_USAGE, file=sys.stderr)
         return 2
     try:
-        folder, meta = _import_phone_meeting(parsed) if from_phone else _import_recording(parsed)
+        imported = _import_phone_meeting(parsed) if from_phone else _import_recording(parsed)
     except Exception as e:
         storage.log(f"ERROR: {e}")
-        print_json(
-            {"folder": None, "state": storage.State.ERROR, "title": parsed.title, "error": json_line.error_text(str(e))}
-        )
+        print_json(_import_refused(parsed.title, e))
         return 1
-    print_json({"folder": folder, "state": meta.get("state"), "title": meta.get("title")})
-    return 0 if meta.get("state") != storage.State.ERROR else 1
+    state, title = imported.meta.get("state"), imported.meta.get("title")
+    print_json(
+        {"folder": imported.folder, "state": state, "title": title, "already_imported": imported.already_imported}
+    )
+    return 0 if state != storage.State.ERROR else 1
 
 
 def run_notes(args: list[str]) -> int:
