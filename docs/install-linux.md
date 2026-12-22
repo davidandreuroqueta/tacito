@@ -17,7 +17,13 @@ user, do not change the audio devices of the system, and answer in the language 
 
 ## 2. Install the app
 
-Download the package from the [latest release](https://github.com/davidandreuroqueta/tacito/releases/latest).
+Download the package from the [latest release](https://github.com/davidandreuroqueta/tacito/releases/latest). The
+packages are not signed, so before you install one compare its SHA-256 with the one GitHub shows next to it in the
+release:
+
+```
+sha256sum tacito_*
+```
 
 **Ubuntu and Debian.** The package brings the system libraries it needs, `ffmpeg` and, where the distribution has it
 (Ubuntu 26.04 and later), `whisper.cpp`:
@@ -43,27 +49,33 @@ at login" points at it. Install `ffmpeg` with the package manager of your distri
 2. **whisper.cpp**, which transcribes. Check it with `whisper-cli --help`. If it is missing:
    - with a package: `sudo apt install whisper.cpp` (Ubuntu 26.04 or later). To transcribe on the graphics card, add
      `sudo apt install libggml0-backend-vulkan`;
-   - without one: download `whisper-bin-ubuntu-x64.tar.gz` from the newest
-     [release of whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases) that has files attached, and link it
-     where Tácito looks for it:
+   - without one: download the program from the b5907
+     [release of whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907), check it, and link it where
+     Tácito looks for it:
 
      ```
+     curl -fLO https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-x64.tar.gz
+     echo "a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd  whisper-bin-ubuntu-x64.tar.gz" | sha256sum -c
      mkdir -p ~/.local/opt ~/.local/bin
      tar -xzf whisper-bin-ubuntu-x64.tar.gz -C ~/.local/opt
      ln -s ~/.local/opt/whisper-bin-ubuntu-x64/whisper-cli ~/.local/bin/whisper-cli
      ```
 
-     Those binaries use the processor only. To use the graphics card, build whisper.cpp with `-DGGML_VULKAN=1`.
+     Go on only if the check says `OK`. Those binaries use the processor only. To use the graphics card, build
+     whisper.cpp with `-DGGML_VULKAN=1`.
 3. **The model** (about 1.6 GB):
 
    ```
    mkdir -p ~/.local/share/whisper-models
-   curl -L -o ~/.local/share/whisper-models/ggml-large-v3-turbo.bin \
-     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+   curl -fL -o ~/.local/share/whisper-models/ggml-large-v3-turbo.bin \
+     https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin
+   echo "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69  $HOME/.local/share/whisper-models/ggml-large-v3-turbo.bin" | sha256sum -c
    ```
 
+   The last command must say `OK`. If it does not, delete the file and download it again.
+
    On a computer without a graphics card, `ggml-large-v3-turbo-q5_0.bin` from the same place is a third of the size and
-   lighter to run. Keep its name.
+   lighter to run. Keep its name. Its SHA-256 is `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2`.
 
 ## 4. Prepare the pipeline
 

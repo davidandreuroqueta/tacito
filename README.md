@@ -88,8 +88,9 @@ Tell the people in your meetings that you are recording. The full, row-by-row ac
 
   ```
   mkdir -p ~/.local/share/whisper-models
-  curl -L -o ~/.local/share/whisper-models/ggml-large-v3-turbo.bin \
-    https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+  curl -fL -o ~/.local/share/whisper-models/ggml-large-v3-turbo.bin \
+    https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin
+  echo "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69  $HOME/.local/share/whisper-models/ggml-large-v3-turbo.bin" | shasum -a 256 -c
   ```
 
 - A model provider for summaries: Claude Code (the default, using your own login), the Anthropic API, or any
