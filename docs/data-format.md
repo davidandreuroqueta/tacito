@@ -34,7 +34,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `notes` | `notes <folder>` | after editing `notes.md`: rewrites `transcript.md` and reindexes |
 | `name-voices` | `name-voices <folder> '{"Speaker 2": "Dan"}'` | `{folder, state, voices}`; `""` removes a name; the voice joins the library (`voices.library`, changed under `flock` on `<library>.lock`) |
 | `doctor` | `doctor` | checks tools, models and config; transcribes nothing |
-| `live` | `live <folder> --transcribe`, `--mode summary\|minute\|five\|questions\|free [--question T]`, `--mode panel`, `--segments [--since SEC]`, `--cards` | see "Live" |
+| `live` | `live <folder> --transcribe`, `--mode summary\|minute\|five\|questions\|free [--question T\|-]`, `--mode panel`, `--segments [--since SEC]`, `--cards` | see "Live" |
 | `after` | `after <folder>` | `{ok, folder, template, sections, tasks, untouched_goals}` |
 | `task` | `task <folder> <id> --done true\|false` | `{ok, task}` |
 | `email` | `email <folder>` | `{ok, subject, body, to}` and writes `email.md` |
@@ -42,7 +42,7 @@ The folders below are the ones of macOS; [configuration.md](configuration.md) gi
 | `send` | `send <folder> --plugin NAME [--hook N]` | see "`send`" below |
 | `plugins` | `plugins list\|catalog\|install\|uninstall\|enable\|disable\|config\|test ...` | see [plugins.md](plugins.md) and "Plugin files and output" |
 | `brief` | `brief event ...`, `brief day ...` | see "Brief" |
-| `ask` | `ask <question> [--folder F] [--history JSON] [--session ID]`, `ask --end-session ID` | `{ok, answer, sources}` (and `session` with `--session`); see "`ask`" |
+| `ask` | `ask <question>\|- [--folder F] [--history JSON] [--session ID]`, `ask --end-session ID` | `{ok, answer, sources}` (and `session` with `--session`); see "`ask`" |
 | `glossary` | `glossary list\|add <term>\|remove <term>` | `{ok, terms, base}`; see "`glossary`" |
 | `settings` | `settings get\|set <key> <json-value>\|secret <provider> [--unset]\|test-llm` | `{ok, settings}`; see "`settings`" |
 | `usage` | `usage [--days N]` | `{ok, since, calls, by_role, by_provider, total}`; see "`usage`" |
@@ -61,7 +61,8 @@ own strings and is passed by code to the model).
 
 `ask <question> [--folder F] [--history JSON] [--session ID]` answers a question about the meetings ("what did we
 agree in the last one-on-one?", "which tasks of Ana are still open?") with the `ask` role, which uses the model of the
-`live` role (150 s). It writes nothing in the meetings folder but the index the first time, like `search`; with
+`live` role (150 s). With `-` as the question it reads it from standard input: the apps always do, because other
+programs on the computer can see the arguments of a process. It writes nothing in the meetings folder but the index the first time, like `search`; with
 `--session` it keeps the chat in a session file (see "Chat sessions").
 
 - Without `--folder` it picks up to 6 meetings from the index: a full-text search that ORs the content words of the
@@ -593,8 +594,10 @@ live <folder> --transcribe
 live <folder> --mode panel
 live <folder> --segments [--since SEC]
 live <folder> --cards
-live <folder> --mode summary|minute|five|questions|free [--question TEXT]
+live <folder> --mode summary|minute|five|questions|free [--question TEXT|-]
 ```
+
+`--question -` reads the question from standard input, as `ask -` does.
 
 One JSON line; error `{"ok": false, "error": "..."}` and exit 1; SIGTERM: `{"ok": false, "error": "cancelled"}` and 143.
 Files in `live/`: `state.json` (`covered`, `updated_at`, `me`, `others`), `segments.jsonl` (`{speaker: "me"|"others", start,

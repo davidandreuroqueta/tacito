@@ -174,6 +174,11 @@ of your meetings readable by others, it closes them the next time it runs. It do
 nor files that were already in your meetings. To close those too:
 `chmod -R go-rwx <your meetings folder>`.
 
+Other users of the computer can also list the running programs with their arguments. The questions you type in the app,
+what Tácito tells Claude Code and the notes it creates in Apple Notes travel through standard input or a private
+temporary file, so they do not show there. The folder and the title of a meeting, a search and the names you give to
+voices still do, for the moment the command runs.
+
 ## Everything that stays local
 
 Your recordings, transcripts, notes, summaries, the search index, the voice library, your configuration and the

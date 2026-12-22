@@ -29,6 +29,7 @@ public enum PipelineBudget {
 
 public enum PipelineCommand {
     public static let maxOutput = 2_000_000
+    public static let fromInput = "-"
 
     public static func invocation(_ arguments: [String]) -> [String] { ["-I", "-m", "tacito"] + arguments }
 

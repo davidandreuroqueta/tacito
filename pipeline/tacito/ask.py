@@ -8,10 +8,10 @@ from datetime import datetime
 
 from tacito import ask_chat, ask_context, ask_session, config, index, json_line, llm, mcp_server, strings, text
 from tacito.ask_context import Source
-from tacito.cli_args import CommandParser, glue_values
+from tacito.cli_args import CommandParser, glue_values, text_or_input
 from tacito.json_types import JsonObject
 
-USAGE = "ask <question> [--folder F] [--history JSON] [--session ID] | ask --end-session ID"
+USAGE = "ask <question or -> [--folder F] [--history JSON] [--session ID] | ask --end-session ID"
 MAX_QUESTION = 2_000
 MAX_MEETINGS = 6
 RECENT = 3
@@ -70,7 +70,7 @@ def parse(args: list[str]) -> Request | EndSession:
     parser.add_argument("--session")
     parser.add_argument("--end-session")
     parsed = parser.parse_args(glue_values(args, ("--folder", "--history", "--session", "--end-session")))
-    question = " ".join(parsed.question).strip()
+    question = text_or_input(" ".join(parsed.question)).strip()
     if parsed.end_session is not None and not question:
         return EndSession(ask_session.check_id(parsed.end_session))
     if not question or len(question) > MAX_QUESTION:

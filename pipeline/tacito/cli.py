@@ -33,7 +33,7 @@ when each recording ends.
                                       transcript and index and learns the voice to recognise it in later meetings
   python -m tacito doctor                 checks tools, models and configuration (transcribes nothing)
   python -m tacito live <folder> --transcribe     while recording: brings the live transcription up to date (live/)
-  python -m tacito live <folder> --mode summary|minute|five|questions|free [--question "text"]
+  python -m tacito live <folder> --mode summary|minute|five|questions|free [--question "text" or -]
                                       "what have we covered?": short model answer; one JSON line on stdout
   python -m tacito live <folder> --mode panel     passive panel (decisions, tasks, questions), incremental in
                                       live/panel.json
@@ -52,7 +52,7 @@ when each recording ends.
   python -m tacito plugins test <name> <event> [--meeting <folder>]   tries an enabled plugin with a sample envelope
   python -m tacito brief event --title T --start ISO [--end ISO] [--participants "a,b"] [--folder F] [--index FILE]
   python -m tacito brief day [--send] [--date YYYY-MM-DD]
-  python -m tacito ask <question> [--folder F] [--history JSON] [--session ID] | ask --end-session ID
+  python -m tacito ask <question or -> [--folder F] [--history JSON] [--session ID] | ask --end-session ID
                                       answers a question about the meetings (or one meeting); one JSON line
                                       {ok, answer, sources}; history: JSON list of {question, answer}
   python -m tacito glossary list | add <term> | remove <term>

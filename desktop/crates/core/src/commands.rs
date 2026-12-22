@@ -7,6 +7,7 @@ use std::path::Path;
 use std::time::Duration;
 
 const LONGEST_QUESTION: usize = 2000;
+const FROM_INPUT: &str = "-";
 const LIVE_MODES: [&str; 5] = ["summary", "minute", "five", "questions", "free"];
 const SEND_TIME_PER_TASK: u64 = 130;
 const SHORTEST_SEND: u64 = 360;
@@ -196,7 +197,9 @@ fn meeting(action: &str, given: &Parameters) -> Option<Command> {
             let command = Command::new(&format!("live {mode}"), &["live", folder], Lane::LiveQuery, 120);
             let command = command.with(&["--mode", mode]);
             Some(match given.text("question") {
-                Some(question) if mode == "free" => command.with(&["--question", &capped(question)]),
+                Some(question) if mode == "free" => {
+                    command.with(&["--question", FROM_INPUT]).reading(capped(question))
+                }
                 _ => command,
             })
         }
@@ -227,7 +230,8 @@ fn ask(action: &str, given: &Parameters) -> Option<Command> {
                 Some(folder) => command.with(&["--folder", folder]),
                 None => command,
             };
-            Some(command.with(&["--session", session, "--", &capped(given.text("question")?)]))
+            let command = command.with(&["--session", session, FROM_INPUT]);
+            Some(command.reading(capped(given.text("question")?)))
         }
         _ => None,
     }
@@ -302,7 +306,7 @@ fn plugins(action: &str, given: &Parameters) -> Option<Command> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Answer, Lane, command, live_segments, notes_changed};
+    use super::{Answer, LONGEST_QUESTION, Lane, command, live_segments, notes_changed};
     use serde_json::{Value, json};
 
     fn line(method: &str, parameters: &Value) -> String {
@@ -325,7 +329,7 @@ mod tests {
             (
                 "meeting.live",
                 json!({"folder": "/m", "mode": "free", "question": "Who?"}),
-                "live /m --mode free --question Who?",
+                "live /m --mode free --question -",
             ),
             ("meeting.segments", json!({"folder": "/m", "since": 12}), "live /m --segments --since 12.0"),
             (
@@ -337,7 +341,7 @@ mod tests {
             (
                 "ask.question",
                 json!({"session": "s", "folder": "/m", "question": "-- what"}),
-                "ask --folder /m --session s -- -- what",
+                "ask --folder /m --session s -",
             ),
             ("glossary.add", json!({"term": "Acme"}), "glossary add Acme"),
             ("settings.get", json!({}), "settings get"),
@@ -381,6 +385,14 @@ mod tests {
         assert!(!secret.arguments.contains(&"k".to_owned()));
         let cleared = command("settings.secret", &json!({"provider": "anthropic"})).unwrap();
         assert!(cleared.input.is_none() && cleared.arguments.contains(&"--unset".to_owned()));
+    }
+
+    #[test]
+    fn questions_travel_by_standard_input() {
+        let live = json!({"folder": "/m", "mode": "free", "question": "Who?"});
+        assert_eq!(command("meeting.live", &live).unwrap().input.as_deref(), Some("Who?"));
+        let asked = json!({"session": "s", "question": "x".repeat(3000)});
+        assert_eq!(command("ask.question", &asked).unwrap().input.unwrap().len(), LONGEST_QUESTION);
     }
 
     #[test]

@@ -107,8 +107,9 @@ class AfterCase(support.IsolatedCase):
     def _fake_claude(self, code):
         with open(self.claude, "w", encoding="utf-8") as f:
             f.write(
-                f"#!{sys.executable}\nimport sys\nsistema = sys.argv[sys.argv.index('--system-prompt') + 1]\n"
-                f"open({self.received!r}, 'a').write(repr(sys.argv) + '\\n' + sys.stdin.read() + '\\n')\n"
+                f"#!{sys.executable}\nimport sys\n"
+                f"sistema = open(sys.argv[sys.argv.index('--system-prompt-file') + 1], encoding='utf-8').read()\n"
+                f"open({self.received!r}, 'a').write(repr([*sys.argv, sistema]) + '\\n' + sys.stdin.read() + '\\n')\n"
                 f"if 'JSON object' in sistema:\n    sys.stdout.write({AFTER_REPLY!r})\n"
                 f"elif 'follow-up email' in sistema:\n    sys.stdout.write({EMAIL_REPLY!r})\n"
                 f"else:\n    sys.stdout.write('Título: Seguimiento de la web\\n- Se revisó la web nueva')\n"

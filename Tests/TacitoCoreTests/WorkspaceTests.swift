@@ -133,35 +133,16 @@ final class MeetingTranscriptTests: XCTestCase {
 }
 
 final class AssistantTests: XCTestCase {
-    func testArgumentsWithoutFolderOrHistory() {
-        XCTAssertEqual(Assistant.arguments(question: "What?", folder: nil, history: []), ["ask", "--", "What?"])
-        XCTAssertEqual(Assistant.arguments(question: "--help", folder: nil, history: []), ["ask", "--", "--help"])
-    }
-
-    func testArgumentsCarryTheFolderAndTheLastAnsweredTurns() throws {
-        var messages: [ChatMessage] = []
-        for index in 0..<6 {
-            messages.append(ChatMessage(id: index * 3, role: .user, text: "q\(index)"))
-            messages.append(ChatMessage(id: index * 3 + 1, role: .assistant, text: "a\(index)"))
-        }
-        messages.append(ChatMessage(id: 99, role: .user, text: "unanswered"))
-        let arguments = Assistant.arguments(question: "Next", folder: "/m/a", history: messages)
-        XCTAssertEqual(Array(arguments.prefix(4)), ["ask", "--folder", "/m/a", "--history"])
-        XCTAssertEqual(Array(arguments.suffix(2)), ["--", "Next"])
-        let history = try XCTUnwrap(
-            JSONSerialization.jsonObject(with: Data(arguments[4].utf8)) as? [[String: String]])
-        XCTAssertEqual(history.count, Assistant.historyTurns)
-        XCTAssertEqual(history.first, ["question": "q2", "answer": "a2"])
-        XCTAssertEqual(history.last, ["question": "q5", "answer": "a5"])
-    }
-
-    func testASessionReplacesTheHistory() throws {
-        let messages = [
-            ChatMessage(id: 1, role: .user, text: "q"), ChatMessage(id: 2, role: .assistant, text: "a"),
-        ]
+    func testTheQuestionGoesByStandardInputAndNotInTheArguments() {
         XCTAssertEqual(
-            Assistant.arguments(question: "Next", folder: "/m/a", history: messages, session: "abc12345-x"),
-            ["ask", "--folder", "/m/a", "--session", "abc12345-x", "--", "Next"])
+            Assistant.arguments(folder: nil, session: "abc12345-x"), ["ask", "--session", "abc12345-x", "-"])
+        XCTAssertEqual(
+            Assistant.arguments(folder: "/m/a", session: "abc12345-x"),
+            ["ask", "--folder", "/m/a", "--session", "abc12345-x", "-"])
+        XCTAssertEqual(Assistant.input(question: "¿Qué?"), Data("¿Qué?".utf8))
+    }
+
+    func testEachChatHasItsSession() throws {
         XCTAssertEqual(Assistant.endSession("abc12345"), ["ask", "--end-session", "abc12345"])
         let session = Assistant.newSession()
         XCTAssertEqual(session.count, 36)
@@ -177,26 +158,11 @@ final class AssistantTests: XCTestCase {
             response.session, AskSession(id: "s", turns: 2, contextChars: 41000, newMeetings: 0, reset: false))
     }
 
-    func testFailuresDropTheirQuestionFromTheHistory() {
-        let messages = [
-            ChatMessage(id: 1, role: .user, text: "broken"),
-            ChatMessage(id: 2, role: .failure, text: "error"),
-            ChatMessage(id: 3, role: .assistant, text: "orphan"),
-            ChatMessage(id: 4, role: .user, text: "ok"),
-            ChatMessage(id: 5, role: .assistant, text: "yes"),
-        ]
-        let pairs = Assistant.pairs(messages)
-        XCTAssertEqual(pairs.map(\.question), ["ok"])
-        XCTAssertEqual(pairs.map(\.answer), ["yes"])
-    }
-
     func testTheQuestionIsCapped() {
         let long = String(repeating: "a", count: Assistant.maxQuestion + 50)
-        XCTAssertEqual(Assistant.arguments(question: long, folder: nil, history: []).last?.count, Assistant.maxQuestion)
-        let emoji = String(repeating: "👍🏽", count: Assistant.maxQuestion)
-        XCTAssertEqual(
-            Assistant.arguments(question: emoji, folder: nil, history: []).last?.unicodeScalars.count,
-            Assistant.maxQuestion)
+        XCTAssertEqual(Assistant.input(question: long).count, Assistant.maxQuestion)
+        let emoji = String(decoding: Assistant.input(question: String(repeating: "👍🏽", count: 2000)), as: UTF8.self)
+        XCTAssertEqual(emoji.unicodeScalars.count, Assistant.maxQuestion)
     }
 
     func testGlossaryArguments() {

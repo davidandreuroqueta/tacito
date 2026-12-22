@@ -39,10 +39,11 @@ final class PipelineCommands {
 
     func decoded<T: Decodable & Sendable>(
         _ kind: T.Type, _ name: String, _ arguments: [String], queue: QueueKind = .after,
-        timeout: Double = After.budget, then deliver: @escaping @MainActor @Sendable (Result<T, CommandFailure>) -> Void
+        timeout: Double = After.budget, input: Data? = nil,
+        then deliver: @escaping @MainActor @Sendable (Result<T, CommandFailure>) -> Void
     ) {
         run(
-            name, arguments, queue: queue, timeout: timeout,
+            name, arguments, queue: queue, timeout: timeout, input: input,
             interpret: { PipelineCommand.parse(T.self, output: $0.output, code: $0.code) }, then: deliver)
     }
 

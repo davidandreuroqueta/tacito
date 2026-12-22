@@ -22,7 +22,7 @@ def workdir() -> str:
     return path
 
 
-def argv(binary: str, request: Request) -> list[str]:
+def argv(binary: str, request: Request, system_file: str) -> list[str]:
     base = [binary, "-p", "--model", request.model, "--tools", "", "--strict-mcp-config", *ISOLATION_FLAGS]
     base += ["--output-format", "json"]
     session = request.claude
@@ -32,7 +32,16 @@ def argv(binary: str, request: Request) -> list[str]:
         base += ["--resume", session.session_id]
     else:
         base += ["--session-id", session.session_id]
-    return [*base, "--system-prompt", request.system]
+    return [*base, "--system-prompt-file", system_file]
+
+
+@contextlib.contextmanager
+def _private_file(text: str) -> Iterator[str]:
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "system.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        yield path
 
 
 @contextlib.contextmanager
@@ -46,9 +55,9 @@ def _cwd(session: ClaudeSession | None) -> Iterator[str]:
 
 def _run(binary: str, request: Request) -> subprocess.CompletedProcess[str]:
     try:
-        with _cwd(request.claude) as cwd:
+        with _cwd(request.claude) as cwd, _private_file(request.system) as system_file:
             return subprocess.run(
-                argv(binary, request),
+                argv(binary, request, system_file),
                 input=request.user,
                 capture_output=True,
                 text=True,
