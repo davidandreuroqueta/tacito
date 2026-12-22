@@ -20,5 +20,11 @@
         "gradleCommand": ":app:bundleRelease --max-workers=2 --no-parallel"
       }
     }
+  },
+  "submit": {
+    "production": {
+      "ios": { "ascAppId": "6850577302" },
+      "android": { "track": "internal" }
+    }
   }
 }
