@@ -61,7 +61,7 @@ def _system_prompt(meta: JsonObject, *, with_notes: bool) -> str:
 
 
 def _apply_title(meta: JsonObject, title: str | None) -> None:
-    if title and meta.get("title_source") != storage.TitleSource.CALENDAR:
+    if title and meta.get("title_source") not in (storage.TitleSource.CALENDAR, storage.TitleSource.YOU):
         meta["app_title"] = meta.get("title")
         meta["title"] = title
         meta["title_source"] = storage.TitleSource.SUMMARY

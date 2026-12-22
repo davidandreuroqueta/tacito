@@ -5,7 +5,7 @@ const SPEECH_RATE = 16_000;
 const BIT_RATE = 48_000;
 
 const ON_IOS = Platform.OS === "ios";
-const RAW_FOLDER = ON_IOS ? "ExpoAudio" : "Audio";
+export const RAW_FOLDER = ON_IOS ? "ExpoAudio" : "Audio";
 const RAW_EXTENSION = ON_IOS ? ".caf" : ".aac";
 
 export const rawPath = (folder: string): string => `${RAW_FOLDER}/${folder}${RAW_EXTENSION}`;

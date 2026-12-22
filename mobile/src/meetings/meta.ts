@@ -16,7 +16,9 @@ export type Meeting = {
   warnings: string[];
   hasAudio: boolean;
   hasText: boolean;
+  imported: boolean;
   sharePoint: Send | undefined;
+  deletedAt: string;
 };
 
 const STATES: Record<string, MeetingState> = {
@@ -55,17 +57,27 @@ export function meetingOf(folder: string, meta: Json): Meeting | undefined {
     warnings: texts(meta.warnings),
     hasAudio: texts(meta.audio).length > 0,
     hasText: asNumber(meta.turns) > 0,
+    imported: asObject(meta.phone).imported === true,
     sharePoint: sendOf(asObject(meta.sends).sharepoint),
+    deletedAt: asText(asObject(meta.phone).deleted_at),
   };
 }
 
-export type NewMeeting = { id: string; title: string; project: string; start: string; system: string };
+export type NewMeeting = {
+  id: string;
+  title: string;
+  project: string;
+  start: string;
+  system: string;
+  imported?: boolean;
+};
 
 export function newMeta(meeting: NewMeeting): Json {
   return {
     version: 3,
     kind: "meeting",
     title: meeting.title,
+    title_source: "default",
     start: meeting.start,
     end: meeting.start,
     duration_s: 0,
@@ -76,6 +88,6 @@ export function newMeta(meeting: NewMeeting): Json {
     audio: [],
     warnings: [],
     incidents: [],
-    phone: { id: meeting.id, system: meeting.system },
+    phone: { id: meeting.id, system: meeting.system, ...(meeting.imported && { imported: true }) },
   };
 }

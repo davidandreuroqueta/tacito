@@ -34,5 +34,18 @@
       "I would start with line 2, which is the one that stops the most. If it works there, the rest is easy."
     ],
     [1341, "Fine. Line 2, and we start on 12 January, after the holidays."]
-  ]
+  ],
+  "summary": {
+    "overview": "The line stops about twice a week and the cause is not written down. Acme wants to see each stop on one screen, with its cause. The pilot starts on line 2.",
+    "decisions": ["Start with line 2, the one that stops the most", "The pilot starts on 12 January"],
+    "tasks": [
+      { "what": "Send the list of sensors already installed", "who": "Alice" },
+      { "what": "Find out who pays for the tablets", "who": "Bob" }
+    ],
+    "points": [
+      "Only the time of each stop is noted, at the end of the shift",
+      "By Friday nobody remembers the cause",
+      "The sensors decide what can be read"
+    ]
+  }
 }

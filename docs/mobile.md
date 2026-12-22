@@ -8,13 +8,16 @@ phone only when you share it or send it.
 
 ## The path of a meeting
 
-1. **Record.** Press Record, put the phone on the table and write notes; each line keeps its minute. Nothing records
-   until you press Record. The screen can be locked.
+1. **Record.** Press Record, put the phone on the table and write notes; each line keeps its minute, and "Mark" leaves
+   a star at a moment that matters. Nothing records until you press Record. The screen can be locked: on an iPhone the
+   locked screen and the Dynamic Island show the recording, with Pause and Finish.
 2. **Transcribe.** When you finish, the phone transcribes the audio itself. The first time it downloads the
    transcriber (356 MB).
-3. **Send it.** "To computer" shares one `.tacito` file through the share sheet (AirDrop, OneDrive, mail...).
-   "SharePoint" writes the transcript in the folder of the project you choose, for one meeting at a time.
-4. **On the computer.** Open the file: see [On the Mac](#on-the-mac). On Linux and Windows,
+3. **Read it.** An iPhone with Apple Intelligence writes a summary with decisions and tasks. The transcript follows
+   the audio, and the search looks in titles, notes and words.
+4. **Send it.** "Send to my computer" shares one `.tacito` file through the share sheet (AirDrop, OneDrive, mail...).
+   The text, a Markdown file and the audio can be shared too.
+5. **On the computer.** Open the file: see [On the Mac](#on-the-mac). On Linux and Windows,
    `python -m tacito import <meeting.tacito> --process` does the same from a terminal. It becomes a meeting like any
    other: with the audio, Tácito transcribes again and separates the voices. Importing the same file twice gives the
    same meeting.
@@ -34,6 +37,37 @@ imports the others. Without the pipeline installed, nothing is imported and it s
 
 The app only accepts the extension and hands the file to the `import` command, which checks what is inside: a file that
 someone sends you is not trusted.
+
+## Ways to start a recording
+
+- The Record button, in sight from every tab.
+- On an iPhone, "Record a conversation" in Shortcuts, which can go on the Action button, or "Record with Tácito" to
+  Siri. Both open the app and start to record, because asking for it by name is pressing Record. A request older than
+  15 seconds is dropped, so nothing starts later on its own.
+- A link can open the recording that is running, never start one.
+
+## Audio from other apps
+
+"Import audio" takes a file from Files; an audio file can also be opened with Tácito from another app. It is converted
+to the format of the recordings (16 kHz, mono) and treated like one. Tácito opens only the copies the system makes for
+it, not any path another app asks for.
+
+## The summary on the phone
+
+It uses the language model that comes with iOS 26 on phones with Apple Intelligence (`modules/on-device-writer`).
+The model reads little at a time, so the transcript goes in parts of 6,000 characters: from each one it takes points,
+decisions and tasks, and then it writes the title and the overview from them and from your notes. It is shorter and
+less reliable than the summary of the computer, and the app says so. It stays on the phone: the `.tacito` file does not
+carry it, and the computer writes its own.
+
+On Android and on other iPhones the app offers to send the meeting to the computer instead.
+
+## Deleting
+
+A deleted meeting goes to Settings, Recently deleted, for 30 days. "Delete now" and the end of the 30 days remove its
+audio, notes, transcript, summary and temporary copies. What you already shared stays where it is.
+
+By default the backup of the phone leaves the meetings out. Settings, iCloud backup, includes them.
 
 ## Why it does not record Teams calls
 
@@ -68,8 +102,8 @@ The phone writes the same file, in the same path, as the [`sharepoint` plugin](.
 suites checks it. Nothing is sent on its own, and notes and audio are never sent there.
 
 It talks to Microsoft Graph with the account of the person (authorization code with PKCE), without a server or a
-client secret. Until the organisation registers the app, the button offers to share that same `.md` file instead, to
-save it in the folder with OneDrive.
+client secret. The public app has no registration, so it does not show SharePoint: "Share as Markdown" gives that same
+file, to save it in the folder with OneDrive.
 
 ### Register the app, once per organisation
 
@@ -102,9 +136,10 @@ npx expo run:android
 npx expo run:ios
 ```
 
-The app has native code (`whisper.rn` and `modules/meeting-audio`), so it does not run in Expo Go. iOS needs a Mac
-with Xcode 27.2 or an EAS build; `eas.json` holds the profiles, and no EAS project or store record exists yet.
-`npx expo start --web` shows the interface with invented meetings; there, nothing is recorded or transcribed.
+The app has native code (`whisper.rn`, `modules/`, `app-intents/` and the Live Activity), so it does not run in Expo
+Go. iOS needs a Mac with Xcode 27.2 or an EAS build; `eas.json` holds the profiles, and no EAS project or store record
+exists yet. `npx expo start --web` shows the interface with invented meetings; there, nothing is recorded or
+transcribed.
 
 ## State
 

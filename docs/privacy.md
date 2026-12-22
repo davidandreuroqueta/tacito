@@ -120,6 +120,15 @@ there. It has no telemetry and no server of its own. It uses the network for two
 Sharing a meeting with your computer goes through the share sheet of the phone: the app or service you pick there
 receives the file, with the transcript, your notes and, unless you turn it off, the audio.
 
+On an iPhone with Apple Intelligence, the language model of the system writes the summary on the phone. Tácito uses
+only that model, never a server.
+
+- The locked screen and the Dynamic Island show that a recording runs and for how long, never its title.
+- An audio file opened from another app is copied into Tácito; the original stays where it was.
+- A deleted meeting waits 30 days in Settings, Recently deleted, and then its files are removed. "Delete now" removes
+  them at once.
+- The backup of the phone leaves the meetings out unless you include them in Settings, iCloud backup.
+
 ## MCP server
 
 `python -m tacito mcp` is a read-only server that talks JSON-RPC over stdin and stdout; it opens no port. It can

@@ -1,3 +1,4 @@
+import { bring, openedFile, takeIncoming } from "@/recording/incoming";
 import { memoryFiles } from "@/files/memoryFiles";
 import { Library } from "@/meetings/library";
 import { closeRecording, recoverUnfinished, type Archiver } from "@/recording/close";
@@ -160,5 +161,24 @@ describe("closing a recording", () => {
     expect(await recoverUnfinished(library, raw, archiverFor(library), "closed")).toBe(2);
     expect(library.meeting(saved)).toMatchObject({ state: "recorded", warnings: ["closed"] });
     expect(library.meeting(lost)?.state).toBe("error");
+  });
+});
+
+describe("audio that comes from another app", () => {
+  it("takes only the copies the system makes for Tácito", () => {
+    const inbox = "file:///private/var/mobile/tmp/tacito-Inbox/Visit%20to%20Acme.m4a";
+    expect(openedFile(inbox)).toEqual({ uri: inbox, name: "Visit to Acme.m4a" });
+    expect(openedFile("content://media/external/audio/1234")).toEqual({
+      uri: "content://media/external/audio/1234",
+      name: "",
+    });
+    expect(openedFile("file:///data/user/0/tacito/files/settings.json")).toBeUndefined();
+    expect(openedFile("tacito://record")).toBeUndefined();
+  });
+
+  it("hands it over once", () => {
+    const audio = { uri: "file:///one.m4a", name: "one.m4a" };
+    bring(audio);
+    expect([takeIncoming(), takeIncoming()]).toEqual([audio, undefined]);
   });
 });

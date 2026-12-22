@@ -14,9 +14,12 @@
     "coverage": "jest --coverage"
   },
   "dependencies": {
+    "@expo/material-symbols": "^0.1.1",
     "@expo/metro-runtime": "~58.0.19",
+    "@expo/ui": "~58.2.0",
     "buffer": "^6.0.3",
     "expo": "~58.1.4",
+    "expo-app-intents": "~0.5.23",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-auth-session": "~58.0.20",
@@ -24,6 +27,7 @@
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
@@ -39,13 +43,17 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "expo-widgets": "~58.0.34",
     "fflate": "^0.8.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-web": "^0.21.4",
+    "react-native-worklets": "0.13.3",
     "whisper.rn": "0.7.4"
   },
   "devDependencies": {
@@ -70,9 +78,9 @@
       "^@modules/(.*)$": "<rootDir>/modules/$1"
     },
     "collectCoverageFrom": [
-      "src/{files,meetings,projects,settings,sharepoint,sharing,transcription,recording,i18n}/**/*.ts",
+      "src/{files,meetings,playback,projects,settings,sharepoint,sharing,summary,transcription,recording,i18n}/**/*.ts",
       "!src/**/*.web.ts",
-      "!src/**/{phoneFiles,appFiles,phoneDevice,device,engine,download,controller,begin,retry,share,bundleFile,account,options}.ts"
+      "!src/**/{phoneFiles,appFiles,phoneDevice,device,engine,download,controller,begin,retry,share,offer,bundleFile,account,options,audioMode,importAudio,recordIntent,recordIntent.ios,recordingActivity,recordingActivity.ios,useRecordButton,writer}.ts"
     ],
     "coverageThreshold": {
       "global": {

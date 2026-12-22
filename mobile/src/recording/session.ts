@@ -20,7 +20,8 @@ export type SessionState = {
   silent: boolean;
 };
 
-export const LEVELS = 48;
+export const LEVELS = 64;
+export const TICK_MS = 100;
 const FLOOR_DB = -50;
 const SILENCE_DB = -70;
 const SILENT_AFTER = 10;

@@ -41,7 +41,7 @@ async function fetchModel(partial: File): Promise<void> {
   if ((await partial.digest("SHA-256")).toLowerCase() !== MODEL.sha256)
     throw new Error("the download is damaged");
   partial.moveSync(new File(phoneFiles.uri(MODEL.path)), { overwrite: true });
-  await meetingAudio?.keepOutOfBackup(phoneFiles.uri(MODEL.path));
+  await meetingAudio?.setInBackup(phoneFiles.uri(MODEL.path), false);
 }
 
 export async function downloadModel(): Promise<void> {

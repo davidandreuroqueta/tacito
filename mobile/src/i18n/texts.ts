@@ -6,6 +6,7 @@ import { localDay } from "@/meetings/names";
 export type TextKey = keyof typeof en;
 
 const SPANISH = getLocales()[0]?.languageCode === "es";
+export const LANGUAGE_CODE = SPANISH ? "es" : "en";
 const LANGUAGE = SPANISH ? "es-ES" : "en-GB";
 const TEXTS: Record<TextKey, string> = SPANISH ? es : en;
 const DAY_MS = 86_400_000;
@@ -15,14 +16,6 @@ export function t(key: TextKey, values: Record<string, string | number> = {}): s
 }
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-export function greeting(name: string, now = new Date()): string {
-  const hour = now.getHours();
-  const day = hour < 13 ? t("goodMorning") : t("goodAfternoon");
-  const hello = hour < 6 || hour >= 20 ? t("goodEvening") : day;
-  const first = name.trim().split(/\s+/)[0];
-  return first ? `${hello}, ${first}` : hello;
-}
 
 export function longDay(date: Date): string {
   return capital(

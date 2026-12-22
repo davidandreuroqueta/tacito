@@ -2,6 +2,7 @@
   "version": 3,
   "kind": "meeting",
   "title": "Visit to the Acme plant",
+  "title_source": "you",
   "start": "2026-12-03T09:05:00+01:00",
   "end": "2026-12-03T09:47:00+01:00",
   "duration_s": 2520,

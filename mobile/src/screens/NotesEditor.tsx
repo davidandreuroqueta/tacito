@@ -2,20 +2,12 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { t } from "@/i18n/texts";
 import { clock } from "@/meetings/names";
-import { withoutParagraph, writtenAt, type Paragraph } from "@/meetings/notes";
-import { library } from "@/state/app";
+import type { Notes } from "@/screens/useNotes";
 import { useColors } from "@/ui/theme";
 
-const EMPTY: Paragraph[] = [{ t: 0, text: "" }];
-
-function savedNotes(folder: string): Paragraph[] {
-  const saved = library.notes(folder);
-  return saved.length > 0 ? saved : EMPTY;
-}
-
-export function NotesEditor({ folder, now }: { folder: string; now: () => number }) {
+export function NotesEditor({ notes }: { notes: Notes }) {
   const colors = useColors();
-  const [paragraphs, setParagraphs] = useState(() => savedNotes(folder));
+  const { paragraphs } = notes;
   const [focus, setFocus] = useState<number>();
   const fields = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
 
@@ -23,14 +15,8 @@ export function NotesEditor({ folder, now }: { folder: string; now: () => number
     if (focus !== undefined) fields.current[focus]?.focus();
   }, [focus, paragraphs.length]);
 
-  const change = (next: Paragraph[]): void => {
-    const kept = next.length > 0 ? next : EMPTY;
-    setParagraphs(kept);
-    library.saveNotes(folder, kept);
-  };
-
   const write = (index: number, text: string): void => {
-    change(writtenAt(paragraphs, index, text, now()));
+    notes.write(index, text);
     const added = text.split("\n").length - 1;
     if (added > 0) setFocus(index + added);
   };
@@ -41,7 +27,7 @@ export function NotesEditor({ folder, now }: { folder: string; now: () => number
 
   const removeIfEmpty = (index: number): void => {
     if (index === 0 || paragraphs[index]?.text) return;
-    change(withoutParagraph(paragraphs, index));
+    notes.remove(index);
     setFocus(index - 1);
   };
 

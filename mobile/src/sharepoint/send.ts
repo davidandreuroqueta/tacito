@@ -15,6 +15,11 @@ function sentBefore(library: Library, folder: string): RemoteItem | undefined {
   return driveId && itemId ? { driveId, itemId, name: asText(item.name) } : undefined;
 }
 
+export function forgetSent({ files }: Library, folder: string): void {
+  const kept = Object.entries(asObject(readJson(files, SENT_FILES))).filter(([name]) => name !== folder);
+  if (files.exists(SENT_FILES)) writeJson(files, SENT_FILES, Object.fromEntries(kept));
+}
+
 async function folderOf({ graph, projects }: Sending, project: Project): Promise<RemoteItem> {
   if (project.folder) return project.folder;
   const folder = await graph.folderOf(project.link);
@@ -31,12 +36,13 @@ async function upload(sending: Sending, folder: string, project: Project): Promi
   const root = await folderOf(sending, project);
   const own = await graph.folderIn(root, destination.person);
   const month = await graph.folderIn(own, destination.month);
-  const file = await graph.save(month, destination.file, markdownOf(meeting, turns, person));
   const previous = sentBefore(library, folder);
+  const name = await graph.freeName(month, destination.file, previous);
+  const file = await graph.save(month, name, markdownOf(meeting, turns, person));
   writeJson(library.files, SENT_FILES, { ...asObject(readJson(library.files, SENT_FILES)), [folder]: file });
   if (previous && (previous.itemId !== file.itemId || previous.driveId !== file.driveId))
     await graph.remove(previous);
-  return `${project.name}/${pathOf(destination)}`;
+  return `${project.name}/${pathOf({ ...destination, file: name })}`;
 }
 
 export async function sendToSharePoint(sending: Sending, folder: string, project: Project): Promise<void> {

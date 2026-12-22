@@ -18,7 +18,7 @@ export function ProjectList({ selected, onSelect, optional }: ProjectListProps) 
   const projects = useProjects();
   const mark = (chosen: boolean) => (chosen ? <Icon name="check" color={colors.pinkText} size={20} /> : null);
   return (
-    <Group title={t("chooseProject")}>
+    <Group title={optional ? undefined : t("chooseProject")}>
       {optional && (
         <Row
           first

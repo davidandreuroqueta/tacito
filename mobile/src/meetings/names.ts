@@ -1,6 +1,9 @@
 const MAX_TITLE = 60;
 
-const two = (value: number): string => String(value).padStart(2, "0");
+function two(value: number): string {
+  "worklet";
+  return String(value).padStart(2, "0");
+}
 
 export function localDay(date: Date): string {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
@@ -35,6 +38,7 @@ export function folderName(start: Date, title: string): string {
 }
 
 export function clock(seconds: number): string {
+  "worklet";
   const total = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor((total % 3600) / 60);
   const rest = two(total % 60);

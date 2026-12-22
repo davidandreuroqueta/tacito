@@ -274,7 +274,7 @@ put in an error.
 
 | File | Content |
 |---|---|
-| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `summary`, `imported`), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `unfinished` and `summary_error` (see "Meetings left halfway"), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), `project` (the project name, or `null` for "no project") with `project_source` (`you`: chosen by the user, `suggested`: preselected by the app and left as it was, `auto`: assigned by the app alone, `imported`: `import --project`; without `project_source` the meeting is undecided, and a `project` string without it reads as `imported`), ... Written by the app and the pipeline; unknown keys are kept |
+| `meta.json` (`version` 3) | `title`, `title_source` (`calendar`, `app`, `summary`, `imported`, `you`: typed by the user, and never replaced by the summary), `app_title`, `start`, `end`, `state` (`recording`, `recorded`, `transcribed`, `summarized`, `notes`, `error` with `error` and `retries`), `unfinished` and `summary_error` (see "Meetings left halfway"), `kind` (`meeting`, `notes`), `participants`, `duration_s`, `warnings`, `incidents`, `microphone` (the input devices used, in order, each `Name [transport]` with transport `built-in`, `bluetooth`, `usb`, `aggregate`, `virtual` or `other`; meetings recorded before say `integrado`, `agregado` or `otro`; shown to people, nothing parses it), `plugins_processed`, `sends` (per plugin, the last `meeting.send`: `{hook, state: pending\|sent\|error, at, error?, detail?}`), `project` (the project name, or `null` for "no project") with `project_source` (`you`: chosen by the user, `suggested`: preselected by the app and left as it was, `auto`: assigned by the app alone, `imported`: `import --project`; without `project_source` the meeting is undecided, and a `project` string without it reads as `imported`), ... Written by the app and the pipeline; unknown keys are kept |
 | `me.wav/m4a`, `others.wav/m4a`, `room.wav/m4a`, `<track>.recovered.*` | audio tracks (`me`, `others`, or `room` for in-person) |
 | `screen.mp4`, `screenshots/` | screen video and captures |
 | `.meeting.lock`, `.summary.lock`, `.tasks-send.lock` | empty `flock` files. The pipeline changes `meta.json` only under `.meeting.lock`, re-reading it and changing only its own keys, so concurrent `process`, `summary` and `name-voices` never undo each other; `transcript.json`, `voices.json` and
@@ -330,9 +330,12 @@ shares it as `<folder>.tacito`: a ZIP without compression that holds, at its roo
 `transcript.json`, `notes.md`, `notes.json` and `room.m4a`. Any other name, or a file over its size limit, rejects the
 whole import. Sample of the unpacked folder: `Tests/ContractSamples/phone-meeting/`.
 
-- `meta.json` carries `phone` (`{id, system}`: a random id of the meeting, and `ios` or `android`), `start`, `end`,
-  `duration_s`, `title`, `project`, `app` (`In person`), `warnings` and `sends`. `import` requires `start`, `end`,
-  `duration_s` and `phone.id`, keeps only the keys it knows and adds `imported` (`{source, at}`).
+- `meta.json` carries `phone` (`{id, system}`: a random id of the meeting, and `ios` or `android`; on the phone also
+  `deleted_at` while the meeting is in Recently deleted, which is never shared), `start`, `end`,
+  `duration_s`, `title`, `title_source` (`default`, `summary` or `you`), `project`, `app` (`In person`), `warnings` and
+  `sends`. `import` requires `start`, `end`, `duration_s` and `phone.id`, keeps only the keys it knows, keeps from
+  `sends` only what is `sent` or `error` (a file cannot ask to send anything) and adds `imported` (`{source, at}`).
+  A title with `title_source: you` survives the summary.
 - `transcript.json` has the turns without voices. `import` names the speaker with the configured `room` label.
 - With `room.m4a` the meeting is imported as `recorded`, so the pipeline transcribes it again and separates the
   voices. Without it, it is imported as `transcribed`, with its `transcript.md`.

@@ -11,6 +11,7 @@ UNDATED = "undated"
 CARD_TITLE = "Saved for SharePoint"
 START = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})")
 WHITESPACE = re.compile(r"\s+")
+MEETING_ID = re.compile(r"^meeting_id: (.+)$", re.MULTILINE)
 FORBIDDEN = re.compile(r'[\x00-\x1f\x7f"*:<>?/\\|]')
 
 
@@ -106,9 +107,26 @@ def _inside(folder: str, relative: str) -> str | None:
     return path if path.startswith(os.path.join(folder, "")) else None
 
 
-def _remove(folder: str, relative: str | None) -> None:
+def _owner(path: str) -> str:
+    try:
+        with open(path, encoding="utf-8") as f:
+            found = MEETING_ID.search(f.read())
+        return _text(json.loads(found.group(1))) if found else ""
+    except (OSError, ValueError):
+        return ""
+
+
+def free_path(folder: str, relative: str, meeting_id: str) -> str:
+    stem, extension = os.path.splitext(relative)
+    free, number = relative, 2
+    while os.path.exists(path := os.path.join(folder, free)) and _owner(path) != meeting_id:
+        free, number = f"{stem} ({number}){extension}", number + 1
+    return free
+
+
+def _remove(folder: str, relative: str | None, meeting_id: str) -> None:
     path = _inside(folder, relative) if relative else None
-    if path and os.path.isfile(path):
+    if path and _owner(path) == meeting_id:
         os.remove(path)
 
 
@@ -137,10 +155,10 @@ def handle(envelope: dict[str, object]) -> dict[str, object]:
     turns = _dicts(_object(envelope.get("data")).get("transcript"))
     if not _lines(turns):
         return {"ok": False, "error": "the meeting has no transcript yet"}
-    relative = relative_path(meeting, person)
+    relative = free_path(folder, relative_path(meeting, person), meeting_id)
     write_atomic(os.path.join(folder, relative), render(meeting, turns, person))
     if previous != relative:
-        _remove(folder, previous)
+        _remove(folder, previous, meeting_id)
     state[meeting_id] = relative
     save_state(state_dir, state)
     card = {"id": "sharepoint", "title": CARD_TITLE, "subtitle": relative, "state": "ok"}

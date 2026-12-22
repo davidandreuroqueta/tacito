@@ -1,0 +1,23 @@
+Tácito records in-person conversations and writes them down on your phone. No account, no server, nobody else listening.
+
+Press Record, put the phone on the table and talk. Take notes while you listen: each line keeps its minute. When you finish, the phone writes the transcript by itself, with no connection.
+
+WHAT IT DOES
+• Records with the screen locked; a notification shows that it is recording.
+• Transcribes on the phone in 25 European languages, English and Spanish among them.
+• Plays the audio while the text follows it. Tap a paragraph to hear it.
+• Marks the moments that matter with one tap.
+• Finds any word in your titles, notes and transcripts.
+• Files meetings by project.
+• Takes audio files from other apps and transcribes them too.
+
+IT IS YOURS
+The audio, the text and the notes stay on your phone until you share them. There are no ads and no telemetry. A deleted meeting can be recovered for 30 days. The code is open, so anyone can check all this.
+
+WITH YOUR COMPUTER
+Send a meeting to Tácito for Mac, Windows or Linux, which is free. It tells the voices apart, writes a longer summary and files the meeting with the rest.
+
+GOOD TO KNOW
+• The first time, the app downloads the transcriber (356 MB).
+• It does not record phone calls or calls in other apps. Phones do not allow it.
+• Let everyone know that you are recording.

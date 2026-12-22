@@ -1,0 +1,23 @@
+Tácito graba conversaciones en persona y las pasa a texto en tu móvil. Sin cuenta, sin servidor y sin que nadie más escuche.
+
+Pulsa Grabar, deja el móvil en la mesa y habla. Toma notas mientras escuchas: cada línea guarda su minuto. Al terminar, el móvil escribe la transcripción él solo, sin conexión.
+
+QUÉ HACE
+• Graba con la pantalla bloqueada; un aviso muestra que está grabando.
+• Transcribe en el móvil en 25 idiomas europeos, entre ellos español e inglés.
+• Reproduce el audio mientras el texto lo sigue. Toca un párrafo para oírlo.
+• Marca con un toque los momentos que importan.
+• Encuentra cualquier palabra en tus títulos, notas y transcripciones.
+• Ordena las reuniones por proyecto.
+• Acepta archivos de audio de otras apps y también los transcribe.
+
+ES TUYO
+El audio, el texto y las notas se quedan en tu móvil hasta que tú los compartes. No hay anuncios ni telemetría. Una reunión eliminada se puede recuperar durante 30 días. El código es abierto, así que cualquiera puede comprobarlo.
+
+CON TU ORDENADOR
+Envía una reunión a Tácito para Mac, Windows o Linux, que es gratis. Allí separa las voces, escribe un resumen más largo y guarda la reunión con las demás.
+
+CONVIENE SABER
+• La primera vez, la app descarga el transcriptor (356 MB).
+• No graba llamadas de teléfono ni de otras apps. Los móviles no lo permiten.
+• Avisa a todos de que estás grabando.

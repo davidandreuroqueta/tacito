@@ -6,7 +6,7 @@ import { Library } from "@/meetings/library";
 import { Projects } from "@/projects/projects";
 import { Graph, GraphError, sharingToken, type Fetch } from "@/sharepoint/graph";
 import { destinationOf, markdownOf, pathOf, safeName } from "@/sharepoint/markdown";
-import { sendToSharePoint } from "@/sharepoint/send";
+import { forgetSent, sendToSharePoint } from "@/sharepoint/send";
 import { bundledNames, writeBundle } from "@/sharing/bundle";
 import { transcriptText } from "@/sharing/plainText";
 
@@ -111,7 +111,7 @@ class FakeDrive {
   private found(path: string): Promise<Response> {
     if (path.startsWith("/shares/")) return this.item("root", { folder: {} });
     const name = path.split(":/")[1] ?? "";
-    return this.known.has(name) ? this.item(name) : this.answer(404, {});
+    return this.known.has(name) || this.saved.has(name) ? this.item(name) : this.answer(404, {});
   }
 
   private made(body: string): string {
@@ -168,6 +168,20 @@ describe("sending to SharePoint", () => {
       "DELETE /drives/drive/items/2026-12-03 0905 Visit to the Acme plant.md",
     );
     expect(drive.saved.size).toBe(2);
+  });
+
+  it("keeps apart two meetings with the same name", async () => {
+    const { drive, projects, project, library, all } = sending();
+    drive.saved.set("2026-12-03 0905 Visit to the Acme plant.md", "of a colleague");
+    await sendToSharePoint(all, FOLDER, project);
+    await sendToSharePoint(all, FOLDER, projects.named("Acme") ?? project);
+    expect([...drive.saved]).toEqual([
+      ["2026-12-03 0905 Visit to the Acme plant.md", "of a colleague"],
+      ["2026-12-03 0905 Visit to the Acme plant (2).md", sample("sharepoint.md")],
+    ]);
+    expect(library.meeting(FOLDER)?.sharePoint?.detail).toMatch(/plant \(2\)\.md$/);
+    forgetSent(library, FOLDER);
+    expect(library.files.readText("sharepoint-files.json").trim()).toBe("{}");
   });
 
   it("keeps the reason when it is refused", async () => {

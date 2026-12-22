@@ -1,6 +1,6 @@
 import en from "@/i18n/en.json";
 import es from "@/i18n/es.json";
-import { dayTitle, duration, greeting, t } from "@/i18n/texts";
+import { dayTitle, duration, t } from "@/i18n/texts";
 import sampleEn from "@/samples/en.json";
 import sampleEs from "@/samples/es.json";
 
@@ -13,12 +13,6 @@ describe("texts", () => {
       expect([key, placeholders(es[key as keyof typeof en])]).toEqual([key, placeholders(text)]);
     }
     expect(sampleEs.said.map(([at]) => at)).toEqual(sampleEn.said.map(([at]) => at));
-  });
-
-  it("greets by the hour and by the first name", () => {
-    expect(greeting("Sam Taylor", new Date(2026, 0, 1, 9))).toBe("Good morning, Sam");
-    expect(greeting("", new Date(2026, 0, 1, 15))).toBe("Good afternoon");
-    expect(greeting("", new Date(2026, 0, 1, 23))).toBe("Good evening");
   });
 
   it("names the days close to today", () => {

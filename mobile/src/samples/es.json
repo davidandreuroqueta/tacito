@@ -31,5 +31,18 @@
     ],
     [1302, "Yo empezaría por la línea 2, que es la que más se para. Si funciona ahí, el resto es fácil."],
     [1341, "Vale. La línea 2, y arrancamos el 12 de enero, después de las fiestas."]
-  ]
+  ],
+  "summary": {
+    "overview": "La línea se para unas dos veces por semana y la causa no se apunta. Acme quiere ver cada parada en una pantalla, con su causa. El piloto empieza por la línea 2.",
+    "decisions": ["Empezar por la línea 2, la que más se para", "El piloto arranca el 12 de enero"],
+    "tasks": [
+      { "what": "Enviar la lista de sensores ya instalados", "who": "Alice" },
+      { "what": "Averiguar quién paga las tabletas", "who": "Bob" }
+    ],
+    "points": [
+      "Solo se apunta la hora de cada parada, al acabar el turno",
+      "El viernes ya nadie recuerda la causa",
+      "Los sensores deciden qué se puede leer"
+    ]
+  }
 }

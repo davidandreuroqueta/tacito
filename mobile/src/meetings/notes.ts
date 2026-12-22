@@ -15,6 +15,11 @@ export function withoutParagraph(paragraphs: Paragraph[], index: number): Paragr
   return paragraphs.filter((_, position) => position !== index);
 }
 
+export function marked(paragraphs: Paragraph[], text: string, at: number): Paragraph[] {
+  const written = paragraphs.at(-1)?.text.trim() ? paragraphs : paragraphs.slice(0, -1);
+  return [...written, { t: at, text }, { t: 0, text: "" }];
+}
+
 export function notesText(paragraphs: Paragraph[]): string {
   return paragraphs.map((paragraph) => paragraph.text).join("\n");
 }

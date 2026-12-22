@@ -9,7 +9,7 @@ from unittest import mock
 
 import support
 
-from tacito import cli, index, process, recording_phone, storage, transcribe
+from tacito import cli, index, process, recording_phone, storage, summary, transcribe
 
 SAMPLE = support.SAMPLES_DIR / "phone-meeting"
 BUNDLED = ("meta.json", "transcript.json", "notes.md", "notes.json")
@@ -65,6 +65,25 @@ class PhoneMeetings(support.IsolatedCase):
         self.assertEqual({turn["speaker"] for turn in storage.read_turns(folder)}, {"Meeting room"})
         self.assertTrue(os.path.exists(os.path.join(folder, "transcript.md")))
         self.assertEqual(index.search("sensors")[0]["project"], "Acme")
+
+    def test_a_file_cannot_ask_to_send_the_meeting(self):
+        meta = json.loads((SAMPLE / "meta.json").read_text(encoding="utf-8"))
+        meta["sends"] = {"sharepoint": {"state": "pending", "hook": 0}, "notes": {"state": "sent"}, "other": "sent"}
+        file = self.bundle(without=("meta.json",), extra={"meta.json": json.dumps(meta)})
+        imported = recording_phone.import_phone_meeting(file).meta
+        self.assertEqual(imported["sends"], {"notes": {"state": "sent"}})
+
+    def test_a_title_typed_on_the_phone_is_kept(self):
+        meta = json.loads((SAMPLE / "meta.json").read_text(encoding="utf-8"))
+        for source, expected in (("you", "Mine"), ("default", "From the summary")):
+            with self.subTest(source=source):
+                sent = {**meta, "title": "Mine", "title_source": source, "phone": {"id": source, "system": "ios"}}
+                file = self.bundle(
+                    without=("meta.json",), extra={"meta.json": json.dumps(sent)}, name=f"{source}.tacito"
+                )
+                imported = recording_phone.import_phone_meeting(file).meta
+                summary._apply_title(imported, "From the summary")
+                self.assertEqual(imported["title"], expected)
 
     def test_an_untranscribed_recording_is_accepted(self):
         imported = recording_phone.import_phone_meeting(self.bundle(without=("transcript.json", "notes.md")))

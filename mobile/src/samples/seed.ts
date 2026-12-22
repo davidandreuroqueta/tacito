@@ -22,6 +22,7 @@ export function seedSamples({ library, projects, settings }: Stores, now = new D
       turns.map((turn) => ({ ...turn, speaker: "Room", track: "room" })),
       ENGINE,
     );
+    if (sample.summary) library.summarized(folder, sample.summary);
     if (sample.sentAs)
       library.sent(folder, { state: "sent", at: start.toISOString(), detail: sample.sentAs });
   });

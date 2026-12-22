@@ -13,6 +13,7 @@ from tacito.storage import State
 
 EXTENSION = ".tacito"
 AUDIO = "room.m4a"
+FINISHED = ("sent", "error")
 MAX_BYTES = {
     "meta.json": 1 << 20,
     "transcript.json": 50 << 20,
@@ -53,6 +54,11 @@ def _texts(value: object) -> list[str]:
     return [text for item in value if (text := _text(item))] if isinstance(value, list) else []
 
 
+def _finished_sends(value: object) -> JsonObject:
+    sends = value.items() if isinstance(value, dict) else []
+    return {str(name): send for name, send in sends if isinstance(send, dict) and send.get("state") in FINISHED}
+
+
 def _phone_meta(folder: str, file: str) -> JsonObject:
     try:
         sent = storage.read_meta(folder)
@@ -65,11 +71,11 @@ def _phone_meta(folder: str, file: str) -> JsonObject:
     has_audio = os.path.exists(os.path.join(folder, AUDIO))
     if not has_audio and not storage.read_turns(folder):
         raise RuntimeError("the meeting has neither audio nor a transcript")
-    sends = sent.get("sends")
+    typed = sent.get("title_source") == storage.TitleSource.YOU
     return {
         "kind": "meeting",
         "title": _text(sent.get("title")) or "Meeting",
-        "title_source": storage.TitleSource.IMPORTED,
+        "title_source": storage.TitleSource.YOU if typed else storage.TitleSource.IMPORTED,
         "start": began.isoformat(),
         "end": end.isoformat(),
         "duration_s": duration,
@@ -80,7 +86,7 @@ def _phone_meta(folder: str, file: str) -> JsonObject:
         "audio": [AUDIO] if has_audio else [],
         "warnings": _texts(sent.get("warnings")),
         "incidents": [],
-        "sends": sends if isinstance(sends, dict) else {},
+        "sends": _finished_sends(sent.get("sends")),
         "phone": {"id": phone_id, "system": _text(sent["phone"].get("system"))},
         "imported": {"source": file, "at": datetime.now().isoformat(timespec="seconds")},
     }
