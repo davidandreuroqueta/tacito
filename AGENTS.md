@@ -37,7 +37,7 @@ Tacito is a meeting recorder that lives in the menu bar of a Mac (Swift app, Swi
 - Language, string literals and log messages: `python3 scripts/check-english.py --literals Sources desktop/crates desktop/ui/src pipeline/tacito plugins scripts`
 - Language, file names: `git ls-files Sources Tests desktop pipeline plugins scripts Resources Package.swift config.example.json | python3 scripts/check-english.py --names -`
 - Phone app, from `mobile/`: `npm run check`, `npm run lint`, `npm run coverage` (at least 90 % of the lines that do not touch native modules)
-- UI capture without audio or permissions: `TACITO_CAPTURE_PANEL=<dir>` (and `TACITO_CAPTURE_LANG=en|es`) paints the panels to PNG and exits; the same variables work with `tacito` on Linux and Windows.
+- UI capture without audio or permissions: `TACITO_CAPTURE_PANEL=<dir>` (and `TACITO_CAPTURE_LANG=en|es`) paints the panels to PNG and exits; `TACITO_CAPTURE_APPEARANCE=dark` paints them as on a Mac in dark mode; the first two variables work with `tacito` on Linux and Windows.
 
 ## Rules
 

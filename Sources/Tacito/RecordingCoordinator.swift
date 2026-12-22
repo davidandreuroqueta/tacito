@@ -88,6 +88,7 @@ final class RecordingCoordinator {
 
     private func begin(_ request: RecordRequest) {
         context.prompts.removeQuestion()
+        AudioClipPlayer.stopAll()
         let app = request.app
         let (event, dismissed) = takeQuestionEvent(app: app)
         let title = event?.title ?? EventChoice.untitled(app: app, start: Date(), time: Self.time)

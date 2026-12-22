@@ -14,12 +14,26 @@ phone only when you share it or send it.
    transcriber (356 MB).
 3. **Send it.** "To computer" shares one `.tacito` file through the share sheet (AirDrop, OneDrive, mail...).
    "SharePoint" writes the transcript in the folder of the project you choose, for one meeting at a time.
-4. **On the computer**, `python -m tacito import <meeting.tacito> --process` turns the file into a meeting like any
-   other. With the audio, it transcribes again and separates the voices. Importing the same file twice gives the same
-   meeting.
+4. **On the computer.** Open the file: see [On the Mac](#on-the-mac). On Linux and Windows,
+   `python -m tacito import <meeting.tacito> --process` does the same from a terminal. It becomes a meeting like any
+   other: with the audio, Tácito transcribes again and separates the voices. Importing the same file twice gives the
+   same meeting.
 
 A file, and not pasted text, because it keeps the date, the project, the notes with their minutes and the audio, and
 because the voices can then be separated on the computer. "Copy text" remains for pasting the transcript anywhere.
+
+### On the Mac
+
+Double click the `.tacito` file, accept it from AirDrop, drop it on the window of Tácito, or choose "Import a meeting
+from the phone…" in the menu (⌘O in the window). Several files at once are imported one after the other.
+
+The window says which file it is importing. At the end it opens the meeting, or shows the list when there are several,
+and the meeting waits its turn to be transcribed and summarized. If a meeting was already in Tácito, it says so and
+opens the one you have. If a file is not a meeting from the phone, is damaged or cannot be read, it says which one and
+imports the others. Without the pipeline installed, nothing is imported and it says what is missing.
+
+The app only accepts the extension and hands the file to the `import` command, which checks what is inside: a file that
+someone sends you is not trusted.
 
 ## Why it does not record Teams calls
 
@@ -104,6 +118,7 @@ with Xcode 27.2 or an EAS build; `eas.json` holds the profiles, and no EAS proje
 | iOS download, transcription, pause in the background, playback, notes, sharing | Works in the simulator with an invented recording; the `.tacito` file made there imports on the computer |
 | iOS recording with the microphone, pause, recording with another app in front, recovery after the app is killed | Works in the simulator; the locked screen is not tried |
 | Real phones, calls that interrupt, battery | Not tried |
-| Opening a `.tacito` file with a double click on the computer | Not done; today it is the `import` command |
+| Opening a `.tacito` file on the Mac: double click, AirDrop, drop on the window, menu | Written; the import and its messages are tried with invented files, the double click, AirDrop and the drop need the installed app and are not tried yet |
+| Opening a `.tacito` file with a double click on Linux and Windows | Not done; there it is the `import` command |
 
 Known limit: the Android notification shown while recording is in English, because `expo-audio` fixes its text.

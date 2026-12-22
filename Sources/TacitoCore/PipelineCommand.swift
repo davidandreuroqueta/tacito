@@ -23,6 +23,7 @@ public enum PipelineBudget {
     public static let notes: Double = 120
     public static let index: Double = 300
     public static let nameVoices: Double = 900
+    public static let importMeeting: Double = 1800
     public static let process: Double = 8 * 3600
     public static let memoryProbe: Double = 10
 }

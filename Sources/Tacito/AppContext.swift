@@ -15,6 +15,9 @@ final class AppContext {
     let pipeline: ProcessingQueue
     private(set) lazy var commands = PipelineCommands { [unowned self] in self.pipeline.invocation }
     private(set) lazy var live = LiveProcess { [unowned self] in self.pipeline.invocation }
+    private(set) lazy var imports = PhoneImportQueue(
+        invocation: { [unowned self] in self.pipeline.invocation },
+        problem: { [unowned self] in self.config.pipelineProblem() })
     var pausedUntil: Date?
     var lastError = ""
     var lastIncident = ""

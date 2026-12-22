@@ -17,6 +17,9 @@ enum PanelCapture {
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
         app.finishLaunching()
+        if ProcessInfo.processInfo.environment["TACITO_CAPTURE_APPEARANCE"] == "dark" {
+            app.appearance = NSAppearance(named: .darkAqua)
+        }
         loadSourceTreeIcon()
         let destination = URL(fileURLWithPath: (directory as NSString).expandingTildeInPath)
         try? FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)

@@ -1,4 +1,5 @@
 import Foundation
+import TacitoCore
 
 enum Preferences {
     private static var defaults: UserDefaults { .standard }
@@ -25,6 +26,10 @@ enum Preferences {
     static var mainFullScreen: Bool {
         get { defaults.bool(forKey: "mainFullScreen") }
         set { defaults.set(newValue, forKey: "mainFullScreen") }
+    }
+    static var playbackSpeed: PlaybackSpeed {
+        get { PlaybackSpeed(rawValue: defaults.double(forKey: "playbackSpeed")) ?? .normal }
+        set { defaults.set(newValue.rawValue, forKey: "playbackSpeed") }
     }
     static var assistantOpen: Bool {
         get { defaults.object(forKey: "assistantOpen") as? Bool ?? true }

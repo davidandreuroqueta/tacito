@@ -4,12 +4,12 @@ import TacitoCore
 
 @MainActor
 enum MainWindowCapture {
-    static let total = 14
+    static let total = 14 + PhoneAndPlayerCapture.total
 
     static func run(in destination: URL) -> [String] {
         let today = Before.iso(Date(), timeZone: .current).prefix(10)
         var produced: [String] = []
-        for (name, prepare) in scenarios(String(today)) {
+        for (name, prepare) in scenarios(String(today)) + PhoneAndPlayerCapture.scenarios(String(today)) {
             let people = PeopleModel()
             let model = MainModel(people: people)
             model.userName = "Sam Taylor"

@@ -12,13 +12,18 @@ final class MainModel: ObservableObject {
     @Published var openAtLogin = false
     @Published var loginAvailable = true
     @Published var error = ""
+    @Published var importNotice: ImportNotice?
     @Published var withScreen = false
     @Published var openNotesOnRecord = true
     @Published var section: MainSection = .home {
         didSet { if section != oldValue, section != .meetings { opened = nil } }
     }
     @Published var opened: String? {
-        didSet { if opened != oldValue { leaveMeeting() } }
+        didSet {
+            guard opened != oldValue else { return }
+            leaveMeeting()
+            if importNotice?.kind == .done { importNotice = nil }
+        }
     }
     @Published var assistantOpen = true {
         didSet { if remembersAssistant { Preferences.assistantOpen = assistantOpen } }
@@ -65,6 +70,7 @@ final class MainModel: ObservableObject {
     var setLoginItem: (Bool) -> Void = { _ in }
     var quit: () -> Void = {}
     var dismissError: () -> Void = {}
+    var importMeetings: ([URL]) -> Void = { _ in }
     var newNote: () -> Void = {}
     var openNotes: () -> Void = {}
     var setScreen: (Bool) -> Void = { _ in }
