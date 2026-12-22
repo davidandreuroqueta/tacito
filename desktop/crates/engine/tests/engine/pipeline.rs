@@ -49,7 +49,8 @@ fn a_finished_recording_is_processed_and_announced() {
 #[test]
 fn the_panel_of_a_finished_recording_sends_it_and_indexes_its_project() {
     let hook = r#"{"event": "meeting.send", "label": "CRM", "index": 2}"#;
-    let listed = format!(r#"{{"plugins": [{{"name": "crm", "status": "enabled", "hooks": [{hook}]}}]}}"#);
+    let plugin = format!(r#"{{"name": "crm", "status": "enabled", "hooks": [{hook}]}}"#);
+    let listed = format!(r#"{{"ok": true, "plugins": [{plugin}]}}"#);
     let script = SCRIPT.replace("  pending)", &format!("  plugins) echo '{listed}' ;;\n  pending)"));
     let mut world = World::with_pipeline(json!({}), Some(&script));
     record(&mut world);
