@@ -20,7 +20,8 @@ impl Engine {
         then: impl FnOnce(&mut Engine, Result<Value, Phrase>) + Send + 'static,
     ) {
         let target = folder.clone();
-        self.work(Lane::Files, move || chosen(&target, choice), move |engine, saved| {
+        let save = move || chosen(&target, choice);
+        self.work(Lane::Files, save, move |engine, saved| {
             let answer = match saved {
                 Ok(state) => {
                     log!("project: chosen by the user");
