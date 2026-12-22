@@ -4014,6 +4014,7 @@ dependencies = [
  "tokio",
  "webkit2gtk",
  "webview2-com",
+ "windows 0.101.0",
 ]
 
 [[package]]

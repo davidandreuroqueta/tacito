@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { call, reason } from "../lib/bridge";
+  import { call, chooseCalendar, reason } from "../lib/bridge";
   import { t } from "../lib/l10n";
   import { rows, text } from "../lib/read";
   import PillButton from "../parts/PillButton.svelte";
@@ -61,6 +61,11 @@
       }));
     });
 
+  const pick = () =>
+    attempt(async () => {
+      address = (await chooseCalendar()) ?? address;
+    });
+
   function choose(next: Kind): void {
     kind = next;
     secret = "";
@@ -85,11 +90,16 @@
       aria-label={t("Private link")}
     />
   {:else}
-    <input
-      bind:value={address}
-      placeholder={kind === "file" ? "/…/calendar.ics" : "https://caldav.icloud.com"}
-      aria-label={t("Address")}
-    />
+    <div>
+      <input
+        bind:value={address}
+        placeholder={kind === "file" ? "/…/calendar.ics" : "https://caldav.icloud.com"}
+        aria-label={t("Address")}
+      />
+      {#if kind === "file"}
+        <PillButton text={t("Choose…")} {busy} act={() => void pick()} />
+      {/if}
+    </div>
   {/if}
   {#if kind === "account"}
     <input bind:value={user} placeholder={t("User")} aria-label={t("User")} autocomplete="off" />
@@ -141,6 +151,16 @@
     border-radius: 7px;
     background: var(--chip);
     font-size: 13px;
+  }
+
+  div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  div input {
+    flex: 1;
   }
 
   li {

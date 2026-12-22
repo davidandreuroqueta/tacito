@@ -15,6 +15,7 @@ function answering(answer: (call: Call) => Promise<Answer> | Answer): Call[] {
       return answer({ method, params });
     },
     picture: () => Promise.resolve(""),
+    chooseCalendar: () => Promise.resolve(null),
     close: () => undefined,
     fit: () => undefined,
   });
