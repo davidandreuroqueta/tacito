@@ -64,7 +64,8 @@ updates:
       - dependency-name: "*expo*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react*"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: typescript
+        versions: [">=6.1"]
     groups:
       all:
         patterns: ["*"]
