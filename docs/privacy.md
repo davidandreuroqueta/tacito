@@ -130,6 +130,9 @@ only that model, never a server.
   them at once.
 - The backup of the phone leaves the meetings out unless you include them in Settings, iCloud backup.
 
+Tácito is an open source project by David Andreu Roqueta. For any question about your data,
+[open an issue](https://github.com/davidandreuroqueta/tacito/issues).
+
 ## MCP server
 
 `python -m tacito mcp` is a read-only server that talks JSON-RPC over stdin and stdout; it opens no port. It can
