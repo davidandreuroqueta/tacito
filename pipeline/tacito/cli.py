@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import json
 import os
 import sys
 from collections.abc import Callable
 
-from tacito import cli_meetings, config, config_migration, doctor, live
+from tacito import cli_meetings, config, config_migration, doctor, json_line, live
 from tacito.cli_after import AFTER_COMMANDS, main_after
 from tacito.cli_args import UsageError
 from tacito.cli_connections import CONNECTIONS_COMMANDS
@@ -175,7 +174,7 @@ def _config_is_valid() -> bool:
         config.current()
     except config.ConfigError as e:
         print(f"invalid config: {e}", file=sys.stderr)
-        print(json.dumps({"ok": False, "error": f"invalid config: {e}"}, ensure_ascii=False))
+        json_line.write({"ok": False, "error": f"invalid config: {e}"})
         return False
     return True
 

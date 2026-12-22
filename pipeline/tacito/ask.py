@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 
 from tacito import ask_chat, ask_context, ask_session, config, index, json_line, llm, mcp_server, strings, text
 from tacito.ask_context import Source
@@ -164,16 +164,12 @@ def end_session(request: EndSession) -> JsonObject:
     return {"ok": True, "session": request.session, "ended": ask_session.end(request.session)}
 
 
-def main(args: list[str]) -> int:
-    try:
-        request = parse(args)
-    except ValueError as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 2
+def command(args: list[str]) -> json_line.Produce:
+    request = parse(args)
     if isinstance(request, EndSession):
-        ended = request
-        result = json_line.answer(lambda: end_session(ended), sys.stdout)
-    else:
-        asked = request
-        result = json_line.answer(lambda: answer(asked), sys.stdout)
-    return 0 if result is not None else 1
+        return partial(end_session, request)
+    return partial(answer, request)
+
+
+def main(args: list[str]) -> int:
+    return json_line.run(command, args)

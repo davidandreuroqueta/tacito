@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-import json
-import sys
+from functools import partial
 
 from tacito import json_line, llm, llm_http, llm_keys
 from tacito.cli_args import CommandParser, glue_values
@@ -87,19 +86,18 @@ def listing(provider: str, base_url: str | None = None) -> JsonObject:
     }
 
 
-def main(args: list[str]) -> int:
+def command(args: list[str]) -> json_line.Produce:
     parser = CommandParser(USAGE)
     parser.add_argument("--provider")
     parser.add_argument("--base-url")
-    try:
-        parsed = parser.parse_args(glue_values(args, ("--provider", "--base-url")))
-        provider = parsed.provider or llm.provider()
-        if provider not in tuple(llm.Provider):
-            raise ValueError(f"unknown provider: {provider}")
-        if parsed.base_url is not None and not parsed.base_url.startswith(("http://", "https://")):
-            raise ValueError("--base-url must start with http:// or https://")
-    except ValueError as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 2
-    result = json_line.answer(lambda: listing(provider, parsed.base_url), sys.stdout)
-    return 0 if result is not None else 1
+    parsed = parser.parse_args(glue_values(args, ("--provider", "--base-url")))
+    provider = parsed.provider or llm.provider()
+    if provider not in tuple(llm.Provider):
+        raise ValueError(f"unknown provider: {provider}")
+    if parsed.base_url is not None and not parsed.base_url.startswith(("http://", "https://")):
+        raise ValueError("--base-url must start with http:// or https://")
+    return partial(listing, provider, parsed.base_url)
+
+
+def main(args: list[str]) -> int:
+    return json_line.run(command, args)

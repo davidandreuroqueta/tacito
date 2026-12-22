@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import sys
 import time
 from collections.abc import Callable
@@ -138,13 +137,7 @@ def command(args: list[str]) -> Callable[[], JsonObject]:
 
 
 def main(args: list[str]) -> int:
-    try:
-        produce = command(args)
-    except InvalidValue as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 2
-    result = json_line.answer(produce, sys.stdout)
-    return 0 if result is not None else 1
+    return json_line.run(command, args)
 
 
 SETTINGS_COMMANDS: dict[str, Callable[[list[str]], int]] = {"settings": main}
