@@ -215,9 +215,12 @@ echo value | <clone>/pipeline/.venv/bin/python -I -m tacito plugins config <name
 For what each scope sends to a plugin, and where a plugin may send it, see [privacy.md](privacy.md).
 
 - Plugins run as your user, with no sandbox. Install only plugins whose code you trust.
-- Approval is tied to a hash of every file in the plugin folder (path, execute bit and content; `__pycache__`, `*.pyc`,
-  `.DS_Store` and tool caches excluded). Any change, a hook script included, stops the plugin until you approve it
-  again. Programs outside the folder that the plugin launches are not covered.
+- Approval is tied to a hash of every file in the plugin folder (path, execute bit and content), compiled Python and tool
+  caches included; only the `.DS_Store` files that the Finder writes are left out. Any change stops the plugin until you
+  approve it again. Links that leave the folder are refused, so keep a virtual environment outside it (or use
+  `uv run --script`). Programs outside the folder that the plugin launches are not covered.
+- Tácito sets `PYTHONDONTWRITEBYTECODE=1` for the plugin, so Python leaves no `__pycache__` in the folder. If you run the
+  scripts by hand or point a linter at them, delete the caches they leave or approve the plugin again.
 - Commands run without a shell, in the plugin folder, with a minimal environment plus your plugin's secrets. On
   timeout the whole process group is killed, but a process the plugin starts in its own session escapes it.
 - A failing plugin never stops recording, transcription or the summary. Errors keep only the reason, never data.

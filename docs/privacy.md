@@ -88,7 +88,8 @@ server it talks to cannot recover the date or title by guessing folder names:
 Plugins run as your user with **no sandbox**: a plugin can read your files and use your network. The scopes limit
 what Tácito hands over, not what the code can do once it runs. Tácito cannot see where a plugin sends data. Only
 install plugins you trust and have read; approval covers every file in the plugin folder, so a changed script stops
-the plugin until you approve it again, but not programs outside the folder it launches. The sensitive
+the plugin until you approve it again, but not programs outside the folder it launches (a link that leaves the folder
+is refused). The sensitive
 settings of a plugin (API keys) live in the Keychain (the system keyring on Linux, the Credential Manager on
 Windows). On macOS Tácito passes them to the `security` tool on its standard input,
 never on the command line, so other processes cannot read them in the process list. It writes them as one

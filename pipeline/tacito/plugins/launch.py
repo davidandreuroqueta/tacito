@@ -31,6 +31,7 @@ WINDOWS_ENV = (
 ENV_PROGRAM = "/usr/bin/env"
 PYTHON_NAMES = ("python3", "python")
 STATE_DIR_VAR = "TACITO_PLUGIN_STATE_DIR"
+KEEP_FOLDER_CLEAN = {"PYTHONDONTWRITEBYTECODE": "1"}
 
 
 class HookError(RuntimeError):
@@ -47,7 +48,7 @@ def process_env(secrets: dict[str, str], state_dir: str) -> dict[str, str]:
     env = {k: os.environ[k] for k in names if k in os.environ}
     if windows:
         env["PYTHONUTF8"] = "1"
-    return {**env, **secrets, STATE_DIR_VAR: state_dir}
+    return {**env, **KEEP_FOLDER_CLEAN, **secrets, STATE_DIR_VAR: state_dir}
 
 
 def start_failed(e: OSError) -> HookError:

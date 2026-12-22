@@ -137,7 +137,7 @@ def _client_factory(
             params = StdioServerParameters(
                 command=expand(server.command or ""),
                 args=[expand(a) for a in server.args],
-                env={**env, **options.secrets, launch.STATE_DIR_VAR: options.state_dir},
+                env={**launch.KEEP_FOLDER_CLEAN, **env, **options.secrets, launch.STATE_DIR_VAR: options.state_dir},
                 cwd=p.root,
             )
             errlog = stack.enter_context(_devnull())

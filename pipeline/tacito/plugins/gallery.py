@@ -57,7 +57,7 @@ def bundled_folders() -> list[str]:
 
 def origin(plugin: manifest.Plugin) -> JsonObject:
     original = next((path for path in bundled_folders() if os.path.basename(path) == plugin.name), None)
-    same = original is not None and folder_digest(original) == plugin.manifest_hash
+    same = original is not None and folder_digest(original, LEFT_OUT) == plugin.manifest_hash
     return {"source": Source.BUNDLED if same else Source.CUSTOM, "modified": original is not None and not same}
 
 

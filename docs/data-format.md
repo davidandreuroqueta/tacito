@@ -713,8 +713,10 @@ file contract:
   `plugins.data/<name>/`; both are set in [configuration.md](configuration.md).
 - `hash` (what `plugins enable --hash` approves) is a SHA-256 over every file of the plugin folder: for each file,
   sorted by relative path, the path, the owner execute bit and the SHA-256 of its content (a symlink counts as its
-  target text). `__pycache__`, `*.pyc`, `.DS_Store` and the `.mypy_cache`, `.pytest_cache` and `.ruff_cache` folders
-  are left out. Any other change to the folder, a script a hook runs included, sets the plugin to `needs_approval`.
+  target text). Only a file named `.DS_Store`, which the Finder writes when you look at the folder, is left out. Any
+  other change to the folder, compiled Python included, sets the plugin to `needs_approval`. A symlink that leaves the
+  folder makes the plugin invalid. Tácito runs plugins with `PYTHONDONTWRITEBYTECODE=1`, so that running one does not
+  change its own hash.
 - Without the `meeting.meta` scope, `meeting.id` is `HMAC-SHA256(key, "<plugin>\0<folder name>")` cut to 32 hex
   characters. The key is 32 random bytes created once in `plugins.data/.meeting-id-key` (mode 0600) and kept across
   runs, so the id is stable per meeting and plugin but cannot be matched against guessed folder names. Deleting the
