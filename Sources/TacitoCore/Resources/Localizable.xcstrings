@@ -2401,6 +2401,156 @@
         }
       }
     },
+    "Import a meeting from the phone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar una reunión del móvil…"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar"
+          }
+        }
+      }
+    },
+    "Choose the meetings you shared from the phone (.tacito files).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige las reuniones que compartiste desde el móvil (archivos .tacito)."
+          }
+        }
+      }
+    },
+    "Drop the meeting here to import it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta aquí la reunión para importarla"
+          }
+        }
+      }
+    },
+    "Importing “%@” from the phone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importando «%@» del móvil…"
+          }
+        }
+      }
+    },
+    "Importing “%@” from the phone (%lld of %lld)…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importando «%@» del móvil (%lld de %lld)…"
+          }
+        }
+      }
+    },
+    "Nothing was imported. %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha importado nada. %@"
+          }
+        }
+      }
+    },
+    "%lld meetings imported": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld meeting imported"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld meetings imported"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld reunión importada"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld reuniones importadas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "and %lld more": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y %lld más"
+          }
+        }
+      }
+    },
+    "“%@” is not a meeting from the phone app, or the file is damaged. Nothing was imported from it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» no es una reunión de la app del móvil, o el archivo está dañado. No se ha importado nada de él."
+          }
+        }
+      }
+    },
+    "I could not import “%@”: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido importar «%@»: %@"
+          }
+        }
+      }
+    },
+    "“%@” was already in Tácito, so it was not imported again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ya estaba en Tácito, así que no se ha vuelto a importar."
+          }
+        }
+      }
+    },
     "Open meetings folder": {
       "localizations": {
         "es": {

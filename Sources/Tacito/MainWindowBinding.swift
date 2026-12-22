@@ -28,6 +28,7 @@ struct MainWindowBinding {
         model.searchText = { [weak delegate] query in delegate?.search(query) }
         model.openFolder = { [weak delegate] in delegate?.openMeetingsFolder() }
         model.openMeeting = { [weak delegate] meeting in delegate?.workspace.open(meeting.folder) }
+        model.importMeetings = { [weak delegate] files in delegate?.importMeetings(files) }
         model.copyRecordingNotice = { [weak delegate] in delegate?.workspace.copyRecordingNotice() }
         model.refreshUpcoming = { [weak delegate] in delegate?.workspace.refreshUpcoming() }
         model.leaveMeeting = { [weak delegate] in delegate?.workspace.stopPlayback() }

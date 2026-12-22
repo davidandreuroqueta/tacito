@@ -135,6 +135,7 @@ struct StatusMenuBuilder {
         holder.submenu = recent
         menu.addItem(holder)
         add(L10n.text("Open meetings folder"), #selector(AppDelegate.openMeetingsFolder))
+        add(L10n.text("Import a meeting from the phone…"), #selector(AppDelegate.chooseMeetingsToImport))
         if context.pipeline.busy {
             info(L10n.text("Transcribing… (%lld in the queue)", context.pipeline.pendingCount))
         }
