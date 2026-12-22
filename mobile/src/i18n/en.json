@@ -133,6 +133,8 @@
   "summaryOnPhone": "This phone can write the summary",
   "summaryOnPhoneDetail": "It uses the language model of the phone. Nothing leaves it.",
   "summaryFailed": "Could not write the summary",
+  "summaryRefused": "The model of the phone did not want to summarize this conversation. Send the meeting to your computer to have its summary.",
+  "summaryRetry": "The transcript is saved. Try again in a while, or send the meeting to your computer.",
   "writerOff": "Turn on Apple Intelligence in the phone settings to have the summary here.",
   "writerDownloading": "The phone is still downloading its language model. The summary will be available when it finishes.",
   "summaryOnComputer": "Your computer writes the summary",

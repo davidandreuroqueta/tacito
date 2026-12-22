@@ -1,7 +1,13 @@
 import type { Library } from "@/meetings/library";
 import { summarize, type Writer } from "@/summary/summarize";
 
-export type SummaryState = { folder: string; share: number; error?: string } | undefined;
+export const REFUSED = "ERR_SUMMARY_REFUSED";
+
+export type Problem = "refused" | "failed";
+export type SummaryState = { folder: string; share: number; problem?: Problem } | undefined;
+
+const problemOf = (error: unknown): Problem =>
+  error instanceof Error && "code" in error && error.code === REFUSED ? "refused" : "failed";
 
 export class Summaries {
   private listeners = new Set<() => void>();
@@ -21,7 +27,7 @@ export class Summaries {
   readonly current = (): SummaryState => this.state;
 
   private busy(): boolean {
-    return this.state !== undefined && this.state.error === undefined;
+    return this.state !== undefined && this.state.problem === undefined;
   }
 
   async write(folder: string): Promise<void> {
@@ -35,7 +41,8 @@ export class Summaries {
       this.library.summarized(folder, summary);
       this.set(undefined);
     } catch (error) {
-      this.set({ folder, share: 0, error: error instanceof Error ? error.message : String(error) });
+      console.warn("summary:", error);
+      this.set({ folder, share: 0, problem: problemOf(error) });
     }
   }
 

@@ -133,6 +133,8 @@
   "summaryOnPhone": "Este móvil puede escribir el resumen",
   "summaryOnPhoneDetail": "Usa el modelo de lenguaje del móvil. Nada sale de él.",
   "summaryFailed": "No se ha podido escribir el resumen",
+  "summaryRefused": "El modelo del móvil no ha querido resumir esta conversación. Envía la reunión a tu ordenador para tener el resumen.",
+  "summaryRetry": "La transcripción está guardada. Prueba otra vez dentro de un rato o envía la reunión a tu ordenador.",
   "writerOff": "Activa Apple Intelligence en los ajustes del móvil para tener aquí el resumen.",
   "writerDownloading": "El móvil aún está descargando su modelo de lenguaje. Podrás tener el resumen cuando termine.",
   "summaryOnComputer": "Tu ordenador escribe el resumen",

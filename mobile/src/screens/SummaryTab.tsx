@@ -5,6 +5,7 @@ import type { Summary, Task } from "@/meetings/summary";
 import { offerComputer } from "@/sharing/offer";
 import { library, summaries } from "@/state/app";
 import { useSummaries } from "@/state/hooks";
+import type { Problem } from "@/summary/summaries";
 import { writerState } from "@/summary/writer";
 import { Button, Notice, Progress, Words } from "@/ui/parts";
 import { useColors } from "@/ui/theme";
@@ -60,18 +61,21 @@ function ComputerCard({ meeting, missing }: { meeting: Meeting; missing: boolean
   );
 }
 
-function WriteIt({ folder, error }: { folder: string; error: string | undefined }) {
+function WriteIt({ folder, problem }: { folder: string; problem: Problem | undefined }) {
   const state = writerState();
   if (state === "off" || state === "downloading") {
     return <Words as="detail">{t(state === "off" ? "writerOff" : "writerDownloading")}</Words>;
   }
   if (state !== "ready") return null;
+  if (problem === "refused") {
+    return <Notice calm icon="sparkles" title={t("summaryFailed")} detail={t("summaryRefused")} />;
+  }
   return (
     <Notice
       calm
       icon="sparkles"
-      title={t(error ? "summaryFailed" : "summaryOnPhone")}
-      detail={error ?? t("summaryOnPhoneDetail")}
+      title={t(problem ? "summaryFailed" : "summaryOnPhone")}
+      detail={t(problem ? "summaryRetry" : "summaryOnPhoneDetail")}
     >
       <Button kind="strong" label={t("writeSummary")} onPress={() => void summaries.write(folder)} />
     </Notice>
@@ -82,7 +86,7 @@ export function SummaryTab({ meeting }: { meeting: Meeting }) {
   const { folder } = meeting;
   const work = useSummaries();
   const mine = work?.folder === folder ? work : undefined;
-  if (mine && !mine.error) {
+  if (mine && !mine.problem) {
     return (
       <View style={styles.progress}>
         <Words as="strong">{t("writingSummary")}</Words>
@@ -93,7 +97,7 @@ export function SummaryTab({ meeting }: { meeting: Meeting }) {
   const summary = library.summary(folder);
   return (
     <View style={styles.summary}>
-      {summary ? <Written summary={summary} /> : <WriteIt folder={folder} error={mine?.error} />}
+      {summary ? <Written summary={summary} /> : <WriteIt folder={folder} problem={mine?.problem} />}
       <ComputerCard meeting={meeting} missing={!summary && writerState() !== "ready"} />
     </View>
   );

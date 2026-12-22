@@ -2,7 +2,7 @@ import { memoryFiles } from "@/files/memoryFiles";
 import { Library } from "@/meetings/library";
 import { summaryIn } from "@/meetings/summary";
 import type { Turn } from "@/meetings/transcript";
-import { Summaries } from "@/summary/summaries";
+import { REFUSED, Summaries } from "@/summary/summaries";
 import { LONGEST_PART, partsOf, summarize, type Writer } from "@/summary/summarize";
 
 const START = new Date(2026, 11, 3, 9, 5);
@@ -26,6 +26,10 @@ const writer = (values: Partial<Writer> = {}): Writer => ({
     }),
   write: (notes) => Promise.resolve({ title: "The offer of Acme", overview: notes, points: ["One"] }),
   ...values,
+});
+
+beforeAll(() => {
+  jest.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
 describe("summary on the phone", () => {
@@ -101,10 +105,25 @@ describe("summary on the phone", () => {
       () => writer(broken ? { write: () => Promise.reject(new Error("too long")) } : {}),
     );
     await summaries.write(folder);
-    expect(summaries.current()).toEqual({ folder, share: 0, error: "too long" });
+    expect(summaries.current()).toEqual({ folder, share: 0, problem: "failed" });
     broken = false;
     await summaries.write(folder);
     expect(library.summary(folder)?.title).toBe("The offer of Acme");
+  });
+
+  it("says when the model refused, because asking again changes nothing", async () => {
+    const library = new Library(memoryFiles());
+    const folder = library.begin(START, { id: "one", title: "Visit", project: "", system: "ios" });
+    library.transcribed(folder, TURNS, "test");
+    const refusal = Object.assign(new Error("guardrail"), { code: REFUSED });
+    const write = (): Promise<never> => Promise.reject(refusal);
+    const summaries = new Summaries(
+      library,
+      () => true,
+      () => writer({ write }),
+    );
+    await summaries.write(folder);
+    expect(summaries.current()?.problem).toBe("refused");
   });
 
   it("does nothing where the phone cannot write", async () => {
