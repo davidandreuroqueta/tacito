@@ -24,9 +24,14 @@ export function ModelCard() {
     );
   }
   const cellular = type === NetworkStateType.CELLULAR ? ` ${t("onCellular")}` : "";
-  const detail = model.error ?? `${t("transcriberMissingDetail", { size: SIZE })}${cellular}`;
+  const missing = `${t("transcriberMissingDetail", { size: SIZE })}${cellular}`;
   return (
-    <Notice calm icon="download" title={t("transcriberMissing")} detail={detail}>
+    <Notice
+      calm
+      icon="download"
+      title={t(model.failed ? "downloadFailed" : "transcriberMissing")}
+      detail={model.failed ? t("downloadFailedDetail") : missing}
+    >
       <Button kind="strong" label={t("download", { size: SIZE })} onPress={() => void downloadModel()} />
     </Notice>
   );

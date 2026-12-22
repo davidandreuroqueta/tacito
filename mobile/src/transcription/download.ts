@@ -4,7 +4,7 @@ import { phoneFiles } from "@/files/phoneFiles";
 import { MODEL } from "@/transcription/model";
 
 export type ModelState =
-  | { kind: "missing"; error?: string }
+  | { kind: "missing"; failed?: boolean }
   | { kind: "downloading"; share: number }
   | { kind: "checking" }
   | { kind: "ready" };
@@ -55,11 +55,9 @@ export async function downloadModel(): Promise<void> {
     set({ kind: "ready" });
   } catch (error) {
     if (partial.exists) partial.delete();
-    const cancelled = task?.state === "cancelled";
-    set({
-      kind: "missing",
-      ...(!cancelled && { error: error instanceof Error ? error.message : String(error) }),
-    });
+    const failed = task?.state !== "cancelled";
+    if (failed) console.warn("download:", error);
+    set({ kind: "missing", failed });
   } finally {
     task = undefined;
   }

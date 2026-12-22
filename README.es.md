@@ -70,7 +70,7 @@ ordenador en un solo fichero, y allí es una reunión como las demás, con sus v
 
 - [Cómo funciona, cómo se instala y qué no hace](docs/mobile.md)
 
-<img src="docs/images/mobile-es.webp" alt="Tácito en un iPhone: grabación con notas, resumen, transcripción con su reproductor y lista de reuniones" width="720">
+<img src="docs/images/mobile.webp" alt="Tácito en un iPhone: grabación con notas, resumen, transcripción con su reproductor y lista de reuniones" width="720">
 
 ## Privacidad
 

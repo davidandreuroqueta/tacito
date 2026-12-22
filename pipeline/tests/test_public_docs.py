@@ -38,6 +38,7 @@ NOT_CONFIG = {"live.segments", "meeting.processed", "task.send", "brief.daily", 
 README_SECTIONS = [
     "Features",
     "Linux and Windows",
+    "On your phone",
     "Privacy",
     "Requirements on a Mac",
     "Install from source on a Mac",

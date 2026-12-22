@@ -92,7 +92,10 @@ export default function SettingsScreen() {
   return (
     <Page>
       <Transcriber />
-      <Group title={t("sendToComputer")} help={`${t("includeAudioHelp")} ${t("openItThere")}`}>
+      <Group
+        title={t("sendToComputer")}
+        help={`${t("includeAudioHelp")} ${t(IS_IOS ? "openItThere" : "openItThereAndroid")}`}
+      >
         <Choice
           title={t("includeAudio")}
           on={shareAudio}

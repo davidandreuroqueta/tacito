@@ -68,7 +68,7 @@ your computer as one file, and there it becomes a meeting like any other, with i
 
 - [How it works, how to install it and what it does not do](docs/mobile.md)
 
-<img src="docs/images/mobile-en.webp" alt="Tácito on an iPhone: recording with notes, the summary, the transcript with its player and the list of meetings" width="720">
+<img src="docs/images/mobile.webp" alt="Tácito on an iPhone: recording with notes, the summary, the transcript with its player and the list of meetings" width="720">
 
 ## Privacy
 

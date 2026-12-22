@@ -1,5 +1,6 @@
 package io.github.davidandreuroqueta.tacito.meetingaudio
 
+import android.content.Context
 import android.net.Uri
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -28,10 +29,18 @@ class MeetingAudioModule : Module() {
       )
     }
 
+    AsyncFunction("takeLent") { lent: String, destination: String ->
+      takeLent(context().contentResolver, Uri.parse(lent), fileAt(destination))
+    }
+
+    Function("replaceNotice") { notice: RecordingNotice -> replaceNotice(context(), notice) }
+
     AsyncFunction("allowHaptics") { -> }
 
     AsyncFunction("setInBackup") { _: String, _: Boolean -> }
   }
+
+  private fun context(): Context = requireNotNull(appContext.reactContext) { "the app is closed" }
 
   private fun fileAt(uri: String): File = File(requireNotNull(Uri.parse(uri).path) { "not a file: $uri" })
 }
