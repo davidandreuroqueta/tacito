@@ -4,7 +4,7 @@
 phone and hands it to Tácito on your computer. It has no account, no server and no telemetry: a meeting leaves the
 phone only when you share it or send it.
 
-![Home, recording, transcript and sending on Android](images/mobile-android.png)
+![Recording, summary, transcript and the list of meetings on an iPhone](images/mobile-en.webp)
 
 ## The path of a meeting
 
