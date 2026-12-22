@@ -217,8 +217,8 @@ For what each scope sends to a plugin, and where a plugin may send it, see [priv
 - Plugins run as your user, with no sandbox. Install only plugins whose code you trust.
 - Approval is tied to a hash of every file in the plugin folder (path, execute bit and content), compiled Python and tool
   caches included; only the `.DS_Store` files that the Finder writes are left out. Any change stops the plugin until you
-  approve it again. Links that leave the folder are refused, so keep a virtual environment outside it (or use
-  `uv run --script`). Programs outside the folder that the plugin launches are not covered.
+  approve it again. Links that leave the folder are refused, so keep a virtual environment outside it (or let
+  `uv` install what the script declares, as [`issue-keys`](../plugins/examples/issue-keys/README.md) does). Programs outside the folder that the plugin launches are not covered.
 - Tácito sets `PYTHONDONTWRITEBYTECODE=1` for the plugin, so Python leaves no `__pycache__` in the folder. If you run the
   scripts by hand or point a linter at them, delete the caches they leave or approve the plugin again.
 - Commands run without a shell, in the plugin folder, with a minimal environment plus your plugin's secrets. On

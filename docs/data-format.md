@@ -20,6 +20,13 @@ up a retry); wrong usage: exit 2. An invalid `config.json`
 stops every command except `doctor` with `{"ok": false, "error": "invalid config: ..."}` and exit 2. `TACITO_CONFIG`
 points to another `config.json` and disables the automatic config migration. Output is UTF-8 with `\n` line ends on every system.
 
+The apps set `TACITO_UI_LANGUAGE` (`en` or `es`) to the language of their interface, and the errors a person can cause
+or fix come in it: in `error`, in the `error` and `last_error` that end up in `meta.json` and in the state of the
+plugins, and in the `detail` of `settings test-llm`. When `error` is translated, `error_en` carries the same reason in
+English and the apps write that one to their log. Without the variable, as in a terminal, everything is in English. The
+logs of the pipeline, the usage lines and the faults of a plugin's manifest always are. The texts are under `error` in
+`pipeline/tacito/locales/`. This language is not `language`, which is the one of the summaries.
+
 The folders below are the ones of macOS; [configuration.md](configuration.md) gives their place on Linux and Windows.
 
 | Command | Usage | Result (stdout) |

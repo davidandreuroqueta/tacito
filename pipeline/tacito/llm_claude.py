@@ -10,7 +10,9 @@ from collections.abc import Iterator
 from tacito import platforms
 from tacito.json_types import JsonObject
 from tacito.llm_types import ClaudeSession, LLMError, Reply, Request, Usage, as_float, as_int, total
+from tacito.messages import message
 
+NAME = "claude-code"
 MAX_STDERR_TAIL = 300
 ISOLATION_FLAGS = ("--setting-sources", "project", "--settings", '{"disableAllHooks": true}')
 WORKDIR = "claude-workdir"
@@ -68,9 +70,9 @@ def _run(binary: str, request: Request) -> subprocess.CompletedProcess[str]:
                 check=False,
             )
     except subprocess.TimeoutExpired:
-        raise LLMError("claude-code: timed out") from None
+        raise LLMError(message("timed_out", provider=NAME)) from None
     except OSError as e:
-        raise LLMError(f"claude-code: could not run the binary ({type(e).__name__})") from None
+        raise LLMError(message("cannot_run", provider=NAME, detail=type(e).__name__)) from None
 
 
 def result_object(out: str) -> JsonObject | None:
@@ -110,7 +112,7 @@ def parse(out: str, cost_before: float = 0.0) -> Reply:
     text = doc.get("result")
     if doc.get("is_error") or not isinstance(text, str):
         reason = doc.get("subtype") if isinstance(doc.get("subtype"), str) else "error"
-        raise LLMError(f"claude-code: {reason}")
+        raise LLMError(f"{NAME}: {reason}")
     return Reply(text.strip(), usage, session_cost)
 
 
@@ -118,9 +120,10 @@ def run(binary: str, request: Request) -> Reply:
     completed = _run(binary, request)
     if completed.returncode != 0:
         tail = (completed.stderr or "").strip()[-MAX_STDERR_TAIL:]
-        raise LLMError(f"claude-code: exit code {completed.returncode}" + (f": {tail}" if tail else ""))
+        detail = f": {tail}" if tail else ""
+        raise LLMError(message("exit_code", provider=NAME, code=completed.returncode, detail=detail))
     out = (completed.stdout or "").strip()
     if not out:
-        raise LLMError("claude-code: empty response")
+        raise LLMError(message("response_empty", provider=NAME))
     session = request.claude
     return parse(out, session.cost_before if session is not None else 0.0)

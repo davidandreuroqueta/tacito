@@ -59,7 +59,9 @@ public enum PipelineCommand {
     }
 
     static func reason(_ answer: [String: Any]) -> Phrase {
-        if let error = answer["error"] as? String, !error.isEmpty { return Phrase(verbatim: error) }
+        if let error = answer["error"] as? String, !error.isEmpty {
+            return Phrase(text: error, english: answer["error_en"] as? String ?? error)
+        }
         let errors = (answer["errors"] as? [[String: Any]] ?? []).compactMap { $0["error"] as? String }
         return errors.isEmpty
             ? L10n.phrase("the pipeline did not say why") : Phrase(verbatim: errors.joined(separator: "; "))

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from tacito import platforms, processes
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 
 @dataclass(frozen=True)
@@ -41,9 +42,10 @@ def _run(script: Script, *, args: list[str], tmp: str) -> object:
         except subprocess.TimeoutExpired as e:
             processes.stop_group(proc.pid, force=True)
             proc.communicate()
-            raise RuntimeError(f"{script.package} did not finish in {script.timeout:.0f} s") from e
+            seconds = f"{script.timeout:.0f}"
+            raise RuntimeError(message("program_too_slow", program=script.package, seconds=seconds)) from e
     if proc.returncode != 0 or not os.path.exists(out):
-        raise RuntimeError(f"{script.package} failed: " + (stderr or "")[-400:])
+        raise RuntimeError(message("program_failed", program=script.package, detail=(stderr or "")[-400:]))
     with open(out, encoding="utf-8") as f:
         return json.load(f)
 

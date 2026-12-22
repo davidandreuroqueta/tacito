@@ -10,6 +10,7 @@ from tacito import ask_chat, ask_context, ask_session, config, index, json_line,
 from tacito.ask_context import Source
 from tacito.cli_args import CommandParser, glue_values, text_or_input
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 USAGE = "ask <question or -> [--folder F] [--history JSON] [--session ID] | ask --end-session ID"
 MAX_QUESTION = 2_000
@@ -153,7 +154,7 @@ def answer(request: Request, today: datetime | None = None) -> JsonObject:
         try:
             reply, session = ask_chat.answer(turn)
         except llm.LLMError as e:
-            raise llm.LLMError(f"The model failed: {e}") from None
+            raise llm.LLMError(message("model_failed", reason=e)) from None
         return {"ok": True, "answer": text.strip_dashes(reply), "sources": found, "session": session}
     context = ask_context.context_text(sources, tasks)
     reply = llm.ask("ask", system, model_input(request, context), timeout=TIMEOUT_S)

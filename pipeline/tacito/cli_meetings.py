@@ -98,9 +98,7 @@ def run_import(args: list[str]) -> int:
         folder, meta = _import_phone_meeting(parsed) if from_phone else _import_recording(parsed)
     except Exception as e:
         storage.log(f"ERROR: {e}")
-        print_json(
-            {"folder": None, "state": storage.State.ERROR, "title": parsed.title, "error": json_line.error_text(str(e))}
-        )
+        print_json({"folder": None, "state": storage.State.ERROR, "title": parsed.title, **json_line.reason(e)})
         return 1
     print_json({"folder": folder, "state": meta.get("state"), "title": meta.get("title")})
     return 0 if meta.get("state") != storage.State.ERROR else 1
@@ -128,7 +126,7 @@ def run_name_voices(args: list[str]) -> int:
     try:
         meta = voices.name_voices(parsed.folder, _voice_changes(parsed.changes))
     except (RuntimeError, ValueError, OSError, sqlite3.Error) as e:
-        print_json({"folder": folder, "state": storage.State.ERROR, "error": json_line.error_text(str(e))})
+        print_json({"folder": folder, "state": storage.State.ERROR, **json_line.reason(e)})
         return 1
     print_json({"folder": folder, "state": meta.get("state"), "voices": meta.get("voices")})
     return 0

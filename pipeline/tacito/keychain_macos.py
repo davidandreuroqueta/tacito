@@ -5,6 +5,8 @@ import subprocess
 import keyring.backend
 import keyring.errors
 
+from tacito.messages import message
+
 KEYCHAIN_TIMEOUT_S = 10.0
 KEYCHAIN_TIMED_OUT = -1
 KEYCHAIN_NOT_FOUND = 44
@@ -47,11 +49,12 @@ class SecurityCommandKeyring(keyring.backend.KeyringBackend):
         words = ["add-generic-password", "-U", "-s", service, "-a", username, "-w", password]
         line = " ".join(_quoted(w) for w in words)
         if len(line.encode("utf-8")) > MAX_INTERACTIVE_LINE_BYTES:
-            raise keyring.errors.PasswordSetError("the value is too long for the Keychain command line")
+            raise keyring.errors.PasswordSetError(message("value_too_long", store=message("store_macos")))
         if _security(["-i"], stdin=line + "\n").returncode != 0:
-            raise keyring.errors.PasswordSetError("the Keychain refused the value")
+            raise keyring.errors.PasswordSetError(message("store_refused", store=message("store_macos"), detail=""))
 
     def delete_password(self, service: str, username: str) -> None:
         result = _security(["delete-generic-password", "-s", service, "-a", username])
         if result.returncode not in (0, KEYCHAIN_NOT_FOUND):
-            raise keyring.errors.KeyringError("the Keychain refused to delete the value")
+            refused = message("store_refused_to_delete", store=message("store_macos"), detail="")
+            raise keyring.errors.KeyringError(refused)

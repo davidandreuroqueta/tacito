@@ -11,6 +11,7 @@ from tacito.cli_connections import CONNECTIONS_COMMANDS
 from tacito.cli_llm import LLM_COMMANDS
 from tacito.cli_renames import renamed_hint
 from tacito.cli_settings import SETTINGS_COMMANDS
+from tacito.messages import message
 
 USAGE = """\
 Tácito pipeline: from the tracks of a meeting to transcript, archive and a searchable index.
@@ -80,10 +81,6 @@ def _usage_error() -> int:
     return 2
 
 
-def run_doctor(args: list[str]) -> int:
-    return doctor.doctor()
-
-
 def run_plugins(args: list[str]) -> int:
     from tacito.plugins import cli as plugin_cli
 
@@ -145,7 +142,7 @@ COMMANDS: dict[str, Command] = {
     "import": cli_meetings.run_import,
     "notes": cli_meetings.run_notes,
     "name-voices": cli_meetings.run_name_voices,
-    "doctor": run_doctor,
+    "doctor": lambda args: doctor.doctor(),
     "live": live.main_live,
     "plugins": run_plugins,
     "tasks": run_tasks,
@@ -173,8 +170,9 @@ def _config_is_valid() -> bool:
     try:
         config.current()
     except config.ConfigError as e:
-        print(f"invalid config: {e}", file=sys.stderr)
-        json_line.write({"ok": False, "error": f"invalid config: {e}"})
+        problem = config.ConfigError(message("invalid_config", reason=e))
+        print(problem, file=sys.stderr)
+        json_line.write(json_line.failure(problem))
         return False
     return True
 

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
-from tacito.json_types import JsonObject
+from functools import reduce
 
-TEXT, NUMBER, BOOLEAN, LIST, OBJECT, NULL = "text", "a number", "a boolean", "a list", "an object", "null"
+from tacito.json_types import JsonObject
+from tacito.messages import Message, message
+
+TEXT, NUMBER, BOOLEAN = "kind_text", "kind_number", "kind_boolean"
+LIST, OBJECT, NULL = "kind_list", "kind_object", "kind_null"
 KIND_NAMES: dict[type, str] = {str: TEXT, list: LIST, dict: OBJECT, type(None): NULL}
 DECLARED: dict[str, tuple[str, ...]] = {
     "corrections.*": (TEXT,),
@@ -44,9 +48,9 @@ def _allowed(default: object, path: list[str]) -> tuple[str, ...] | None:
     return None if default is None else (kind(default),)
 
 
-def _one_of(kinds: tuple[str, ...]) -> str:
-    shown = [k for k in kinds if k != NULL]
-    return " or ".join(shown) + (" or null" if NULL in kinds else "")
+def _one_of(kinds: tuple[str, ...]) -> Message:
+    ordered = sorted(kinds, key=lambda each: each == NULL)
+    return reduce(lambda first, second: message("either", first=first, second=second), map(message, ordered))
 
 
 def check_types(user: JsonObject, defaults: JsonObject, path: list[str] | None = None) -> None:
@@ -55,6 +59,7 @@ def check_types(user: JsonObject, defaults: JsonObject, path: list[str] | None =
         default = defaults.get(key)
         allowed = _allowed(default, here)
         if allowed is not None and kind(value) not in allowed:
-            raise ConfigError(f"{'.'.join(here)} must be {_one_of(allowed)}, not {kind(value)}")
+            found = message(kind(value))
+            raise ConfigError(message("config_type", key=".".join(here), expected=_one_of(allowed), found=found))
         if isinstance(value, dict):
             check_types(value, default if isinstance(default, dict) else {}, here)

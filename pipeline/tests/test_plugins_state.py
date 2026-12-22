@@ -105,7 +105,7 @@ class StateCase(support.IsolatedCase):
         fake_keyring.install(self, keep_chars=128)
         with self.assertRaises(manifest.PluginError) as cm:
             state.set_config(self.p, "TOKEN", "t" * 200)
-        self.assertIn(f"could not store TOKEN in the {platforms.secret_store_name()}", str(cm.exception))
+        self.assertIn(f"could not store TOKEN in {keychain.secret_store()}", str(cm.exception))
         self.assertNotIn("t" * 20, str(cm.exception))
 
     def test_set_config_public_value_and_delete(self):
@@ -263,7 +263,7 @@ class StateCase(support.IsolatedCase):
         for key, value in (("LIMIT", "five"), ("LIMIT", "nan"), ("DRY", "yes")):
             with self.subTest(key=key, value=value), self.assertRaises(manifest.PluginError) as cm:
                 state.set_config(p, key, value)
-            self.assertEqual(str(cm.exception), f"{key} must be a {'number' if key == 'LIMIT' else 'boolean'}")
+            self.assertEqual(str(cm.exception), f"{key} must be {'a number' if key == 'LIMIT' else 'true or false'}")
 
     def test_a_stored_value_written_as_text_reaches_the_plugin_with_its_type(self):
         p = self.typed_plugin()

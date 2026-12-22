@@ -69,9 +69,7 @@ public enum Voices {
             return .failure(CommandFailure(L10n.phrase("the pipeline did not answer")))
         }
         guard answer["state"] as? String == "error" else { return .success(()) }
-        return .failure(
-            (answer["error"] as? String).map(CommandFailure.init)
-                ?? CommandFailure(L10n.phrase("the pipeline did not say why")))
+        return .failure(CommandFailure(PipelineCommand.reason(answer)))
     }
 
     public static func unnamedCount(_ voices: [Voice]) -> Int { voices.filter { ($0.name ?? "").isEmpty }.count }

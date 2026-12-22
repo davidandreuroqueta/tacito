@@ -5,7 +5,7 @@ import subprocess
 import time
 from datetime import datetime
 
-from tacito import after, audio, config, index, storage, strings, summary, transcribe, transcript_md, video
+from tacito import after, audio, config, index, messages, storage, strings, summary, transcribe, transcript_md, video
 from tacito.json_types import JsonObject
 from tacito.storage import State
 
@@ -64,7 +64,8 @@ def _transcribe_recorded(folder: str, meta: JsonObject) -> JsonObject:
         return storage.update_meta(folder, lambda cur: cur.update(audio=audio_files or cur.get("audio", [])))
     except Exception as e:
         error = str(e)[:500]
-        storage.update_meta(folder, lambda cur: cur.update(state=State.ERROR, error=error))
+        shown = messages.shown(e)[:500]
+        storage.update_meta(folder, lambda cur: cur.update(state=State.ERROR, error=shown))
         storage.log(f"ERROR: {e}")
         index.index_one(folder)
         raise TranscriptionFailed(error or type(e).__name__) from e

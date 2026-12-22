@@ -9,6 +9,7 @@ from pathlib import Path
 import tacito
 from tacito import config, platforms
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.plugins import display, manifest, state
 from tacito.plugins.folder_digest import folder_digest
 
@@ -105,7 +106,7 @@ def install(name: str) -> JsonObject:
     base = user_dir()
     target = os.path.join(base, plugin.name)
     if os.path.lexists(target):
-        raise manifest.PluginError(f"{plugin.name} is already installed")
+        raise manifest.PluginError(message("plugin_installed", name=plugin.name))
     os.makedirs(base, exist_ok=True)
     staging = tempfile.mkdtemp(prefix=".install-", dir=base)
     try:

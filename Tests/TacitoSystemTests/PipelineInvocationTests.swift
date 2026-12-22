@@ -29,6 +29,12 @@ final class PipelineInvocationLogTests: XCTestCase {
     override func setUp() { L10n.language = "es" }
     override func tearDown() { L10n.language = nil }
 
+    func testThePipelineIsToldTheLanguageOfTheInterface() {
+        XCTAssertEqual(PipelineInvocation.environment["TACITO_UI_LANGUAGE"], "es")
+        L10n.language = nil
+        XCTAssertTrue(["en", "es"].contains(PipelineInvocation.environment["TACITO_UI_LANGUAGE"] ?? ""))
+    }
+
     func testProcessFailuresLogInEnglishEvenInSpanish() {
         XCTAssertEqual(PipelineInvocation.describe(.timedOut(seconds: 5)).english, "did not answer in 5 s")
         XCTAssertEqual(PipelineInvocation.describe(.cancelled).english, "cancelled")

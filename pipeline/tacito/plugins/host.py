@@ -7,6 +7,7 @@ from typing import NotRequired, TypedDict, Unpack
 
 from tacito import after, json_line, storage
 from tacito.json_types import JsonObject
+from tacito.messages import message, shown
 from tacito.plugins import command_hook, events, launch, manifest, runner, skip_log, state, templates
 
 MAX_CALLS_PER_HOOK = 20
@@ -109,8 +110,8 @@ def run_hook(p: manifest.Plugin, hook: manifest.Hook, **inputs: Unpack[HookInput
 
 def _reason(e: Exception) -> str:
     if isinstance(e, (launch.HookError, manifest.PluginError)):
-        return json_line.error_text(str(e))
-    return f"unexpected error ({type(e).__name__})"
+        return json_line.error_text(shown(e))
+    return shown(message("plugin_unexpected", detail=type(e).__name__))
 
 
 def _outcome(p: manifest.Plugin, hook: manifest.Hook, result: JsonObject | Exception) -> HookOutcome:

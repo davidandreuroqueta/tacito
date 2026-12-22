@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol, TypeVar, runtime_checkable
 
 from tacito import keychain_linux, platforms
+from tacito.messages import Message, carried, message
 
 if TYPE_CHECKING:
     from keyring.backend import KeyringBackend
@@ -22,6 +23,10 @@ class KeychainError(RuntimeError):
 @runtime_checkable
 class EntryLookup(Protocol):
     def has_password(self, service: str, username: str) -> bool: ...
+
+
+def secret_store() -> Message:
+    return message(f"store_{platforms.current()}")
 
 
 def backend() -> KeyringBackend:
@@ -50,20 +55,20 @@ def _bounded(call: Callable[[], T]) -> T:
     if errors:
         raise errors[0]
     if not results:
-        raise KeychainError(f"the {platforms.secret_store_name()} did not answer in {STORE_TIMEOUT_S:g} s")
+        raise KeychainError(message("store_silent", store=secret_store(), seconds=f"{STORE_TIMEOUT_S:g}"))
     return results[0]
 
 
-def _refusal(error: Exception, action: str) -> KeychainError:
+def _refusal(error: Exception, key: str) -> KeychainError:
     from keyring.errors import KeyringError, NoKeyringError
 
     if isinstance(error, KeychainError):
         return error
     if isinstance(error, NoKeyringError):
-        return KeychainError("there is no secret store on this system: use an environment variable")
-    if isinstance(error, KeyringError) and str(error).startswith("the "):
-        return KeychainError(str(error))
-    return KeychainError(f"the {platforms.secret_store_name()} refused to {action} the value ({type(error).__name__})")
+        return KeychainError(message("store_missing"))
+    if isinstance(error, KeyringError) and isinstance(carried(error), Message):
+        return KeychainError(carried(error))
+    return KeychainError(message(key, store=secret_store(), detail=f" ({type(error).__name__})"))
 
 
 def _read(service: str) -> str | None:
@@ -99,22 +104,22 @@ def exists(service: str) -> bool:
 
 def store(service: str, value: str) -> None:
     if any(char in value for char in "\r\n\0"):
-        raise KeychainError("the value must be one line")
+        raise KeychainError(message("value_one_line"))
     if not value.strip():
-        raise KeychainError("the value is empty")
+        raise KeychainError(message("value_empty"))
     try:
         _bounded(lambda: backend().set_password(service, platforms.account(), value))
     except Exception as e:
-        raise _refusal(e, "store") from None
+        raise _refusal(e, "store_refused") from None
     if find(service) != value:
-        raise KeychainError(f"the {platforms.secret_store_name()} kept a different value than the one given")
+        raise KeychainError(message("store_changed", store=secret_store()))
 
 
 def delete(service: str) -> None:
     try:
         _bounded(lambda: _delete(service))
     except Exception as e:
-        raise _refusal(e, "delete") from None
+        raise _refusal(e, "store_refused_to_delete") from None
 
 
 def _delete(service: str) -> None:

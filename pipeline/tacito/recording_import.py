@@ -10,6 +10,7 @@ from datetime import datetime
 
 from tacito import audio, config, index, process, storage, strings
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.storage import State
 
 MAX_TITLE_CHARS = 60
@@ -37,7 +38,7 @@ def _to_room_wav(file: str, wav: str) -> None:
         timeout=audio.CONVERT_TIMEOUT_S,
     )
     if completed.returncode != 0 or not os.path.exists(wav) or os.path.getsize(wav) < MIN_WAV_BYTES:
-        raise RuntimeError("ffmpeg could not read the audio: " + (completed.stderr or "")[-300:].strip())
+        raise RuntimeError(message("audio_unreadable", detail=(completed.stderr or "")[-300:].strip()))
 
 
 def free_folder(base: str) -> str:
@@ -86,7 +87,7 @@ class Recording:
 def import_recording(recording: Recording, *, process_now: bool = False) -> tuple[str, JsonObject]:
     file = os.path.abspath(os.path.expanduser(recording.file))
     if not os.path.isfile(file):
-        raise RuntimeError(f"file not found: {file}")
+        raise RuntimeError(message("file_not_found", file=file))
     title, project = recording.title, recording.project
     folder, began, duration = _new_meeting(file, title=title, start=recording.start)
     end = datetime.fromtimestamp(began.timestamp() + duration).astimezone().replace(microsecond=0)

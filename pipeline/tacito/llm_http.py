@@ -4,6 +4,7 @@ from tacito import config, secrets
 from tacito.json_types import JsonObject
 from tacito.llm_transport import HTTPStatusError, request_json
 from tacito.llm_types import LLMError, Reply, Request, Usage, as_float, as_int, total
+from tacito.messages import message
 
 __all__ = ["LLMError", "Request"]
 
@@ -24,7 +25,7 @@ def key(secret_name: str | None, name: str, *, required: bool) -> str | None:
         return secrets.secret(secret_name)
     except RuntimeError:
         if required:
-            raise LLMError(f"{name}: missing api key (secret {secret_name})") from None
+            raise LLMError(message("no_api_key", provider=name, secret=secret_name)) from None
         return None
 
 
@@ -64,7 +65,7 @@ def anthropic(request: Request) -> Reply:
     sub = cfg["anthropic"]
     api_key = key(sub["api_key_secret"], "anthropic", required=True)
     if not api_key:
-        raise LLMError(f"anthropic: missing api key (secret {sub['api_key_secret']})")
+        raise LLMError(message("no_api_key", provider="anthropic", secret=sub["api_key_secret"]))
     body = {
         "model": request.model,
         "max_tokens": cfg["max_tokens"],
@@ -79,11 +80,11 @@ def anthropic(request: Request) -> Reply:
         timeout=request.timeout,
     )
     if data.get("stop_reason") == "max_tokens":
-        raise LLMError("anthropic: response truncated (max_tokens)")
+        raise LLMError(message("response_cut", provider="anthropic"))
     try:
         text = "".join(b["text"] for b in data["content"] if b.get("type") == "text")
     except (KeyError, TypeError, AttributeError):
-        raise LLMError("anthropic: unexpected response shape") from None
+        raise LLMError(message("response_unexpected", provider="anthropic")) from None
     return Reply(text, anthropic_usage(data))
 
 
@@ -101,12 +102,12 @@ def _openai_content(data: JsonObject) -> str:
     try:
         choice = data["choices"][0]
         if choice.get("finish_reason") == "length":
-            raise LLMError("openai-compatible: response truncated (max_tokens)")
+            raise LLMError(message("response_cut", provider="openai-compatible"))
         content = choice["message"]["content"]
     except (KeyError, IndexError, TypeError, AttributeError):
-        raise LLMError("openai-compatible: unexpected response shape") from None
+        raise LLMError(message("response_unexpected", provider="openai-compatible")) from None
     if not isinstance(content, str):
-        raise LLMError("openai-compatible: unexpected response shape")
+        raise LLMError(message("response_unexpected", provider="openai-compatible"))
     return content
 
 

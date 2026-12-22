@@ -81,9 +81,9 @@ class EngineTests(support.IsolatedCase):
                 self.assertEqual(engines.Engine.PARAKEET in engines.available(), offered)
                 self.assertIn(engines.Engine.WHISPER_CPP, engines.available())
 
-    def test_an_mlx_engine_elsewhere_says_what_to_set(self):
+    def test_an_mlx_engine_elsewhere_says_what_to_choose(self):
         for run in (engines.engine_mlx_whisper, engines.engine_parakeet):
-            with on(System.LINUX), self.assertRaisesRegex(RuntimeError, "set `engine` to whisper_cpp"):
+            with on(System.LINUX), self.assertRaisesRegex(RuntimeError, "choose whisper_cpp in Settings"):
                 run("in.wav", "/tmp")
 
 

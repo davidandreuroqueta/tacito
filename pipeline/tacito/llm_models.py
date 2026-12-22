@@ -7,6 +7,7 @@ from tacito.cli_args import CommandParser, glue_values
 from tacito.json_types import JsonObject
 from tacito.llm_transport import request_json
 from tacito.llm_types import LLMError
+from tacito.messages import message, shown
 
 USAGE = "models [--provider claude-code|anthropic|openai-compatible] [--base-url URL]"
 CLAUDE_CODE_ALIASES = ["haiku", "sonnet", "opus"]
@@ -17,7 +18,7 @@ MAX_MODELS = 500
 def _ids(data: JsonObject, name: str) -> list[str]:
     rows = data.get("data")
     if not isinstance(rows, list):
-        raise LLMError(f"{name}: unexpected response shape")
+        raise LLMError(message("response_unexpected", provider=name))
     found = [str(r["id"]) for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
     return sorted(dict.fromkeys(found))[:MAX_MODELS]
 
@@ -26,7 +27,7 @@ def _anthropic(base_url: str | None) -> list[str]:
     sub = llm_http.settings()["anthropic"]
     api_key = llm_http.key(sub["api_key_secret"], "anthropic", required=True)
     if not api_key:
-        raise LLMError(f"anthropic: missing api key (secret {sub['api_key_secret']})")
+        raise LLMError(message("no_api_key", provider="anthropic", secret=sub["api_key_secret"]))
     url = (base_url or sub["base_url"]).rstrip("/") + "/v1/models?limit=1000"
     data = request_json("anthropic", url, headers=llm_http.anthropic_headers(api_key), body=None, timeout=TIMEOUT_S)
     return _ids(data, "anthropic")
@@ -36,7 +37,7 @@ def _openai_compatible(base_url: str | None) -> list[str]:
     sub = llm_http.settings()["openai_compatible"]
     root = base_url or sub.get("base_url")
     if not root:
-        raise LLMError("openai-compatible: missing base_url")
+        raise LLMError(message("no_server", provider="openai-compatible"))
     own_server = llm_keys.same_host(root, str(sub.get("base_url") or ""))
     headers = llm_http.openai_headers(sub["api_key_secret"] if own_server else None, required=False)
     data = request_json(
@@ -76,7 +77,7 @@ def listing(provider: str, base_url: str | None = None) -> JsonObject:
         else:
             models = _openai_compatible(base_url)
     except LLMError as e:
-        error = json_line.error_text(str(e))
+        error = json_line.error_text(shown(e))
     return {
         "ok": True,
         "provider": provider,

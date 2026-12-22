@@ -12,6 +12,7 @@ public struct PipelineInvocation: Sendable {
             "/opt/homebrew/bin:/usr/local/bin:" + NSString(string: "~/.local/bin").expandingTildeInPath + ":"
             + (environment["PATH"] ?? "/usr/bin:/bin")
         environment["PYTHONUNBUFFERED"] = "1"
+        environment["TACITO_UI_LANGUAGE"] = L10n.code
         return environment
     }
 

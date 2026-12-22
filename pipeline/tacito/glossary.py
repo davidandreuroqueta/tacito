@@ -7,6 +7,7 @@ from functools import partial
 from tacito import config, config_write, json_line, legacy
 from tacito.cli_args import UsageError
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 USAGE = "glossary list | add <term> | remove <term>"
 KEY = "extra_glossary"
@@ -20,11 +21,11 @@ Change = Callable[[list[str]], list[str]]
 def clean_term(raw: str) -> str:
     term = raw.strip()
     if not term:
-        raise ValueError("the term is empty")
+        raise ValueError(message("term_empty"))
     if len(term) > MAX_TERM:
-        raise ValueError(f"the term is longer than {MAX_TERM} characters")
+        raise ValueError(message("term_too_long", limit=MAX_TERM))
     if any(unicodedata.category(ch) == "Cc" for ch in term):
-        raise ValueError("the term must be a single line")
+        raise ValueError(message("term_one_line"))
     return term
 
 
@@ -65,7 +66,7 @@ def add(term: str) -> Change:
         if any(t.casefold() == term.casefold() for t in terms):
             return terms
         if len(deduped(terms)) >= MAX_TERMS:
-            raise ValueError(f"the dictionary is full ({MAX_TERMS} terms): remove some first")
+            raise ValueError(message("glossary_full", limit=MAX_TERMS))
         return [*terms, term]
 
     return change

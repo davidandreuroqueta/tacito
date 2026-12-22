@@ -9,6 +9,7 @@ from enum import StrEnum
 
 from tacito import config, files, json_line, secrets
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.plugins import config_values, keychain, manifest
 
 
@@ -66,7 +67,7 @@ def status(p: manifest.Plugin) -> Status:
 
 def enable(p: manifest.Plugin, manifest_hash: str) -> None:
     if manifest_hash != p.manifest_hash:
-        raise manifest.PluginError("manifest changed: review it again")
+        raise manifest.PluginError(message("plugin_changed"))
     with _update() as state:
         state["enabled"][p.name] = {"hash": manifest_hash, "approved_at": _now()}
 
@@ -136,7 +137,7 @@ def resolve_config(p: manifest.Plugin) -> tuple[JsonObject, dict[str, str]]:
             if value is not None:
                 public[f.key] = config_values.typed(f, value)
         if f.required and f.key not in public and f.key not in found:
-            raise manifest.PluginError(f"missing config {f.key} for plugin {p.name}")
+            raise manifest.PluginError(message("plugin_setting_missing", key=f.key, name=p.name))
     return public, found
 
 

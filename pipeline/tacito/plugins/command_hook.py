@@ -11,6 +11,7 @@ from typing import IO
 
 from tacito import json_line, processes
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.plugins import launch, manifest
 
 LEADER_GRACE = 0.5
@@ -138,5 +139,5 @@ def run_command(
         output.reader.join(launch.TERM_GRACE)
         stdout.close()
     if proc.returncode != 0:
-        raise launch.HookError(f"exit {proc.returncode}")
+        raise launch.HookError(message("plugin_exit", code=proc.returncode))
     return _last_object(out)

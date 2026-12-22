@@ -454,7 +454,7 @@ class ModelForTests(LLMBase):
         self.cfg({"llm": {"provider": "openai-compatible"}})
         with self.assertRaises(llm.LLMError) as cm:
             llm.model_for("summary")
-        self.assertIn("Set llm.models.default for openai-compatible", str(cm.exception))
+        self.assertIn("openai-compatible: choose a model in Settings", str(cm.exception))
 
 
 if __name__ == "__main__":

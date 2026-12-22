@@ -10,6 +10,7 @@ from datetime import datetime
 from tacito import audio, config, engines, files, heavy, storage, strings, transcript_md, voices
 from tacito import transcript_cleanup as cleanup
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.storage import State
 
 SILENT_TRACK_DB = -70
@@ -78,7 +79,7 @@ def _transcribe_tracks(folder: str, run: _Run) -> dict[str, JsonObject]:
         if src:
             _transcribe_track(run, name, src)
     if not run.segments:
-        raise RuntimeError("no audio with speech in any track")
+        raise RuntimeError(message("no_speech"))
     me, removed = cleanup.remove_echo(
         run.segments.get("me", []),
         run.segments.get("others", []),

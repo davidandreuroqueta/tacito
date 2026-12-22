@@ -4,7 +4,7 @@ import sys
 import time
 from collections.abc import Callable
 
-from tacito import config, config_write, json_line, keychain, legacy, llm, llm_http, llm_keys
+from tacito import config, config_write, json_line, keychain, legacy, llm, llm_http, llm_keys, messages
 from tacito.json_types import JsonObject
 from tacito.settings_values import InvalidValue, parse
 from tacito.settings_view import view
@@ -104,7 +104,7 @@ def test_llm() -> JsonObject:
         reply = llm.complete(llm.Role.SUMMARY, TEST_SYSTEM, TEST_USER, timeout=TEST_TIMEOUT_S)
         working, detail = True, f"{llm.model_for(llm.Role.SUMMARY)}: {reply}"
     except Exception as e:
-        working, detail = False, str(e) or type(e).__name__
+        working, detail = False, messages.shown(e) or type(e).__name__
     seconds = round(time.monotonic() - started, 2)
     return {"ok": True, "working": working, "detail": json_line.error_text(detail), "seconds": seconds}
 

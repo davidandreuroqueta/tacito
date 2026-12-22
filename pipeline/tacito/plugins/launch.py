@@ -5,6 +5,7 @@ import sys
 from collections.abc import Callable
 
 from tacito import platforms
+from tacito.messages import message
 from tacito.plugins import manifest
 
 LIMIT_BYTES = 1_000_000
@@ -52,11 +53,11 @@ def process_env(secrets: dict[str, str], state_dir: str) -> dict[str, str]:
 
 
 def start_failed(e: OSError) -> HookError:
-    return HookError(f"could not start ({type(e).__name__})")
+    return HookError(message("plugin_did_not_start", detail=type(e).__name__))
 
 
 def timed_out(timeout: float) -> HookError:
-    return HookError(f"timed out after {timeout:g} s")
+    return HookError(message("plugin_too_slow", seconds=f"{timeout:g}"))
 
 
 def expander(p: manifest.Plugin, state_dir: str) -> Callable[[str], str]:
