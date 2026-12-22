@@ -11,7 +11,7 @@ fn quick() -> serde_json::Value {
         {"name": "Zoom", "bundles": ["zoom"]}, {"name": "Browser", "bundles": ["firefox"], "browser": true}]})
 }
 
-fn event(id: &str, title: &str, minutes: i64) -> Event {
+pub fn event(id: &str, title: &str, minutes: i64) -> Event {
     let start = Local::now() + TimeDelta::minutes(minutes);
     Event {
         id: id.into(),

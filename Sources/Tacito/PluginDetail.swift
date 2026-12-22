@@ -1,34 +1,11 @@
 import SwiftUI
 import TacitoCore
 
-enum PluginWords {
-    static func scope(_ scope: String) -> (symbol: String, text: String) {
-        switch scope {
-        case "meeting.meta": return ("info.circle", L10n.text("Title, date and participants of the meeting"))
-        case "summary": return ("text.alignleft", L10n.text("The meeting summary"))
-        case "tasks": return ("checklist", L10n.text("The tasks of the meeting"))
-        case "notes": return ("square.and.pencil", L10n.text("Your notes"))
-        case "transcript": return ("text.quote", L10n.text("The full transcript"))
-        case "segments": return ("waveform", L10n.text("What is being said, while you record"))
-        default: return ("questionmark.circle", scope)
-        }
-    }
-
-    static func event(_ event: String) -> (symbol: String, text: String) {
-        switch event {
-        case "meeting.processed": return ("checkmark.seal", L10n.text("When a meeting has been processed"))
-        case "task.send": return ("paperplane", L10n.text("When you send tasks from the Overview tab"))
-        case "live.segments": return ("dot.radiowaves.left.and.right", L10n.text("Every few seconds while you record"))
-        case "brief.daily": return ("sunrise", L10n.text("With the daily brief"))
-        default: return ("bolt", event)
-        }
-    }
-}
-
 struct PluginDetail: View {
     @ObservedObject var main: MainModel
     @ObservedObject var model: SettingsModel
     let name: String
+    @State private var uninstalling = false
 
     var body: some View {
         let entries = PluginEntry.merge(installed: main.plugins, catalog: model.catalog)
@@ -40,20 +17,22 @@ struct PluginDetail: View {
                     Color.secondary)
             }
             .buttonStyle(.plain)
+            PluginNotices(main: main, model: model)
             if let entry = entries.first(where: { $0.name == name }) {
                 header(entry)
                 if let plugin = entry.installed, main.reviewing == plugin.name {
                     PluginApproval(model: main, plugin: plugin)
                 }
                 if let plugin = entry.installed, let error = plugin.lastError {
-                    NoticeBanner(text: L10n.text("Last error (%@): %@", error.event, error.error)) {}
+                    NoticeBanner(text: L10n.text("Last error (%@): %@", error.event, error.error))
                 }
                 about(entry)
                 if let plugin = entry.installed, !plugin.userConfig.isEmpty {
                     SettingsGroup(title: L10n.text("Configuration")) {
                         ForEach(plugin.userConfig, id: \.key) { field in
-                            PluginConfigRow(model: main, plugin: plugin.name, field: field)
-                                .padding(.horizontal, 14).padding(.vertical, 10)
+                            PluginConfigRow(
+                                model: main, plugin: plugin.name, field: field,
+                                divider: field.key != plugin.userConfig.last?.key)
                         }
                     }
                 }
@@ -73,7 +52,7 @@ struct PluginDetail: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(entry.display.name).font(.system(size: 22, weight: .medium)).foregroundStyle(Color.ink)
-                    PluginBadge(bundled: entry.display.bundled)
+                    PluginBadge(display: entry.display)
                 }
                 Text(
                     [entry.version.isEmpty ? nil : "v\(entry.version)", entry.display.author, entry.display.category]
@@ -99,12 +78,21 @@ struct PluginDetail: View {
                         main.reviewing = plugin.name
                     }
                 }
-                if entry.display.bundled {
-                    PillButton(title: L10n.text("Uninstall"), symbol: "trash", busy: busy) {
-                        main.reviewing = nil
-                        model.onUninstall(entry.name)
-                    }
-                } else if let dir = entry.display.dir {
+                if entry.display.bundled || entry.display.modified {
+                    PillButton(title: L10n.text("Uninstall"), symbol: "trash", busy: busy) { uninstalling = true }
+                        .confirmationDialog(
+                            L10n.text("Uninstall %@?", entry.display.name), isPresented: $uninstalling
+                        ) {
+                            Button(L10n.text("Uninstall"), role: .destructive) {
+                                main.reviewing = nil
+                                model.onUninstall(entry.name)
+                            }
+                            Button(L10n.text("Cancel"), role: .cancel) {}
+                        } message: {
+                            Text(PluginEntry.uninstallWarning(modified: entry.display.modified))
+                        }
+                }
+                if !entry.display.bundled, let dir = entry.display.dir {
                     PillButton(title: L10n.text("Show in Finder"), symbol: "folder") { model.onShowFolder(dir) }
                 }
             } else {

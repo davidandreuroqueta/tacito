@@ -94,9 +94,10 @@ def save_state(state_dir: str, state: dict[str, str]) -> None:
 
 def create_note(folder: str, body: str) -> str:
     done = subprocess.run(
-        [OSASCRIPT, "-l", "JavaScript", str(ROOT / "create-note.js"), folder, body],
+        [OSASCRIPT, "-l", "JavaScript", str(ROOT / "create-note.js"), folder],
+        input=body,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=TIMEOUT_S,
         check=False,
     )

@@ -1,12 +1,17 @@
-use crate::checks;
 use crate::desktop::Notification;
-use crate::engine::Engine;
+use crate::engine::{Engine, NOTICE};
 use serde_json::{Value, json};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use tacito_core::process::Cancellation;
+use tacito_core::project::State;
 use tacito_core::{commands, log, phrase, text};
 
 const PREFIX: &str = "finished:";
+
+pub struct Announced {
+    folder: PathBuf,
+    waiting: Option<Value>,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Delivery {
@@ -39,36 +44,69 @@ fn deliveries(listed: &Value) -> Vec<Delivery> {
 }
 
 impl Engine {
-    pub fn announce_finished(&mut self, title: String, body: String, folder: &Path) {
-        let command = commands::command("plugins.list", &json!({}));
-        let command = command.filter(|_| {
-            checks::notifications_work(&self.desktop.facts()) && self.pipeline_problem().is_none()
-        });
-        let Some(command) = command else {
-            self.notify(&title, &body, None);
-            return;
-        };
-        let id = format!("{PREFIX}{}", folder.display());
+    pub fn announce_finished(&mut self, title: String, body: String, folder: PathBuf, project: State) {
+        let Some(command) = commands::command("plugins.list", &json!({})) else { return };
         self.ask_pipeline(command, Cancellation::default(), move |engine, listed| {
             let found = listed.map(|listed| deliveries(&listed)).unwrap_or_default();
-            if found.is_empty() {
-                engine.notify(&title, &body, None);
-                return;
-            }
             let action = |delivery: Delivery| {
                 (format!("{}:{}", delivery.hook, delivery.plugin), text!("Send to %@", delivery.label))
             };
             let actions = found.into_iter().map(action).collect();
-            engine.desktop.notify(&Notification { id, title, body, actions, urgent: false });
+            let id = format!("{PREFIX}{}", folder.display());
+            let notification = Notification { id, title, body, actions, urgent: false };
+            engine.show_finished(notification, folder, &project);
         });
     }
 
-    pub fn deliver_from_notification(&mut self, id: &str, action: &str) -> bool {
+    fn show_finished(&mut self, mut notification: Notification, folder: PathBuf, project: &State) {
+        let (panel, notifies) = self.panel_and_notification();
+        if panel {
+            let button = |(id, label): &(String, String)| json!({"id": id, "label": label});
+            let notice = json!({
+                "kind": "finished",
+                "id": notification.id,
+                "title": notification.title,
+                "body": notification.body,
+                "actions": notification.actions.iter().map(button).collect::<Vec<_>>(),
+                "folder": folder,
+                "project": project,
+            });
+            let waiting = self.announced.take().and_then(|announced| announced.waiting);
+            self.announced = Some(Announced { folder, waiting });
+            self.show(NOTICE, notice);
+        }
+        if notifies {
+            if let Some(decision) = &project.decision {
+                notification.body.push('\n');
+                notification.body.push_str(&text!("Project: %@", decision.title()));
+            }
+            self.desktop.notify(&notification);
+        }
+    }
+
+    pub fn show_notice(&mut self, notice: Value) {
+        match &mut self.announced {
+            Some(announced) => announced.waiting = Some(notice),
+            None => self.show(NOTICE, notice),
+        }
+    }
+
+    pub fn notice_closed(&mut self) {
+        if let Some(notice) = self.announced.take().and_then(|announced| announced.waiting) {
+            self.show(NOTICE, notice);
+        }
+    }
+
+    pub fn deliver_finished(&mut self, id: &str, action: &str) -> bool {
         let Some(folder) = id.strip_prefix(PREFIX).map(PathBuf::from) else { return false };
         let Some((hook, plugin)) = action.split_once(':') else { return true };
         let given = json!({"folder": folder, "plugin": plugin, "hook": hook.parse::<i64>().unwrap_or(0)});
         let Some(command) = commands::command("meeting.deliver", &given) else { return true };
-        log!("notification: send {} to {plugin}", tacito_core::files::name_of(&folder));
+        log!("finished: send {} to {plugin}", tacito_core::files::name_of(&folder));
+        self.desktop.withdraw(id);
+        if self.announced.as_ref().is_some_and(|announced| announced.folder == folder) {
+            self.desktop.hide_window(NOTICE);
+        }
         let plugin = plugin.to_owned();
         self.ask_pipeline(command, Cancellation::default(), move |engine, sent| {
             engine.meeting_changed(&folder);

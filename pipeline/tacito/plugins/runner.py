@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, TextIO
 
 from tacito import processes
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.plugins import child_processes, launch, manifest, templates, tool_result
 from tacito.plugins.launch import HookError
 
@@ -47,7 +48,9 @@ def _reason(e: BaseException) -> str:
     while isinstance(e, BaseExceptionGroup) and e.exceptions:
         e = e.exceptions[0]
     status = getattr(getattr(e, "response", None), "status_code", None)
-    return f"connection failed: HTTP {status}" if status else f"connection failed ({type(e).__name__})"
+    if status:
+        return message("plugin_http_status", code=status)
+    return message("plugin_no_connection", detail=type(e).__name__)
 
 
 async def _call_one(client: Client, call: ToolCall, timeout: float) -> ToolOutcome:
@@ -58,7 +61,7 @@ async def _call_one(client: Client, call: ToolCall, timeout: float) -> ToolOutco
     except TimeoutError:
         return launch.timed_out(timeout)
     except Exception as e:
-        return launch.HookError(f"call failed ({type(e).__name__})")
+        return launch.HookError(message("plugin_call_failed", detail=type(e).__name__))
     return tool_result.parse(result)
 
 
@@ -82,7 +85,7 @@ async def _stop(task: asyncio.Task[None], server_pids: set[int]) -> None:
 
 def _failure(task: asyncio.Task[None], timeout: float) -> launch.HookError | None:
     if task.cancelled():
-        return launch.HookError("connection failed (CancelledError)")
+        return launch.HookError(message("plugin_no_connection", detail="CancelledError"))
     error = task.exception()
     if error is None:
         return None
@@ -137,7 +140,7 @@ def _client_factory(
             params = StdioServerParameters(
                 command=expand(server.command or ""),
                 args=[expand(a) for a in server.args],
-                env={**env, **options.secrets, launch.STATE_DIR_VAR: options.state_dir},
+                env={**launch.KEEP_FOLDER_CLEAN, **env, **options.secrets, launch.STATE_DIR_VAR: options.state_dir},
                 cwd=p.root,
             )
             errlog = stack.enter_context(_devnull())

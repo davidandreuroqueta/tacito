@@ -5,6 +5,7 @@
   import LinkText from "../parts/LinkText.svelte";
   import SectionTitle from "../parts/SectionTitle.svelte";
   import type { MeetingPanel } from "./panel.svelte";
+  import ProjectRow from "./ProjectRow.svelte";
 
   let { panel }: { panel: MeetingPanel } = $props();
 
@@ -36,6 +37,12 @@
   }
 </script>
 
+{#if panel.project}
+  <section>
+    <SectionTitle title={t("Project")} />
+    <div class="project"><ProjectRow picker={panel.project} /></div>
+  </section>
+{/if}
 {#if panel.meetingActions.length > 0}
   <section>
     <SectionTitle title={t("Share")} />
@@ -60,6 +67,10 @@
 {/if}
 
 <style>
+  .project {
+    max-width: 320px;
+  }
+
   .row {
     display: flex;
     align-items: baseline;

@@ -70,7 +70,7 @@
         <div>
           <h3>
             <span class="ellipsis">{plugin.display.name}</span>
-            <PluginBadge bundled={plugin.display.bundled} />
+            <PluginBadge display={plugin.display} />
           </h3>
           <p>{plugin.display.summary}</p>
         </div>

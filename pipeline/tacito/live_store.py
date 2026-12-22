@@ -8,6 +8,7 @@ from datetime import datetime
 
 from tacito import config, files, legacy, storage
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 Interval = list[float]
 
@@ -58,7 +59,7 @@ def live_dir(folder: str) -> str:
     except FileExistsError:
         pass
     except FileNotFoundError:
-        raise RuntimeError("the meeting folder no longer exists") from None
+        raise RuntimeError(message("folder_gone")) from None
     return path
 
 

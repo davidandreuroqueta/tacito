@@ -4,12 +4,13 @@ import Foundation
 import TacitoCore
 import TacitoSystem
 
-final class SystemAudioCapture: @unchecked Sendable {
+final class SystemAudioCapture: MeetingAudioCapture, @unchecked Sendable {
     enum Mode {
         case processes(bundles: [String])
         case global
     }
 
+    let logName = "system"
     let track: WAVTrack
     let mode: Mode
     var setup: TapAggregate?
@@ -17,12 +18,9 @@ final class SystemAudioCapture: @unchecked Sendable {
     var listeners: [CA.Listener] = []
     var setupListeners: [CA.Listener] = []
     let queue = DispatchQueue(label: "tacito.system-audio")
-    var stopped = false
-    var retries = 0
-    var generation = 0
-    var reattachPending = false
-    var lastStart = 0.0
-    var throttle = RestartThrottle(limit: 3, pause: 20)
+    var recovery = CaptureRecovery(
+        silence: 5, longestRetry: 8, throttle: RestartThrottle(limit: 3, pause: 20))
+    var cutReason: Phrase?
     var history: [String] = []
     var onWarning: ((Phrase) -> Void)?
 
@@ -48,8 +46,7 @@ final class SystemAudioCapture: @unchecked Sendable {
     func stop() async {
         await withCheckedContinuation { continuation in
             queue.async {
-                self.stopped = true
-                self.generation += 1
+                self.recovery.end()
                 for listener in self.listeners { listener.remove() }
                 self.listeners = []
                 self.tearDown()
@@ -60,11 +57,9 @@ final class SystemAudioCapture: @unchecked Sendable {
 
     func watch() {
         queue.async { [weak self] in
-            guard let self, !self.stopped, !self.reattachPending, let setup = self.setup else { return }
-            if Clock.now - max(self.track.lastBlock, self.lastStart) > 5 {
-                self.schedule(reason: L10n.phrase("5 s without tap blocks"))
-                return
-            }
+            guard let self else { return }
+            self.watchBlocks(stalledReason: L10n.phrase("5 s without tap blocks"))
+            guard !self.recovery.isOver, !self.recovery.isPending, let setup = self.setup else { return }
             if let stream = CA.read(setup.tap, kAudioTapPropertyFormat, AudioStreamBasicDescription()),
                 stream.mSampleRate > 0,
                 stream.mSampleRate != setup.format.sampleRate || stream.mChannelsPerFrame != setup.format.channelCount
@@ -85,37 +80,9 @@ final class SystemAudioCapture: @unchecked Sendable {
         ].compactMap { $0 }
     }
 
-    func schedule(reason: Phrase, delay: Double = 0.3) {
-        guard !stopped else { return }
-        let now = Clock.now
-        let wait = throttle.wait(for: delay, now: now)
-        if wait > delay {
-            Log.write(
-                "system: \(throttle.recent(now: now)) restarts in the last minute; waiting \(Int(wait)) s before rebuilding (\(reason.english))"
-            )
-        }
-        generation += 1
-        let scheduled = generation
-        reattachPending = true
-        queue.asyncAfter(deadline: .now() + wait) { [weak self] in
-            guard let self, scheduled == self.generation else { return }
-            self.reattach(reason: reason)
-        }
-    }
-
-    private func reattach(reason: Phrase) {
-        guard !stopped else { return }
-        throttle.restarted(at: Clock.now)
-        Log.write("system: rebuilding tap and aggregate (\(reason.english))")
+    func reattach(reason: Phrase, attempt: CaptureRecovery.Attempt) {
+        cutReason = cutReason ?? reason
         tearDown()
-        do {
-            try setUp()
-            onWarning?(L10n.phrase("Meeting audio re-hooked (%@)", reason.argument))
-        } catch {
-            retries += 1
-            let delay = retryDelay(retries, cap: 8)
-            Log.write("system: retry \(retries) in \(delay) s (\(PhraseArgument.english(of: error)))")
-            schedule(reason: reason, delay: delay)
-        }
+        do { try setUp() } catch { retry(reason: reason, after: error) }
     }
 }

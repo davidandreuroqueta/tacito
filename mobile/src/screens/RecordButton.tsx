@@ -1,26 +1,15 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { t } from "@/i18n/texts";
 import { clock } from "@/meetings/names";
-import { beginRecording } from "@/recording/begin";
+import { useRecordButton } from "@/recording/useRecordButton";
 import { useSession } from "@/state/hooks";
 import { Icon } from "@/ui/icon";
 import { useColors } from "@/ui/theme";
 
 export function RecordButton() {
   const colors = useColors();
-  const router = useRouter();
-  const [starting, setStarting] = useState(false);
-  const recording = useSession((state) => state.phase !== "idle");
+  const { recording, starting, press } = useRecordButton();
   const seconds = useSession((state) => Math.floor(state.seconds));
-
-  const press = async (): Promise<void> => {
-    setStarting(true);
-    if (await beginRecording()) router.push("/record");
-    setStarting(false);
-  };
-
   const back = recording ? colors.pinkSoft : colors.strong;
   const ink = recording ? colors.pinkText : colors.onStrong;
   return (

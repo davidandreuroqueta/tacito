@@ -2,6 +2,7 @@ import importlib.util
 import io
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,18 @@ DATA = {
     ],
     "notes": "First line\n\nAsk about & pricing",
 }
+FAKE_NOTES = """
+function fakeNotes() {
+  const saved = [];
+  const folders = [];
+  folders.whose = ({ name }) => () => folders.filter((folder) => folder.name === name);
+  return {
+    defaultAccount: () => ({ folders }),
+    Folder: ({ name }) => ({ name, notes: saved }),
+    Note: ({ body }) => ({ id: () => folders[0].name + "|" + body }),
+  };
+}
+"""
 
 
 class Recorder:
@@ -145,14 +158,26 @@ class AppleNotesPluginTests(support.IsolatedCase):
             f.write("[1]")
         self.assertEqual(hook.load_state(self.state_dir), {})
 
-    def test_create_note_passes_folder_and_body_as_arguments(self):
+    def test_create_note_keeps_the_note_out_of_the_arguments(self):
         done = mock.Mock(returncode=0, stdout="note-id\n", stderr="")
         with mock.patch.object(hook.subprocess, "run", return_value=done) as run:
             self.assertEqual(hook.create_note("Meetings", "<h1>x</h1>"), "note-id")
         argv = run.call_args.args[0]
         self.assertEqual(argv[:3], ["/usr/bin/osascript", "-l", "JavaScript"])
         self.assertTrue(argv[3].endswith("create-note.js"))
-        self.assertEqual(argv[4:], ["Meetings", "<h1>x</h1>"])
+        self.assertEqual(argv[4:], ["Meetings"])
+        self.assertEqual(run.call_args.kwargs["input"], "<h1>x</h1>")
+
+    @unittest.skipUnless(os.path.exists(hook.OSASCRIPT), "osascript is only on macOS")
+    def test_the_script_reads_the_whole_note(self):
+        with open(hook.ROOT / "create-note.js", encoding="utf-8") as f:
+            script = f.read().replace('Application("Notes")', "fakeNotes()")
+        os.makedirs(self.state_dir)
+        with open(os.path.join(self.state_dir, "create-note.js"), "w", encoding="utf-8") as f:
+            f.write(script + FAKE_NOTES)
+        body = "<h1>Revisión</h1>\n" + "<div>línea con “comillas” y 👍</div>" * 5000
+        with mock.patch.object(hook, "ROOT", pathlib.Path(self.state_dir)):
+            self.assertEqual(hook.create_note("Reuniones", body), "Reuniones|" + body)
 
     def test_create_note_reports_osascript_errors(self):
         done = mock.Mock(returncode=1, stdout="", stderr="Not authorized to send Apple events to Notes. (-1743)")

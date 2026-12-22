@@ -3,6 +3,12 @@ import Foundation
 public enum L10n {
     nonisolated(unsafe) public static var language: String?
 
+    public static var code: String {
+        if let language { return language }
+        let available = Array(Set(Bundle.module.localizations.filter { $0 != "Base" } + ["en"])).sorted()
+        return Bundle.preferredLocalizations(from: available, forPreferences: Locale.preferredLanguages).first ?? "en"
+    }
+
     public static func text(_ key: String, _ args: CVarArg...) -> String {
         format(lookup(key, table: "Localizable"), args)
     }
@@ -16,18 +22,9 @@ public enum L10n {
     public static func fixture(_ key: String) -> String { lookup(key, table: "Fixtures") }
 
     private static func lookup(_ key: String, table: String) -> String {
-        let bundle = Bundle.module
-        if let language {
-            guard let path = bundle.path(forResource: language, ofType: "lproj"), let forced = Bundle(path: path) else {
-                return key
-            }
-            return forced.localizedString(forKey: key, value: key, table: table)
+        guard let path = Bundle.module.path(forResource: code, ofType: "lproj"), let chosen = Bundle(path: path) else {
+            return key
         }
-        let available = Array(Set(bundle.localizations.filter { $0 != "Base" } + ["en"])).sorted()
-        guard
-            let best = Bundle.preferredLocalizations(from: available, forPreferences: Locale.preferredLanguages).first,
-            let path = bundle.path(forResource: best, ofType: "lproj"), let chosen = Bundle(path: path)
-        else { return key }
         return chosen.localizedString(forKey: key, value: key, table: table)
     }
 

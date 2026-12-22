@@ -48,22 +48,24 @@ struct FollowUpEmailSection: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(L10n.text("Subject")).font(.text(12.5)).foregroundStyle(Color.secondary).frame(
                     width: 46, alignment: .leading)
-                TextField(
-                    L10n.text("Subject"),
-                    text: Binding(get: { model.email?.subject ?? "" }, set: { model.email?.subject = $0 })
-                )
-                .textFieldStyle(.plain).font(.text(12.5, .medium)).foregroundStyle(Color.ink)
+                TextField(L10n.text("Subject"), text: text(\.subject))
+                    .textFieldStyle(.plain).font(.text(12.5, .medium)).foregroundStyle(Color.ink)
             }
             Rectangle().fill(Color.border).frame(height: 1).padding(.top, 4)
-            TextEditor(text: Binding(get: { model.email?.body ?? "" }, set: { model.email?.body = $0 }))
+            TextEditor(text: text(\.body))
                 .font(.text(13.5)).foregroundStyle(Color.ink)
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 220)
                 .accessibilityLabel(L10n.text("Email text"))
         }
+        .disabled(model.busyActions.contains("email"))
         .padding(12)
         .background(RoundedRectangle(cornerRadius: Brand.Radius.card, style: .continuous).fill(Color.white))
         .overlay(RoundedRectangle(cornerRadius: Brand.Radius.card, style: .continuous).strokeBorder(Color.border))
+    }
+
+    private func text(_ part: WritableKeyPath<EmailDraft, String>) -> Binding<String> {
+        Binding(get: { model.email?[keyPath: part] ?? "" }, set: { model.editEmail(part, $0) })
     }
 
     private func field(_ label: String, _ value: String) -> some View {

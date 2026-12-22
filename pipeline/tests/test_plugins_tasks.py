@@ -19,7 +19,7 @@ from tacito import (
     files,
 )
 from tacito.plugins import cli as plugin_cli
-from tacito.plugins import host, manifest, runner, state
+from tacito.plugins import command_hook, host, manifest, runner, state
 from tacito.plugins import tasks as plugin_tasks
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -63,6 +63,7 @@ TOOL_EXT = {
         ]
     },
 }
+COMMAND_HOOK = {"type": "command", "command": [sys.executable, "-I", "${PLUGIN_ROOT}/hook.py"]}
 STDIO_FAKE = {"fake": {"command": sys.executable, "args": ["-I", FAKE_SERVER]}}
 COMMAND = """
 import json, sys
@@ -100,6 +101,17 @@ class LegacyLinksTests(TasksCase):
             after.task_links({"links": {"a": {"ref": "1", "url": None}}}), {"a": {"ref": "1", "url": None}}
         )
         self.assertEqual(after.task_links({}), {})
+
+    def test_an_answer_with_an_odd_id_does_not_lose_the_others(self):
+        answers = [{"id": [1], "ref": "X"}, {"id": {"n": 1}}, {"id": True, "ref": "Y"}, {"id": 2, "ref": "CMD-2"}]
+        ext = {"api": 1, "scopes": ["tasks"], "hooks": {"task.send": [{**COMMAND_HOOK, "label": "Odd"}]}}
+        p = self.plugin("odd", ext)
+        self.save([{"id": n, "text": f"Task {n}", "done": False, "links": {}} for n in (1, 2)])
+        with mock.patch.object(command_hook, "run_command", return_value={"ok": True, "results": answers}):
+            out = plugin_tasks.send_tasks(self.d, p.name)
+        self.assertEqual(out["sent"], [{"id": 2, "ref": "CMD-2", "url": None}])
+        self.assertEqual(out["errors"], [{"id": 1, "error": "the command returned no result for this task"}])
+        self.assertEqual(self.tasks()[1]["links"], {"odd": {"ref": "CMD-2", "url": None}})
 
     def test_legacy_linked_task_not_resent(self):
         self.plugin("linear", TOOL_EXT, servers=STDIO_FAKE)
@@ -226,6 +238,18 @@ class SendTests(TasksCase):
         with mock.patch.object(runner, "call_tools", side_effect=call):
             out = plugin_tasks.send_tasks(self.d, "fake", ids=[1])
         self.assertEqual(out["errors"], [{"id": 1, "error": "sent, but the task is no longer in summary.json"}])
+
+    def test_the_link_follows_its_task_when_the_summary_is_renumbered_while_sending(self):
+        self.plugin("fake", TOOL_EXT, servers=STDIO_FAKE)
+
+        def call(*args, **kwargs):
+            self.save([dict(TASKS[2], id=1, links={}), dict(TASKS[0], id=2, links={})])
+            return [{"identifier": "A-1", "url": None}]
+
+        with mock.patch.object(runner, "call_tools", side_effect=call):
+            out = plugin_tasks.send_tasks(self.d, "fake", ids=[1])
+        self.assertEqual(out["errors"], [])
+        self.assertEqual([t["links"] for t in self.tasks()], [{}, {"fake": {"ref": "A-1", "url": None}}])
 
     def test_repeated_ids_send_once(self):
         self.plugin("fake", TOOL_EXT, servers=STDIO_FAKE)

@@ -1,15 +1,16 @@
 use crate::engine::Engine;
 use crate::meeting::{self, ClipRequest};
 use crate::menu::{MenuAction, is_meeting_folder};
+use crate::projects;
 use serde_json::{Map, Value, json};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tacito_core::brief::Goal;
 use tacito_core::commands::{self, Lane};
 use tacito_core::l10n::Phrase;
 use tacito_core::legacy::{self, Kind};
-use tacito_core::log;
 use tacito_core::process::Cancellation;
+use tacito_core::{log, project_store};
 
 type Answered = Result<Value, Phrase>;
 
@@ -82,6 +83,23 @@ impl Engine {
                 Some(clip) => self.play(clip, answer),
                 None => answer(self, Err(Phrase::verbatim("clip"))),
             },
+            "project.names" => {
+                let folder = Given(parameters).folder();
+                self.work(
+                    Lane::LiveRead,
+                    move || projects::names(&folder),
+                    move |engine, names| answer(engine, Ok(names)),
+                );
+            }
+            "project.choose" => {
+                let project = parameters.get("project").and_then(Value::as_str).map(str::to_owned);
+                self.choose_project(Given(parameters).folder(), move |_| Ok(project), answer);
+            }
+            "project.create" => {
+                let name = Given(parameters).text("name").to_owned();
+                let create = move |base: &Path| project_store::add(&name, base).map(Some);
+                self.choose_project(Given(parameters).folder(), create, answer);
+            }
             "calendar.add" => self.add_calendar(parameters, answer),
             "calendar.find" => self.find_calendars(parameters, answer),
             "pipeline.setup" => self.set_up_pipeline(answer),
@@ -207,6 +225,7 @@ impl Engine {
         match name {
             crate::engine::NOTES => self.hide_notebook(),
             crate::engine::MAIN | "voices" => self.recorder.stop_playback(),
+            crate::engine::NOTICE => self.notice_closed(),
             _ => {}
         }
     }
@@ -255,7 +274,7 @@ impl Engine {
             "calendar.remove" => self.remove_calendar(given.text("id")),
             "calendar.refresh" => self.refresh_calendars(),
             "preferences.set" => self.set_preferences(given.0),
-            "notice.open" => self.notified(given.text("id"), "open"),
+            "notice.answer" => self.notified(given.text("id"), given.text("action")),
             "error.dismiss" => self.last_error.clear(),
             "app.menu" => self.menu_call(given),
             _ => unknown(method),

@@ -18,6 +18,7 @@ struct MeetingDetailView: View {
                 .frame(maxWidth: .infinity)
                 Rectangle().fill(Color.hairline).frame(height: 1)
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                PlayerBar(player: model.player, alwaysShown: model.tab == .transcript)
             }
         }
     }
@@ -38,6 +39,9 @@ struct MeetingDetailView: View {
                 Button(L10n.text("Edit notes")) { model.onEditNotes() }
                 if model.header?.hasVoices == true {
                     Button(L10n.text("Voices: listen and name who is speaking")) { model.onOpenVoices() }
+                }
+                if let header = model.header, header.processing.canStartAgain {
+                    Button(L10n.text("Process again")) { model.onProcess(true) }.disabled(header.busy)
                 }
                 Button(L10n.text("Show in Finder")) { model.onOpenFolder() }
             } label: {
@@ -130,7 +134,7 @@ struct MeetingDetailView: View {
         switch model.tab {
         case .notes: NotesTabView(model: model)
         case .summary: SummaryTabView(model: model, panel: model.panel)
-        case .transcript: TranscriptTabView(model: model, panel: model.panel)
+        case .transcript: TranscriptTabView(model: model, panel: model.panel, player: model.player)
         }
     }
 }

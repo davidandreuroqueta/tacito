@@ -4,6 +4,7 @@ import contextlib
 import json
 import os
 import shutil
+import stat
 import tempfile
 import time
 from collections.abc import Callable, Iterator
@@ -13,7 +14,19 @@ from tacito import exclusive_lock
 LOCK_POLL_S = 0.5
 REPLACE_ATTEMPTS = 40
 REPLACE_POLL_S = 0.05
-NEW_FILE_MODE = 0o644
+NEW_FILE_MODE = 0o600
+OTHERS = 0o077
+
+
+def keep_private() -> None:
+    os.umask(OTHERS)
+
+
+def close_to_others(path: str) -> None:
+    with contextlib.suppress(OSError):
+        mode = stat.S_IMODE(os.stat(path).st_mode)
+        if mode & OTHERS:
+            os.chmod(path, mode & ~OTHERS)
 
 
 def replace_file(source: str, target: str) -> None:

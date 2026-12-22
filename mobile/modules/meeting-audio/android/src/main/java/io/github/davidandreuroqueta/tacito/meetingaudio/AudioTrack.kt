@@ -14,11 +14,13 @@ class AudioTrack(file: File) : Closeable {
   private val extractor = MediaExtractor().apply { setDataSource(file.path) }
   private val format: MediaFormat = selectAudio()
 
+  val type: String get() = requireNotNull(format.getString(MediaFormat.KEY_MIME))
+
   val seconds: Double
     get() = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) / 1e6 else 0.0
 
   fun decode(start: Double, longest: Double): Decoded {
-    val codec = MediaCodec.createDecoderByType(requireNotNull(format.getString(MediaFormat.KEY_MIME)))
+    val codec = MediaCodec.createDecoderByType(type)
     try {
       codec.configure(format, null, null, 0)
       codec.start()

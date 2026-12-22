@@ -86,14 +86,6 @@ def tool(name: str) -> str:
     return find_tool(name) or name
 
 
-def secret_store_name() -> str:
-    return {
-        System.MACOS: "Keychain",
-        System.LINUX: "system keyring",
-        System.WINDOWS: "Windows Credential Manager",
-    }[current()]
-
-
 def account() -> str:
     return os.environ.get("USERNAME" if current() is System.WINDOWS else "USER", "")
 

@@ -7,11 +7,15 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "tacito",
-    "locales": { "es": "./locales/es.json" },
+    "locales": {
+      "es": "./locales/es.json"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "io.github.davidandreuroqueta.tacito.mobile",
-      "config": { "usesNonExemptEncryption": false },
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "CFBundleLocalizations": ["en", "es"],
         "UTExportedTypeDeclarations": [
@@ -24,9 +28,21 @@
               "public.mime-type": ["application/vnd.tacito.meeting+zip"]
             }
           }
-        ]
+        ],
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Audio",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["public.audio"]
+          }
+        ],
+        "LSSupportsOpeningDocumentsInPlace": false,
+        "NSSupportsLiveActivities": true
       },
-      "entitlements": { "com.apple.developer.kernel.increased-memory-limit": true }
+      "entitlements": {
+        "com.apple.developer.kernel.increased-memory-limit": true
+      }
     },
     "android": {
       "package": "io.github.davidandreuroqueta.tacito.mobile",
@@ -42,19 +58,35 @@
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
-    "web": { "bundler": "metro", "output": "single" },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
     "plugins": [
       "expo-router",
       "expo-localization",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": ["audio/*"]
+          }
+        }
+      ],
       "expo-web-browser",
-      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-audio",
         {
           "microphonePermission": "Tácito records the conversation when you press Record. The audio stays on this phone until you share it.",
           "enableBackgroundRecording": true,
-          "enableBackgroundPlayback": false
+          "enableBackgroundPlayback": true
         }
       ],
       [
@@ -63,7 +95,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
           "backgroundColor": "#F6F6FA",
-          "dark": { "image": "./assets/splash-icon-dark.png", "backgroundColor": "#17171D" }
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#17171D"
+          }
         }
       ],
       [
@@ -74,9 +109,21 @@
             "extraProguardRules": "-keep class com.rnwhisper.** { *; }"
           }
         }
-      ]
+      ],
+      "expo-widgets",
+      "expo-app-intents"
     ],
-    "experiments": { "typedRoutes": true },
-    "extra": { "microsoft": { "clientId": "", "tenantId": "organizations" } }
+    "experiments": {
+      "typedRoutes": true,
+      "inlineModules": {
+        "watchedDirectories": ["app-intents"]
+      }
+    },
+    "extra": {
+      "microsoft": {
+        "clientId": "",
+        "tenantId": "organizations"
+      }
+    }
   }
 }

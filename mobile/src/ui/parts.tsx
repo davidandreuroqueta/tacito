@@ -10,7 +10,7 @@ import {
   type TextProps,
 } from "react-native";
 import { Icon, type IconName } from "@/ui/icon";
-import { GUTTER, useColors, type Colors } from "@/ui/theme";
+import { useColors, type Colors } from "@/ui/theme";
 
 const RIPPLE = { color: "#8080801f", foreground: true };
 
@@ -244,7 +244,6 @@ const styles = StyleSheet.create({
 
 export const layout = StyleSheet.create({
   fill: { flex: 1 },
-  page: { paddingHorizontal: GUTTER, paddingBottom: 32, gap: 24 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   across: { flexDirection: "row", alignItems: "center", gap: 10 },
 });

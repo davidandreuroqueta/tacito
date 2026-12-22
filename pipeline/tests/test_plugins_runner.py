@@ -32,15 +32,6 @@ def make_plugin(root, servers=None):
     return manifest.Plugin("demo", "0.1.0", "demo", root, (), (), servers or {}, (), "hash")
 
 
-def exits_within(pid, timeout):
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if not pid_alive(pid):
-            return True
-        time.sleep(0.02)
-    return False
-
-
 def pid_alive(pid):
     return not processes.is_gone(pid)
 
@@ -114,7 +105,7 @@ class CommandHookTests(support.IsolatedCase):
         self.assertIn("timed out", str(ctx.exception))
         with open(pid_file) as f:
             child = int(f.read())
-        self.assertTrue(exits_within(child, 3))
+        self.assertTrue(support.exits_within(child, 3))
 
     def test_output_over_limit_is_killed(self):
         with self.assertRaises(runner.HookError) as ctx:
@@ -177,7 +168,7 @@ class CommandHookTests(support.IsolatedCase):
         self.assertLess(time.monotonic() - start, 5)
         with open(pid_file) as f:
             child = int(f.read())
-        self.assertTrue(exits_within(child, 3))
+        self.assertTrue(support.exits_within(child, 3))
 
     def test_ok_false_carries_error(self):
         with self.assertRaises(runner.HookError) as ctx:
@@ -395,7 +386,7 @@ class EnvAndTimeoutTests(support.IsolatedCase):
         self.assertNotIn("LEAK_ME", env)
         windows = {*launch.WINDOWS_ENV, "PYTHONUTF8"} if os.name == "nt" else set()
         expected = {"HOME", "LOGNAME", "PATH", "SHELL", "TERM", "USER", "TOKEN", "TACITO_PLUGIN_STATE_DIR"}
-        self.assertLessEqual(set(env), expected | windows)
+        self.assertLessEqual(set(env), expected | windows | {"PYTHONDONTWRITEBYTECODE"})
 
 
 if __name__ == "__main__":

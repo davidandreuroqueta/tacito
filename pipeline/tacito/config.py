@@ -13,6 +13,7 @@ from tacito.config_types import check_types
 from tacito.json_types import JsonObject
 from tacito.legacy_config import LEGACY_CONFIG_DIR as LEGACY_CONFIG_DIR
 from tacito.legacy_config import LEGACY_DEFAULTS as LEGACY_DEFAULTS
+from tacito.messages import message
 
 CONFIG_DIR = platforms.config_dir()
 
@@ -43,19 +44,19 @@ def read_object(path: str) -> JsonObject:
     return doc
 
 
-def _reading_problem(error: OSError | ValueError) -> str:
+def _reading_problem(path: str, error: OSError | ValueError) -> str:
     if isinstance(error, json.JSONDecodeError):
-        return f"not valid JSON (line {error.lineno}, column {error.colno}: {error.msg})"
+        return message("config_not_json", path=path, line=error.lineno, column=error.colno, detail=error.msg)
     if isinstance(error, OSError):
-        return f"cannot be read ({error.strerror or type(error).__name__})"
-    return str(error)
+        return message("config_unreadable", path=path, detail=error.strerror or type(error).__name__)
+    return f"{path}: {error}"
 
 
 def _read_user_config(path: str, *, upgrade: Callable[[JsonObject], JsonObject]) -> JsonObject:
     try:
         doc = upgrade(legacy.upgrade("config", read_object(path)))
     except (OSError, ValueError) as e:
-        raise ConfigError(f"{path}: {_reading_problem(e)}") from e
+        raise ConfigError(_reading_problem(path, e)) from e
     check_types(doc, DEFAULTS)
     return doc
 

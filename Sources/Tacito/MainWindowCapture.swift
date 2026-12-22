@@ -4,12 +4,12 @@ import TacitoCore
 
 @MainActor
 enum MainWindowCapture {
-    static let total = 14
+    static let total = 14 + PhoneAndPlayerCapture.total
 
     static func run(in destination: URL) -> [String] {
         let today = Before.iso(Date(), timeZone: .current).prefix(10)
         var produced: [String] = []
-        for (name, prepare) in scenarios(String(today)) {
+        for (name, prepare) in scenarios(String(today)) + PhoneAndPlayerCapture.scenarios(String(today)) {
             let people = PeopleModel()
             let model = MainModel(people: people)
             model.userName = "Sam Taylor"
@@ -160,15 +160,15 @@ enum MainWindowCapture {
         let json = #"""
             [{"name": "linear", "version": "0.1.0", "description": "\#(L10n.fixture("Send meeting tasks to Linear"))", "status": "enabled", "hash": "h1",
               "scopes": ["meeting.meta", "tasks"],
-              "servers": [{"name": "linear", "kind": "http", "command": null, "url": "https://mcp.linear.app/mcp"}],
-              "hooks": [{"event": "task.send", "index": 0, "kind": "mcp_tool", "label": "Linear", "server": "linear", "tool": "save_issue", "command": null}],
+              "servers": [{"name": "linear", "kind": "http", "command": null, "url": "https://mcp.linear.app/mcp", "headers": ["Authorization"]}],
+              "hooks": [{"event": "task.send", "index": 0, "kind": "mcp_tool", "label": "Linear", "server": "linear", "tool": "save_issue", "input": "{\n  \"title\": \"{{task.text}}\"\n}", "command": null}],
               "user_config": [{"key": "LINEAR_API_KEY", "type": "string", "title": "Linear API key", "description": null, "sensitive": true, "required": true, "set": true, "value": null},
                               {"key": "TEAM", "type": "string", "title": "\#(L10n.fixture("Team name or key for new issues"))", "description": null, "sensitive": false, "required": true, "set": true, "value": "ACME"}],
               "last_error": null},
              {"name": "issue-keys", "version": "0.1.0", "description": "\#(L10n.fixture("Shows a card when someone mentions an issue key such as ACME-12 during a meeting."))", "status": "disabled", "hash": "h2",
               "scopes": ["segments"],
               "servers": [{"name": "keys", "kind": "stdio", "command": "uv run --script ${PLUGIN_ROOT}/server.py", "url": null}],
-              "hooks": [{"event": "live.segments", "index": 0, "kind": "mcp_tool", "label": null, "server": "keys", "tool": "card_for_key", "command": null}],
+              "hooks": [{"event": "live.segments", "index": 0, "kind": "mcp_tool", "label": null, "server": "keys", "tool": "card_for_key", "input": "{\n  \"key\": \"{{match}}\"\n}", "match": "\\b[A-Z][A-Z0-9]{1,9}-\\d{1,6}\\b", "command": null}],
               "user_config": [], "last_error": null},
              {"name": "brief-to-file", "version": "0.1.0", "description": "\#(L10n.fixture("Writes the daily brief to brief.txt in the plugin's data folder."))", "status": "disabled", "hash": "h3",
               "scopes": ["summary"], "servers": [], 
@@ -176,6 +176,11 @@ enum MainWindowCapture {
               "user_config": [],
               "last_error": null}]
             """#
-        return (try? JSONDecoder().decode([PluginInfo].self, from: Data(json.utf8))) ?? []
+        let bundled = Dictionary(uniqueKeysWithValues: SettingsCapture.catalog().map { ($0.name, $0.display) })
+        return ((try? JSONDecoder().decode([PluginInfo].self, from: Data(json.utf8))) ?? []).map { plugin in
+            var shown = plugin
+            shown.display = bundled[plugin.name] ?? plugin.display
+            return shown
+        }
     }
 }

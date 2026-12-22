@@ -167,6 +167,25 @@ class Handle(support.IsolatedCase):
         with open(os.path.join(self.library, self.files()[0]), encoding="utf-8") as f:
             self.assertIn("More", f.read())
 
+    def test_another_meeting_with_the_same_name_is_kept_apart(self):
+        first, second = MEETING, {**MEETING, "id": "another"}
+        hook.handle(self.envelope(meeting=first))
+        hook.handle(self.envelope(meeting=second))
+        weekly = "alice/2030-01/2030-01-02 1030 Weekly sync"
+        self.assertEqual(self.files(), [f"{weekly} (2).md", f"{weekly}.md"])
+        hook.handle(self.envelope(meeting=second))
+        self.assertEqual(self.files(), [f"{weekly} (2).md", f"{weekly}.md"])
+        hook.handle(self.envelope(meeting={**first, "title": "Budget review"}))
+        self.assertEqual(self.files(), ["alice/2030-01/2030-01-02 1030 Budget review.md", f"{weekly} (2).md"])
+
+    def test_a_file_that_is_not_of_the_meeting_is_never_removed(self):
+        hook.handle(self.envelope())
+        path = os.path.join(self.library, self.files()[0])
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("written by a person")
+        hook.handle(self.envelope(meeting={**MEETING, "title": "Budget review"}))
+        self.assertEqual(len(self.files()), 2)
+
     def test_a_new_title_moves_the_file(self):
         hook.handle(self.envelope())
         hook.handle(self.envelope(meeting={**MEETING, "title": "Budget review"}))

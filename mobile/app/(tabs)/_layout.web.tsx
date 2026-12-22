@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/ui/icon";
 import { useColors } from "@/ui/theme";
 
 const TABS: { name: string; label: TextKey; icon: IconName }[] = [
-  { name: "index", label: "meetings", icon: "meetings" },
+  { name: "(meetings)", label: "meetings", icon: "meetings" },
   { name: "projects", label: "projects", icon: "folder" },
   { name: "settings", label: "settings", icon: "settings" },
 ];

@@ -10,14 +10,13 @@ import java.nio.ByteBuffer
 private const val LARGEST_SAMPLE = 1 shl 16
 
 fun remux(source: File, destination: File) {
-  val partial = File(destination.path + ".tmp")
   val extractor = MediaExtractor().apply { setDataSource(source.path) }
   try {
     val track = (0 until extractor.trackCount).first {
       extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
     }
     extractor.selectTrack(track)
-    val muxer = MediaMuxer(partial.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+    val muxer = MediaMuxer(destination.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
     try {
       val output = muxer.addTrack(extractor.getTrackFormat(track))
       muxer.start()
@@ -29,7 +28,6 @@ fun remux(source: File, destination: File) {
   } finally {
     extractor.release()
   }
-  check(partial.renameTo(destination)) { "could not save ${destination.name}" }
 }
 
 private fun copySamples(extractor: MediaExtractor, muxer: MediaMuxer, output: Int) {

@@ -10,10 +10,12 @@ public enum Live {
     public static let budget: Double = 120
     public static let minFreeMemory = 25
 
-    public static func arguments(folder: String, mode: LiveMode, question: String?) -> [String] {
-        var arguments = ["live", folder, "--mode", mode.rawValue]
-        if mode == .free, let question { arguments += ["--question", question] }
-        return arguments
+    public static func arguments(folder: String, mode: LiveMode) -> [String] {
+        ["live", folder, "--mode", mode.rawValue] + (mode == .free ? ["--question", PipelineCommand.fromInput] : [])
+    }
+
+    public static func input(mode: LiveMode, question: String?) -> Data? {
+        mode == .free ? question.map(Assistant.input) : nil
     }
 
     public static func readAnswers(_ data: Data) -> [LiveAnswer] {

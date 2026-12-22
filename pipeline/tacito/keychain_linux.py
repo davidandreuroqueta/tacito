@@ -10,8 +10,12 @@ if TYPE_CHECKING:
 SECRET_SERVICE_BACKEND = "keyring.backends.SecretService"
 
 
+def handles(backend: KeyringBackend) -> bool:
+    return type(backend).__module__ == SECRET_SERVICE_BACKEND
+
+
 def lacks(backend: KeyringBackend, service: str, account: str) -> bool:
-    if type(backend).__module__ != SECRET_SERVICE_BACKEND:
+    if not handles(backend):
         return False
     library = importlib.import_module("secretstorage")
     with closing(library.dbus_init()) as connection:

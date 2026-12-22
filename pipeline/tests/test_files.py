@@ -39,10 +39,18 @@ class AtomicWriteTests(support.IsolatedCase):
     def test_rewriting_keeps_the_mode_of_the_existing_file(self):
         path = os.path.join(self.tmp, "x.md")
         files.write_text_atomic(path, "a")
-        support.assert_mode(self, path, files.NEW_FILE_MODE)
-        os.chmod(path, 0o600)
-        files.write_text_atomic(path, "b")
         support.assert_mode(self, path, 0o600)
+        os.chmod(path, 0o640)
+        files.write_text_atomic(path, "b")
+        support.assert_mode(self, path, 0o640)
+
+    def test_closing_a_path_to_others_keeps_what_the_user_can_do(self):
+        path = os.path.join(self.tmp, "x.sh")
+        files.write_text_atomic(path, "a")
+        os.chmod(path, 0o755)
+        files.close_to_others(path)
+        support.assert_mode(self, path, 0o700)
+        files.close_to_others(os.path.join(self.tmp, "missing"))
 
 
 class FileLockTests(support.IsolatedCase):

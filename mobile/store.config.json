@@ -1,0 +1,54 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 David Andreu Roqueta",
+    "categories": ["PRODUCTIVITY", "BUSINESS"],
+    "info": {
+      "en-US": {
+        "title": "Tácito: meeting recorder",
+        "subtitle": "Transcribed on your phone",
+        "promoText": "Record a conversation, read it minutes later and keep it to yourself: everything happens on the phone.",
+        "description": "Tácito records in-person conversations and writes them down on your phone. No account, no server, nobody else listening.\n\nPress Record, put the phone on the table and talk. Take notes while you listen: each line keeps its minute. When you finish, the phone writes the transcript by itself, with no connection.\n\nWHAT IT DOES\n• Records with the screen locked, with the time, Pause and Finish on the locked screen and in the Dynamic Island.\n• Transcribes on the phone in 25 European languages, English and Spanish among them.\n• Writes a summary with decisions and tasks on iPhones with Apple Intelligence.\n• Plays the audio while the text follows it. Tap a paragraph to hear it.\n• Marks the moments that matter with one tap.\n• Finds any word in your titles, notes and transcripts.\n• Files meetings by project.\n• Takes audio files from other apps and transcribes them too.\n• Starts from Siri, Shortcuts or the Action button.\n\nIT IS YOURS\nThe audio, the text and the notes stay on your phone until you share them. There are no ads and no telemetry. A deleted meeting can be recovered for 30 days. The code is open, so anyone can check all this.\n\nWITH YOUR COMPUTER\nSend a meeting to Tácito for Mac, Windows or Linux, which is free. It tells the voices apart, writes a longer summary and files the meeting with the rest.\n\nGOOD TO KNOW\n• The first time, the app downloads the transcriber (356 MB).\n• It does not record phone calls or calls in other apps. Phones do not allow it.\n• Let everyone know that you are recording.",
+        "keywords": [
+          "transcribe",
+          "notes",
+          "voice",
+          "memo",
+          "minutes",
+          "summary",
+          "dictation",
+          "interview",
+          "offline",
+          "private",
+          "audio",
+          "text"
+        ],
+        "marketingUrl": "https://github.com/davidandreuroqueta/tacito",
+        "supportUrl": "https://github.com/davidandreuroqueta/tacito/issues",
+        "privacyPolicyUrl": "https://github.com/davidandreuroqueta/tacito/blob/main/docs/privacy.md"
+      },
+      "es-ES": {
+        "title": "Tácito: graba reuniones",
+        "subtitle": "Transcritas en tu móvil",
+        "promoText": "Graba una conversación, léela a los pocos minutos y quédatela para ti: todo ocurre en el móvil.",
+        "description": "Tácito graba conversaciones en persona y las pasa a texto en tu móvil. Sin cuenta, sin servidor y sin que nadie más escuche.\n\nPulsa Grabar, deja el móvil en la mesa y habla. Toma notas mientras escuchas: cada línea guarda su minuto. Al terminar, el móvil escribe la transcripción él solo, sin conexión.\n\nQUÉ HACE\n• Graba con la pantalla bloqueada, con el tiempo, Pausar y Terminar en la pantalla de bloqueo y en la Dynamic Island.\n• Transcribe en el móvil en 25 idiomas europeos, entre ellos español e inglés.\n• Escribe un resumen con decisiones y tareas en los iPhone con Apple Intelligence.\n• Reproduce el audio mientras el texto lo sigue. Toca un párrafo para oírlo.\n• Marca con un toque los momentos que importan.\n• Encuentra cualquier palabra en tus títulos, notas y transcripciones.\n• Ordena las reuniones por proyecto.\n• Acepta archivos de audio de otras apps y también los transcribe.\n• Empieza desde Siri, Atajos o el botón de acción.\n\nES TUYO\nEl audio, el texto y las notas se quedan en tu móvil hasta que tú los compartes. No hay anuncios ni telemetría. Una reunión eliminada se puede recuperar durante 30 días. El código es abierto, así que cualquiera puede comprobarlo.\n\nCON TU ORDENADOR\nEnvía una reunión a Tácito para Mac, Windows o Linux, que es gratis. Allí separa las voces, escribe un resumen más largo y guarda la reunión con las demás.\n\nCONVIENE SABER\n• La primera vez, la app descarga el transcriptor (356 MB).\n• No graba llamadas de teléfono ni de otras apps. Los móviles no lo permiten.\n• Avisa a todos de que estás grabando.",
+        "keywords": [
+          "transcribir",
+          "notas",
+          "voz",
+          "grabadora",
+          "acta",
+          "resumen",
+          "dictado",
+          "entrevista",
+          "privado",
+          "audio",
+          "texto"
+        ],
+        "marketingUrl": "https://github.com/davidandreuroqueta/tacito",
+        "supportUrl": "https://github.com/davidandreuroqueta/tacito/issues",
+        "privacyPolicyUrl": "https://github.com/davidandreuroqueta/tacito/blob/main/docs/privacy.md"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { AppState } from "react-native";
-import { library, session } from "@/state/app";
+import { library, session, summaries } from "@/state/app";
 import { canTranscribe, interrupt, letGo, listen, slice } from "@/transcription/engine";
 import { modelState, onModelChange } from "@/transcription/download";
 import { TranscriptionQueue } from "@/transcription/queue";
@@ -14,8 +14,17 @@ const allowed = (): boolean =>
 
 export const queue = new TranscriptionQueue(
   library,
-  (folder, onProgress) =>
-    transcribe(library, folder, ROOM, { slice, listen, keepGoing: allowed }, onProgress),
+  async (folder, onProgress) => {
+    const outcome = await transcribe(
+      library,
+      folder,
+      ROOM,
+      { slice, listen, keepGoing: allowed },
+      onProgress,
+    );
+    if (outcome === "finished") void summaries.write(folder);
+    return outcome;
+  },
   allowed,
 );
 

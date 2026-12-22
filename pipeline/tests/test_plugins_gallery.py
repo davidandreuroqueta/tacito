@@ -8,6 +8,7 @@ import support
 from test_plugins_cli import CliCase
 from test_plugins_manifest import write_plugin
 
+from tacito import keychain
 from tacito.plugins import display, gallery, manifest, state
 
 BUNDLED = {"apple-notes", "linear", "sharepoint", "brief-to-file", "issue-keys"}
@@ -105,6 +106,41 @@ class Uninstalling(GalleryCase):
         self.assertTrue(os.path.isdir(data))
         self.assertEqual(state.status(p), state.Status.DISABLED)
 
+    def test_uninstall_deletes_the_keys_of_the_plugin_and_no_others(self):
+        keyring = fake_keyring.install(self)
+        self.cli("install", "linear")
+        self.cli("config", "linear", "LINEAR_API_KEY", stdin="fake-value\n")
+        token = {"type": "string", "title": "Token", "sensitive": True}
+        write_plugin(self.dir, "tracker", {"api": 1, "userConfig": {"TOKEN": token}})
+        self.assertEqual(self.cli("config", "tracker", "TOKEN", stdin="other-value\n")[0], 0)
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertEqual(list(keyring.values().values()), ["other-value"])
+
+    def test_uninstall_deletes_the_keys_an_edited_copy_declares(self):
+        keyring = fake_keyring.install(self)
+        extra = {"type": "string", "title": "Extra", "sensitive": True}
+        write_plugin(self.dir, "linear", {"api": 1, "userConfig": {"EXTRA": extra}})
+        self.assertEqual(self.cli("config", "linear", "EXTRA", stdin="fake-value\n")[0], 0)
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertEqual(keyring.values(), {})
+
+    def test_a_copy_that_cannot_be_read_is_still_uninstalled(self):
+        write_plugin(self.dir, "linear", {"api": 1, "tint": "red"})
+        self.assertEqual(self.cli("uninstall", "linear")[0], 0)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "linear")))
+
+    def test_a_key_that_cannot_be_deleted_leaves_the_plugin_there_and_off(self):
+        self.cli("install", "linear")
+        p = manifest.load_plugin(os.path.join(self.dir, "linear"))
+        state.enable(p, p.manifest_hash)
+        self.cli("config", "linear", "LINEAR_API_KEY", stdin="fake-value\n")
+        with mock.patch.object(keychain, "delete", side_effect=keychain.KeychainError("it is locked")):
+            code, out, _ = self.cli("uninstall", "linear")
+        self.assertEqual(code, 1)
+        self.assertIn("could not delete LINEAR_API_KEY", out["error"])
+        self.assertTrue(os.path.isdir(p.root))
+        self.assertEqual(state.status(p), state.Status.DISABLED)
+
     def test_a_symlinked_plugin_loses_only_the_link(self):
         os.makedirs(self.dir)
         source = os.path.join(gallery.bundled_dir(), "linear")
@@ -135,6 +171,27 @@ class Listing(GalleryCase):
             (tracker["source"], tracker["display_name"], tracker["summary"], tracker["tint"], tracker["readme"]),
             ("custom", "Tracker", "demo", "#112233", None),
         )
+        self.assertEqual([plugins[name]["modified"] for name in ("linear", "tracker")], [False, False])
+
+    def origin(self, name):
+        plugin = next(p for p in self.cli("list", "--json")[1]["plugins"] if p["name"] == name)
+        return plugin["source"], plugin["modified"]
+
+    def test_a_plugin_that_only_takes_the_name_of_a_bundled_one_is_not_bundled(self):
+        write_plugin(self.dir, "linear", {"api": 1, "author": "Tácito"})
+        self.assertEqual(self.origin("linear"), ("custom", True))
+
+    def test_an_edited_copy_of_a_bundled_plugin_is_not_bundled(self):
+        self.cli("install", "issue-keys")
+        self.assertEqual(self.origin("issue-keys"), ("bundled", False))
+        with open(os.path.join(self.dir, "issue-keys", "server.py"), "a", encoding="utf-8") as f:
+            f.write("changed = True\n")
+        self.assertEqual(self.origin("issue-keys"), ("custom", True))
+
+    def test_a_link_to_the_bundled_folder_is_bundled(self):
+        os.makedirs(self.dir)
+        os.symlink(os.path.join(gallery.bundled_dir(), "linear"), os.path.join(self.dir, "linear"))
+        self.assertEqual(self.origin("linear"), ("bundled", False))
 
 
 class DisplayFields(support.IsolatedCase):
@@ -216,7 +273,7 @@ class DisplayFields(support.IsolatedCase):
         for path in gallery.bundled_folders():
             with self.subTest(path=path):
                 self.assertEqual(manifest.load_plugin(path).display.author, "Tácito")
-        self.assertEqual(gallery.bundled_names(), frozenset(BUNDLED))
+        self.assertEqual({os.path.basename(path) for path in gallery.bundled_folders()}, BUNDLED)
 
 
 if __name__ == "__main__":

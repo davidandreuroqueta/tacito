@@ -81,15 +81,15 @@ struct CommitField: View {
     var width: CGFloat = 240
     var secure = false
     let commit: (String) -> Void
-    @State private var text = ""
+    @State private var edit = FieldEdit()
     @FocusState private var focused: Bool
 
     var body: some View {
         Group {
             if secure {
-                SecureField(placeholder, text: $text)
+                SecureField(placeholder, text: $edit.text)
             } else {
-                TextField(placeholder, text: $text)
+                TextField(placeholder, text: $edit.text)
             }
         }
         .textFieldStyle(.plain).font(.text(13)).focused($focused)
@@ -99,18 +99,22 @@ struct CommitField: View {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .strokeBorder(focused ? Color.ink.opacity(0.3) : Color.clear)
         )
-        .onSubmit(save)
-        .onChange(of: focused) { _, now in if !now { save() } }
-        .onAppear { text = value }
-        .onChange(of: value) { _, now in if !focused { text = now } }
+        .onSubmit { save(edit.submit(over: value)) }
+        .onReceive(NotificationCenter.default.publisher(for: .saveFields)) { _ in save(edit.submit(over: value)) }
+        .onChange(of: focused) { _, now in if !now { save(edit.leave()) } }
+        .onAppear { edit = FieldEdit(value, keepsSpaces: secure) }
+        .onChange(of: value) { _, now in edit.show(now) }
     }
 
-    private func save() {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed != value else { return }
-        commit(trimmed)
-        if secure { text = "" }
+    private func save(_ typed: String?) {
+        guard let typed else { return }
+        commit(typed)
+        if secure { edit.clear() }
     }
+}
+
+extension Notification.Name {
+    static let saveFields = Notification.Name("tacito.saveFields")
 }
 
 struct PillButton: View {

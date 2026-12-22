@@ -44,7 +44,8 @@ fn silence(output: &str, code: i32) -> Phrase {
 
 fn reason(answer: &Value) -> Phrase {
     if let Some(error) = answer.get("error").and_then(Value::as_str).filter(|error| !error.is_empty()) {
-        return Phrase::verbatim(error);
+        let english = answer.get("error_en").and_then(Value::as_str).unwrap_or(error);
+        return Phrase { text: error.into(), english: english.into() };
     }
     let errors = answer.get("errors").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     let reasons: Vec<&str> =

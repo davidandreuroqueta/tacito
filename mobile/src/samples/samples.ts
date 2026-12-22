@@ -1,4 +1,5 @@
 import type { Paragraph } from "@/meetings/notes";
+import type { Summary } from "@/meetings/summary";
 import type { Project } from "@/projects/projects";
 import { SAMPLE_WORDS } from "@/samples/words";
 
@@ -17,6 +18,7 @@ type Sample = {
   seconds: number;
   notes: Paragraph[];
   turns: { start: number; end: number; text: string }[];
+  summary?: Summary;
   sentAs?: string;
 };
 
@@ -36,6 +38,7 @@ export const SAMPLE_MEETINGS: Sample[] = [
     seconds: 2520,
     notes: SAMPLE_WORDS.notes.map(([at, text]) => ({ t: at, text })),
     turns: spoken,
+    summary: { title: visit, ...SAMPLE_WORDS.summary },
   },
   { title: kickoff, project: "Globex", minutesAgo: 4 * HOUR, seconds: 1860, notes: [], turns: spoken },
   {

@@ -1,8 +1,9 @@
 import { memoryFiles } from "@/files/memoryFiles";
 import { Library } from "@/meetings/library";
 import { cleanTitle, clock, folderName, isoLocal, longClock } from "@/meetings/names";
-import { notesDocument, paragraphsOf, withoutParagraph, writtenAt } from "@/meetings/notes";
-import { turnsIn, turnsOf } from "@/meetings/transcript";
+import { marked, notesDocument, paragraphsOf, withoutParagraph, writtenAt } from "@/meetings/notes";
+import { turnAt, turnsIn, turnsOf } from "@/meetings/transcript";
+import { Search } from "@/meetings/search";
 import { Projects, isFolderLink } from "@/projects/projects";
 import { SettingsStore } from "@/settings/settings";
 
@@ -53,7 +54,62 @@ describe("notes", () => {
   });
 });
 
+describe("marks", () => {
+  it("takes the empty last line, or adds one, and leaves the next ready", () => {
+    const [mark, next] = [
+      { t: 65, text: "Important" },
+      { t: 0, text: "" },
+    ];
+    expect(marked([next], "Important", 65)).toEqual([mark, next]);
+    expect(marked([{ t: 3, text: "One" }], "Important", 65)).toEqual([{ t: 3, text: "One" }, mark, next]);
+  });
+});
+
+describe("search", () => {
+  const filled = (): Library => {
+    const meetings = library();
+    const visit = meetings.begin(START, VISIT);
+    meetings.recorded(visit, 600);
+    meetings.saveNotes(visit, [{ t: 30, text: "- Ask for the catálogo" }]);
+    const said = turnsOf([{ start: 90, end: 95, text: "The office of Málaga opens in May." }], "Room");
+    meetings.transcribed(visit, said, "test");
+    const coffee = meetings.begin(new Date(2026, 11, 4), { ...VISIT, title: "Coffee", project: "" });
+    meetings.recorded(coffee, 60);
+    return meetings;
+  };
+
+  it("looks in titles, projects, notes and words, without caring for accents", () => {
+    const meetings = filled();
+    const search = new Search(meetings);
+    const find = (typed: string) => search.find(typed, meetings.meetings());
+    expect(find(" ").map(({ meeting }) => meeting.title)).toEqual(["Coffee", "Visit to Acme"]);
+    expect(find("cofféE").map(({ meeting }) => meeting.title)).toEqual(["Coffee"]);
+    expect(find("acme")).toHaveLength(1);
+    expect(find("catalogo")[0]?.said).toEqual({ text: "Ask for the catálogo", at: 30 });
+    expect(find("malaga")[0]?.said).toEqual({ text: "The office of Málaga opens in May.", at: 90 });
+    expect(find("nowhere")).toEqual([]);
+  });
+
+  it("shows only what surrounds the word", () => {
+    const meetings = library();
+    const folder = meetings.begin(START, VISIT);
+    const text = `${"before ".repeat(20)}budget ${"after ".repeat(20)}`.trim();
+    meetings.transcribed(folder, [{ start: 5, end: 9, speaker: "Room", text, track: "room" }], "test");
+    const said = new Search(meetings).find("budget", meetings.meetings())[0]?.said?.text ?? "";
+    expect(said).toMatch(/^….*budget.*…$/);
+    expect(said.length).toBeLessThan(140);
+  });
+});
+
 describe("transcript", () => {
+  it("knows the turn of a moment", () => {
+    const turns = turnsIn([
+      { start: 2, end: 5, text: "One" },
+      { start: 8, end: 9, text: "Two" },
+    ]);
+    expect([1, 2, 7, 8, 60].map((seconds) => turnAt(turns, seconds))).toEqual([-1, 0, 0, 1, 1]);
+  });
+
   it("splits passages into sentences with their share of the time", () => {
     const long = `${"a".repeat(199)}.`;
     const turns = turnsOf([{ start: 10, end: 30, text: `${long} ${long}` }], "Room");
@@ -155,6 +211,24 @@ describe("library", () => {
   });
 });
 
+describe("recently deleted", () => {
+  it("hides a deleted meeting, counts its days and brings it back", () => {
+    const meetings = library();
+    const folder = meetings.begin(START, VISIT);
+    meetings.recorded(folder, 60);
+    meetings.throwAway(folder, new Date(2026, 11, 10, 12));
+    expect(meetings.meetings()).toEqual([]);
+    const [thrown] = meetings.deleted();
+    if (!thrown) throw new Error("the deleted meeting is missing");
+    expect(meetings.daysLeft(thrown, new Date(2026, 11, 10, 18))).toBe(30);
+    expect(meetings.daysLeft(thrown, new Date(2026, 11, 30, 12))).toBe(10);
+    expect(meetings.daysLeft(thrown, new Date(2027, 1, 1))).toBe(0);
+    meetings.recover(folder);
+    expect([meetings.deleted(), meetings.meetings().length]).toEqual([[], 1]);
+    expect(meetings.meta(folder).phone).toEqual({ id: "one", system: "ios" });
+  });
+});
+
 describe("projects and settings", () => {
   it("keeps projects by name and checks their link", () => {
     const projects = new Projects(memoryFiles());
@@ -173,8 +247,9 @@ describe("projects and settings", () => {
   it("includes the audio until told otherwise", () => {
     const files = memoryFiles();
     const settings = new SettingsStore(files);
-    expect(settings.current()).toEqual({ name: "", shareAudio: true });
+    const untouched = { name: "", shareAudio: true, backup: false, welcomed: false };
+    expect(settings.current()).toEqual(untouched);
     settings.change({ name: "Sam", shareAudio: false });
-    expect(new SettingsStore(files).current()).toEqual({ name: "Sam", shareAudio: false });
+    expect(new SettingsStore(files).current()).toEqual({ ...untouched, name: "Sam", shareAudio: false });
   });
 });

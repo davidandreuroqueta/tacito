@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState, useSyncExternalStore } from "react";
-import { ScrollView } from "react-native";
 import { t } from "@/i18n/texts";
 import type { Meeting } from "@/meetings/meta";
 import { isFolderLink, type Project } from "@/projects/projects";
@@ -13,7 +12,8 @@ import { shareMarkdown } from "@/sharing/share";
 import { library, projects, settings } from "@/state/app";
 import { useMeeting, useProjects, useSettings } from "@/state/hooks";
 import { Field } from "@/ui/field";
-import { Button, Group, layout, Notice, Row } from "@/ui/parts";
+import { Page } from "@/ui/page";
+import { Button, Group, Notice, Row } from "@/ui/parts";
 
 const graph = new Graph((url, init) => fetch(url, init), accessToken);
 
@@ -99,12 +99,7 @@ export default function SendToSharePoint() {
   if (!meeting) return null;
   const path = project && name ? `${project.name}/${pathOf(destinationOf(meeting, name))}` : undefined;
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[layout.page, { paddingTop: 16 }]}
-      keyboardShouldPersistTaps="handled"
-    >
+    <Page automaticallyAdjustKeyboardInsets>
       <ProjectList
         selected={meeting.project}
         onSelect={(chosen) => {
@@ -120,6 +115,6 @@ export default function SendToSharePoint() {
         </Group>
       )}
       {project && name && <Action meeting={meeting} project={project} person={name} />}
-    </ScrollView>
+    </Page>
   );
 }

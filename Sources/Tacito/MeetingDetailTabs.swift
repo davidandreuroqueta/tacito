@@ -38,14 +38,28 @@ struct SummaryTabView: View {
                     .frame(maxWidth: .infinity)
             }
         } else {
-            EmptyState(
+            missing.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).padding(.top, 24)
+        }
+    }
+
+    private var missing: EmptyState {
+        let header = model.header
+        switch header?.busy == true ? nil : header?.processing.problem {
+        case .summary(let reason):
+            return EmptyState(
+                symbol: "exclamationmark.triangle", title: L10n.text("The summary failed"), text: reason,
+                button: L10n.text("Retry"), action: { model.onProcess(false) })
+        case .transcription(let reason):
+            return EmptyState(
+                symbol: "exclamationmark.triangle", title: L10n.text("The transcription failed"), text: reason,
+                button: L10n.text("Process again"), action: { model.onProcess(true) })
+        case nil:
+            return EmptyState(
                 symbol: "sparkles", title: L10n.text("No summary yet"),
-                text: model.header?.state == "transcribed"
+                text: header?.processing.state == .transcribed
                     ? L10n.text("The summary is made after the transcript. Ask Tácito on the right in the meantime.")
                     : L10n.text("I will write it when the meeting is transcribed."),
-                button: nil, action: {}
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).padding(.top, 24)
+                button: nil, action: {})
         }
     }
 }

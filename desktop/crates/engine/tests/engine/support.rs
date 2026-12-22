@@ -282,6 +282,11 @@ impl World {
         serde_json::from_slice(&fs::read(folder.join("meta.json")).unwrap()).unwrap()
     }
 
+    pub fn notice(&self) -> Option<Value> {
+        let seen = self.seen.borrow();
+        seen.windows.iter().rfind(|(name, _)| name == "notice").map(|(_, arguments)| arguments.clone())
+    }
+
     pub fn capturing(&mut self) {
         self.until("capturing", |world| world.engine.active.as_ref().is_some_and(|active| active.capturing));
     }

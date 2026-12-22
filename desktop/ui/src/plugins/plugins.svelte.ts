@@ -6,6 +6,7 @@ import { fields, flag, rows, text } from "../lib/read";
 export class Plugins {
   opened = $state<string>();
   reviewing = $state<string>();
+  removing = $state<string>();
   busy = $state<string[]>([]);
   readError = $state("");
   catalogError = $state("");
@@ -62,8 +63,14 @@ export class Plugins {
     void this.change(name, "plugins.install");
   }
 
+  close(): void {
+    this.opened = undefined;
+    this.removing = undefined;
+  }
+
   uninstall(name: string): void {
     this.reviewing = undefined;
+    this.removing = undefined;
     void this.change(name, "plugins.uninstall");
   }
 

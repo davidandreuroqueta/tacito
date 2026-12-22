@@ -8,6 +8,7 @@ mod engine;
 mod meeting;
 mod menu;
 mod notebook;
+mod projects;
 mod question;
 mod recording;
 mod setup;

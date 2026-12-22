@@ -161,6 +161,10 @@ def recorded_file(folder: str, track: str, ext: str) -> str | None:
     return _first_existing(folder, [f"{track}.{ext}"])
 
 
+def recorded_files(folder: str, ext: str) -> list[str]:
+    return [found for track in TRACKS if (found := recorded_file(folder, track, ext))]
+
+
 def track_source(folder: str, track: str) -> str | None:
     return _first_existing(folder, [f"{track}{mark}.{ext}" for mark in (_RECOVERED, "") for ext in ("wav", "m4a")])
 

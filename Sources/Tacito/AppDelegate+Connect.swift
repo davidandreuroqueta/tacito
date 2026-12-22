@@ -21,6 +21,7 @@ extension AppDelegate {
         }
         prompts.prepare()
         connectProjects()
+        connectImports()
     }
 
     func connectProjects() {

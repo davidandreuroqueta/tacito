@@ -13,6 +13,7 @@ const REFRESH_KEY = "microsoft-refresh-token";
 const USER_KEY = "microsoft-user";
 const SCOPES = ["openid", "profile", "offline_access", "https://graph.microsoft.com/Files.ReadWrite.All"];
 const EARLY_MS = 60_000;
+const ONLY_HERE = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 
 const microsoft = asObject(asObject(Constants.expoConfig?.extra).microsoft);
 const clientId = asText(microsoft.clientId);
@@ -52,7 +53,7 @@ function nameIn(idToken: string | undefined): string {
 
 async function keep(answer: TokenResponse): Promise<string> {
   access = { token: answer.accessToken, until: Date.now() + (answer.expiresIn ?? 0) * 1000 - EARLY_MS };
-  if (answer.refreshToken) await SecureStore.setItemAsync(REFRESH_KEY, answer.refreshToken);
+  if (answer.refreshToken) await SecureStore.setItemAsync(REFRESH_KEY, answer.refreshToken, ONLY_HERE);
   return answer.accessToken;
 }
 
@@ -74,7 +75,7 @@ export async function signIn(): Promise<boolean> {
   );
   await keep(answer);
   const name = nameIn(answer.idToken);
-  await SecureStore.setItemAsync(USER_KEY, name);
+  await SecureStore.setItemAsync(USER_KEY, name, ONLY_HERE);
   setUser(name);
   return true;
 }

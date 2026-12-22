@@ -26,9 +26,13 @@ public final class MeetingAudioModule: Module {
       ]
     }
 
-    AsyncFunction("keepOutOfBackup") { (path: URL) in
+    AsyncFunction("allowHaptics") {
+      try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+    }
+
+    AsyncFunction("setInBackup") { (path: URL, included: Bool) in
       var values = URLResourceValues()
-      values.isExcludedFromBackup = true
+      values.isExcludedFromBackup = !included
       var url = path
       try url.setResourceValues(values)
     }

@@ -178,12 +178,7 @@ impl Engine {
         let chosen = events.first().cloned();
         self.question = Question { app: app.to_owned(), events, chosen, asked: true, picked: false };
         let facts = self.desktop.facts();
-        let notifications = checks::notifications_work(&facts);
-        let (panel, notification) = match self.config.prompt {
-            PromptMode::Panel => (true, false),
-            PromptMode::Notification => (!notifications, notifications),
-            PromptMode::Auto | PromptMode::Both => (true, notifications),
-        };
+        let (panel, notification) = self.panel_and_notification();
         log!("question: {app} (panel={panel} notification={notification})");
         if panel {
             self.show(PROMPT, json!({"kind": "question"}));
@@ -202,6 +197,15 @@ impl Engine {
                 actions,
                 urgent: true,
             });
+        }
+    }
+
+    pub fn panel_and_notification(&self) -> (bool, bool) {
+        let notifications = checks::notifications_work(&self.desktop.facts());
+        match self.config.prompt {
+            PromptMode::Panel => (true, false),
+            PromptMode::Notification => (!notifications, notifications),
+            PromptMode::Auto | PromptMode::Both => (true, notifications),
         }
     }
 

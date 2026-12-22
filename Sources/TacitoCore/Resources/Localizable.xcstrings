@@ -2401,6 +2401,156 @@
         }
       }
     },
+    "Import a meeting from the phone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar una reunión del móvil…"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar"
+          }
+        }
+      }
+    },
+    "Choose the meetings you shared from the phone (.tacito files).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige las reuniones que compartiste desde el móvil (archivos .tacito)."
+          }
+        }
+      }
+    },
+    "Drop the meeting here to import it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta aquí la reunión para importarla"
+          }
+        }
+      }
+    },
+    "Importing “%@” from the phone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importando «%@» del móvil…"
+          }
+        }
+      }
+    },
+    "Importing “%@” from the phone (%lld of %lld)…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importando «%@» del móvil (%lld de %lld)…"
+          }
+        }
+      }
+    },
+    "Nothing was imported. %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha importado nada. %@"
+          }
+        }
+      }
+    },
+    "%lld meetings imported": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld meeting imported"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld meetings imported"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld reunión importada"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld reuniones importadas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "and %lld more": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y %lld más"
+          }
+        }
+      }
+    },
+    "“%@” is not a meeting from the phone app, or the file is damaged. Nothing was imported from it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» no es una reunión de la app del móvil, o el archivo está dañado. No se ha importado nada de él."
+          }
+        }
+      }
+    },
+    "I could not import “%@”: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido importar «%@»: %@"
+          }
+        }
+      }
+    },
+    "“%@” was already in Tácito, so it was not imported again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ya estaba en Tácito, así que no se ha vuelto a importar."
+          }
+        }
+      }
+    },
     "Open meetings folder": {
       "localizations": {
         "es": {
@@ -3317,16 +3467,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap de la app falló (%@); grabo todo el audio del sistema"
-          }
-        }
-      }
-    },
-    "The approval covers plugin.json and mcp.json, not the scripts they launch.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La aprobación cubre plugin.json y mcp.json, no los scripts que lanzan."
           }
         }
       }
@@ -4331,16 +4471,6 @@
         }
       }
     },
-    "no microphone": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "sin micro"
-          }
-        }
-      }
-    },
     "no screen": {
       "localizations": {
         "es": {
@@ -5107,6 +5237,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Últimas"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducir"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
+        }
+      }
+    },
+    "Back 10 seconds": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retroceder 10 segundos"
+          }
+        }
+      }
+    },
+    "Forward 10 seconds": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzar 10 segundos"
+          }
+        }
+      }
+    },
+    "Playback speed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de reproducción"
+          }
+        }
+      }
+    },
+    "Position in the recording": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición en la grabación"
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de %@"
+          }
+        }
+      }
+    },
+    "Back to what is playing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a lo que suena"
+          }
+        }
+      }
+    },
+    "I cannot play the audio of this meeting: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo reproducir el audio de esta reunión: %@"
           }
         }
       }
@@ -7607,6 +7827,286 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre del proyecto"
+          }
+        }
+      }
+    },
+    "The summary was just redone. Check the tasks and send them again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen se acaba de rehacer. Revisa las tareas y vuelve a enviarlas."
+          }
+        }
+      }
+    },
+    "I cannot read meta.json, so I left it as it was": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no puedo leer meta.json, así que lo he dejado como estaba"
+          }
+        }
+      }
+    },
+    "Process again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesar otra vez"
+          }
+        }
+      }
+    },
+    "The summary failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen ha fallado"
+          }
+        }
+      }
+    },
+    "The transcription failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción ha fallado"
+          }
+        }
+      }
+    },
+    "The transcript of “%@” is ready, but the summary failed: %@. Open the meeting to try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La transcripción de «%@» está lista, pero el resumen ha fallado: %@. Abre la reunión para reintentarlo."
+          }
+        }
+      }
+    },
+    " The audio is gone, but the folder stays because it has other files.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " El audio se ha borrado, pero la carpeta se queda porque tiene otros archivos."
+          }
+        }
+      }
+    },
+    "I cannot read the notes of this meeting, so I am not saving here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo leer las notas de esta reunión, así que no guardo nada aquí."
+          }
+        }
+      }
+    },
+    "Your notes are not being saved: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus notas no se están guardando: %@"
+          }
+        }
+      }
+    },
+    "Still no meeting audio after %lld s; the others are not being recorded. Retrying on its own": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue sin audio de la reunión tras %lld s; a los demás no se les está grabando. Reintento solo"
+          }
+        }
+      }
+    },
+    "10 s without audio from ScreenCaptureKit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 s sin audio de ScreenCaptureKit"
+          }
+        }
+      }
+    },
+    "Track %@ is not being saved: the disk is full or cannot be written (%@). Free up some space and it goes on by itself": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista %@ no se está guardando: el disco está lleno o no se puede escribir (%@). Libera espacio y sigue sola"
+          }
+        }
+      }
+    },
+    "Track %@ is being saved again; %lld s were lost": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pista %@ vuelve a guardarse; se han perdido %lld s"
+          }
+        }
+      }
+    },
+    "The end of the screen video may be missing: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede faltar el final del vídeo de pantalla: %@"
+          }
+        }
+      }
+    },
+    "I could not save the email draft: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido guardar el borrador del correo: %@"
+          }
+        }
+      }
+    },
+    "Write the email again?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Escribir el correo otra vez?"
+          }
+        }
+      }
+    },
+    "The new draft replaces this one, with any changes you made to it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El borrador nuevo sustituye a este, con los cambios que le hayas hecho."
+          }
+        }
+      }
+    },
+    "The approval covers every file of the plugin. If one changes, it asks you again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La aprobación cubre todos los ficheros del plugin. Si alguno cambia, te la volverá a pedir."
+          }
+        }
+      }
+    },
+    "When you send a meeting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando envías una reunión"
+          }
+        }
+      }
+    },
+    "Gets these environment variables": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibe estas variables de entorno"
+          }
+        }
+      }
+    },
+    "Sends these headers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía estas cabeceras"
+          }
+        }
+      }
+    },
+    "Calls": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llama a"
+          }
+        }
+      }
+    },
+    "When someone says": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando alguien dice"
+          }
+        }
+      }
+    },
+    "Choose a model: this provider has no default one": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un modelo: este proveedor no tiene uno por defecto"
+          }
+        }
+      }
+    },
+    "Differs from Tácito's": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distinto del de Tácito"
+          }
+        }
+      }
+    },
+    "Uninstall %@?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desinstalar %@?"
+          }
+        }
+      }
+    },
+    "This deletes its folder and the keys you saved for it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán su carpeta y las claves que guardaste para él."
+          }
+        }
+      }
+    },
+    "This deletes its folder, with everything you changed in it, and the keys you saved for it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrarán su carpeta, con todo lo que cambiaste en ella, y las claves que guardaste para él."
           }
         }
       }

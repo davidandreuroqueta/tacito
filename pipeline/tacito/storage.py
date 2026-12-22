@@ -24,6 +24,7 @@ class State(StrEnum):
 
 
 class TitleSource(StrEnum):
+    YOU = "you"
     CALENDAR = "calendar"
     SUMMARY = "summary"
     IMPORTED = "imported"

@@ -113,6 +113,7 @@ class ClaudeCodeTests(LLMBase):
             f.write(
                 f"#!{sys.executable}\nimport sys\nsent = sys.stdin.read()\n"
                 f"open({args!r}, 'a').write(''.join(a + '\\n' for a in sys.argv[1:]))\n"
+                f"open({args + '.system'!r}, 'w').write(open(sys.argv[-1], encoding='utf-8').read())\n"
                 f"open({stdin!r}, 'w').write(sent)\n"
                 f"sys.stdout.write({'sent + ' if echo_stdin else ''}{out!r})\n"
                 f"sys.stderr.write({err!r})\nsys.exit({exit_code})\n"
@@ -128,7 +129,7 @@ class ClaudeCodeTests(LLMBase):
         with open(args) as f:
             got = f.read().split("\n")[:-1]
         self.assertEqual(
-            got,
+            got[:-1],
             [
                 "-p",
                 "--model",
@@ -143,10 +144,12 @@ class ClaudeCodeTests(LLMBase):
                 "--output-format",
                 "json",
                 "--no-session-persistence",
-                "--system-prompt",
-                "S",
+                "--system-prompt-file",
             ],
         )
+        with open(args + ".system") as f:
+            self.assertEqual(f.read(), "S")
+        self.assertFalse(os.path.exists(got[-1]))
         with open(stdin) as f:
             self.assertEqual(f.read(), "U")
 
@@ -451,7 +454,7 @@ class ModelForTests(LLMBase):
         self.cfg({"llm": {"provider": "openai-compatible"}})
         with self.assertRaises(llm.LLMError) as cm:
             llm.model_for("summary")
-        self.assertIn("Set llm.models.default for openai-compatible", str(cm.exception))
+        self.assertIn("openai-compatible: choose a model in Settings", str(cm.exception))
 
 
 if __name__ == "__main__":

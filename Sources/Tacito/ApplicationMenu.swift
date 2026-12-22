@@ -21,6 +21,9 @@ enum ApplicationMenu {
             "Tácito",
             [
                 item(L10n.text("Open Tácito window"), #selector(AppDelegate.showMainWindow), "0", own: true),
+                item(
+                    L10n.text("Import a meeting from the phone…"), #selector(AppDelegate.chooseMeetingsToImport), "o",
+                    own: true),
                 .separator(),
                 item(L10n.text("Hide Tácito"), #selector(NSApplication.hide(_:)), "h"),
                 .separator(),

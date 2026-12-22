@@ -10,6 +10,7 @@ from typing import Protocol
 
 from tacito.json_types import JsonObject
 from tacito.llm_types import LLMError
+from tacito.messages import message
 
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_ERROR_DETAIL = 4096
@@ -61,7 +62,7 @@ def _status_error(name: str, e: urllib.error.HTTPError, deadline: float) -> HTTP
     except (TimeoutError, OSError, ValueError, AttributeError):
         detail = ""
     e.close()
-    return HTTPStatusError(f"{name}: http {e.code}", e.code, detail)
+    return HTTPStatusError(message("http_status", provider=name, code=e.code), e.code, detail)
 
 
 def _send(name: str, req: urllib.request.Request, timeout: float) -> bytes:
@@ -72,13 +73,13 @@ def _send(name: str, req: urllib.request.Request, timeout: float) -> bytes:
     except urllib.error.HTTPError as e:
         raise _status_error(name, e, deadline) from None
     except TimeoutError:
-        raise LLMError(f"{name}: timed out") from None
+        raise LLMError(message("timed_out", provider=name)) from None
     except urllib.error.URLError as e:
         if isinstance(e.reason, (socket.timeout, TimeoutError)):
-            raise LLMError(f"{name}: timed out") from None
-        raise LLMError(f"{name}: connection failed") from None
+            raise LLMError(message("timed_out", provider=name)) from None
+        raise LLMError(message("connection_failed", provider=name)) from None
     except (OSError, ValueError):
-        raise LLMError(f"{name}: connection failed") from None
+        raise LLMError(message("connection_failed", provider=name)) from None
 
 
 def request_json(
@@ -93,11 +94,11 @@ def request_json(
     )
     raw = _send(name, req, timeout)
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise LLMError(f"{name}: response too large")
+        raise LLMError(message("response_too_large", provider=name))
     try:
         parsed = json.loads(raw)
     except ValueError:
-        raise LLMError(f"{name}: response is not valid json") from None
+        raise LLMError(message("response_not_json", provider=name)) from None
     if not isinstance(parsed, dict):
-        raise LLMError(f"{name}: unexpected response shape")
+        raise LLMError(message("response_unexpected", provider=name))
     return parsed

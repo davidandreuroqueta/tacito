@@ -3,8 +3,9 @@ from __future__ import annotations
 import os
 from datetime import datetime
 
-from tacito import storage
+from tacito import json_line, storage
 from tacito.json_types import JsonObject
+from tacito.messages import message, shown
 from tacito.plugins import events, host, manifest, state
 
 EVENT = manifest.Event.MEETING_SEND
@@ -25,7 +26,7 @@ def _now() -> str:
 def _hook(plugin_name: str, hook_index: int) -> tuple[manifest.Plugin, manifest.Hook]:
     plugin = next((p for p in state.enabled_plugins() if p.name == plugin_name), None)
     if plugin is None:
-        raise _Unavailable(f"plugin {plugin_name} is not enabled")
+        raise _Unavailable(message("plugin_not_enabled", name=plugin_name))
     hook = next((h for h in plugin.hooks_for(EVENT) if h.index == hook_index), None)
     if hook is None:
         raise _Unavailable(f"plugin {plugin_name} has no {EVENT} hook {hook_index}")
@@ -82,7 +83,7 @@ def request(folder: str, plugin_name: str, *, hook_index: int = 0) -> JsonObject
     try:
         plugin, hook = _hook(plugin_name, hook_index)
     except _Unavailable as e:
-        return {"ok": False, "plugin": plugin_name, "error": str(e)}
+        return {"plugin": plugin_name, **json_line.failure(e)}
     waiting = False
 
     def mark(meta: JsonObject) -> None:
@@ -106,6 +107,6 @@ def send_pending(folder: str) -> None:
         try:
             plugin, hook = _hook(name, index)
         except _Unavailable as e:
-            _record(folder, name, _entry(index, ERROR, error=str(e)))
+            _record(folder, name, _entry(index, ERROR, error=shown(e)))
             continue
         _deliver(folder, plugin, hook)

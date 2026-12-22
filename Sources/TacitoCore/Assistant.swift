@@ -77,30 +77,14 @@ public struct GlossaryResponse: Decodable, Equatable, Sendable {
 
 public enum Assistant {
     public static let budget: Double = 180
-    public static let historyTurns = 4
     public static let maxQuestion = 2000
 
-    public static func arguments(
-        question: String, folder: String?, history: [ChatMessage], session: String? = nil
-    ) -> [String] {
-        var arguments = ["ask"]
-        if let folder { arguments += ["--folder", folder] }
-        if let session {
-            return arguments + ["--session", session, "--", capped(question)]
-        }
-        let turns = pairs(history).suffix(historyTurns)
-        if !turns.isEmpty,
-            let data = try? JSONSerialization.data(
-                withJSONObject: turns.map { ["question": $0.question, "answer": $0.answer] }, options: [.sortedKeys]),
-            let json = String(data: data, encoding: .utf8)
-        {
-            arguments += ["--history", json]
-        }
-        return arguments + ["--", capped(question)]
+    public static func arguments(folder: String?, session: String) -> [String] {
+        ["ask"] + (folder.map { ["--folder", $0] } ?? []) + ["--session", session, PipelineCommand.fromInput]
     }
 
-    static func capped(_ question: String) -> String {
-        String(String.UnicodeScalarView(question.unicodeScalars.prefix(maxQuestion)))
+    public static func input(question: String) -> Data {
+        Data(String(String.UnicodeScalarView(question.unicodeScalars.prefix(maxQuestion))).utf8)
     }
 
     public static func newSession() -> String {
@@ -108,21 +92,6 @@ public enum Assistant {
     }
 
     public static func endSession(_ id: String) -> [String] { ["ask", "--end-session", id] }
-
-    public static func pairs(_ messages: [ChatMessage]) -> [(question: String, answer: String)] {
-        var result: [(question: String, answer: String)] = []
-        var pending: String?
-        for message in messages {
-            switch message.role {
-            case .user: pending = message.text
-            case .assistant:
-                if let question = pending { result.append((question, message.text)) }
-                pending = nil
-            case .failure: pending = nil
-            }
-        }
-        return result
-    }
 
     public static func glossaryArguments(add term: String) -> [String] { ["glossary", "add", term] }
     public static func glossaryArguments(remove term: String) -> [String] { ["glossary", "remove", term] }

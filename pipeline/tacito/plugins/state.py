@@ -9,6 +9,7 @@ from enum import StrEnum
 
 from tacito import config, files, json_line, secrets
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.plugins import config_values, keychain, manifest
 
 
@@ -66,7 +67,7 @@ def status(p: manifest.Plugin) -> Status:
 
 def enable(p: manifest.Plugin, manifest_hash: str) -> None:
     if manifest_hash != p.manifest_hash:
-        raise manifest.PluginError("manifest changed: review it again")
+        raise manifest.PluginError(message("plugin_changed"))
     with _update() as state:
         state["enabled"][p.name] = {"hash": manifest_hash, "approved_at": _now()}
 
@@ -96,8 +97,24 @@ def set_config(p: manifest.Plugin, key: str, value: str | None) -> None:
             values[key] = typed
 
 
+def forget_secrets(p: manifest.Plugin) -> None:
+    for field in p.user_config:
+        if field.sensitive and keychain.exists(p, field.key):
+            keychain.store(p, field.key, None)
+
+
+def _secret_override(p: manifest.Plugin, key: str) -> str | None:
+    name: str | None = (_cfg().get("secrets") or {}).get(p.name, {}).get(key)
+    return name
+
+
+def _secret_is_set(p: manifest.Plugin, key: str) -> bool:
+    override = _secret_override(p, key)
+    return secrets.exists(override) if override else keychain.exists(p, key)
+
+
 def _secret(p: manifest.Plugin, key: str) -> str | None:
-    override = (_cfg().get("secrets") or {}).get(p.name, {}).get(key)
+    override = _secret_override(p, key)
     if override:
         try:
             return secrets.secret(override)
@@ -120,7 +137,7 @@ def resolve_config(p: manifest.Plugin) -> tuple[JsonObject, dict[str, str]]:
             if value is not None:
                 public[f.key] = config_values.typed(f, value)
         if f.required and f.key not in public and f.key not in found:
-            raise manifest.PluginError(f"missing config {f.key} for plugin {p.name}")
+            raise manifest.PluginError(message("plugin_setting_missing", key=f.key, name=p.name))
     return public, found
 
 
@@ -129,7 +146,7 @@ def describe_config(p: manifest.Plugin) -> list[JsonObject]:
     fields = []
     for f in p.user_config:
         value = None if f.sensitive else config_values.display(stored.get(f.key, f.default))
-        is_set = _secret(p, f.key) is not None if f.sensitive else value is not None
+        is_set = _secret_is_set(p, f.key) if f.sensitive else value is not None
         fields.append(
             {
                 "key": f.key,

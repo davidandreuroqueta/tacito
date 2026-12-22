@@ -55,7 +55,7 @@ final class Workspace {
                 ?? (meta["duration_s"] as? Int).map { Int((Double($0) / 60).rounded()) },
             app: meta["app"] as? String, participants: participants,
             hasVoices: FileManager.default.fileExists(atPath: MeetingFiles.url(Voices.fileName, in: folder).path),
-            state: meta["state"] as? String)
+            processing: MeetingProcessing(meta: meta), busy: context.pipeline.contains(folder))
         if header != detail.header { detail.header = header }
         let notes = (try? String(contentsOf: MeetingFiles.url(Notes.markdownFile, in: folder), encoding: .utf8)) ?? ""
         if notes != detail.notes { detail.notes = notes }
@@ -64,6 +64,7 @@ final class Workspace {
                 MeetingTranscript.read($0, me: context.config.me)
             } ?? []
         if turns != detail.turns { detail.turns = turns }
+        detail.player.load(folder, turns: turns)
         summary.commands = context.commands
         summary.me = context.config.me
         summary.chooseProject = { [weak self] folder, choice in self?.context.projects.choose(folder, choice) }
@@ -93,14 +94,11 @@ final class Workspace {
             guard let self, let header = self.detail.header else { return }
             self.openVoices(URL(fileURLWithPath: header.folder), header.title)
         }
-        detail.onPlay = { [weak self] turn in
-            guard let self else { return }
-            let key = "turn-\(turn.index)"
-            if self.detail.panel.playing == key {
-                self.summary.stopPlayback()
-            } else {
-                self.summary.play(turn, key)
-            }
+        detail.player.onError = { [weak self] error in self?.detail.panel.afterError = error }
+        detail.onProcess = { [weak self] again in
+            guard let self, let path = self.main.opened else { return }
+            self.context.pipeline.enqueue(URL(fileURLWithPath: path), again: again)
+            self.reloadOpened()
         }
         detail.panel.onOpenFolder = detail.onOpenFolder
         detail.panel.onOpenTranscript = { [weak self] in self?.detail.tab = .transcript }
@@ -124,16 +122,14 @@ final class Workspace {
 
     private func ask(_ question: String) {
         let assistant = main.assistant
-        let history = assistant.messages
         append(.user, question)
         assistant.thinking = true
         let folder = assistant.scoped && main.section == .meetings ? main.opened : nil
         let current = conversation
         Log.write("assistant: asking" + (folder == nil ? " about all meetings" : " about one meeting"))
         context.commands.decoded(
-            AskResponse.self, "ask",
-            Assistant.arguments(question: question, folder: folder, history: history, session: assistant.session),
-            queue: .ask, timeout: Assistant.budget
+            AskResponse.self, "ask", Assistant.arguments(folder: folder, session: assistant.session),
+            queue: .ask, timeout: Assistant.budget, input: Assistant.input(question: question)
         ) { [weak self] result in
             guard let self, self.conversation == current else { return }
             assistant.thinking = false
@@ -178,5 +174,8 @@ final class Workspace {
         }
     }
 
-    func stopPlayback() { summary.stopPlayback() }
+    func stopPlayback() {
+        summary.stopPlayback()
+        detail.player.pause()
+    }
 }

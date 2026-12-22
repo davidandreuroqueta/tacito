@@ -53,6 +53,15 @@ export class Graph {
     }
   }
 
+  async freeName(parent: RemoteItem, name: string, own: RemoteItem | undefined): Promise<string> {
+    let free = name;
+    for (let number = 2; ; number += 1) {
+      const found = await this.child(parent, free);
+      if (!found || found.itemId === own?.itemId) return free;
+      free = name.replace(/(\.md)?$/, ` (${number})$1`);
+    }
+  }
+
   async save(parent: RemoteItem, name: string, text: string): Promise<RemoteItem> {
     const path = `${this.at(parent)}:/${encodeURIComponent(name)}:/content`;
     return itemOf(await this.json("PUT", path, text, "text/markdown; charset=utf-8"));

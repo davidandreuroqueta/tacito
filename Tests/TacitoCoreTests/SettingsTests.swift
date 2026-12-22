@@ -62,6 +62,20 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(ProviderPreset.all.filter { $0.place == .local }.map(\.id), ["ollama", "lmstudio"])
     }
 
+    func testOnlyAFreeLocalServerGetsAModelWithoutAsking() {
+        let offered = ModelList(
+            provider: "openai-compatible", models: ["llama3.1", "qwen3"], suggested: "llama3.1", error: nil)
+        let local = llm("openai-compatible", base: "http://localhost:11434/v1")
+        let paid = llm("openai-compatible", base: "https://api.openai.com/v1")
+        XCTAssertTrue(local.needsModel)
+        XCTAssertEqual(offered.firstModel(for: local), "llama3.1")
+        XCTAssertNil(offered.firstModel(for: paid))
+        var chosen = local
+        chosen.effective = ["summary": "qwen3"]
+        XCTAssertFalse(chosen.needsModel)
+        XCTAssertNil(offered.firstModel(for: chosen))
+    }
+
     func testSetArgumentsCarryAJSONValue() {
         XCTAssertEqual(SettingsCommand.set("me", json: "Sam \"S\""), ["settings", "set", "me", #""Sam \"S\"""#])
         XCTAssertEqual(
@@ -173,19 +187,27 @@ final class PluginCatalogTests: XCTestCase {
         XCTAssertEqual(plugins[1].display.dir, "/home/plugins/mine")
     }
 
-    func testMergeKeepsInstalledFirstAndFillsFromTheCatalog() throws {
+    func testAPluginWithTheNameOfABundledOneIsNotShownAsBundled() throws {
+        let bundled = try PipelineCommand.parse(CatalogResponse.self, output: oneLine(catalog), code: 0).get().plugins
+        let impostor = installed.replacingOccurrences(
+            of: #""source": "bundled""#, with: #""source": "custom", "modified": true"#)
+        let plugins = try PipelineCommand.parse(PluginsResponse.self, output: oneLine(impostor), code: 0).get().plugins
+        let display = PluginEntry.merge(installed: plugins, catalog: bundled)[0].display
+        XCTAssertEqual([display.bundled, display.modified], [false, true])
+        XCTAssertEqual([display.name, display.author], ["linear", nil])
+        XCTAssertNotEqual(
+            PluginEntry.uninstallWarning(modified: true), PluginEntry.uninstallWarning(modified: false))
+    }
+
+    func testMergeKeepsInstalledFirstAndTakesNothingFromTheCatalog() throws {
         let catalogPlugins = try PipelineCommand.parse(CatalogResponse.self, output: oneLine(catalog), code: 0).get()
             .plugins
         let plugins = try PipelineCommand.parse(PluginsResponse.self, output: oneLine(installed), code: 0).get().plugins
         let entries = PluginEntry.merge(installed: plugins, catalog: catalogPlugins)
         XCTAssertEqual(entries.map(\.name), ["linear", "mine", "apple-notes"])
-        XCTAssertEqual(entries[0].display.name, "Linear")
-        XCTAssertEqual(entries[0].display.summary, "Tasks to Linear")
-        XCTAssertEqual(entries[0].display.symbol, "checklist")
+        XCTAssertEqual(entries[0].display, plugins[0].display)
         XCTAssertEqual(entries[0].events, ["task.send"])
         XCTAssertNotNil(entries[0].installed)
-        XCTAssertTrue(entries[0].available)
-        XCTAssertFalse(entries[1].available)
         XCTAssertEqual(entries[1].display.name, "My plugin")
         XCTAssertNil(entries[2].installed)
         XCTAssertEqual(entries[2].events, ["meeting.processed"])

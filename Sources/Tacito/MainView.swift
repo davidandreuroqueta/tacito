@@ -19,6 +19,11 @@ struct MainView: View {
                                 .padding(.horizontal, 28).padding(.top, 14)
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                         }
+                        if let notice = model.importNotice {
+                            ImportBanner(notice: notice) { model.importNotice = nil }
+                                .padding(.horizontal, 28).padding(.top, 14)
+                                .transition(.opacity)
+                        }
                         content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     }
                     .background(Color.white)
@@ -40,7 +45,9 @@ struct MainView: View {
             .padding(.vertical, 10).padding(.trailing, 10)
         }
         .animation(.easeOut(duration: 0.18), value: model.error)
+        .animation(.easeOut(duration: 0.18), value: model.importNotice)
         .animation(.easeOut(duration: 0.2), value: model.assistantOpen)
+        .modifier(MeetingDrop(importMeetings: model.importMeetings))
         .frame(minWidth: 980, minHeight: 620)
         .background(Color.sidebar)
         .ignoresSafeArea()

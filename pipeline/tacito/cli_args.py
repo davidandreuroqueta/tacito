@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from dataclasses import dataclass
 from typing import NoReturn
+
+FROM_INPUT = "-"
+MAX_INPUT = 100_000
 
 
 class UsageError(ValueError):
@@ -16,6 +20,10 @@ class CommandParser(argparse.ArgumentParser):
 
     def error(self, message: str) -> NoReturn:
         raise UsageError(f"usage: {self.usage_line}")
+
+
+def text_or_input(value: str) -> str:
+    return sys.stdin.read(MAX_INPUT) if value == FROM_INPUT else value
 
 
 def glue_values(args: list[str], names: tuple[str, ...]) -> list[str]:

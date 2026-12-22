@@ -7,11 +7,10 @@ final class LiveTests: XCTestCase {
     override func tearDown() { L10n.language = nil }
 
     func testArguments() {
-        XCTAssertEqual(
-            Live.arguments(folder: "/c", mode: .summary, question: "x"), ["live", "/c", "--mode", "summary"])
-        XCTAssertEqual(
-            Live.arguments(folder: "/c", mode: .free, question: "¿Y el alojamiento?"),
-            ["live", "/c", "--mode", "free", "--question", "¿Y el alojamiento?"])
+        XCTAssertEqual(Live.arguments(folder: "/c", mode: .summary), ["live", "/c", "--mode", "summary"])
+        XCTAssertNil(Live.input(mode: .summary, question: "x"))
+        XCTAssertEqual(Live.arguments(folder: "/c", mode: .free), ["live", "/c", "--mode", "free", "--question", "-"])
+        XCTAssertEqual(Live.input(mode: .free, question: "¿Y el alojamiento?"), Data("¿Y el alojamiento?".utf8))
     }
 
     func testParsesAnswerFromContract() {

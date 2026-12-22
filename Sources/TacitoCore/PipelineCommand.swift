@@ -23,12 +23,14 @@ public enum PipelineBudget {
     public static let notes: Double = 120
     public static let index: Double = 300
     public static let nameVoices: Double = 900
+    public static let importMeeting: Double = 1800
     public static let process: Double = 8 * 3600
     public static let memoryProbe: Double = 10
 }
 
 public enum PipelineCommand {
     public static let maxOutput = 2_000_000
+    public static let fromInput = "-"
 
     public static func invocation(_ arguments: [String]) -> [String] { ["-I", "-m", "tacito"] + arguments }
 
@@ -58,7 +60,9 @@ public enum PipelineCommand {
     }
 
     static func reason(_ answer: [String: Any]) -> Phrase {
-        if let error = answer["error"] as? String, !error.isEmpty { return Phrase(verbatim: error) }
+        if let error = answer["error"] as? String, !error.isEmpty {
+            return Phrase(text: error, english: answer["error_en"] as? String ?? error)
+        }
         let errors = (answer["errors"] as? [[String: Any]] ?? []).compactMap { $0["error"] as? String }
         return errors.isEmpty
             ? L10n.phrase("the pipeline did not say why") : Phrase(verbatim: errors.joined(separator: "; "))

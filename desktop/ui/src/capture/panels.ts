@@ -2,6 +2,7 @@ import { taskKey } from "../lib/actions";
 import { t } from "../lib/l10n";
 import { answerKey, itemKey, modeTitle } from "../lib/live";
 import type { Tab } from "../lib/notes";
+import { readProject } from "../lib/projects";
 import type { Fields } from "../lib/read";
 import { type Notebook, notebook } from "../notes/notebook.svelte";
 import { FOLDER, NOW, RECORDED, event, samples, segments, times } from "./samples";
@@ -212,6 +213,9 @@ function after(): Panel[] {
         sender("sharepoint", "meeting.send", "SharePoint"),
       ],
       adjust: (notebook) => {
+        const decision = { project: "Acme", source: "suggested" };
+        const project = { decision, names: ["Acme", "Northwind"], reason: "attendees" };
+        notebook.panel.project?.receive(readProject(project));
         notebook.panel.sends = {
           sharepoint: { state: "sent", detail: "alice/2026-12/2026-12-02 1000 Acme quarterly review.md" },
           archive: { state: "error", error: "the folder of the library does not exist" },

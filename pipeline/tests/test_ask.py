@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import sys
 import unittest
 from datetime import datetime
 from unittest import mock
@@ -159,6 +160,14 @@ class Answer(AskCase):
             code = cli.main(["ask", "¿Qué pasó con Globex?"])
         self.assertEqual((code, json.loads(out.getvalue())["ok"]), (0, True))
 
+    def test_the_question_can_come_by_standard_input(self):
+        out = io.StringIO()
+        question = mock.patch.object(sys, "stdin", io.StringIO("--help me,\n¿qué pasó con Globex?\n"))
+        with question, contextlib.redirect_stdout(out):
+            code = cli.main(["ask", "-"])
+        self.assertEqual((code, json.loads(out.getvalue())["ok"]), (0, True))
+        self.assertTrue(self.sent()[2].endswith("QUESTION:\n--help me,\n¿qué pasó con Globex?"))
+
 
 class Usage(support.IsolatedCase):
     def test_bad_usage_exits_two_with_a_json_error(self):
@@ -178,6 +187,11 @@ class Usage(support.IsolatedCase):
                 self.assertFalse(result["ok"])
                 self.assertTrue(result["error"])
                 complete.assert_not_called()
+
+    def test_an_empty_or_too_long_standard_input_is_bad_usage(self):
+        for text in ("", " \n", "x" * (ask.MAX_QUESTION + 1)):
+            with self.subTest(length=len(text)), mock.patch.object(sys, "stdin", io.StringIO(text)):
+                self.assertEqual(run_ask("-")[0], 2)
 
 
 class Context(TemporaryIndex):

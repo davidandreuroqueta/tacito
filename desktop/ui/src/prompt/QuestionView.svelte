@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ChevronsUpDown } from "lucide";
   import { tell } from "../lib/bridge";
   import { desktop } from "../lib/desktop.svelte";
   import { within } from "../lib/keys";
@@ -7,6 +6,7 @@
   import { type Fields, flag, number, text, texts } from "../lib/read";
   import { RECORD } from "../parts/shapes";
   import Icon from "../parts/Icon.svelte";
+  import Select from "../parts/Select.svelte";
   import PromptButton from "./PromptButton.svelte";
 
   let { question }: { question: Fields } = $props();
@@ -32,16 +32,14 @@
     <p class="ellipsis">{text(question["line"])}</p>
     <small class="ellipsis">{text(question["detail"])}</small>
     {#if choices.length > 1}
-      <label class="choice">
-        <select
+      <div class="choice">
+        <Select
           title={t("Which meeting is this? Pick another event or a call outside the calendar.")}
-          value={number(question["chosen"]) ?? 0}
-          onchange={(event) => tell("question.choose", { index: Number(event.currentTarget.value) })}
-        >
-          {#each choices as choice, index (index)}<option value={index}>{choice}</option>{/each}
-        </select>
-        <Icon icon={ChevronsUpDown} size={12} weight={2.4} />
-      </label>
+          {choices}
+          selected={number(question["chosen"]) ?? 0}
+          choose={(index) => tell("question.choose", { index })}
+        />
+      </div>
     {/if}
     <label class="notes">
       <input
@@ -97,32 +95,7 @@
   }
 
   .choice {
-    position: relative;
-    display: block;
     padding-top: 8px;
-  }
-
-  .choice :global(svg) {
-    position: absolute;
-    right: 8px;
-    bottom: 6px;
-    pointer-events: none;
-  }
-
-  select {
-    width: 100%;
-    height: 24px;
-    padding: 0 26px 0 9px;
-    border-radius: 7px;
-    appearance: none;
-    background: rgb(var(--shade) / 8%);
-    font-size: 11.5px;
-    text-overflow: ellipsis;
-  }
-
-  option {
-    background: var(--card);
-    color: var(--ink);
   }
 
   .notes {

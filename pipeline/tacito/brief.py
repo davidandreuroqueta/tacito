@@ -1,15 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import contextlib
-import json
 import os
 import re
-import sqlite3
 import subprocess
 from collections.abc import Callable
 from datetime import date
 from enum import StrEnum
+from functools import partial
 
 from tacito import config, files, json_line, llm, storage, strings, text, voices
 from tacito.brief_agenda import agenda_from_json as agenda_from_json
@@ -26,6 +24,7 @@ from tacito.brief_tasks import MAX_TEXT as MAX_TEXT
 from tacito.brief_tasks import open_tasks as open_tasks
 from tacito.brief_tasks import tasks_of
 from tacito.json_types import JsonObject
+from tacito.model_reply import list_or_empty, parse_model_json, text_or_none
 
 Ask = Callable[[str, str], str]
 
@@ -83,13 +82,13 @@ def text_for_ai(event: Event, previous: list[Meeting], tasks: list[JsonObject]) 
     return "\n".join(parts)
 
 
-def read_answer(output: str) -> tuple[str, list[str]]:
-    with contextlib.suppress(ValueError):
-        data = json.loads(output[output.index("{") : output.rindex("}") + 1])
-        md, goals = data.get("brief_md"), data.get("goals")
-        if isinstance(md, str) and md.strip() and isinstance(goals, list):
-            return text.strip_dashes(md), [text.strip_dashes(str(g))[:MAX_TEXT] for g in goals[:3]]
-    return text.strip_dashes(output), []
+def _from_answer(output: str) -> JsonObject:
+    answer = parse_model_json(output)
+    md = text_or_none(answer.get("brief_md"))
+    if md is None:
+        raise ValueError("the model returned no brief")
+    goals = [text.strip_dashes(str(g))[:MAX_TEXT] for g in list_or_empty(answer.get("goals"))[:3]]
+    return {"brief_md": md, "goals": goals, "ai": True}
 
 
 def brief_event(event: Event, meetings: list[Meeting], ask: Ask) -> JsonObject:
@@ -107,12 +106,10 @@ def brief_event(event: Event, meetings: list[Meeting], ask: Ask) -> JsonObject:
         return result
     try:
         system = BRIEF_PROMPT.format(me=config.current()["me"], language=strings.language_name(config.language()))
-        md, goals = read_answer(ask(system, text_for_ai(event, previous, tasks)))
-    except (RuntimeError, OSError, subprocess.TimeoutExpired):
-        result["warning"] = strings.t("brief.no_ai_warning")
-        return result
-    result.update(brief_md=md, goals=goals, ai=True)
-    return result
+        return result | _from_answer(ask(system, text_for_ai(event, previous, tasks)))
+    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as e:
+        storage.log(f"brief without AI: {type(e).__name__}: {json_line.error_text(str(e))}")
+        return result | {"warning": strings.t("brief.no_ai_warning")}
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -152,11 +149,4 @@ def run(args: argparse.Namespace) -> JsonObject:
 
 
 def main(argv: list[str]) -> int:
-    args = parse_args(argv)
-    try:
-        result = run(args)
-    except (ValueError, RuntimeError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 1
-    print(json.dumps(result, ensure_ascii=False))
-    return 0
+    return json_line.run(lambda given: partial(run, parse_args(given)), argv)

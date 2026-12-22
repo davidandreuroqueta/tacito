@@ -1,6 +1,6 @@
 import { asObject, asText, readJson, writeJson, type Files } from "@/files/files";
 
-export type Settings = { name: string; shareAudio: boolean };
+export type Settings = { name: string; shareAudio: boolean; backup: boolean; welcomed: boolean };
 
 const PATH = "settings.json";
 
@@ -18,7 +18,12 @@ export class SettingsStore {
   readonly current = (): Settings => {
     if (!this.cached) {
       const saved = asObject(readJson(this.files, PATH));
-      this.cached = { name: asText(saved.name), shareAudio: saved.shareAudio !== false };
+      this.cached = {
+        name: asText(saved.name),
+        shareAudio: saved.shareAudio !== false,
+        backup: saved.backup === true,
+        welcomed: saved.welcomed === true,
+      };
     }
     return this.cached;
   };

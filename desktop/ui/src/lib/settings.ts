@@ -37,7 +37,11 @@ export type Totals = {
 };
 export type Usage = { total: Totals; roles: { role: string; totals: Totals }[] };
 export type Trial = { works: boolean; detail: string; seconds: number };
-export type Models = { names: string[]; error?: string | undefined };
+export type Models = {
+  names: string[];
+  suggested?: string | undefined;
+  error?: string | undefined;
+};
 
 const COMPATIBLE = "openai-compatible";
 const CLAUDE: Preset = { id: "claude-code", provider: "claude-code", place: "subscription" };
@@ -146,7 +150,15 @@ export function readTrial(value: unknown): Trial {
 
 export function readModels(value: unknown): Models {
   const list = fields(value);
-  return { names: texts(list["models"]), error: text(list["error"]) };
+  return { names: texts(list["models"]), suggested: text(list["suggested"]), error: text(list["error"]) };
+}
+
+export function needsModel(model: Model): boolean {
+  return !model.effective["summary"];
+}
+
+export function firstModel(model: Model, offered: Models): string | undefined {
+  return needsModel(model) && presetOf(model).place === "local" ? offered.suggested : undefined;
 }
 
 export type Calendar = {

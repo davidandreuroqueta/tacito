@@ -1,0 +1,7 @@
+{
+  "folder": null,
+  "state": "error",
+  "title": null,
+  "error": "not a meeting of the phone app: /path/to/notes.tacito: File is not a zip file",
+  "reason": "not_a_phone_meeting"
+}

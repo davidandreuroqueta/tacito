@@ -21,7 +21,8 @@ struct MeetingHeader: Equatable {
     var app: String?
     var participants: [String]
     var hasVoices: Bool
-    var state: String?
+    var processing: MeetingProcessing
+    var busy = false
 }
 
 @MainActor
@@ -33,12 +34,12 @@ final class MeetingDetailModel: ObservableObject {
     @Published var transcriptQuery = ""
     @Published var loading = false
     let panel = PanelModel()
+    let player = MeetingPlayer()
 
     var onEditNotes: () -> Void = {}
     var onOpenFolder: () -> Void = {}
     var onOpenVoices: () -> Void = {}
-    var onPlay: (Turn) -> Void = { _ in }
-    var onReprocess: () -> Void = {}
+    var onProcess: (_ again: Bool) -> Void = { _ in }
 
     var hasSummary: Bool { panel.meetingSummary != nil || panel.summary != nil }
 }

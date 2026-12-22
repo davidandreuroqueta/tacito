@@ -3,8 +3,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
-from tacito import config, llm_http
-from tacito.llm_types import LLMError
+from tacito import config, secrets
 
 BASE_URL_KEY = "llm.openai_compatible.base_url"
 SECRET_PATH = ("llm", "openai_compatible", "api_key_secret")
@@ -30,10 +29,7 @@ def secret_name(base_url: str) -> str:
 
 def stored_secret_name(base_url: str) -> str | None:
     name = secret_name(base_url)
-    try:
-        return name if llm_http.key(name, "openai-compatible", required=False) else None
-    except LLMError:
-        return None
+    return name if secrets.exists(name) else None
 
 
 def current_base_url() -> str:

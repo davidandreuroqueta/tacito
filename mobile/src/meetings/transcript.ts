@@ -58,6 +58,10 @@ export function turnsIn(value: unknown): Turn[] {
     }));
 }
 
+export function turnAt(turns: Turn[], seconds: number): number {
+  return turns.findLastIndex((turn) => turn.start <= seconds);
+}
+
 export function wordsIn(turns: Turn[]): number {
   return turns.reduce((sum, turn) => sum + turn.text.split(/\s+/).filter(Boolean).length, 0);
 }

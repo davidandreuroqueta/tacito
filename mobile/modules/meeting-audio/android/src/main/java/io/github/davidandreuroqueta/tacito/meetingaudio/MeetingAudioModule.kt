@@ -14,7 +14,7 @@ class MeetingAudioModule : Module() {
     }
 
     AsyncFunction("archive") { source: String, destination: String ->
-      remux(fileAt(source), fileAt(destination))
+      archive(fileAt(source), fileAt(destination))
     }
 
     AsyncFunction("slice") { source: String, destination: String, start: Double, longest: Double ->
@@ -28,7 +28,9 @@ class MeetingAudioModule : Module() {
       )
     }
 
-    AsyncFunction("keepOutOfBackup") { _: String -> }
+    AsyncFunction("allowHaptics") { -> }
+
+    AsyncFunction("setInBackup") { _: String, _: Boolean -> }
   }
 
   private fun fileAt(uri: String): File = File(requireNotNull(Uri.parse(uri).path) { "not a file: $uri" })

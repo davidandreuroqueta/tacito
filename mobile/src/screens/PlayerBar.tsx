@@ -1,37 +1,86 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { t } from "@/i18n/texts";
-import { clock } from "@/meetings/names";
-import type { Player } from "@/screens/usePlayer";
-import { IconButton, layout, Progress, Words } from "@/ui/parts";
-import { useColors } from "@/ui/theme";
+import { JUMP, type Playback } from "@/playback/playback";
+import { useMoment } from "@/screens/usePlayback";
+import { Icon, type IconName } from "@/ui/icon";
+import { PressScale } from "@/ui/pressScale";
+import { Scrubber } from "@/screens/Scrubber";
+import { GUTTER, useColors } from "@/ui/theme";
+import { useKeyboardShown } from "@/ui/useKeyboardShown";
 
-export function PlayerBar({ player }: { player: Player }) {
+function Jump({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   const colors = useColors();
   return (
-    <View style={[styles.bar, { backgroundColor: colors.chip }]}>
-      <IconButton
-        name={player.playing ? "pause" : "play"}
-        label={t(player.playing ? "pause" : "play")}
-        onPress={player.toggle}
-      />
-      <View style={layout.fill}>
-        <Progress share={player.total > 0 ? player.seconds / player.total : 0} />
+    <PressScale accessibilityLabel={label} onPress={onPress} style={styles.jump}>
+      <Icon name={icon} color={colors.ink} size={28} />
+    </PressScale>
+  );
+}
+
+function Speed({ playback }: { playback: Playback }) {
+  const colors = useColors();
+  const rate = useMoment(playback, (moment) => moment.rate);
+  return (
+    <PressScale
+      accessibilityLabel={t("speed")}
+      accessibilityValue={{ text: `${rate}×` }}
+      onPress={() => {
+        playback.nextRate();
+      }}
+      style={styles.side}
+    >
+      <Text maxFontSizeMultiplier={1.3} style={[styles.speed, { color: colors.ink }]}>{`${rate}×`}</Text>
+    </PressScale>
+  );
+}
+
+export function PlayerBar({ playback, onPlay }: { playback: Playback; onPlay: () => void }) {
+  const colors = useColors();
+  const { bottom } = useSafeAreaInsets();
+  const typing = useKeyboardShown();
+  const playing = useMoment(playback, (moment) => moment.playing);
+  if (typing) return null;
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(bottom, 12), borderTopColor: colors.hairline }]}>
+      <Scrubber playback={playback} />
+      <View style={styles.buttons}>
+        <Speed playback={playback} />
+        <Jump
+          icon="back10"
+          label={t("back10")}
+          onPress={() => {
+            void playback.jump(-JUMP);
+          }}
+        />
+        <PressScale
+          accessibilityLabel={t(playing ? "pause" : "play")}
+          onPress={() => {
+            onPlay();
+            void playback.toggle();
+          }}
+          style={[styles.play, { backgroundColor: colors.strong }]}
+        >
+          <Icon name={playing ? "pause" : "play"} color={colors.onStrong} size={24} />
+        </PressScale>
+        <Jump
+          icon="forward10"
+          label={t("forward10")}
+          onPress={() => {
+            void playback.jump(JUMP);
+          }}
+        />
+        <View style={styles.side} />
       </View>
-      <Words as="detail" style={styles.time}>
-        {`${clock(player.seconds)} / ${clock(player.total)}`}
-      </Words>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingRight: 16,
-    minHeight: 52,
-    borderRadius: 26,
-  },
-  time: { fontVariant: ["tabular-nums"] },
+  bar: { paddingHorizontal: GUTTER, paddingTop: 4, borderTopWidth: StyleSheet.hairlineWidth },
+  buttons: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  side: { width: 56, height: 44, justifyContent: "center" },
+  speed: { fontSize: 17, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  jump: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
+  play: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
 });

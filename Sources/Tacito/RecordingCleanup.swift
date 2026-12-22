@@ -7,29 +7,28 @@ struct RecordingCleanup {
     let notebook: Notebook
     let notesChanged: (URL) -> Void
 
-    func reset(_ folder: URL, duration: Double) async throws -> Bool {
+    func reset(_ folder: URL, duration: Double) async throws -> DiscardedRecording {
         let files = FileManager.default
         let present = Set((try? files.contentsOfDirectory(atPath: folder.path)) ?? [])
-        switch Notes.cleanup(files: present, hasNotes: hasNotes(folder)) {
+        let hasNotes = hasNotes(folder)
+        switch Notes.cleanup(files: present, hasNotes: hasNotes) {
         case .deleteFolder:
             if notebook.folder == folder { notebook.close() }
             try? files.removeItem(at: folder)
-            return false
+            return .deleted
         case .removeMedia(let media):
             for name in media { try? files.removeItem(at: folder.appendingPathComponent(name)) }
             try await MeetingLock.inBackground { try Archive.convertToNote(folder, duration: duration) }
-            Log.write("recording not saved, but with notes: \(folder.lastPathComponent) stays as a note")
+            Log.write(
+                "recording not saved: \(folder.lastPathComponent) stays as a note, with "
+                    + (hasNotes ? "notes" : "files that are not mine"))
             notesChanged(folder)
-            return true
-        case .leaveAlone:
-            Log.write("not deleting \(folder.lastPathComponent): it has files that are not mine")
-            return false
+            return hasNotes ? .keptNotes : .keptOtherFiles
         }
     }
 
     private func hasNotes(_ folder: URL) -> Bool {
         if notebook.folder == folder { return notebook.hasContent }
-        let markdown = try? String(contentsOf: MeetingFiles.url(Notes.markdownFile, in: folder), encoding: .utf8)
-        return Notes.hasContent(markdown ?? "")
+        return NotesStore(folder: folder, start: Date()).hasContent
     }
 }

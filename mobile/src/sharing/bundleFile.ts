@@ -1,4 +1,4 @@
-import { File, FileMode, Paths } from "expo-file-system";
+import { Directory, File, FileMode, Paths } from "expo-file-system";
 import { AUDIO_FILE, type Library } from "@/meetings/library";
 import { BUNDLE_EXTENSION, bundledNames, writeBundle } from "@/sharing/bundle";
 
@@ -17,8 +17,15 @@ async function* chunksOf(uri: string): AsyncGenerator<Uint8Array> {
   }
 }
 
+const shared = (): Directory => new Directory(Paths.cache, "shared");
+
+export function clearShared(): void {
+  if (shared().exists) shared().delete();
+}
+
 function emptyFile(name: string): File {
-  const file = new File(Paths.cache, "shared", name);
+  clearShared();
+  const file = new File(shared(), name);
   file.create({ intermediates: true, overwrite: true });
   return file;
 }
@@ -41,6 +48,12 @@ export async function bundleMeeting(library: Library, folder: string, withAudio:
     output.close();
   }
   return bundle.uri;
+}
+
+export function copyOf(uri: string, name: string): string {
+  const copy = emptyFile(name);
+  new File(uri).copySync(copy, { overwrite: true });
+  return copy.uri;
 }
 
 export function textFile(name: string, text: string): string {

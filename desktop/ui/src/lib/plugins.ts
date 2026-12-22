@@ -11,6 +11,7 @@ export type Display = {
   tint?: string | undefined;
   readme?: string | undefined;
   bundled: boolean;
+  modified: boolean;
   folder?: string | undefined;
 };
 export type Status = "enabled" | "disabled" | "needs_approval";
@@ -22,11 +23,12 @@ export type ConfigField = {
   set: boolean;
   value: string;
 };
+export type ApprovalLine = { title: string; detail: string; isCode: boolean };
 export type Installed = {
   status: Status;
   hash: string;
   fields: ConfigField[];
-  approval: { title: string; detail: string }[];
+  approval: ApprovalLine[];
   lastError?: { event: string; error: string } | undefined;
 };
 export type Plugin = {
@@ -59,6 +61,7 @@ function readDisplay(row: Fields, bundled: boolean): Display {
     tint: tint(row["tint"]),
     readme: trimmed(row["readme"]),
     bundled,
+    modified: flag(row["modified"]),
     folder: trimmed(row["dir"]),
   };
 }
@@ -85,23 +88,50 @@ function events(row: Fields): string[] {
   return [...new Set(rows(row["hooks"]).flatMap((hook) => text(hook["event"]) ?? []))];
 }
 
-function approval(row: Fields): Installed["approval"] {
+function together(title: string, items: string[], isCode: boolean): ApprovalLine[] {
+  const detail = [...new Set(items)].join(isCode ? ", " : "\n");
+  return detail ? [{ title, detail, isCode }] : [];
+}
+
+function each(title: string, items: string[]): ApprovalLine[] {
+  return items.map((detail) => ({ title, detail, isCode: true }));
+}
+
+function approval(row: Fields): ApprovalLine[] {
   const servers = rows(row["servers"]);
+  const hooks = rows(row["hooks"]);
   const commands = [
     ...servers.filter((server) => server["kind"] === "stdio"),
-    ...rows(row["hooks"]).filter((hook) => hook["kind"] === "command"),
+    ...hooks.filter((hook) => hook["kind"] === "command"),
   ].flatMap((source) => text(source["command"]) ?? []);
-  const scopes = texts(row["scopes"]).join(", ");
-  const lines = [
-    ...commands.map((detail) => ({ title: t("Runs"), detail })),
-    ...servers.flatMap((server) => {
-      const detail = text(server["url"]);
-      return detail === undefined ? [] : [{ title: t("Connects to"), detail }];
-    }),
-    { title: t("Receives"), detail: scopes },
-    { title: t("When"), detail: events(row).join(", ") },
+  const calls = hooks.flatMap((hook) => {
+    const tool = text(hook["tool"]);
+    return tool ? [[tool, text(hook["input"])].filter(Boolean).join("\n")] : [];
+  });
+  return [
+    ...each(t("Runs"), commands),
+    ...each(
+      t("Connects to"),
+      servers.flatMap((server) => text(server["url"]) ?? []),
+    ),
+    ...together(
+      t("Gets these environment variables"),
+      [...servers, ...hooks].flatMap((source) => texts(source["env"])),
+      true,
+    ),
+    ...together(
+      t("Sends these headers"),
+      servers.flatMap((server) => texts(server["headers"])),
+      true,
+    ),
+    ...each(t("Calls"), calls),
+    ...each(
+      t("When someone says"),
+      hooks.flatMap((hook) => text(hook["match"]) ?? []),
+    ),
+    ...together(t("Receives"), texts(row["scopes"]).map(scopeText), false),
+    ...together(t("When"), events(row).map(eventText), false),
   ];
-  return lines.filter((line) => line.detail);
 }
 
 function readInstalled(row: Fields): Installed {
@@ -128,38 +158,22 @@ function readPlugin(row: Fields, catalog: boolean): Plugin {
   };
 }
 
-function completed(plugin: Plugin, bundled: Plugin | undefined): Plugin {
-  if (!bundled) return plugin;
-  const [own, from] = [plugin.display, bundled.display];
-  return {
-    ...plugin,
-    display: {
-      ...own,
-      bundled: true,
-      name: own.name === plugin.name ? from.name : own.name,
-      summary: own.summary === plugin.description ? from.summary : own.summary,
-      category: own.category ?? from.category,
-      author: own.author ?? from.author,
-      readme: own.readme ?? from.readme,
-      symbol: own.symbol ?? from.symbol,
-      tint: own.symbol ? own.tint : from.tint,
-    },
-  };
-}
-
 export function readPlugins(listed: unknown, catalog: unknown): Plugin[] {
   const offered = rows(catalog).map((row) => readPlugin(row, true));
   const installed = rows(listed).map((row) => readPlugin(row, false));
   const known = new Set(installed.map((plugin) => plugin.name));
-  return [
-    ...installed.map((plugin) =>
-      completed(
-        plugin,
-        offered.find((other) => other.name === plugin.name),
-      ),
-    ),
-    ...offered.filter((plugin) => !known.has(plugin.name)),
-  ];
+  return [...installed, ...offered.filter((plugin) => !known.has(plugin.name))];
+}
+
+export function originText(display: Display): string {
+  if (display.bundled) return t("From Tácito");
+  return display.modified ? t("Differs from Tácito's") : t("Custom");
+}
+
+export function removalText(plugin: Plugin): string {
+  return plugin.display.modified
+    ? t("This deletes its folder, with everything you changed in it, and the keys you saved for it.")
+    : t("This deletes its folder and the keys you saved for it.");
 }
 
 export function readmeBody(readme: string | undefined): string | undefined {

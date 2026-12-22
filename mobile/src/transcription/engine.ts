@@ -14,9 +14,11 @@ export function canTranscribe(): boolean {
   return meetingAudio !== null;
 }
 
+const part = new File(Paths.cache, "slice.wav");
+
 export const slice: Slicer = async (source, start, longest) => {
   if (!meetingAudio) throw new Error("this build has no audio module");
-  const wav = new File(Paths.cache, "slice.wav").uri;
+  const wav = part.uri;
   return { wav, ...(await meetingAudio.slice(source, wav, start, longest)) };
 };
 
@@ -39,5 +41,6 @@ export async function interrupt(): Promise<void> {
 export async function letGo(): Promise<void> {
   const loaded = context;
   context = undefined;
+  if (part.exists) part.delete();
   await (await loaded)?.release();
 }

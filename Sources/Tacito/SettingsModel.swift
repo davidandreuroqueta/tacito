@@ -40,6 +40,7 @@ final class SettingsModel: ObservableObject {
     @Published var usage: UsageReport?
     @Published var catalog: [CatalogPlugin] = []
     @Published var catalogError = ""
+    @Published var changeError = ""
     @Published var opened: String?
     @Published var busyPlugins: Set<String> = []
 

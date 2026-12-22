@@ -14,6 +14,7 @@ public enum MeetingFiles {
     public static let pipelineLog = "pipeline.log"
     public static let screenshots = "screenshots"
     public static let liveDirectory = "live"
+    public static let finderSettings = ".DS_Store"
     public static let screenVideo = "screen.mp4"
     public static let tracks = ["me", "others", "room"]
 

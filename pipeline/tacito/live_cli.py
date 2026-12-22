@@ -1,17 +1,15 @@
 from __future__ import annotations
 
-import contextlib
 import json
 import os
-import signal
 import sys
 import time
 from dataclasses import dataclass
 from enum import StrEnum
-from types import FrameType
-from typing import NoReturn, TextIO
+from typing import TextIO
 
-from tacito import json_line, live, live_panel, live_transcribe
+from tacito import json_line, live, live_panel, live_transcribe, termination
+from tacito.cli_args import text_or_input
 from tacito.json_types import JsonObject
 
 
@@ -27,7 +25,7 @@ LIVE_ACTIONS = {"--transcribe": Action.TRANSCRIBE, "--segments": Action.SEGMENTS
 LIVE_OPTIONS = {"--mode": "mode", "--question": "question", "--since": "since"}
 LIVE_USAGE = (
     "usage: live <folder> --transcribe | --segments [--since SEC] | --cards | "
-    '--mode panel|summary|minute|five|questions|free [--question "text"]'
+    '--mode panel|summary|minute|five|questions|free [--question "text" | --question -]'
 )
 
 
@@ -40,27 +38,14 @@ class LiveArgs:
     since: str | None
 
 
-class _Terminated(BaseException):
-    pass
-
-
-def _raise_terminated(signum: int, frame: FrameType | None) -> NoReturn:
-    raise _Terminated
-
-
 def main_live(args: list[str]) -> int:
     out = sys.stdout
-    previous = None
-    with contextlib.suppress(ValueError):
-        previous = signal.signal(signal.SIGTERM, _raise_terminated)
     try:
-        return _run_live_cli(args, out)
-    except _Terminated:
+        with termination.exit_on_sigterm():
+            return _run_live_cli(args, out)
+    except SystemExit:
         print(json.dumps({"ok": False, "error": "cancelled"}, ensure_ascii=False), file=out)
-        return 143
-    finally:
-        if previous is not None:
-            signal.signal(signal.SIGTERM, previous)
+        return termination.SIGTERM_EXIT_CODE
 
 
 def _seconds_since(value: str | None) -> float:
@@ -136,7 +121,7 @@ def _run_live(parsed: LiveArgs) -> JsonObject:
         return plugin_live.live_cards(meeting_folder)
     if parsed.mode == PANEL_MODE:
         return live_panel.update_panel(meeting_folder)
-    return live.ask_live(meeting_folder, parsed.mode or "", parsed.question)
+    return live.ask_live(meeting_folder, parsed.mode or "", text_or_input(parsed.question or ""))
 
 
 def _run_live_cli(args: list[str], out: TextIO) -> int:

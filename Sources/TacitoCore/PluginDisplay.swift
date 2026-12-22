@@ -11,12 +11,13 @@ public struct PluginDisplay: Equatable, Sendable {
     public var tint: String?
     public var readme: String?
     public var bundled: Bool
+    public var modified: Bool
     public var dir: String?
 
     public init(
         name: String, summary: String, category: String? = nil, author: String? = nil, homepage: String? = nil,
         icon: String? = nil, symbol: String? = nil, tint: String? = nil, readme: String? = nil, bundled: Bool = false,
-        dir: String? = nil
+        modified: Bool = false, dir: String? = nil
     ) {
         self.name = name
         self.summary = summary
@@ -28,12 +29,13 @@ public struct PluginDisplay: Equatable, Sendable {
         self.tint = tint
         self.readme = readme
         self.bundled = bundled
+        self.modified = modified
         self.dir = dir
     }
 
     enum Keys: String, CodingKey {
         case displayName = "display_name"
-        case summary, category, author, homepage, icon, symbol, tint, readme, source, dir
+        case summary, category, author, homepage, icon, symbol, tint, readme, source, modified, dir
     }
 
     static func read(_ decoder: Decoder, name: String, description: String, bundled: Bool?) -> PluginDisplay {
@@ -47,7 +49,9 @@ public struct PluginDisplay: Equatable, Sendable {
             name: text(.displayName) ?? name, summary: text(.summary) ?? description, category: text(.category),
             author: text(.author), homepage: text(.homepage), icon: text(.icon), symbol: text(.symbol),
             tint: text(.tint).flatMap { PluginDisplay.isTint($0) ? $0 : nil }, readme: text(.readme),
-            bundled: bundled ?? (text(.source) == "bundled"), dir: text(.dir))
+            bundled: bundled ?? (text(.source) == "bundled"),
+            modified: ((try? container?.decodeIfPresent(Bool.self, forKey: .modified)) ?? nil) ?? false,
+            dir: text(.dir))
     }
 
     public static func isTint(_ value: String) -> Bool {

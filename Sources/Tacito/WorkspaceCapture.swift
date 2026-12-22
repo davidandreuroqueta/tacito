@@ -11,7 +11,8 @@ enum WorkspaceCapture {
         detail.header = MeetingHeader(
             folder: "/missing/meeting/a", title: L10n.fixture("Acme product committee"),
             start: Date(timeIntervalSince1970: 1_796_220_000), durationMin: 58, app: "Teams",
-            participants: ["Alice Martin", "Bob Chen", "Sam Taylor"], hasVoices: true, state: "transcribed")
+            participants: ["Alice Martin", "Bob Chen", "Sam Taylor"], hasVoices: true,
+            processing: MeetingProcessing(meta: ["state": "transcribed"]))
         detail.tab = tab
         detail.notes = Samples.notes
         detail.panel.state = .finished

@@ -1,4 +1,5 @@
-import { AudioModule, setAudioModeAsync, type AudioRecorder } from "expo-audio";
+import { AudioModule, type AudioRecorder } from "expo-audio";
+import { toListen, toRecord } from "@/recording/audioMode";
 import { recordingOptions } from "@/recording/options";
 import type { Device } from "@/recording/session";
 
@@ -13,12 +14,7 @@ function started(): AudioRecorder {
 
 export const phoneDevice: Device = {
   start: async (folder) => {
-    await setAudioModeAsync({
-      allowsRecording: true,
-      allowsBackgroundRecording: true,
-      playsInSilentMode: true,
-      interruptionMode: "doNotMix",
-    });
+    await toRecord();
     const next = new AudioModule.AudioRecorder({ isMeteringEnabled: true });
     await next.prepareToRecordAsync(recordingOptions(folder));
     next.record();
@@ -35,11 +31,7 @@ export const phoneDevice: Device = {
     await stopping.stop();
     recorder = undefined;
     stopping.release();
-    await setAudioModeAsync({
-      allowsRecording: false,
-      allowsBackgroundRecording: false,
-      playsInSilentMode: true,
-    });
+    await toListen();
   },
   status: () => {
     const { isRecording, durationMillis, metering } = started().getStatus();

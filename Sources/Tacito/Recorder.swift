@@ -23,7 +23,7 @@ final class Recorder {
     }
 
     private(set) var folder: URL?
-    private(set) var start: Date?
+    private var origin: Double?
     private var microphone: MicrophoneCapture?
     private var system: SystemAudioCapture?
     private var fallbackAudio: SCKCapture?
@@ -34,7 +34,7 @@ final class Recorder {
     var onWarning: ((String) -> Void)?
 
     var recording: Bool { folder != nil }
-    var seconds: Double { start.map { Date().timeIntervalSince($0) } ?? 0 }
+    var seconds: Double { origin.map { Clock.now - $0 } ?? 0 }
     var peaks: (me: Float, others: Float) { (meTrack?.peak ?? 0, othersTrack?.peak ?? 0) }
 
     func record(
@@ -48,11 +48,11 @@ final class Recorder {
         let others = try WAVTrack(
             url: folder.appendingPathComponent(MeetingFiles.wav(track: "others")), name: "others", origin: origin)
         others.watchSampleRate = true
-        others.onWarning = { [weak self] text in self?.noteIncident(text) }
+        for track in [me, others] { track.onWarning = { [weak self] text in self?.noteIncident(text) } }
         meTrack = me
         othersTrack = others
         self.folder = folder
-        start = Date()
+        self.origin = origin
         let microphoneStarted = await startMicrophone(me, preferred: preferredMicrophone)
         let mode: SystemAudioCapture.Mode = (global || bundles.isEmpty) ? .global : .processes(bundles: bundles)
         await startMeetingAudio(others, mode: mode, bundles: bundles)
@@ -139,6 +139,7 @@ final class Recorder {
         microphone?.follow(useMeetingMicrophone: useMeetingMicrophone)
         microphone?.watch()
         system?.watch()
+        fallbackAudio?.watch()
     }
 
     func stop() async -> Outcome? {
@@ -152,7 +153,7 @@ final class Recorder {
         let othersDuration = othersTrack?.close(endTime: endTime) ?? 0
         let outcome = Outcome(
             folder: folder,
-            duration: RecordingSummary.duration(tracks: [meDuration, othersDuration], wallClock: seconds),
+            duration: RecordingSummary.duration(tracks: [meDuration, othersDuration], elapsed: seconds),
             microphoneDevices: microphone?.history ?? [],
             systemSources: RecordingSummary.meetingAudio(
                 tap: system?.history ?? [], screenCaptureKit: fallbackAudio != nil),
@@ -171,7 +172,7 @@ final class Recorder {
         meTrack = nil
         othersTrack = nil
         folder = nil
-        start = nil
+        origin = nil
     }
 
     nonisolated private func noteIncident(_ incident: Phrase) {

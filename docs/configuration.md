@@ -117,7 +117,7 @@ and later meetings recognise it when the cosine similarity reaches `voices.thres
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `glossary` | list | `[]` | Terms passed to the engine as its initial prompt of every window (not `parakeet`). Keep the lists short, about 200 tokens in all |
+| `glossary` | list | `[]` | Terms passed to the engine as its initial prompt of every window (not `parakeet`); without terms there is no prompt. Keep the lists short, about 200 tokens in all |
 | `extra_glossary` | list | `[]` | More terms, added to `glossary`: names of clients, colleagues, products the engine spells wrong |
 | `corrections` | object | `{"\\bchat ?gpt\\b": "ChatGPT"}` | Regular expression to replacement, applied (case-insensitive) after transcription. Your entries are added to the default one |
 
@@ -153,7 +153,7 @@ Which model writes the summary, the live answers, the after-meeting sections, th
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `llm.provider` | string | `"claude-code"` | `claude-code`, `anthropic` or `openai-compatible` |
-| `llm.models` | object | all `null` | Model per role (`default`, `summary`, `live`, `after`, `email`, `brief`) |
+| `llm.models` | object | all `null` | Model per role (`default`, `summary`, `live`, `after`, `email`, `brief`); Settings clears it when you change the provider |
 | `llm.max_tokens` | number | `8192` | Output limit sent to the HTTP providers |
 | `llm.anthropic.api_key_secret` | string | `"ANTHROPIC_API_KEY"` | Name of the secret with the Anthropic key |
 | `llm.anthropic.base_url` | string | `"https://api.anthropic.com"` | Anthropic API address |

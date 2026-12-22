@@ -6,6 +6,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -82,6 +83,29 @@ class IsolatedCase(unittest.TestCase):
         super().setUp()
         isolated = os.environ.get("HOME") == TMP_HOME and os.environ.get("TACITO_CONFIG") == TMP_CONFIG
         self.assertTrue(isolated, "a test must run with the temporary HOME and TACITO_CONFIG of support")
+
+
+def exits_within(pid: int, timeout: float) -> bool:
+    from tacito import processes
+
+    deadline = time.monotonic() + timeout
+    while not processes.is_gone(pid):
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.02)
+    return True
+
+
+def pid_written_to(path: str, timeout: float = 30.0) -> int:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                pid = f.read()
+            if pid:
+                return int(pid)
+        time.sleep(0.02)
+    raise AssertionError(f"nothing was written to {path}")
 
 
 def use_config(test: unittest.TestCase, overrides: dict) -> None:

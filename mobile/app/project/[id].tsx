@@ -2,13 +2,15 @@ import { getStringAsync } from "expo-clipboard";
 import { randomUUID } from "expo-crypto";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView } from "react-native";
+import { Alert } from "react-native";
 import { t } from "@/i18n/texts";
 import { isFolderLink } from "@/projects/projects";
+import { canSignIn } from "@/sharepoint/account";
 import { library, projects } from "@/state/app";
 import { useProjects } from "@/state/hooks";
 import { Field } from "@/ui/field";
-import { Button, layout } from "@/ui/parts";
+import { Page } from "@/ui/page";
+import { Button } from "@/ui/parts";
 
 function useDraft(id: string) {
   const saved = useProjects().find((project) => project.id === id);
@@ -21,6 +23,27 @@ function useDraft(id: string) {
     if (saved) library.renameProject(saved.name, name.trim());
   };
   return { saved, name, setName, link, setLink, wrongLink, save };
+}
+
+type FolderLinkProps = { link: string; setLink: (link: string) => void; wrongLink: boolean };
+
+function FolderLink({ link, setLink, wrongLink }: FolderLinkProps) {
+  return (
+    <>
+      <Field
+        label={t("folderLink")}
+        placeholder={t("folderLinkExample")}
+        help={t("folderLinkHelp")}
+        error={wrongLink ? t("folderLinkWrong") : undefined}
+        value={link}
+        onChangeText={setLink}
+        autoCapitalize="none"
+        autoCorrect={false}
+        inputMode="url"
+      />
+      <Button icon="copy" label={t("paste")} onPress={() => void getStringAsync().then(setLink)} />
+    </>
+  );
 }
 
 export default function ProjectEditor() {
@@ -43,12 +66,7 @@ export default function ProjectEditor() {
   };
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[layout.page, { paddingTop: 16 }]}
-      keyboardShouldPersistTaps="handled"
-    >
+    <Page automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: saved?.name ?? t("newProject") }} />
       <Field
         label={t("projectName")}
@@ -57,18 +75,7 @@ export default function ProjectEditor() {
         onChangeText={setName}
         autoFocus={!saved}
       />
-      <Field
-        label={t("folderLink")}
-        placeholder={t("folderLinkExample")}
-        help={t("folderLinkHelp")}
-        error={wrongLink ? t("folderLinkWrong") : undefined}
-        value={link}
-        onChangeText={setLink}
-        autoCapitalize="none"
-        autoCorrect={false}
-        inputMode="url"
-      />
-      <Button icon="copy" label={t("paste")} onPress={() => void getStringAsync().then(setLink)} />
+      {canSignIn && <FolderLink link={link} setLink={setLink} wrongLink={wrongLink} />}
       <Button
         kind="strong"
         label={t("save")}
@@ -79,6 +86,6 @@ export default function ProjectEditor() {
         }}
       />
       {saved && <Button kind="danger" icon="trash" label={t("deleteProject")} onPress={remove} />}
-    </ScrollView>
+    </Page>
   );
 }

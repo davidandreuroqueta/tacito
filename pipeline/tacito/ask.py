@@ -2,16 +2,17 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 
 from tacito import ask_chat, ask_context, ask_session, config, index, json_line, llm, mcp_server, strings, text
 from tacito.ask_context import Source
-from tacito.cli_args import CommandParser, glue_values
+from tacito.cli_args import CommandParser, glue_values, text_or_input
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
-USAGE = "ask <question> [--folder F] [--history JSON] [--session ID] | ask --end-session ID"
+USAGE = "ask <question or -> [--folder F] [--history JSON] [--session ID] | ask --end-session ID"
 MAX_QUESTION = 2_000
 MAX_MEETINGS = 6
 RECENT = 3
@@ -70,7 +71,7 @@ def parse(args: list[str]) -> Request | EndSession:
     parser.add_argument("--session")
     parser.add_argument("--end-session")
     parsed = parser.parse_args(glue_values(args, ("--folder", "--history", "--session", "--end-session")))
-    question = " ".join(parsed.question).strip()
+    question = text_or_input(" ".join(parsed.question)).strip()
     if parsed.end_session is not None and not question:
         return EndSession(ask_session.check_id(parsed.end_session))
     if not question or len(question) > MAX_QUESTION:
@@ -153,7 +154,7 @@ def answer(request: Request, today: datetime | None = None) -> JsonObject:
         try:
             reply, session = ask_chat.answer(turn)
         except llm.LLMError as e:
-            raise llm.LLMError(f"The model failed: {e}") from None
+            raise llm.LLMError(message("model_failed", reason=e)) from None
         return {"ok": True, "answer": text.strip_dashes(reply), "sources": found, "session": session}
     context = ask_context.context_text(sources, tasks)
     reply = llm.ask("ask", system, model_input(request, context), timeout=TIMEOUT_S)
@@ -164,16 +165,12 @@ def end_session(request: EndSession) -> JsonObject:
     return {"ok": True, "session": request.session, "ended": ask_session.end(request.session)}
 
 
-def main(args: list[str]) -> int:
-    try:
-        request = parse(args)
-    except ValueError as e:
-        print(json.dumps({"ok": False, "error": json_line.error_text(str(e))}, ensure_ascii=False))
-        return 2
+def command(args: list[str]) -> json_line.Produce:
+    request = parse(args)
     if isinstance(request, EndSession):
-        ended = request
-        result = json_line.answer(lambda: end_session(ended), sys.stdout)
-    else:
-        asked = request
-        result = json_line.answer(lambda: answer(asked), sys.stdout)
-    return 0 if result is not None else 1
+        return partial(end_session, request)
+    return partial(answer, request)
+
+
+def main(args: list[str]) -> int:
+    return json_line.run(command, args)

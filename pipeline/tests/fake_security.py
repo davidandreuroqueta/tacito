@@ -62,7 +62,7 @@ def _find(keychain: FakeKeychain, args: list[str]) -> int:
     values = keychain.values()
     if _item(args) not in values:
         return NOT_FOUND
-    print(values[_item(args)])
+    print(values[_item(args)] if args[-1] == "-w" else 'class: "genp"')
     return 0
 
 

@@ -7,9 +7,11 @@ from collections.abc import Iterator
 
 from tacito import config, files, llm, storage, strings, text
 from tacito.after_items import Note, sections_from, tasks_from
+from tacito.after_items import find_task as find_task
 from tacito.after_items import task_links as task_links
 from tacito.after_template import Template, choose_template, read_template
 from tacito.json_types import JsonObject
+from tacito.messages import message
 from tacito.model_reply import list_or_empty
 from tacito.model_reply import parse_minute as parse_minute
 from tacito.model_reply import parse_model_json as parse_model_json
@@ -96,13 +98,17 @@ def _system_prompt(meta: JsonObject, template: Template) -> str:
     )
 
 
+class TranscriptTooShortError(ValueError):
+    pass
+
+
 def generate_after(folder: str, meta: JsonObject) -> JsonObject:
     turns = storage.read_turns(folder)
     if not isinstance(turns, list):
-        raise FileNotFoundError("transcript.json")
+        raise FileNotFoundError(message("no_transcript"))
     body = "\n".join(f"[{text.hms(t['start'])}] {t['speaker']}: {t['text']}" for t in turns)
     if len(body) < 200:
-        raise ValueError("transcript too short to summarize")
+        raise TranscriptTooShortError(message("transcript_too_short"))
     template = choose_template(meta)
     notes, goals = note_lines(folder), brief_goals(folder)
     raw = parse_model_json(
@@ -122,10 +128,10 @@ def generate_after(folder: str, meta: JsonObject) -> JsonObject:
     return summary
 
 
-def mark_task(folder: str, task_id: int, done: bool) -> JsonObject:
+def mark_task(folder: str, task_id: int, done: bool, *, text: str | None = None) -> JsonObject:
     with summary_lock(folder):
         summary = read_summary(folder)
-        task: JsonObject | None = next((t for t in summary.get("tasks") or [] if t.get("id") == task_id), None)
+        task = find_task(summary, task_id, text)
         if task is None:
             raise ValueError(f"no task {task_id} in summary.json")
         task["done"] = done

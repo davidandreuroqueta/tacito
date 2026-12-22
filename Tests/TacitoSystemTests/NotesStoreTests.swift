@@ -30,16 +30,53 @@ final class NotesStoreTests: XCTestCase {
         XCTAssertEqual(ParagraphMarks.load(text: markdown, json: json, at: 0).paragraphs.first?.text, "First point")
     }
 
+    func testWhileRecordingTheInstantsComeFromTheAudioAndNotFromTheTimeOfDay() throws {
+        let store = NotesStore(folder: try folder("meeting"), start: Date().addingTimeInterval(-900))
+        store.recordedSeconds = { 300 }
+        store.textChanged("After ten minutes with the lid closed")
+        XCTAssertEqual(store.marks.times, [300])
+        store.recordedSeconds = { nil }
+        store.textChanged("After ten minutes with the lid closed\nOnce it ended")
+        XCTAssertEqual(try XCTUnwrap(store.marks.times.last), 900, accuracy: 5)
+    }
+
     func testUnreadableNotesAreNeverOverwritten() throws {
         let meeting = try folder("meeting")
         let original = Data([0xFF, 0xFE, 0x00])
         try original.write(to: meeting.appendingPathComponent(Notes.markdownFile))
         let store = NotesStore(folder: meeting, start: Date())
         XCTAssertTrue(store.readOnly)
+        XCTAssertNotNil(store.problem)
         XCTAssertTrue(store.hasContent)
         store.textChanged("replacement")
         store.saveNow()
         XCTAssertEqual(try Data(contentsOf: meeting.appendingPathComponent(Notes.markdownFile)), original)
+    }
+
+    func testNotesThatCannotBeSavedAreReportedAndTriedAgain() throws {
+        let meeting = try folder("meeting")
+        let files = FileManager.default
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: meeting.path)
+        defer { try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: meeting.path) }
+        let store = NotesStore(folder: meeting, start: Date(), retryAfter: 0.2)
+        XCTAssertNil(store.problem)
+        var reported: [String?] = []
+        let saved = expectation(description: "saved in the end")
+        store.onProblem = { problem in
+            reported.append(problem?.english)
+            if problem == nil { saved.fulfill() }
+        }
+        store.textChanged("Budget approved")
+        store.saveNow()
+        store.saveNow()
+        XCTAssertEqual(reported.count, 1)
+        XCTAssertTrue(try XCTUnwrap(reported[0]).hasPrefix("Your notes are not being saved"))
+        store.markWarned()
+        try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: meeting.path)
+        wait(for: [saved], timeout: 5)
+        XCTAssertNil(store.problem)
+        let markdown = try String(contentsOf: meeting.appendingPathComponent(Notes.markdownFile), encoding: .utf8)
+        XCTAssertEqual(markdown, "Budget approved")
     }
 
     func testScreenshotsAreNumbered() throws {

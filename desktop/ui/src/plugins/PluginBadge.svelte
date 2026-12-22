@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { t } from "../lib/l10n";
+  import { type Display, originText } from "../lib/plugins";
 
-  let { bundled }: { bundled: boolean } = $props();
+  let { display }: { display: Display } = $props();
 </script>
 
-<span class:bundled>{bundled ? t("From Tácito") : t("Custom")}</span>
+<span class:bundled={display.bundled} class:modified={display.modified}>{originText(display)}</span>
 
 <style>
   span {
@@ -22,5 +22,9 @@
 
   .bundled {
     color: var(--ink);
+  }
+
+  .modified {
+    color: var(--pink-text);
   }
 </style>

@@ -10,6 +10,7 @@ from collections.abc import Callable
 from tacito import config, json_line
 from tacito.cli_args import CommandParser, UsageError
 from tacito.json_types import JsonObject
+from tacito.messages import carried, message
 from tacito.plugins import gallery, listing, manifest, state, tasks, trial
 
 USAGE = (
@@ -42,18 +43,17 @@ def _plugins_dir() -> str:
 def _find(name: str) -> manifest.Plugin:
     plugin = next((p for p in manifest.discover(_plugins_dir())[0] if p.name == name), None)
     if plugin is None:
-        raise CliError(f"unknown plugin {name}")
+        raise CliError(message("plugin_unknown", name=name))
     return plugin
 
 
 def cmd_list(args: argparse.Namespace) -> JsonObject:
     plugins, errors = manifest.discover(_plugins_dir())
     base = os.path.expanduser(_plugins_dir())
-    bundled = gallery.bundled_names()
     return {
         "ok": True,
         "sdk": listing.sdk_installed(),
-        "plugins": [listing.describe(p, bundled) for p in plugins],
+        "plugins": [listing.describe(p) for p in plugins],
         "invalid": [{"dir": os.path.join(base, name), "error": e} for name, e in errors.items()],
     }
 
@@ -65,7 +65,7 @@ def cmd_enable(args: argparse.Namespace) -> JsonObject:
     try:
         state.enable(p, args.hash)
     except manifest.PluginError as e:
-        raise CliError(str(e), extra={"approval": listing.describe(p)}) from None
+        raise CliError(carried(e), extra={"approval": listing.describe(p)}) from None
     return {"ok": True, "name": p.name, "status": state.Status.ENABLED}
 
 
@@ -87,7 +87,7 @@ def cmd_test(args: argparse.Namespace) -> JsonObject:
         raise CliError(f"unknown event {args.event}")
     p = _find(args.name)
     if state.status(p) != state.Status.ENABLED:
-        raise CliError(f"plugin {args.name} is not enabled")
+        raise CliError(message("plugin_not_enabled", name=args.name))
     try:
         return trial.run(p, manifest.Event(args.event), meeting_dir=args.meeting)
     except trial.TrialError as e:
@@ -145,9 +145,9 @@ def main_plugins(args: list[str]) -> int:
     try:
         out = COMMANDS[parsed.command](parsed)
     except CliError as e:
-        return _emit({"ok": False, "error": str(e), **e.extra}, e.code)
+        return _emit({**json_line.failure(e), **e.extra}, e.code)
     except (manifest.PluginError, OSError) as e:
-        return _emit({"ok": False, "error": json_line.error_text(str(e))}, 1)
+        return _emit(json_line.failure(e), 1)
     return _emit(out, 0 if out.get("ok") else 1)
 
 
@@ -180,5 +180,5 @@ def main_tasks(args: list[str]) -> int:
     try:
         out = tasks.send_tasks(os.path.abspath(parsed.folder), parsed.plugin, hook_index=int(parsed.hook), ids=ids)
     except (manifest.PluginError, OSError) as e:
-        out = {"ok": False, "error": json_line.error_text(str(e))}
+        out = json_line.failure(e)
     return _emit(out, 0 if out.get("ok") else 1)

@@ -9,6 +9,7 @@ from enum import StrEnum
 
 from tacito import audio, config, elevenlabs, platforms, strings, uvscript
 from tacito.json_types import JsonObject
+from tacito.messages import message
 
 Segment = JsonObject
 EngineResult = tuple[list[Segment], str]
@@ -33,7 +34,7 @@ def available() -> list[Engine]:
 
 def _require_apple_silicon(engine: Engine) -> None:
     if engine not in available():
-        raise RuntimeError(f"the {engine} engine needs a Mac with Apple Silicon: set `engine` to {Engine.WHISPER_CPP}")
+        raise RuntimeError(message("needs_apple_silicon", engine=engine, other=Engine.WHISPER_CPP))
 
 
 def first_existing(paths: list[str]) -> str | None:
@@ -46,7 +47,7 @@ def first_existing(paths: list[str]) -> str | None:
 
 def glossary_prompt() -> str:
     terms = list(dict.fromkeys(config.current()["glossary"] + config.current().get("extra_glossary", [])))
-    return strings.t("transcript.whisper_prompt", terms=", ".join(terms))
+    return strings.t("transcript.whisper_prompt", terms=", ".join(terms)) if terms else ""
 
 
 def whisper_cli() -> str:
@@ -56,8 +57,9 @@ def whisper_cli() -> str:
 def _whisper_cpp_args(wav16: str, *, model: str, base: str, vad: str | None) -> list[str]:
     settings = config.current()["whisper_cpp"]
     args = [whisper_cli(), "-m", model, "-f", wav16, "-l", config.current()["language"], "-t", str(settings["threads"])]
-    args += ["-oj", "-of", base, "-mc", str(settings.get("max_context", 0)), "--carry-initial-prompt"]
-    args += ["--prompt", glossary_prompt(), "-sns"]
+    args += ["-oj", "-of", base, "-mc", str(settings.get("max_context", 0)), "-sns"]
+    prompt = glossary_prompt()
+    args += ["--carry-initial-prompt", "--prompt", prompt] if prompt else []
     return args + (["--vad", "-vm", vad] if vad else [])
 
 
@@ -65,7 +67,7 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
     settings = config.current()["whisper_cpp"]
     model = first_existing(settings["models"])
     if not model:
-        raise RuntimeError("no whisper.cpp model found; run `python -m tacito doctor`")
+        raise RuntimeError(message("no_whisper_model"))
     base = os.path.join(tmp, "w" + uuid.uuid4().hex[:6])
     vad = first_existing(settings["vad"])
     args = _whisper_cpp_args(wav16, model=model, base=base, vad=vad)
@@ -73,7 +75,7 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
         args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=audio.model_timeout(wav16)
     )
     if completed.returncode != 0 or not os.path.exists(base + ".json"):
-        raise RuntimeError("whisper-cli failed: " + (completed.stderr or "")[-400:])
+        raise RuntimeError(message("program_failed", program="whisper-cli", detail=(completed.stderr or "")[-400:]))
     with open(base + ".json", encoding="utf-8") as f:
         j = json.load(f)
     segs = [
@@ -86,8 +88,9 @@ def engine_whisper_cpp(wav16: str, tmp: str) -> EngineResult:
 
 _MLX_SCRIPT = r"""
 import json, sys, mlx_whisper
-r = mlx_whisper.transcribe(sys.argv[1], path_or_hf_repo=sys.argv[3], language=sys.argv[4], initial_prompt=sys.argv[5],
-                           condition_on_previous_text=False, word_timestamps=True, hallucination_silence_threshold=2.0)
+r = mlx_whisper.transcribe(sys.argv[1], path_or_hf_repo=sys.argv[3], language=sys.argv[4],
+                           initial_prompt=sys.argv[5] or None, condition_on_previous_text=False,
+                           word_timestamps=True, hallucination_silence_threshold=2.0)
 segments = [{"start": s["start"], "end": s["end"], "text": s["text"].strip()}
             for s in r["segments"] if s["text"].strip()]
 json.dump(segments, open(sys.argv[2], "w"))

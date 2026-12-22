@@ -17,8 +17,10 @@ final class LiveProcess {
         folder: URL, mode: LiveMode, question: String?,
         then deliver: @escaping @MainActor @Sendable (LiveResult) -> Void
     ) {
-        let arguments = Live.arguments(folder: folder.path, mode: mode, question: question)
-        launch("live \(mode.rawValue)", arguments, on: queriesQueue) { (result: Result<LiveAnswer, CommandFailure>) in
+        launch(
+            "live \(mode.rawValue)", Live.arguments(folder: folder.path, mode: mode),
+            input: Live.input(mode: mode, question: question), on: queriesQueue
+        ) { (result: Result<LiveAnswer, CommandFailure>) in
             switch result {
             case .success(let answer): deliver(.answer(answer))
             case .failure(let failure): deliver(.error(failure.message))
@@ -83,11 +85,11 @@ final class LiveProcess {
     }
 
     private func launch<T: Decodable & Sendable>(
-        _ name: String, _ arguments: [String], on queue: DispatchQueue,
+        _ name: String, _ arguments: [String], input: Data? = nil, on queue: DispatchQueue,
         then deliver: @escaping @MainActor @Sendable (Result<T, CommandFailure>) -> Void
     ) {
         let invocation = invocation()
-        let request = invocation.request(arguments, timeout: Live.budget)
+        let request = invocation.request(arguments, timeout: Live.budget, input: input)
         queue.async {
             let result = invocation.command(name, request) {
                 PipelineCommand.parse(T.self, output: $0.output, code: $0.code)

@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-import json
 import os
 import sys
 from collections.abc import Callable
 
-from tacito import cli_meetings, config, config_migration, doctor, live
+from tacito import cli_meetings, config, config_migration, doctor, json_line, live
 from tacito.cli_after import AFTER_COMMANDS, main_after
 from tacito.cli_args import UsageError
 from tacito.cli_connections import CONNECTIONS_COMMANDS
 from tacito.cli_llm import LLM_COMMANDS
 from tacito.cli_renames import renamed_hint
 from tacito.cli_settings import SETTINGS_COMMANDS
+from tacito.messages import message
 
 USAGE = """\
 Tácito pipeline: from the tracks of a meeting to transcript, archive and a searchable index.
@@ -21,8 +21,8 @@ when each recording ends.
 
   python -m tacito process <folder> [--force]   transcribes me.wav and others.wav, writes transcript.md /
                                       transcript.json, compresses the audio to m4a, optional short summary, and indexes
-  python -m tacito pending [--json]       recorded meetings not yet transcribed (the app retries them on launch)
-  python -m tacito index                  rebuilds the index (index.sqlite + INDEX.md)
+  python -m tacito pending [--json]       meetings whose processing did not end (the app goes on with them on launch)
+  python -m tacito index [folder]         rebuilds the index (index.sqlite + INDEX.md), or only that meeting's entry
   python -m tacito search <text> [--json] [-n N]   full-text search (title, participants, summary, transcript)
   python -m tacito list [-n N] [--json]   latest meetings
   python -m tacito import <audio> --title T --project P [--start ISO8601] [--participants "a,b"] [--process]
@@ -33,7 +33,7 @@ when each recording ends.
                                       transcript and index and learns the voice to recognise it in later meetings
   python -m tacito doctor                 checks tools, models and configuration (transcribes nothing)
   python -m tacito live <folder> --transcribe     while recording: brings the live transcription up to date (live/)
-  python -m tacito live <folder> --mode summary|minute|five|questions|free [--question "text"]
+  python -m tacito live <folder> --mode summary|minute|five|questions|free [--question "text" or -]
                                       "what have we covered?": short model answer; one JSON line on stdout
   python -m tacito live <folder> --mode panel     passive panel (decisions, tasks, questions), incremental in
                                       live/panel.json
@@ -41,7 +41,7 @@ when each recording ends.
   python -m tacito live <folder> --cards          plugin cards (live.segments) for the new segments
   python -m tacito after <folder>         summary.json by template (client, internal, one-on-one, committee):
                                       sections, tasks
-  python -m tacito task <folder> <id> --done true|false     marks a task of summary.json
+  python -m tacito task <folder> <id> --done true|false [--text T]     marks a task of summary.json
   python -m tacito email <folder>         draft of the follow-up email (email.md); sends nothing
   python -m tacito tasks send <folder> --plugin NAME [--hook N] [--ids 1,2]
                                       tasks to a plugin (task.send) without duplicates
@@ -52,7 +52,7 @@ when each recording ends.
   python -m tacito plugins test <name> <event> [--meeting <folder>]   tries an enabled plugin with a sample envelope
   python -m tacito brief event --title T --start ISO [--end ISO] [--participants "a,b"] [--folder F] [--index FILE]
   python -m tacito brief day [--send] [--date YYYY-MM-DD]
-  python -m tacito ask <question> [--folder F] [--history JSON] [--session ID] | ask --end-session ID
+  python -m tacito ask <question or -> [--folder F] [--history JSON] [--session ID] | ask --end-session ID
                                       answers a question about the meetings (or one meeting); one JSON line
                                       {ok, answer, sources}; history: JSON list of {question, answer}
   python -m tacito glossary list | add <term> | remove <term>
@@ -79,10 +79,6 @@ Command = Callable[[list[str]], int]
 def _usage_error() -> int:
     print(USAGE)
     return 2
-
-
-def run_doctor(args: list[str]) -> int:
-    return doctor.doctor()
 
 
 def run_plugins(args: list[str]) -> int:
@@ -146,7 +142,7 @@ COMMANDS: dict[str, Command] = {
     "import": cli_meetings.run_import,
     "notes": cli_meetings.run_notes,
     "name-voices": cli_meetings.run_name_voices,
-    "doctor": run_doctor,
+    "doctor": lambda args: doctor.doctor(),
     "live": live.main_live,
     "plugins": run_plugins,
     "tasks": run_tasks,
@@ -174,8 +170,9 @@ def _config_is_valid() -> bool:
     try:
         config.current()
     except config.ConfigError as e:
-        print(f"invalid config: {e}", file=sys.stderr)
-        print(json.dumps({"ok": False, "error": f"invalid config: {e}"}, ensure_ascii=False))
+        problem = config.ConfigError(message("invalid_config", reason=e))
+        print(problem, file=sys.stderr)
+        json_line.write(json_line.failure(problem))
         return False
     return True
 
