@@ -106,9 +106,8 @@ fn ranked(names: Vec<String>, recent: &[Sample], tallies: &Tallies) -> Vec<Strin
         .into_iter()
         .map(|name| {
             let (used, last) = uses.get(&name.to_lowercase()).copied().unwrap_or((0, usize::MAX));
-            let project = Some(name);
-            let votes = tallies.get(&project).map_or(0.0, |tally| tally.votes);
-            (votes, used, last, project.unwrap_or_default())
+            let votes = tallies.get(&Some(name.clone())).map_or(0.0, |tally| tally.votes);
+            (votes, used, last, name)
         })
         .collect();
     rows.sort_by(|one, other| other.0.total_cmp(&one.0).then(other.1.cmp(&one.1)).then(one.2.cmp(&other.2)));
