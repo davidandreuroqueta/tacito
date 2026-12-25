@@ -1,0 +1,34 @@
+{
+  "es": {
+    "count": "25",
+    "languages": "idiomas, sin conexión",
+    "slogan": "Tú habla.\nÉl escribe.",
+    "recording": "Graba\ny anota",
+    "transcript": "Lee lo\nque se dijo",
+    "lock": "Hasta con el\nmóvil bloqueado",
+    "yours": "Es tuyo\ny punto",
+    "accounts": "cuentas",
+    "servers": "servidores",
+    "ads": "anuncios",
+    "summary": "Decisiones\ny tareas",
+    "summaryNote": "En iPhone con Apple Intelligence",
+    "search": "Busca lo\nque se dijo",
+    "share": "Comparte\nsi quieres"
+  },
+  "en": {
+    "count": "25",
+    "languages": "languages, offline",
+    "slogan": "You talk.\nIt writes.",
+    "recording": "Record and\ntake notes",
+    "transcript": "Read what\nwas said",
+    "lock": "Even with the\nphone locked",
+    "yours": "It’s yours.\nPeriod.",
+    "accounts": "accounts",
+    "servers": "servers",
+    "ads": "ads",
+    "summary": "Decisions\nand tasks",
+    "summaryNote": "On iPhones with Apple Intelligence",
+    "search": "Find what\nwas said",
+    "share": "Share it\nif you want"
+  }
+}
