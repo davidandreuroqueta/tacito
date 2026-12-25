@@ -147,6 +147,27 @@ The app has native code (`whisper.rn`, `modules/`, `app-intents/` and the Live A
 Go. iOS needs a Mac with Xcode 27.2 or an EAS build; `eas.json` holds the profiles. `npx expo start --web` shows the
 interface with invented meetings; there, nothing is recorded or transcribed.
 
+## Screenshots of the App Store
+
+`scripts/compose-store-screenshots.py` paints the eight screenshots of each language, 1320 × 2868 pixels, in
+`mobile/store/app-store/`. The background, the wave and the phones are one long strip (`mobile/store/strip.html`), and
+each screenshot is a window on it, so that they join when the store shows them side by side. It needs a Mac with Google
+Chrome; `pyoxipng` halves the files without changing a pixel:
+
+```
+uv run --with pyoxipng python scripts/compose-store-screenshots.py
+```
+
+- `mobile/store/captions.json` has the texts. The sentence on the card is read from the sample meetings of the app.
+- `mobile/store/screens/` has the screens, taken with `xcrun simctl io <device> screenshot` on an iPhone 18 Pro Max
+  with invented meetings and the status bar at 9:41.
+- The simulator records the real microphone of the Mac. To take the recording screen, build the app with
+  `src/recording/device.web.ts` in place of `src/recording/device.ts`, and do not commit that change.
+
+**Pending for the next version in the App Store** (25 December 2026): these eight screenshots of each language are not
+uploaded. The screenshots of a published version cannot be changed, so they go up with the next build: create the version in
+App Store Connect, delete the six old ones and add the eight in order, in Spanish and in English.
+
 ## State
 
 | Piece | State |

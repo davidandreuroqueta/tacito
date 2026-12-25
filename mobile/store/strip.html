@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="$language">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store screenshots</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 1320px;
+        height: 2868px;
+        overflow: hidden;
+        font-family: Helvetica, Arial, sans-serif;
+        font-weight: 700;
+        color: #16161d;
+      }
+      .strip {
+        position: relative;
+        width: 10560px;
+        height: 2868px;
+        overflow: hidden;
+        transform: translateX(-${offset}px);
+        background: linear-gradient(
+          90deg,
+          #fff 0,
+          #ffe6ea 13.75%,
+          #ffb3c1 26.25%,
+          #ff5c7c 37.5%,
+          #a01f3c 47.5%,
+          #16161d 57.5%,
+          #16161d 66%,
+          #a01f3c 76%,
+          #ff5c7c 85%,
+          #ffb3c1 92%,
+          #ffe6ea 100%
+        );
+      }
+      .strip > * {
+        position: absolute;
+      }
+      .panel {
+        top: 0;
+        width: 1320px;
+        height: 2868px;
+        padding: 184px 60px 0;
+        text-align: center;
+      }
+      .night {
+        color: #fff;
+      }
+      h2 {
+        white-space: pre-line;
+        font-size: 196px;
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+      }
+      .long {
+        font-size: 156px;
+      }
+      .note {
+        margin-top: 40px;
+        font-size: 64px;
+        font-weight: 400;
+      }
+      .count {
+        font-size: 330px;
+        line-height: 0.86;
+        letter-spacing: -0.04em;
+        color: #ff2d55;
+      }
+      .languages {
+        margin: 24px 0 110px;
+        font-size: 92px;
+        letter-spacing: -0.02em;
+      }
+      .icon {
+        display: block;
+        width: 860px;
+        margin: 130px auto 0;
+        border-radius: 192px;
+        box-shadow: 0 80px 170px #ff2d5544;
+      }
+      .phone {
+        padding: 28px;
+        border-radius: 170px;
+        background: #0b0c0f;
+        box-shadow: 0 0 0 6px #4a4d52;
+        filter: drop-shadow(0 90px 95px #0005);
+      }
+      .phone img {
+        display: block;
+        width: 100%;
+        border-radius: 142px;
+      }
+      .card {
+        border-radius: 86px;
+        background: #fff;
+        box-shadow: 0 80px 170px #0004;
+      }
+      .said {
+        padding: 66px 70px 72px;
+        font-size: 80px;
+        font-weight: 400;
+        line-height: 1.24;
+        letter-spacing: -0.015em;
+      }
+      .said b {
+        display: block;
+        margin-bottom: 18px;
+        font-size: 66px;
+        color: #d81f4a;
+      }
+      .zeros {
+        padding: 70px 80px;
+        font-size: 116px;
+        letter-spacing: -0.025em;
+      }
+      .zeros div {
+        display: flex;
+        align-items: center;
+        gap: 60px;
+      }
+      .zeros b {
+        font-size: 300px;
+        line-height: 1.16;
+        color: #ff2d55;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="strip">
+      <svg width="10560" height="2868">$wave</svg>
+
+      <section class="panel" style="left: 0">
+        <div class="count">$count</div>
+        <div class="languages">$languages</div>
+        <h2>$slogan</h2>
+        <img class="icon" src="$icon" />
+      </section>
+
+      <section class="panel" style="left: 1320px"><h2>$recording</h2></section>
+      <section class="panel" style="left: 2640px"><h2>$transcript</h2></section>
+      <div class="phone" style="left: 1773px; top: 775px; width: 1150px; transform: rotate(-13deg)">
+        <img src="$recordingScreen" />
+      </div>
+      <div class="card said" style="left: 2850px; top: 1230px; width: 1040px"><b>$saidAt</b>$said</div>
+
+      <div class="phone" style="left: 4060px; top: -690px; width: 1120px"><img src="$lockScreen" /></div>
+      <section class="panel night" style="left: 3960px; padding-top: 1840px">
+        <h2 class="long">$lock</h2>
+      </section>
+
+      <section class="panel night" style="left: 5280px"><h2>$yours</h2></section>
+      <div class="card zeros" style="left: 5390px; top: 960px; width: 1100px">
+        <div><b>0</b>$accounts</div>
+        <div><b>0</b>$servers</div>
+        <div><b>0</b>$ads</div>
+      </div>
+
+      <section class="panel night" style="left: 6600px">
+        <h2>$summary</h2>
+        <div class="note">$summaryNote</div>
+      </section>
+      <div class="phone" style="left: 6700px; top: 880px; width: 1120px"><img src="$summaryScreen" /></div>
+
+      <section class="panel night" style="left: 7920px"><h2>$search</h2></section>
+      <div class="phone" style="left: 8060px; top: 780px; width: 1040px; transform: rotate(5deg)">
+        <img src="$searchScreen" />
+      </div>
+
+      <section class="panel" style="left: 9240px"><h2>$share</h2></section>
+      <div class="phone" style="left: 9340px; top: 780px; width: 1120px"><img src="$shareScreen" /></div>
+    </div>
+  </body>
+</html>
