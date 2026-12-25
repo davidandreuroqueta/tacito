@@ -164,6 +164,10 @@ uv run --with pyoxipng python scripts/compose-store-screenshots.py
 - The simulator records the real microphone of the Mac. To take the recording screen, build the app with
   `src/recording/device.web.ts` in place of `src/recording/device.ts`, and do not commit that change.
 
+**Pending for the next version in the App Store** (25 December 2026): these eight screenshots of each language are not
+uploaded. The screenshots of a published version cannot be changed, so they go up with the next build: create the version in
+App Store Connect, delete the six old ones and add the eight in order, in Spanish and in English.
+
 ## State
 
 | Piece | State |
